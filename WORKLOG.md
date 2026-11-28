@@ -19,3 +19,144 @@ and fork 17 (the soldier and the conscript); 163a's recount of the
 places a new archetype is registered (`archive/worklog-phase-163.md`);
 §164's audit of `extends`'s surfaces (`archive/worklog-phase-165.md`);
 TODO's Round 13 rows for `knownAbilityIds` and the redraw-fisher file.
+
+### The kickoff's audit, and the cut put to the user (2026-11-28)
+
+Read at `32cd6509`; nothing under `src`, `config`, `tools` or `tests`
+has changed since §164's read.
+
+- *The merge's one site* is `UnitDefsSchema.parse(unitsJson)`
+  (`src/config/units.ts:237`); the combatant schema is not strict, so an
+  `extends` key is dropped unread today. The raw readers: the config hash
+  (`src/config/configHash.ts`, the file as it is, which is right), and
+  `tests/fuzz/empowerPolicy.test.ts:151-155`, which skips a record with
+  no `abilities`.
+- *The editors:* the archetype editor's working set is a clone of the
+  parsed catalog (`tools/archetype-editor/editor.ts:104`), its list of
+  abilities `knownAbilityIds()` (`:82`, the function's one reader,
+  `src/sim/abilities/registry.ts:125`); the blacklist editor toggles the
+  parsed catalog (`tools/blacklist-editor/draftable.ts`). Both emit
+  through `formatArchetypesJson` (`tools/archetype-editor/format.ts`),
+  and each has a round-trip test against the committed file
+  (`tests/tools/archetype-editor.test.ts`,
+  `tests/tools/blacklist-editor.test.ts`).
+- *The checklist, each place and what fails when a newcomer misses it.*
+  163a's ten that every newcomer touched: the unit's record; a draftable's
+  price (`assertPriceRefs` at boot, `src/config/prices.ts:92-96`); both
+  per-archetype records in `config/fuzz-strategies.json` and the
+  fixtures' vectors (`tests/strategy-fixtures.test.ts`, exhaustive over
+  the archetypes, gotcha #124); a new glyph (`tests/font-coverage.test.ts`);
+  the unit's and its new abilities' locale lines (`tests/i18n-en-extract.test.ts`,
+  no MISSING address); a new ability's registry id (the coverage check at
+  load, `registry.ts:97-115`); a draftable's prior-table row or PENDING
+  (`tests/prior-table-coverage.test.ts`); DESIGN's roster line (nothing).
+  The two conditional: a new ability's fx (`src/render/fxRegistry.test.ts`,
+  every ability authors fx or is listed) and the sweep report's inactive
+  list, a pinned string in catalog order (`tests/fuzz/sweepReport.test.ts:52`).
+  The three none met: `Recruitment.test`'s EXCLUDED (its count against
+  the draftable pool, `src/run/Recruitment.test.ts:62-67`, so a new
+  enemy-only unit fails it); `REQUIRED_UNIT_IDS`, for an id game code
+  names by literal, none of this round's; the redraw-fisher file, deleted
+  here. So of fourteen places, twelve fail a newcomer that misses them
+  today, `REQUIRED_UNIT_IDS` is a rule for code and not a newcomer's
+  place, and DESIGN's roster is the one that needs a test.
+- *DESIGN's roster,* probed (`scratch/166/names-in-design.mjs`, with a
+  planted name it must report): of 33 combatants, the luminant, the
+  stormcaller and the prodigy are never named in DESIGN.md. A test that
+  every combatant is named there fails on those three until each has its
+  line.
+- *The redraw-fisher file* is imported by the config hash
+  (`configHash.ts:36`), so deleting it moves every journal's config hash
+  and nothing else: the corpus re-recorded, hashes only.
+- *The power table:* `src/config/units.test.ts:356-362` pins every
+  combatant's power to its rarity (1/1/2/3) and refuses a power of 0, so
+  the conscript's power 0 (signed at 165a) amends both pins with a named
+  exception.
+- *The soldier's fights:* act 2 is `the-start` (`config/sector-map.json`).
+  Its mercenaries fight in the Artillery Company and the Adventurer with
+  Guards, which act 3 also draws, and in the Warband Vanguard and the
+  Generalissimo's fight, act 2's alone (`config/sectors.json`,
+  `config/encounters.json`, read by a script). The soldier is the
+  mercenary's record under another name, so a fight with soldiers for
+  mercenaries should play move for move as before: the step's oracle.
+- *Glyphs:* the soldiery wear the epaulettes (160a: the officer, the
+  grenadier, the cavalier); `S` is free, `s` is the shaman's, `m` the
+  mage's, `c` the catapult's and `C` the corrupter's. The atlas has 128
+  cells and uses under 50.
+- *The conscript's price:* the mercenary's base is 25, a common's
+  multiplier 1 (`config/prices.json`).
+
+**The cut.**
+
+- **166a — the merge** (`none`). `extends` resolved before the parse: a
+  child's stat blocks merged stat by stat over its parent's, every other
+  key replaced, its own `name` required; refused at parse for an unknown
+  parent, a parent that is itself a child, and a neutral on either side,
+  each with its planted case; the merge exported for the editors and the
+  tests; `empowerPolicy.test` reading the merged catalog. Its proof: the
+  parsed catalog deep-equal before and after on today's file, which holds
+  no child, and a planted child that must equal its parent but where it
+  says otherwise. Commit: `src/config/units.ts`, its test, the fuzz
+  test. Predicts: no snapshot, no RNG stream; the smoke fires
+  (`src/config` staged) and replays unchanged; the corpus unchanged, the
+  config untouched.
+- **166b — the editors** (`batch`). The archetype editor works on the
+  raw records and previews the merged one: an inherited field shown in
+  its parent's value and marked as inherited, an edit written as the
+  child's own key, a clear returning it to the parent; the blacklist
+  editor's toggle written on the raw record; the formatter writing a
+  child's `extends` and its own keys alone; `knownAbilityIds` deleted,
+  the editor's list read off the catalog (U6). Both round-trip tests gain
+  a planted child. Commit: `tools/`, the registry, the two tests.
+  Predicts: no snapshot; the smoke fires (`src/sim` staged) and replays
+  unchanged. Read at 166g's stop, once the soldier exists: open the
+  archetype editor on the soldier, see the mercenary's fields marked
+  inherited, change one and save; wrong is a file diff with more than
+  that key.
+- **166c — the checklist** (`none`). ARCHITECTURE's "Where to add
+  things" gains "A new archetype": the fourteen places above, each with
+  the test that fails when it is missed; a docs test that every
+  combatant is named in DESIGN.md, with a planted control, and lines for
+  the luminant, the stormcaller and the prodigy from their configs; the
+  redraw-fisher file and its import deleted, TODO's row closed. Commit:
+  ARCHITECTURE, DESIGN, the test, the config hash, the file. Predicts: no
+  snapshot; the smoke fires (`config/` staged); the corpus's config
+  hashes move and nothing else, re-recorded by hand.
+- **166d — the glyphs** (`stop`). The soldier's and the conscript's
+  candidates in the sampler beside the glyphs they could be taken for,
+  the epaulettes among them (`S`, and `M` with the epaulettes, a
+  mercenary in uniform, for the soldier; for the conscript, letters and
+  epaulettes the step draws). Commit: the WORKLOG entry; a trial face
+  under `scratch/166d/`. Predicts: docs only.
+- **166e — the soldier** (`batch`). `extends: "mercenary"`, `Soldier`,
+  the glyph signed at 166d, not draftable; in place of the mercenary in
+  the Warband Vanguard and the Generalissimo's fight; his locale line;
+  EXCLUDED's count. Its check: the Warband Vanguard fought with soldiers
+  plays move for move as with mercenaries, every event equal but the
+  archetype's id, with a plant (one stat overridden on the soldier must
+  diverge). Commit: `config/units.json`, `config/encounters.json`, the
+  locale, the tests. Predicts: no snapshot, no RNG stream; the smoke
+  fires; the corpus's config hashes move, and its act-2 outcomes stay
+  equal but for the id. Read: `?firstNode=elite` or the forced Warband
+  Vanguard (its URL at the step): red `Soldier`s where mercenaries
+  marched; wrong is a soldier that fights differently or a card that
+  says Mercenary.
+- **166f — the conscript** (`batch`). `extends: "mercenary"`,
+  `Conscript`, a weaker body than the mercenary's (the numbers proposed
+  at the step), power 0, a draftable common at the mercenary's price or
+  under it (proposed at the step); the power table's two pins given the
+  exception; his price, PENDING prior row, fuzz records at 0, locale
+  line. Commit: the configs, the tests, the locale. Predicts: no
+  snapshot (a new id moves no shape); no RNG stream, but the common pool
+  grows, so the recruit offers move and the corpus moves. Read: a
+  roster string with conscripts (at the step): his card says power 0,
+  his fall costs the pool nothing; wrong is a fall that charges it.
+- **166g — the play** (`stop`). Both reskins in play, the conscript's
+  appeal read, 166b's editor read; a finding lands as a `-post`.
+
+**The counts this phase re-records:** the checklist's fourteen places
+(derived above: 163a's ten, the two conditional and two of the three
+none met, the redraw-fisher file deleted). §166's exit: the merge proven
+byte-identical with its planted child; both editors round-tripping a
+child; the checklist with a test for every newcomer's place; the soldier
+and the conscript in play.

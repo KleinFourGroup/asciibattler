@@ -260,7 +260,7 @@ glyph stop.
   names (the luminant, the stormcaller, the prodigy) with a planted
   control; 166c's docs test re-derives the same from the files.
 - Deleting `config/redraw-level-fisher.json` needs its import and its
-  row taken out of `src/config/configHash.ts` (lines 41 and 76 at
+  row taken out of `src/config/configHash.ts` (lines 41 and 75, and its name in the header at 11, at
   `0020af47`), and moves every journal's config hash and nothing else:
   the corpus re-recorded by hand (`npm run corpus`), hashes only.
 - `scratch/166a/dump-catalog.ts` writes the parsed catalog whole

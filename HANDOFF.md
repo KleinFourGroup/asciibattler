@@ -6,11 +6,11 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 166c, the checklist** (`none`) — then 166d's glyph stop ([ROADMAP.md](ROADMAP.md) §166, the cut signed 2026-11-28; WORKLOG §166 and "The hand-off after 166b"; the design, the spec's tranche 2B, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 166b (the editors, read at 166g).
+- **NEXT — ROUND 13 (The unit kit): 166d's glyph stop**, put and waiting on the user's answer (WORKLOG 166d) — then 166e, the soldier ([ROADMAP.md](ROADMAP.md) §166, the cut signed 2026-11-28; the design, the spec's tranche 2B, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 166b (the editors, read at 166g), 166d.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v42** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).
-- **Tests:** **4116 main** in 292 files and **588 fuzz:smoke** in 60 files at `0020af47` (166b, its hook); **1 fuzz:jobs-parity** at `faa88c8d` (166a, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 161.5b-post (the ice storm's recharge: 2 moved, every config hash), its test 40 of 40 passing at `8faee462`.
+- **Tests:** **4118 main** in 292 files, **588 fuzz:smoke** in 60 files and **1 fuzz:jobs-parity** at `fd1b4070` (166c, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 166c (the config hash alone), its test 40 of 40 passing at `fd1b4070`.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §165**, the design, closed 2026-11-28 (with §164, the kickoff): the spec and eight phases signed; the dodge a meter of n in d strikes on the rogue, the ninja and a lesser adventurer; lifesteal literal and unbooked; the self arm carried; a `board` selector and a global heal on the shaman; `extends` as leaned (`archive/worklog-phase-165.md`).
 

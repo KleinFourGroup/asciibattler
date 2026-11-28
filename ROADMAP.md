@@ -56,8 +56,8 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
 - ☑ **166c — the checklist** (`none`): "A new archetype" in
   ARCHITECTURE; every combatant named in DESIGN, a docs test; the
   redraw-fisher file deleted. Eighteen rows, sixteen planted (WORKLOG 166c).
-- ☐ **166d — the glyphs** (`stop`): the soldier's and the conscript's
-  candidates in the sampler.
+- ◐ **166d — the glyphs** (`stop`): the soldier's and the conscript's
+  candidates in the sampler. Put, unanswered (WORKLOG 166d).
 - ☐ **166e — the soldier** (`batch`): an enemy in act 2's Warband
   Vanguard and the Generalissimo's fight, playing as the mercenary did.
 - ☐ **166f — the conscript** (`batch`): weaker, power 0, a draftable

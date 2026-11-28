@@ -330,3 +330,46 @@ after the deletion; re-recorded, the 34 journals differ from HEAD's by the
 config hash alone (`54319cd5` to `167cd88a`,
 `scratch/166c/corpus-hash-only.mjs`, its control a moved `ms`, caught) and
 the baseline not at all. Typecheck clean.
+
+### 166d — the glyphs, put (2026-11-28)
+
+Two pages of the sampler, each unit's candidates first and then the
+shipped glyphs they could be taken for:
+`?bp=board-open15_pose-sampler&glyphFace=/scratch/166d/trial.otf&glyphs=S,U+E040,U+E041,U+E045,M,s,U+E021`
+(the soldier) and
+`?bp=board-open15_pose-sampler&glyphFace=/scratch/166d/trial.otf&glyphs=d,p,t,i,U+E042,U+E046,b,P,f,c,U+E022`
+(the conscript). `scratch/166d/build.ts` composes `trial.otf` with the
+production builder from the shipped table and radicals plus seven trial
+rows (U+E040 to U+E046). Both pages drew in the pane, every candidate; the
+board-size read is the user's.
+
+Two signed rules bear on it: a drawn glyph's letter is its unit's initial
+(§144, kept at 161a), and the epaulettes are for officers and elite
+troops, the line infantry and hired swords plain (160a).
+
+**The soldier:** `S` (the lean), his initial, free, told from the
+shaman's `s` by its case as `M` is from `m`, and plain as the line
+infantry are; the epauletted `S` (U+E041), clear at every size but an
+elite's mark on a line soldier; the epauletted `M` (U+E040), the
+mercenary in uniform, which is not his initial, and whose letter is too
+wide for the radical: in the pane, at 18 and 30 px, the epaulettes run
+into it.
+
+**The conscript:** his initial is the catapult's `c` and the corrupter's
+`C`, so plain means another letter, as the reaver's `V`, the
+stormcaller's `z`, the rioter's `f` and the telekinetic's `k` are.
+`d` (the lean), for draftee, the mirror of the banshee's `b`, an enemy
+only; `p`, for private, the prodigy's `P` in the other case and the puma's
+eared `p` without its ears; `t`, from the name, in shape nearest the
+rioter's `f`, a common the player drafts; `i`, for infantry, a stick of a
+man, the thinnest mark on the board, beside the ice mage's `I`. The epauletted
+`c` (U+E042) keeps the initial but says elite of the opposite, and is
+told from the cavalier's only by its size.
+
+**A radical for the line,** drawn in case the user wants the initial kept
+(the cut's "epaulettes the step draws" read widely): the enlisted man's
+stripe, a chevron point down at each corner (U+E045 on `S`, U+E046 on
+`c`), which in the pane reads apart from the ears and the epaulettes at 120 px
+and blurs at 18. The epaulette without its fringe (U+E043, U+E044) was drawn
+too and left off the pages: it reads as a pair of accents, as 160a's
+sloping board did.

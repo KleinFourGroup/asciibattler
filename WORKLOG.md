@@ -160,3 +160,9 @@ none met, the redraw-fisher file deleted). §166's exit: the merge proven
 byte-identical with its planted child; both editors round-tripping a
 child; the checklist with a test for every newcomer's place; the soldier
 and the conscript in play.
+
+### The cut signed (2026-11-28)
+
+**Signed** (the user: "Signing the cut and its reads! 😁"): 166a to 166g
+with their reads. The cut is in the ROADMAP; the stretch runs 166a, 166b
+and 166c, then 166d's glyph stop.

@@ -43,10 +43,26 @@ and 163a's recount as a checklist with a test for each place a new
 archetype can miss; then the soldier and the conscript. First, since the
 merge is inert until a child exists and its guards then catch each later
 newcomer's misses. **Risk:** low-medium (two editors' saves).
-**Predicted:** the merge byte-identical against today's parse, with a
-planted child; the corpus moves at the first new draftable. **Reads,
-foreseen:** the merge, the editors and the guards `none`; the glyphs a
-`stop`; each reskin `batch` with its URL; the play a `stop`.
+**Exit:** the merge proven byte-identical with its planted child; both
+editors round-tripping a child; a test for every newcomer's place; the
+soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
+
+- ☐ **166a — the merge** (`none`): `extends` resolved before the parse,
+  its refusals planted; today's catalog deep-equal before and after, a
+  planted child.
+- ☐ **166b — the editors** (`batch`, read at 166g): both on the raw
+  records, inherited fields marked; a child's own keys written alone;
+  `knownAbilityIds` gone.
+- ☐ **166c — the checklist** (`none`): "A new archetype" in
+  ARCHITECTURE; every combatant named in DESIGN, a docs test; the
+  redraw-fisher file deleted.
+- ☐ **166d — the glyphs** (`stop`): the soldier's and the conscript's
+  candidates in the sampler.
+- ☐ **166e — the soldier** (`batch`): an enemy in act 2's Warband
+  Vanguard and the Generalissimo's fight, playing as the mercenary did.
+- ☐ **166f — the conscript** (`batch`): weaker, power 0, a draftable
+  common.
+- ☐ **166g — the play** (`stop`): both reskins, the appeal, the editor.
 
 ## Phase 167 — the dodge
 

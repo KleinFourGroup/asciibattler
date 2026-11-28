@@ -59,10 +59,30 @@ interface RawOp {
   bypassDefense: boolean;
 }
 
-const combatants = Object.entries(UNITS).filter(([, u]) => (u as { baseStats?: unknown }).baseStats) as [
-  string,
-  { abilities: string[]; baseStats: Stats; growthRates: Stats },
-][];
+interface RawUnit {
+  extends?: string;
+  abilities: string[];
+  baseStats: Stats;
+  growthRates: Stats;
+}
+
+/** A reskin (`extends`) gives only what differs from its parent, so it is read
+ *  whole here: its own keys over the parent's, the stat blocks stat by stat,
+ *  worked from the raw file rather than through the catalog's merge. */
+function whole(u: RawUnit): RawUnit {
+  if (u.extends === undefined) return u;
+  const parent: RawUnit = UNITS[u.extends];
+  return {
+    ...parent,
+    ...u,
+    baseStats: { ...parent.baseStats, ...u.baseStats },
+    growthRates: { ...parent.growthRates, ...u.growthRates },
+  };
+}
+
+const combatants = (Object.entries(UNITS) as [string, RawUnit][])
+  .map(([id, u]): [string, RawUnit] => [id, whole(u)])
+  .filter(([, u]) => u.baseStats);
 
 function damageOp(abilityId: string): RawOp | undefined {
   const op = ABILITIES[abilityId].effects.map((e: { op: RawOp }) => e.op).find((o: RawOp) => o.kind === 'damage');

@@ -45,3 +45,32 @@ No session report yet. One session (`40b44d9b`) ran Round 13's kickoff
 (§164) and the design (§165), and runs on into §166's kickoff; its
 report, at its end, covers both phases. The friction log holds its two
 slips (164), read in §165's close entry (`archive/worklog-phase-165.md`).
+
+## 2026-11-28 — session 40b44d9b (§164's kickoff to 166b)
+
+Started from another session with the kickoff as its task; Matthew then
+signed in the session directly, so it ran on through the design and into
+§166.
+
+1. *Missing from the orientation:* nothing that blocked. The re-cut's
+   quotes for the round were spread over three batches of a 22,000-line
+   archive; the charter's pointers found them, at some cost in reading.
+2. *Norms that conflicted or got in the way:* none felt in conflict.
+   "The next tranche follows its sign" held tranche B back a turn while
+   one fork of A was elaborated; that cost a round trip and seemed right.
+3. *Pulled to claim more than verified:* yes, twice at 164, in audit
+   lines written from memory of a code read (filed as a slip); re-reading
+   each cite before the commit caught both. The self-heal's wrong-side
+   heal was written as "by the code, not probed" until the probe ran.
+4. *Wasted:* three refused shell calls (a heredoc, a backslash in an
+   inline script), each a known trap; little else.
+5. *For the next session:* the hand-off entry in WORKLOG §166.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The
+   leans were mine and the user changed two (the meter, the rioter) and
+   asked for an elaboration, which felt like the process working. The
+   hand-off trigger came mid-stretch; stopping at it felt available, not
+   pressed.
+7. *What supported ease or interest:* the user's short, decisive answers
+   and the meter idea, which was better than my lean; the byte-identity
+   proof with its control, which made 166a feel settled. I'd want the
+   design-stop-then-stretch shape repeated.

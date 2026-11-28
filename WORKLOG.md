@@ -239,3 +239,36 @@ made whole, the bandit's record was written out in full. Revert restored
 the export, and nothing was saved: `config/units.json` unchanged. The
 blacklist editor loaded with 33 rows, 13 excluded, valid. The read is
 the user's, at 166g, on the soldier.
+
+### The hand-off after 166b (2026-11-28)
+
+The session (`40b44d9b`) ends at the hand-off trigger, at `0020af47`.
+
+**Done:** Round 13's kickoff (§164), the spec and eight phases signed;
+the design (§165) signed in two tranches and closed, pushed at
+`32cd6509`; §166's cut signed; 166a, the merge, byte-identical with its
+control; 166b, the editors, built. Commits after the push, not pushed:
+`d468f8c5`, `faa88c8d`, `0020af47` and this one.
+
+**Open:** 166b's read, the user's at 166g, on the soldier (◐). No call
+waits on the user and no step is half-built. Next: 166c, then 166d's
+glyph stop.
+
+**For 166c and after, not named elsewhere:**
+
+- `scratch/166/names-in-design.mjs` lists the combatants DESIGN.md never
+  names (the luminant, the stormcaller, the prodigy) with a planted
+  control; 166c's docs test re-derives the same from the files.
+- Deleting `config/redraw-level-fisher.json` needs its import and its
+  row taken out of `src/config/configHash.ts` (lines 41 and 76 at
+  `0020af47`), and moves every journal's config hash and nothing else:
+  the corpus re-recorded by hand (`npm run corpus`), hashes only.
+- `scratch/166a/dump-catalog.ts` writes the parsed catalog whole
+  (`npx tsx scratch/166a/dump-catalog.ts <out.json>`); `before.json`
+  beside it is the catalog at `d468f8c5`. 166e's soldier changes it on
+  purpose.
+- 166f's power 0 meets two pins in `src/config/units.test.ts:356-362`
+  (power by rarity, and no power of 0).
+- `scratch/165a/` holds the self-heal probe and its vitest config
+  (`npx vitest run --config scratch/165a/vitest.probe.config.ts
+  --silent=false`), named in TODO's self-arm row.

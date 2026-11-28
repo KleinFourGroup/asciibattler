@@ -166,3 +166,34 @@ and the conscript in play.
 **Signed** (the user: "Signing the cut and its reads! 😁"): 166a to 166g
 with their reads. The cut is in the ROADMAP; the stretch runs 166a, 166b
 and 166c, then 166d's glyph stop.
+
+### 166a — the merge (2026-11-28)
+
+`resolveExtends` runs on the raw catalog before the parse, as fork 16
+signed. One addition inside that intent: a child may give only keys the
+combatant schema knows, since the schema is not strict and a misspelt
+key (`basestats`) would otherwise be dropped unread; a child is what
+differs, so an unknown key is a typo.
+
+**The proof.** The parsed catalog written out whole by
+`scratch/166a/dump-catalog.ts` at `d468f8c5` with the tree clean
+(`before.json`, 43 records), and again with the merge in place
+(`after.json`): byte-identical (`cmp`). The control, planted in the
+merge's pass-through and put back from a copy taken just before it (no
+dev server was listening on 5173 to 5175): every record carrying a
+`rarity` passed through as `common`. Its dump differed on 16 lines, the
+`rarity` of the 16 combatants that are not common, and the dump after
+the restore was byte-identical again. In the suite,
+`src/config/extends.test.ts` pins the merge on literal records: stat
+blocks merged by stat, every other key replaced (the kit not appended),
+a record without `extends` passed through as the same object in the
+input's key order, the parent untouched and sharing nothing; and six
+refusals, each a planted bad input (an unknown parent, a chained parent,
+a neutral parent, no name of its own, an unknown key, an `extends` that
+is not an id). `tests/fuzz/empowerPolicy.test.ts` reads a child's kit
+from its parent in the raw file, not through the merge, so it stays
+independent of the code it checks; no child exists yet, so that change
+is inert until the soldier.
+
+**Checks:** the two units test files 71 of 71, the empower test 16 of 16
+(the fuzz config), typecheck clean; the hook's run is the commit's.

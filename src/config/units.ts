@@ -229,12 +229,72 @@ export function isNeutralUnitDef(def: UnitDef): def is NeutralUnitDef {
   return !('baseStats' in def);
 }
 
+/** The stat blocks a child merges stat by stat over its parent's. */
+const MERGED_STAT_BLOCKS = ['baseStats', 'growthRates'] as const;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Resolves `extends` in the raw catalog, before the parse, so every reader of
+ * the parsed catalog sees whole records. A child names its parent's id in
+ * `extends` and gives only what differs: `baseStats` and `growthRates` merge
+ * stat by stat over the parent's, and every other key it gives replaces the
+ * parent's whole, so a child's `abilities` is its whole kit. It must give its
+ * own `name`, so no reskin is shown under its parent's. Throws for an unknown
+ * parent, a parent that is itself a child (one level only), a parent that is
+ * not a combatant, and a key the combatant schema does not know (a child is
+ * what differs, so an unknown key is a typo).
+ *
+ * A record without `extends` is passed through as it is, the same object, so
+ * a catalog with no child parses as it did before the merge existed. The
+ * result keeps the input's key order. The archetype editor and the blacklist
+ * editor work on the raw records and call this for the merged view.
+ */
+export function resolveExtends(raw: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const known = new Set(Object.keys(CombatantUnitDefSchema.shape));
+  const out: Record<string, unknown> = {};
+  for (const [id, record] of Object.entries(raw)) {
+    if (!isRecord(record) || !('extends' in record)) {
+      out[id] = record;
+      continue;
+    }
+    const { extends: parentId, ...own } = record;
+    if (typeof parentId !== 'string') {
+      throw new Error(`units: '${id}' has an 'extends' that is not an archetype id`);
+    }
+    const parent = raw[parentId];
+    if (!isRecord(parent)) {
+      throw new Error(`units: '${id}' extends unknown archetype '${parentId}'`);
+    }
+    if ('extends' in parent) {
+      throw new Error(`units: '${id}' extends '${parentId}', which extends another; one level only`);
+    }
+    if (!('baseStats' in parent)) {
+      throw new Error(`units: '${id}' extends '${parentId}', which is not a combatant`);
+    }
+    if (typeof own.name !== 'string') {
+      throw new Error(`units: '${id}' extends '${parentId}' but gives no name of its own`);
+    }
+    for (const key of Object.keys(own)) {
+      if (!known.has(key)) throw new Error(`units: '${id}' gives '${key}', which a combatant does not have`);
+    }
+    const merged: Record<string, unknown> = { ...structuredClone(parent), ...structuredClone(own) };
+    for (const block of MERGED_STAT_BLOCKS) {
+      const mine = own[block];
+      if (isRecord(mine)) merged[block] = { ...(parent[block] as Record<string, unknown>), ...mine };
+    }
+    out[id] = merged;
+  }
+  return out;
+}
+
 /**
  * The full catalog, combatants and neutrals in `config/units.json` key order:
- * the file's faithful mirror, walked by the archetype editor's formatter and
- * the round-trip tests.
+ * the file's faithful mirror, its children resolved (`resolveExtends`),
+ * walked by the archetype editor's formatter and the round-trip tests.
  */
-export const ALL_UNIT_DEFS: UnitDefsConfig = UnitDefsSchema.parse(unitsJson);
+export const ALL_UNIT_DEFS: UnitDefsConfig = UnitDefsSchema.parse(resolveExtends(unitsJson));
 // A combatant's `name` is prose (a neutral has none), addressed as
 // `units.<archetype>.name`. UNIT_DEFS and NEUTRAL_DEFS are views over the same
 // objects, so resolving in place reaches every reader.

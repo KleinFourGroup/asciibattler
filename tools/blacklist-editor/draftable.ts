@@ -16,10 +16,16 @@
 
 import {
   isNeutralUnitDef,
+  isUnitChild,
   type CombatantUnitDef,
   type UnitDefsConfig,
   type UnitRarity,
 } from '../../src/config/units';
+import type { EditorCatalog } from '../archetype-editor/working';
+
+// The reads (`combatantIds`, `draftableIds`, `poolsByTier`) take the merged
+// view, every record whole; `setDraftable` writes the working set, where a
+// child (`extends`) holds its own keys alone.
 
 /** Combatant entry ids in catalog (file) order — the neutral fold (walls /
  *  half-cover / rubble) has no draft concept and never appears here. */
@@ -36,9 +42,20 @@ export function draftableIds(config: UnitDefsConfig): string[] {
 }
 
 /** Flip one combatant's `draftable` flag in place. A neutral or unknown id
- *  is a caller bug — loud, not a silent no-op. */
-export function setDraftable(config: UnitDefsConfig, id: string, draftable: boolean): void {
+ *  is a caller bug — loud, not a silent no-op. A child's flag is its own key
+ *  while it differs from its parent's, and is dropped when it matches, so it
+ *  inherits again and a toggle and its undo leave the file as it was. */
+export function setDraftable(config: EditorCatalog, id: string, draftable: boolean): void {
   const def = config[id];
+  if (def !== undefined && isUnitChild(def)) {
+    const parent = config[def.extends];
+    const inherited = parent !== undefined && !isUnitChild(parent) && !isNeutralUnitDef(parent)
+      ? parent.draftable !== false
+      : true;
+    if (draftable === inherited) delete def.draftable;
+    else def.draftable = draftable;
+    return;
+  }
   if (def === undefined || isNeutralUnitDef(def)) {
     throw new Error(`setDraftable: '${id}' is not a combatant archetype`);
   }

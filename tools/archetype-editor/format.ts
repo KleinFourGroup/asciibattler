@@ -15,10 +15,24 @@
  * future stat addition flows through the formatter with no edit here.
  */
 
-import { GROWTH_KEYS, type UnitDef } from '../../src/config/units';
+import { GROWTH_KEYS, isUnitChild, type UnitChildRecord, type UnitDef } from '../../src/config/units';
 import { STAT_LABELS } from '../../src/ui/statLabels';
 
 const STAT_ORDER = Object.keys(STAT_LABELS) as (keyof typeof STAT_LABELS)[];
+
+/** A child's keys past `extends` and `name`, before its stat blocks, in the
+ *  combatant arm's order. */
+const CHILD_SCALAR_KEYS = [
+  'description',
+  'glyph',
+  'abilities',
+  'targeting',
+  'draftable',
+  'rarity',
+  'movementBehavior',
+  'retargetOnLosLoss',
+  'statusImmunities',
+] as const;
 
 /** Emit the `"stat": value,` lines for one stat block, in `order`. */
 function statLines(block: Readonly<Record<string, number>>, order: readonly string[]): string[] {
@@ -38,13 +52,37 @@ function statLines(block: Readonly<Record<string, number>>, order: readonly stri
  * archetype key — the formatter only iterates keys + reads each entry's fields,
  * so it's agnostic to which keys exist.
  */
-export function formatArchetypesJson(config: Record<string, UnitDef>): string {
+export function formatArchetypesJson(config: Record<string, UnitDef | UnitChildRecord>): string {
   const keys = Object.keys(config);
   const parts: string[] = ['{'];
   keys.forEach((name, i) => {
-    const a = config[name];
+    const a = config[name]!;
     const tail = i === keys.length - 1 ? '' : ',';
     parts.push(`  ${JSON.stringify(name)}: {`);
+    // A child (`extends`): its parent, its name, then only the keys it gives,
+    // in the combatant arm's order below, its stat blocks only the stats it
+    // gives. Every key it holds is written, whatever its value, so a child's
+    // `draftable: true` under a parent's `false` survives a save.
+    if (isUnitChild(a)) {
+      const fields = [`    "extends": ${JSON.stringify(a.extends)}`, `    "name": ${JSON.stringify(a.name)}`];
+      for (const key of CHILD_SCALAR_KEYS) {
+        if (a[key] !== undefined) fields.push(`    ${JSON.stringify(key)}: ${JSON.stringify(a[key])}`);
+      }
+      const blocks = [
+        ['baseStats', a.baseStats, STAT_ORDER],
+        ['growthRates', a.growthRates, GROWTH_KEYS],
+      ] as const;
+      for (const [block, stats, order] of blocks) {
+        if (stats === undefined) continue;
+        const given = order.filter((k) => (stats as Record<string, number>)[k] !== undefined);
+        fields.push(
+          [`    ${JSON.stringify(block)}: {`, ...statLines(stats as Record<string, number>, given), '    }'].join('\n'),
+        );
+      }
+      parts.push(fields.join(',\n'));
+      parts.push(`  }${tail}`);
+      return;
+    }
     // §38d — a NEUTRAL entry (wall / half-cover / rubble) is a glyph + optional
     // `hp`, no abilities/stat blocks. §40b: discriminate on `baseStats` (a
     // combatant-only key), NOT `hp` — `hp` became OPTIONAL (HP-presence =

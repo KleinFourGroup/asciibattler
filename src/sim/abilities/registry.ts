@@ -121,7 +121,3 @@ export function createAbility(id: string): Ability {
   }
   return factory();
 }
-
-export function knownAbilityIds(): readonly string[] {
-  return Object.keys(FACTORIES);
-}

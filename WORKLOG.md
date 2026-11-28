@@ -197,3 +197,45 @@ is inert until the soldier.
 
 **Checks:** the two units test files 71 of 71, the empower test 16 of 16
 (the fuzz config), typecheck clean; the hook's run is the commit's.
+The hook at `faa88c8d`: 4111 tests in 292 files, 588 in the smoke's 60,
+the jobs parity 1 of 1.
+
+### 166b — the editors (2026-11-28)
+
+Built as the cut has it. `tools/archetype-editor/working.ts` holds the
+working set both editors share: a child as the file holds it, its own
+keys alone, every other record parsed as before; the merged view, one
+child at a time, so a child that cannot resolve mid-edit is reported and
+the rest still show; `toChild`, which keeps only what differs from a
+parent; `canParent`. The formatter writes a child as its parent, its
+name, the keys it gives in the combatant arm's order, and the stats it
+gives. The archetype editor reads the merged view and writes through
+`setField` and `setStat`, marks a child's inherited blocks muted and its
+own with a reset (↺), and gains "Reskin of", a select that makes a unit
+a child of another, keeping only what differs, or makes a child whole;
+a unit others extend cannot become a child, one level only. The
+blacklist editor's rows and pools read the merged view, and a child's
+toggle is its own key only while it differs from its parent's.
+`knownAbilityIds` is deleted, the editor's ability list read off the
+catalog, in `config/abilities.json`'s order (U6).
+
+**Checks.** `tests/tools/archetype-editor.test.ts`: the verbatim and
+round-trip pins moved onto the working set; a planted child written as
+its own keys and read back whole; the control, the merged view
+formatted as a save did before, writes it whole and differs; `toChild`
+over every combatant made a child of the mercenary, each resolving back
+to itself; a child that cannot resolve reported while the rest show.
+`tests/tools/blacklist-editor.test.ts`: the pins on the working set and
+its view, and a planted child's toggle writing its own key and dropping
+it on the undo, the file as before. 15 of 15; typecheck clean. In the
+Browser pane (`dev-preview`, 5191), the archetype editor loaded with 43
+tabs, 24 resets (seven fields, nine base stats, eight growth rates) and
+no console error. Made a child of the mercenary, the bandit's block in
+the export held its glyph, its club, its draft flag, its strength and six
+growth rates, ten blocks marked its own and fourteen muted. A reset on
+its strength returned it to 3, the mercenary's, and dropped its stat
+block; the mercenary's select was disabled while the bandit extended it;
+made whole, the bandit's record was written out in full. Revert restored
+the export, and nothing was saved: `config/units.json` unchanged. The
+blacklist editor loaded with 33 rows, 13 excluded, valid. The read is
+the user's, at 166g, on the soldier.

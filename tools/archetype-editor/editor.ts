@@ -43,11 +43,12 @@
 import '../../src/fonts.css';
 import './editor.css';
 import {
-  ALL_UNIT_DEFS,
+  CombatantUnitDefSchema,
   GROWTH_KEYS,
   RARITY_TIERS,
   UnitDefSchema,
   isNeutralUnitDef,
+  isUnitChild,
   type CombatantUnitDef,
   type GrowthRates,
   type NeutralUnitDef,
@@ -55,9 +56,8 @@ import {
 } from '../../src/config/units';
 import type { UnitStats } from '../../src/sim/Unit';
 import { STAT_LABELS } from '../../src/ui/statLabels';
-import { knownAbilityIds } from '../../src/sim/abilities/registry';
 import { knownTargetingIds } from '../../src/sim/targetingStrategies';
-import { abilityDef, damageOpOf, healOpOf } from '../../src/config/abilities';
+import { ABILITY_DEFS, abilityDef, damageOpOf, healOpOf } from '../../src/config/abilities';
 import { STATUS_DEFS } from '../../src/config/statuses';
 import { STATS } from '../../src/config/stats';
 import { ticksToSeconds } from '../../src/config';
@@ -68,6 +68,7 @@ import { scaleStats } from '../../src/sim/leveling';
 import { atlasCellsFor, ATLAS_CELL_BUDGET } from '../../src/render/glyphs';
 import { FONT_STACK } from '../../src/render/fontSubset';
 import { formatArchetypesJson } from './format';
+import { canParent, editorCatalog, mergedCatalog, toChild, type EditorCatalog } from './working';
 
 // Keys are open (a new unit can be created), so the working set is a plain record
 // keyed by string, validated per-entry against `UnitDefSchema` (the union).
@@ -79,7 +80,8 @@ type StatKind = 'base' | 'growth';
 const KEY_PATTERN = /^[a-z][a-z0-9_]*$/;
 
 const STAT_ORDER = Object.keys(STAT_LABELS) as (keyof UnitStats)[];
-const ABILITY_IDS = knownAbilityIds();
+// The ability catalog's ids, in `config/abilities.json`'s order.
+const ABILITY_IDS = Object.keys(ABILITY_DEFS);
 const TARGETING_IDS = knownTargetingIds();
 // §38e — the statuses a neutral can opt into for its `statusSusceptibility`
 // allow-filter, straight off the live registry so a new status surfaces here.
@@ -96,12 +98,21 @@ const SCALING_LABEL: Record<string, string> = {
 
 // ---- State ----
 // `working` is a deep, mutable clone of the committed catalog; the form mutates
-// it, the schema validates it, the formatter emits it. ALL_UNIT_DEFS stays the
-// pristine baseline that "Revert all" restores from. §38e: the working set is the
+// it, the schema validates it, the formatter emits it. "Revert all" builds it
+// again from the committed file (`editorCatalog`). §38e: the working set is the
 // FULL catalog (combatants + neutrals), keyed by string, so neutrals are editable
 // too — the old combatant-only `UNIT_DEFS` clone + verbatim NEUTRAL_DEFS re-attach
 // on Save is gone.
-let working: Record<string, UnitDef> = structuredClone(ALL_UNIT_DEFS);
+//
+// A child (`extends`) is kept as the file holds it, its own keys alone
+// (`working.ts`), so Save writes only what differs. `view` is every record
+// whole, each child resolved over its parent: the form, the previews and the
+// atlas read it, and every edit goes to `working` through `setField` and
+// `setStat`, then `remerge` rebuilds `view`.
+let working: EditorCatalog = editorCatalog();
+let view: Record<string, UnitDef> = {};
+let mergeErrors: string[] = [];
+remerge();
 let activeKey: ArchetypeKey = Object.keys(working)[0]!;
 let previewLevel = 1;
 let lastValid = true;
@@ -132,6 +143,8 @@ for (const tier of RARITY_TIERS) {
   opt.textContent = tier;
   rarityEl.appendChild(opt);
 }
+// The parent a child extends: none, or a combatant that is not itself a child.
+const parentEl = mustQuery<HTMLSelectElement>('#parent');
 const abilitiesEl = mustQuery<HTMLDivElement>('#abilities');
 const targetingEl = mustQuery<HTMLDivElement>('#targeting');
 // §38e — neutral-only controls.
@@ -159,20 +172,73 @@ const abilityChecks = new Map<string, HTMLInputElement>();
 const targetingRadios = new Map<string, HTMLInputElement>();
 const susChecks = new Map<string, HTMLInputElement>();
 const immChecks = new Map<string, HTMLInputElement>();
+// The form block of each key a child may give, and of each stat (keyed
+// `baseStats.<stat>` / `growthRates.<stat>`), marked inherited or the child's
+// own by `markInherited`.
+const fieldBlocks = new Map<string, HTMLElement>();
+const statBlocks = new Map<string, HTMLElement>();
 
 // ---- Narrowing helpers ----
 // The combatant-only handlers are wired to controls only shown in combatant mode
 // (and the neutral ones vice versa), so in practice these never throw — they're
-// the TS narrow over the `UnitDef` union.
+// the TS narrow over the `UnitDef` union. They read the merged `view`; a write
+// goes through `setField` or `setStat`.
 function activeCombatant(): CombatantUnitDef {
-  const a = working[activeKey];
-  if (isNeutralUnitDef(a)) throw new Error(`archetype-editor: "${activeKey}" is neutral`);
+  const a = view[activeKey];
+  if (a === undefined || isNeutralUnitDef(a)) throw new Error(`archetype-editor: "${activeKey}" is neutral`);
   return a;
 }
 function activeNeutral(): NeutralUnitDef {
   const a = working[activeKey];
-  if (!isNeutralUnitDef(a)) throw new Error(`archetype-editor: "${activeKey}" is a combatant`);
+  if (a === undefined || isUnitChild(a) || !isNeutralUnitDef(a)) {
+    throw new Error(`archetype-editor: "${activeKey}" is a combatant`);
+  }
   return a;
+}
+/** The active unit, whole: its `view` record, or for a child that cannot
+ *  resolve mid-edit, its parent's (the form shows something; validation
+ *  names the fault). */
+function activeView(): UnitDef {
+  const a = view[activeKey];
+  if (a !== undefined) return a;
+  const own = working[activeKey];
+  const parent = own !== undefined && isUnitChild(own) ? view[own.extends] : undefined;
+  return parent ?? Object.values(view)[0]!;
+}
+/** Whether the active unit is a child. */
+function activeIsChild(): boolean {
+  return isUnitChild(working[activeKey]);
+}
+
+// ---- Writes ----
+/** Rebuilds `view` from `working`. */
+function remerge(): void {
+  const merged = mergedCatalog(working);
+  view = merged.view;
+  mergeErrors = merged.errors;
+}
+/** Writes one key of the active unit's record, its own key for a child;
+ *  `undefined` deletes it, which for a child inherits the parent's again. */
+function setField(field: string, value: unknown): void {
+  const record = working[activeKey] as Record<string, unknown>;
+  if (value === undefined) delete record[field];
+  else record[field] = value;
+  remerge();
+}
+/** Writes one stat; for a child, into its partial block, and `undefined`
+ *  clears it back to the parent's (an emptied block is dropped). */
+function setStat(block: 'baseStats' | 'growthRates', stat: string, value: number | undefined): void {
+  const record = working[activeKey] as unknown as Record<string, Record<string, number> | undefined>;
+  if (activeIsChild()) {
+    const own = { ...(record[block] ?? {}) };
+    if (value === undefined) delete own[stat];
+    else own[stat] = value;
+    if (Object.keys(own).length > 0) record[block] = own;
+    else delete record[block];
+  } else if (value !== undefined) {
+    record[block]![stat] = value;
+  }
+  remerge();
 }
 
 // ---- Build (structure is constant; values sync per unit) ----
@@ -182,6 +248,7 @@ buildAbilityChecks();
 buildTargetingRadios();
 buildSusceptibilityChecks();
 buildImmunityChecks();
+buildResetButtons();
 attachIdentity();
 attachPreviewControls();
 attachButtons();
@@ -266,7 +333,8 @@ function buildTargetingRadios(): void {
     radio.value = id;
     radio.addEventListener('change', () => {
       if (!radio.checked) return;
-      activeCombatant().targeting = id;
+      setField('targeting', id);
+      markInherited();
       refreshDerived();
     });
     label.appendChild(radio);
@@ -309,7 +377,7 @@ function glyphFromField(text: string): string | null {
 
 /** The large preview beside the field, in the game's faces, and its code point. */
 function refreshGlyphPreview(): void {
-  const glyph = working[activeKey].glyph;
+  const glyph = activeView().glyph;
   glyphPreviewEl.textContent = glyph;
   glyphCodeEl.textContent = [...glyph]
     .map((c) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`)
@@ -322,36 +390,42 @@ function attachIdentity(): void {
   glyphEl.addEventListener('input', () => {
     const glyph = glyphFromField(glyphEl.value);
     if (glyph === null && /^U\+/i.test(glyphEl.value.trim())) return;
-    working[activeKey].glyph = glyph ?? glyphEl.value;
+    setField('glyph', glyph ?? glyphEl.value);
     refreshGlyphPreview();
     refreshTabs();
+    markInherited();
     refreshDerived();
   });
   glyphEl.addEventListener('change', () => {
     const glyph = glyphFromField(glyphEl.value);
-    working[activeKey].glyph = glyph ?? glyphEl.value;
+    setField('glyph', glyph ?? glyphEl.value);
     if (glyph !== null) glyphEl.value = glyph;
     refreshGlyphPreview();
     refreshTabs();
+    markInherited();
     refreshDerived();
   });
   draftableEl.addEventListener('change', () => {
-    activeCombatant().draftable = draftableEl.checked;
+    setField('draftable', draftableEl.checked);
+    markInherited();
     refreshDerived();
   });
   rarityEl.addEventListener('change', () => {
-    activeCombatant().rarity = rarityEl.value as CombatantUnitDef['rarity'];
+    setField('rarity', rarityEl.value as CombatantUnitDef['rarity']);
+    markInherited();
     refreshDerived();
   });
   displayNameEl.addEventListener('input', () => {
-    activeCombatant().name = displayNameEl.value;
+    setField('name', displayNameEl.value);
     refreshDerived(); // an empty name fails the schema → validation surfaces it
   });
   descriptionEl.addEventListener('input', () => {
-    const a = activeCombatant();
-    if (descriptionEl.value.trim() === '') delete a.description;
-    else a.description = descriptionEl.value;
+    setField('description', descriptionEl.value.trim() === '' ? undefined : descriptionEl.value);
+    markInherited();
     refreshDerived();
+  });
+  parentEl.addEventListener('change', () => {
+    reparent(parentEl.value);
   });
   // ── Neutral fields ──────────────────────────────────────────────────────────
   neutralHpEl.addEventListener('input', () => {
@@ -405,17 +479,17 @@ function onStatInput(key: keyof UnitStats, kind: StatKind, input: HTMLInputEleme
   const raw = input.value.trim();
   const num = kind === 'base' ? Number.parseInt(raw, 10) : Number.parseFloat(raw);
   const value = Number.isFinite(num) ? num : 0;
-  const a = activeCombatant();
-  if (kind === 'base') a.baseStats[key] = value;
   // A growth field exists only for a `GROWTH_KEYS` stat (`buildStatInputs`).
-  else a.growthRates[key as keyof GrowthRates] = value;
+  setStat(kind === 'base' ? 'baseStats' : 'growthRates', key, value);
+  markInherited();
   refreshDerived();
 }
 
 function onAbilityChange(): void {
-  // Rebuild in registry order — deterministic. Order only matters for
-  // multi-ability proposer ties (none ship today), so registry order is fine.
-  activeCombatant().abilities = ABILITY_IDS.filter((id) => abilityChecks.get(id)!.checked);
+  // Rebuilt in the catalog's order, deterministic. Order matters only for a
+  // tie between two abilities' proposals, which no unit has.
+  setField('abilities', ABILITY_IDS.filter((id) => abilityChecks.get(id)!.checked));
+  markInherited();
   refreshDerived();
 }
 
@@ -454,12 +528,111 @@ function buildImmunityChecks(): void {
 }
 
 function onImmunityChange(): void {
-  const a = working[activeKey];
   // Registry order — deterministic + matches the hand-authored healer line.
   const picked = STATUS_IDS.filter((id) => immChecks.get(id)!.checked);
-  if (picked.length > 0) a.statusImmunities = picked;
-  else delete a.statusImmunities;
+  setField('statusImmunities', picked.length > 0 ? picked : undefined);
+  markInherited();
   refreshDerived();
+}
+
+// ---- A child: its parent, its inherited fields, their resets ----
+/** A reset (↺) on each block a child may give, shown on its own keys: it
+ *  deletes the key, so the parent's value shows again. */
+function buildResetButtons(): void {
+  const blocks: [string, HTMLElement | null][] = [
+    ['glyph', glyphEl.closest('label')],
+    ['draftable', draftableEl.closest('label')],
+    ['rarity', rarityEl.closest('label')],
+    ['description', descriptionEl.closest('.field-row')],
+    ['abilities', abilitiesEl.closest('.field-row')],
+    ['targeting', targetingEl.closest('.field-row')],
+    ['statusImmunities', immunitiesEl.closest('.field-row')],
+  ];
+  for (const [field, el] of blocks) {
+    if (el === null) throw new Error(`archetype-editor: no form block for "${field}"`);
+    fieldBlocks.set(field, el);
+    addReset(el, () => setField(field, undefined));
+  }
+  const stats: ['baseStats' | 'growthRates', Map<string, HTMLInputElement>][] = [
+    ['baseStats', baseInputs],
+    ['growthRates', growthInputs],
+  ];
+  for (const [block, inputs] of stats) {
+    for (const [stat, input] of inputs) {
+      const el = input.closest('label');
+      if (el === null) throw new Error(`archetype-editor: no form block for "${block}.${stat}"`);
+      statBlocks.set(`${block}.${stat}`, el);
+      addReset(el, () => setStat(block, stat, undefined));
+    }
+  }
+}
+
+function addReset(block: HTMLElement, clear: () => void): void {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'reset-btn';
+  btn.textContent = '↺';
+  btn.title = "Inherit the parent's value";
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    clear();
+    syncForm();
+    refreshTabs();
+    refreshDerived();
+  });
+  block.appendChild(btn);
+}
+
+/** For a child, each block it gives marked `own` (its reset shown) and each
+ *  it inherits marked `inherited` (muted); for any other unit, neither. */
+function markInherited(): void {
+  const own = working[activeKey];
+  const child = own !== undefined && isUnitChild(own);
+  const record = (own ?? {}) as Record<string, unknown>;
+  editorRoot.classList.toggle('is-child', child);
+  for (const [field, el] of fieldBlocks) {
+    const given = child && record[field] !== undefined;
+    el.classList.toggle('inherited', child && !given);
+    el.classList.toggle('own', given);
+  }
+  for (const [path, el] of statBlocks) {
+    const [block, stat] = path.split('.') as [string, string];
+    const given = child && (record[block] as Record<string, number> | undefined)?.[stat] !== undefined;
+    el.classList.toggle('inherited', child && !given);
+    el.classList.toggle('own', given);
+  }
+}
+
+/** The parent select's options: none, and every combatant that is not a
+ *  child, the active unit aside. A unit another extends cannot become a
+ *  child itself, one level only, so its select is disabled. */
+function refreshParentOptions(): void {
+  const own = working[activeKey];
+  const extended = Object.values(working).some((r) => isUnitChild(r) && r.extends === activeKey);
+  parentEl.innerHTML = '';
+  parentEl.add(new Option('— none —', ''));
+  for (const id of Object.keys(working)) {
+    if (id !== activeKey && canParent(working, id)) parentEl.add(new Option(id, id));
+  }
+  parentEl.value = own !== undefined && isUnitChild(own) ? own.extends : '';
+  parentEl.disabled = extended;
+  parentEl.title = extended ? 'Other units extend this one, so it cannot extend another.' : '';
+}
+
+/** Makes the active unit a child of `parentId`, keeping only what differs
+ *  from the parent, or with '' makes a child whole again, as it stands. */
+function reparent(parentId: string): void {
+  const whole = activeCombatant();
+  if (parentId === '') {
+    working[activeKey] = structuredClone(whole);
+  } else {
+    const parent = view[parentId];
+    if (parent === undefined || isNeutralUnitDef(parent)) return;
+    working[activeKey] = toChild(whole, parentId, parent);
+  }
+  remerge();
+  buildTabs();
+  selectArchetype(activeKey);
 }
 
 // ---- Refresh ----
@@ -473,7 +646,7 @@ function selectArchetype(key: ArchetypeKey): void {
 /** Push `working[activeKey]` into every form control + toggle the kind-scoped
  *  sections (combatant stats/abilities vs neutral hp/LOS/susceptibility). */
 function syncForm(): void {
-  const a = working[activeKey];
+  const a = activeView();
   glyphEl.value = a.glyph;
   refreshGlyphPreview();
   // §83f2 — immunities are a shared field: sync before the arm split below.
@@ -481,7 +654,14 @@ function syncForm(): void {
   const neutral = isNeutralUnitDef(a);
   editorRoot.classList.toggle('kind-neutral', neutral);
   editorRoot.classList.toggle('kind-combatant', !neutral);
-  kindBadgeEl.textContent = neutral ? '(neutral)' : '(combatant)';
+  const own = working[activeKey];
+  kindBadgeEl.textContent = neutral
+    ? '(neutral)'
+    : own !== undefined && isUnitChild(own)
+      ? `(reskin of ${own.extends})`
+      : '(combatant)';
+  refreshParentOptions();
+  markInherited();
 
   if (neutral) {
     neutralHpEl.value = String(a.hp);
@@ -507,7 +687,7 @@ function syncForm(): void {
 function refreshTabs(): void {
   for (const btn of Array.from(tabsEl.children) as HTMLButtonElement[]) {
     const key = btn.dataset.key as ArchetypeKey;
-    btn.textContent = `${working[key].glyph}  ${key}`;
+    btn.textContent = `${view[key]?.glyph ?? '?'}  ${key}`;
     btn.classList.toggle('active', key === activeKey);
   }
   deleteBtn.disabled = Object.keys(working).length <= 1; // never delete the last
@@ -526,12 +706,16 @@ function refreshValidation(): void {
   // entry that fails structural checks, so we parse each entry and path the issues
   // by key, plus guard the key naming the formatter / Save will write verbatim.
   validationEl.innerHTML = '';
-  const issues: string[] = [];
+  // A child that cannot resolve (its parent gone, its name emptied) is named
+  // by the merge; one that resolves is checked whole, as the game parses it.
+  const issues: string[] = [...mergeErrors];
   for (const [key, a] of Object.entries(working)) {
     if (!KEY_PATTERN.test(key)) {
       issues.push(`${key}: key must be snake_case (a–z, 0–9, _, starting with a letter)`);
     }
-    const result = UnitDefSchema.safeParse(a);
+    const whole = view[key];
+    if (isUnitChild(a) && whole === undefined) continue;
+    const result = isUnitChild(a) ? CombatantUnitDefSchema.safeParse(whole) : UnitDefSchema.safeParse(a);
     if (!result.success) {
       for (const issue of result.error.issues) {
         issues.push(`${key}.${issue.path.join('.') || '(root)'}: ${issue.message}`);
@@ -540,7 +724,7 @@ function refreshValidation(): void {
   }
   // §38e — an over-budget atlas would crash the FontAtlas build on the next
   // reload (unit glyphs are catalog-derived now), so it BLOCKS Save.
-  const cells = atlasCellsFor(Object.values(working).map((d) => d.glyph));
+  const cells = atlasCellsFor(Object.values(view).map((d) => d.glyph));
   if (cells > ATLAS_CELL_BUDGET) {
     issues.push(
       `font atlas: ${cells}/${ATLAS_CELL_BUDGET} cells — over budget; reuse a glyph or grow the FontAtlas grid before saving.`,
@@ -556,12 +740,12 @@ function refreshValidation(): void {
  *  panel: how many atlas cells the working catalog's glyphs occupy, plus a
  *  duplicate-glyph nudge (two units sharing a glyph render identically). */
 function refreshAtlas(): void {
-  const glyphs = Object.values(working).map((d) => d.glyph);
+  const glyphs = Object.values(view).map((d) => d.glyph);
   const cells = atlasCellsFor(glyphs);
   const over = cells > ATLAS_CELL_BUDGET;
 
-  const activeGlyph = working[activeKey].glyph;
-  const sharedBy = Object.entries(working)
+  const activeGlyph = activeView().glyph;
+  const sharedBy = Object.entries(view)
     .filter(([, d]) => d.glyph === activeGlyph)
     .map(([k]) => k);
   const dup = sharedBy.length > 1 ? ` · glyph "${activeGlyph}" shared by ${sharedBy.join(', ')}` : '';
@@ -581,7 +765,7 @@ function refreshExport(): void {
 }
 
 function refreshPreview(): void {
-  const a = working[activeKey];
+  const a = activeView();
   previewEl.innerHTML = '';
 
   // §38e — a NEUTRAL has no stats/abilities to derive; show its intrinsic fields.
@@ -689,7 +873,8 @@ async function save(): Promise<void> {
 }
 
 function revert(): void {
-  working = structuredClone(ALL_UNIT_DEFS);
+  working = editorCatalog();
+  remerge();
   // The key set may have changed (a created / deleted unit) — rebuild the tabs
   // and re-anchor `activeKey` if it no longer exists.
   if (!(activeKey in working)) activeKey = Object.keys(working)[0]!;
@@ -714,8 +899,10 @@ function createArchetype(): void {
   // Seed from the active entry — a convenient starting point to tweak, and it
   // inherits the active entry's KIND (clone a combatant tab for a new archetype,
   // a wall tab for a new neutral). Its glyph duplicates until changed (the atlas
-  // indicator flags the collision).
-  working[key] = structuredClone(working[activeKey]);
+  // indicator flags the collision). A child's clone is a second child of the
+  // same parent.
+  working[key] = structuredClone(working[activeKey]!);
+  remerge();
   buildTabs();
   selectArchetype(key);
   saveStatusEl.textContent =
@@ -730,6 +917,7 @@ function deleteArchetype(): void {
   }
   const deleted = activeKey;
   delete working[activeKey];
+  remerge();
   activeKey = Object.keys(working)[0]!;
   buildTabs();
   selectArchetype(activeKey);

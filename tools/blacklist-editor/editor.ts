@@ -32,13 +32,7 @@
  */
 
 import './editor.css';
-import {
-  ALL_UNIT_DEFS,
-  UnitDefsSchema,
-  RARITY_TIERS,
-  type CombatantUnitDef,
-  type UnitDefsConfig,
-} from '../../src/config/units';
+import { UnitDefsSchema, RARITY_TIERS, type CombatantUnitDef } from '../../src/config/units';
 import { RECRUITMENT } from '../../src/config/recruitment';
 import { PRICES, assertPriceRefs } from '../../src/config/prices';
 import { PACKETS } from '../../src/config/packets';
@@ -46,11 +40,19 @@ import { DAEMONS } from '../../src/config/daemons';
 import { CHARACTERS } from '../../src/config/characters';
 import { ALL_ARCHETYPES, type Archetype } from '../../src/sim/archetypes';
 import { formatArchetypesJson } from '../archetype-editor/format';
+import { editorCatalog, mergedCatalog, type EditorCatalog } from '../archetype-editor/working';
 import { combatantIds, draftableIds, poolsByTier, setDraftable } from './draftable';
 
 // ---- State ----
-let working: UnitDefsConfig = structuredClone(ALL_UNIT_DEFS);
+// The working set keeps a child (`extends`) as its own keys, so a save writes
+// only what differs; the rows, the pools and the checks read the merged view.
+let working: EditorCatalog = editorCatalog();
 let lastValid = true;
+
+/** Every record whole, each child resolved over its parent. */
+function merged(): ReturnType<typeof mergedCatalog> {
+  return mergedCatalog(working);
+}
 
 const SAVE_STASH_KEY = 'blacklistEditor.justSaved';
 const PACKET_ID_LIST = PACKETS.map((p) => p.id);
@@ -93,8 +95,9 @@ function attachButtons(): void {
 // ---- The catalog rows ----
 function rebuildUnitRows(): void {
   unitRowsEl.innerHTML = '';
-  for (const id of combatantIds(working)) {
-    const def = working[id] as CombatantUnitDef;
+  const { view } = merged();
+  for (const id of combatantIds(view)) {
+    const def = view[id] as CombatantUnitDef;
     const draftable = def.draftable !== false;
     const row = el('div', draftable ? 'pool-row' : 'pool-row excluded');
 
@@ -135,14 +138,16 @@ function refreshValidation(): void {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  const result = UnitDefsSchema.safeParse(working);
+  const { view, errors: mergeErrors } = merged();
+  errors.push(...mergeErrors);
+  const result = UnitDefsSchema.safeParse(view);
   if (!result.success) {
     for (const issue of result.error.issues) {
       errors.push(`${issue.path.join('.') || '(root)'}: ${issue.message}`);
     }
   }
 
-  const pool = new Set(draftableIds(working));
+  const pool = new Set(draftableIds(view));
   if (pool.size === 0) {
     errors.push('The global draft pool is empty — every recruit/port offer roll would throw.');
   }
@@ -204,7 +209,8 @@ function refreshExport(): void {
  *  uniform within tier — the global view has no character weights). */
 function refreshPreview(): void {
   previewPoolEl.innerHTML = '';
-  const pools = poolsByTier(working);
+  const { view } = merged();
+  const pools = poolsByTier(view);
   const nonEmpty = RARITY_TIERS.filter((t) => pools[t].length > 0);
   const tierTotal = nonEmpty.reduce((acc, t) => acc + RECRUITMENT.rarityWeights[t], 0);
   if (tierTotal <= 0) {
@@ -228,7 +234,7 @@ function refreshPreview(): void {
     for (const id of pool) {
       addRow(
         previewPoolEl,
-        (working[id] as CombatantUnitDef).name,
+        (view[id] as CombatantUnitDef).name,
         pct(tierP / pool.length),
       );
     }
@@ -269,7 +275,7 @@ async function save(): Promise<void> {
 }
 
 function revert(): void {
-  working = structuredClone(ALL_UNIT_DEFS);
+  working = editorCatalog();
   rebuildAll();
   setSaveStatus('Reverted to the committed config (not yet saved).', 'hint');
 }

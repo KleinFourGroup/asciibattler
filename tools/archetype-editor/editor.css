@@ -299,3 +299,19 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* A child (`extends`): a block it inherits is muted, showing its parent's
+   value; a block it gives shows a reset that returns it to the parent's. */
+.is-child .inherited {
+  opacity: 0.5;
+}
+.reset-btn {
+  display: none;
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.is-child .own > .reset-btn {
+  display: inline-block;
+}

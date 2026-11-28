@@ -24,9 +24,11 @@ import {
   UnitDefsSchema,
   CombatantUnitDefSchema,
   isNeutralUnitDef,
+  resolveExtends,
   type UnitDef,
 } from '../../src/config/units';
 import { formatArchetypesJson } from '../../tools/archetype-editor/format';
+import { editorCatalog, mergedCatalog, toChild } from '../../tools/archetype-editor/working';
 
 /** Normalize line endings + trailing blank space so the assertion isn't
  *  hostage to how git checked the file out (no .gitattributes yet). */
@@ -41,12 +43,13 @@ describe('formatArchetypesJson', () => {
       'utf8',
     );
     // §38d — format the FULL catalog (combatants + the neutral fold `wall` /
-    // `half_cover`); `UNIT_DEFS` is now the combatant-only split view.
-    expect(norm(formatArchetypesJson(ALL_UNIT_DEFS))).toBe(norm(onDisk));
+    // `half_cover`); `UNIT_DEFS` is now the combatant-only split view. The
+    // editors' working set, so a child is written as the file holds it.
+    expect(norm(formatArchetypesJson(editorCatalog()))).toBe(norm(onDisk));
   });
 
   it('round-trips through the game schema to a deep-equal config', () => {
-    const reparsed = UnitDefsSchema.parse(JSON.parse(formatArchetypesJson(ALL_UNIT_DEFS)));
+    const reparsed = UnitDefsSchema.parse(resolveExtends(JSON.parse(formatArchetypesJson(editorCatalog()))));
     expect(reparsed).toEqual(ALL_UNIT_DEFS);
   });
 
@@ -110,5 +113,73 @@ describe('formatArchetypesJson', () => {
     expect(text.match(/"statusImmunities"/g)).toHaveLength(declared);
     const reparsed = UnitDefsSchema.parse(JSON.parse(text));
     expect(reparsed).toEqual(edited);
+  });
+});
+
+// A child (`extends`) in the editors' working set: written as its own keys,
+// read back whole through the catalog's merge. A planted child, since what
+// the file holds changes with the content.
+describe('a child in the editors', () => {
+  const trooper = {
+    extends: 'mercenary',
+    name: 'Trooper',
+    draftable: false,
+    baseStats: { strength: 1 },
+  };
+
+  it('is written as its parent, its name and the keys it gives, the stats it gives alone', () => {
+    const working = { ...editorCatalog(), trooper: structuredClone(trooper) };
+    const text = formatArchetypesJson(working);
+    expect(text).toContain(
+      [
+        '  "trooper": {',
+        '    "extends": "mercenary",',
+        '    "name": "Trooper",',
+        '    "draftable": false,',
+        '    "baseStats": {',
+        '      "strength": 1',
+        '    }',
+        '  }',
+      ].join('\n'),
+    );
+    const reparsed = UnitDefsSchema.parse(resolveExtends(JSON.parse(text)));
+    expect(reparsed.trooper).toEqual({
+      ...UNIT_DEFS.mercenary,
+      name: 'Trooper',
+      draftable: false,
+      baseStats: { ...UNIT_DEFS.mercenary!.baseStats, strength: 1 },
+    });
+  });
+
+  it('the control: formatting the merged view, as a save did before, writes it whole', () => {
+    const working = { ...editorCatalog(), trooper: structuredClone(trooper) };
+    const flattened = formatArchetypesJson(mergedCatalog(working).view);
+    expect(flattened).not.toContain('"extends"');
+    expect(flattened).toContain('"abilities": ["sword"]');
+    // The two saves differ, so the test above can tell them apart.
+    expect(flattened).not.toBe(formatArchetypesJson(working));
+  });
+
+  it('toChild keeps only what differs: every combatant, made a child of the mercenary, resolves back to itself', () => {
+    const mercenary = UNIT_DEFS.mercenary!;
+    for (const [id, def] of Object.entries(UNIT_DEFS)) {
+      if (id === 'mercenary') continue;
+      const child = toChild(def, 'mercenary', mercenary);
+      const resolved = UnitDefsSchema.parse(resolveExtends({ mercenary, [id]: child }));
+      expect(resolved[id], id).toEqual(def);
+    }
+    // A unit that differs only in its name keeps its name alone.
+    expect(toChild({ ...mercenary, name: 'Twin' }, 'mercenary', mercenary)).toEqual({
+      extends: 'mercenary',
+      name: 'Twin',
+    });
+  });
+
+  it('a child that cannot resolve is reported, and the rest still show', () => {
+    const working = { ...editorCatalog(), orphan: { extends: 'nobody', name: 'Orphan' } };
+    const { view, errors } = mergedCatalog(working);
+    expect(errors).toEqual(["units: 'orphan' extends unknown archetype 'nobody'"]);
+    expect(view.orphan).toBeUndefined();
+    expect(view.mercenary).toEqual(UNIT_DEFS.mercenary);
   });
 });

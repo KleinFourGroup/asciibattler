@@ -37,6 +37,7 @@
               </label>
               <label class="inline combatant-only"><input id="draftable" type="checkbox" /> Draftable</label>
               <label class="inline combatant-only">Rarity <select id="rarity"></select></label>
+              <label class="inline combatant-only">Reskin of <select id="parent"></select></label>
             </div>
             <p class="hint">
               Single character, or a drawn glyph from our face by its code point
@@ -45,7 +46,10 @@
               budget on the right).
               <span class="combatant-only"
                 >Draftable = appears in the player's post-victory recruit offer; Rarity = its
-                §61 draft-pool tier (weights in <code>config/recruitment.json</code>).</span
+                §61 draft-pool tier (weights in <code>config/recruitment.json</code>). Reskin of
+                = <code>extends</code>: the unit is its parent but for the fields it gives; a
+                muted field is the parent's, and &#8634; on a field it gives returns it to the
+                parent's.</span
               >
             </p>
             <div class="field-row combatant-only">

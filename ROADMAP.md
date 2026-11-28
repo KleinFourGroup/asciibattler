@@ -50,9 +50,9 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
 - ☑ **166a — the merge** (`none`): `extends` resolved before the parse,
   its refusals planted; today's catalog deep-equal before and after, a
   planted child. Byte-identical, its control caught (WORKLOG 166a).
-- ☐ **166b — the editors** (`batch`, read at 166g): both on the raw
+- ◐ **166b — the editors** (`batch`, read at 166g): both on the raw
   records, inherited fields marked; a child's own keys written alone;
-  `knownAbilityIds` gone.
+  `knownAbilityIds` gone. Built, unread (WORKLOG 166b).
 - ☐ **166c — the checklist** (`none`): "A new archetype" in
   ARCHITECTURE; every combatant named in DESIGN, a docs test; the
   redraw-fisher file deleted.

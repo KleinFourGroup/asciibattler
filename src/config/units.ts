@@ -236,6 +236,23 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
+ * A child as the file holds it (`resolveExtends`): its parent's id, its own
+ * name, and any other combatant key it gives, its stat blocks partial. The
+ * editors keep a child in this shape, so a save writes only what differs.
+ */
+export type UnitChildRecord = {
+  extends: string;
+  name: string;
+  baseStats?: Partial<CombatantUnitDef['baseStats']>;
+  growthRates?: Partial<GrowthRates>;
+} & Partial<Omit<CombatantUnitDef, 'name' | 'baseStats' | 'growthRates'>>;
+
+/** Whether a raw catalog record names a parent in `extends`. */
+export function isUnitChild(record: unknown): record is UnitChildRecord {
+  return isRecord(record) && 'extends' in record;
+}
+
+/**
  * Resolves `extends` in the raw catalog, before the parse, so every reader of
  * the parsed catalog sees whole records. A child names its parent's id in
  * `extends` and gives only what differs: `baseStats` and `growthRates` merge

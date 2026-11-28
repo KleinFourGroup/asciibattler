@@ -414,15 +414,7 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   one commit (WORKLOG 163a, in `archive/worklog-phase-163.md` after
   §163's close).
 
-- [ ] **The redraw-fisher file is refused by its own schema** (placed
-  at Round 12's close beside `extends`, whose registration checklist
-  decides it, 163d). `config/redraw-level-fisher.json` names 10 of the
-  23 archetypes, and `ScoredCardWeightsSchema` is strict over every one,
-  so `npm run fuzz -- --count=1 --redraw=config/redraw-level-fisher.json`
-  throws at `weights.archetype.reaver`; nothing in the suite loads the
-  file. Fill in the missing archetypes at 0 or delete the file,
-  whichever its reader still wants (`tests/fuzz/redrawPolicy.ts:60-64`;
-  WORKLOG §144, the kickoff's audit).
+- ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (WORKLOG §166, 166c).
 
 - [ ] **A line for every unit, the user's to write.** A unit's
   `description` (145c) is optional, and only the six beasts have one;

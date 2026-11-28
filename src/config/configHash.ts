@@ -7,10 +7,10 @@
  * refuses a mismatch. A run journal (src/journal/) carries it for the same
  * reason, and shipped builds stamp it, which is why it lives here and not
  * with the dev tools. It hashes every file under `config/` as authored,
- * before parsing, including the two nothing else under `src/` imports
- * (`fuzz-strategies.json`, `redraw-level-fisher.json`). There is no
- * aggregate config object (each loader parses its own file), so the module
- * keeps its own registry of the raw sources.
+ * before parsing, including the one nothing else under `src/` imports
+ * (`fuzz-strategies.json`). There is no aggregate config object (each loader
+ * parses its own file), so the module keeps its own registry of the raw
+ * sources.
  *
  * The imports are plain JSON because they work alike under Vite, Vitest and
  * tsx, where `import.meta.glob` does not exist. The registry is kept by
@@ -38,7 +38,6 @@ import packets from '../../config/packets.json';
 import playback from '../../config/playback.json';
 import prices from '../../config/prices.json';
 import recruitment from '../../config/recruitment.json';
-import redrawLevelFisher from '../../config/redraw-level-fisher.json';
 import rewards from '../../config/rewards.json';
 import sectorMap from '../../config/sector-map.json';
 import sectors from '../../config/sectors.json';
@@ -72,7 +71,6 @@ export const CONFIG_SOURCES: Readonly<Record<string, unknown>> = {
   'playback.json': playback,
   'prices.json': prices,
   'recruitment.json': recruitment,
-  'redraw-level-fisher.json': redrawLevelFisher,
   'rewards.json': rewards,
   'sector-map.json': sectorMap,
   'sectors.json': sectors,

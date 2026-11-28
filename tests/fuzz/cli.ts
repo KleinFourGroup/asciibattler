@@ -159,7 +159,7 @@
  *   # random:<k> / level:<k> (toss k random / k lowest-level cards per turn;
  *   # level:0 = the gates-on control), or a saved scored policy JSON:
  *   npm run fuzz -- --count=50 --redraw=level:6
- *   npm run fuzz -- --count=50 --redraw=config/redraw-level-fisher.json
+ *   npm run fuzz -- --count=50 --redraw=<policy>.json
  *   npm run fuzz -- --search --redraw=level:6 --jobs=8
  *
  *   # 70a — the run-layer ARBITRATED arm (§70; run mode only): wraps the

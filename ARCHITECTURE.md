@@ -852,6 +852,39 @@ plans, and no example that restates the code. A rule several keys share
 is said once above them. A comment found false is corrected where it is
 found. Lists take ``- `key` — text``.
 
+### A new archetype
+
+A unit is data, its record in `config/units.json`, but other files hold
+something about every unit. Each place below fails a newcomer that misses
+it, on `npm test` unless the row says otherwise. A reskin (`extends`) is a
+newcomer like any other.
+
+| Newcomer | Place | What fails when it is missed |
+|---|---|---|
+| Every | Its record, by hand or in the archetype editor; a reskin gives `extends`, its `name` and only what differs | The parse, at load (`src/config/units.ts`); a power its rarity doesn't give fails `src/config/units.test.ts` |
+| Every | Its glyph, in a face the game ships; a drawn one has its row in `assets/fonts/asciibattler-glyphs/glyphs.json`, then `npm run gen:font` | `tests/font-coverage.test.ts`, `tests/glyph-face.test.ts` |
+| Every | A 0 in `archetype` and in `composition`, in `config/fuzz-strategies.json` | `tests/strategy-fixtures.test.ts`, which doesn't load (gotcha #124) |
+| Every | The same two in each weight vector under `tests/fuzz/fixtures/` | `tests/strategy-fixtures.test.ts` |
+| Every | Its lines in `locales/en/units.json` (`npm run i18n:extract`) | `tests/i18n-en-extract.test.ts` |
+| Every | What it is, in DESIGN's "Battle mechanics" | `tests/docs.test.ts` |
+| Draftable | Its base price in `config/prices.json` | `assertPriceRefs`, at load |
+| Draftable | A row in the prior table, or PENDING | `tests/prior-table-coverage.test.ts` |
+| Draftable | A row in the roster table, or PENDING | `tests/roster-table-coverage.test.ts` |
+| Not draftable | `EXCLUDED` in `src/run/Recruitment.test.ts` | That test, by its count |
+| With a new ability | The ability's id in `src/sim/abilities/registry.ts` | The coverage check, at load |
+| With a new ability | Its card's line, `description` in `config/abilities.json` | `src/config/abilities.test.ts` |
+| With a new ability | Its `fx`, or its reason in the list without one | `src/render/fxRegistry.test.ts` |
+| With a new ability | Its lines in `locales/en/abilities.json` (`npm run i18n:extract`) | `tests/i18n-en-extract.test.ts` |
+| With a new ability that has a minimum range | The count of such abilities in `src/ui/abilityDetail.test.ts` | That test |
+| With the Sword, a reskin's inherited one too | The Sword's wielders in `tests/tools/stat-sheet.test.ts` | That test |
+| Placed before the catapult in the file | The inactive list in `tests/fuzz/sweepReport.test.ts`, in catalog order | That test, on the smoke |
+| Named by literal in game code | `REQUIRED_UNIT_IDS` in `src/config/units.ts` | Nothing: the list is the check, at load |
+
+Nothing fails two units on one glyph, or a newcomer in no encounter and no
+draft; the archetype editor names a shared glyph. The journal corpus
+(`npm run corpus`, by hand) moves with a draftable newcomer, since the
+recruit offers do.
+
 ## What's deliberately not abstracted yet
 
 A few things would be over-engineering at the current scope; flagging them so we know what we're choosing not to build:

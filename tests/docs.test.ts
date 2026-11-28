@@ -432,6 +432,54 @@ describe('docs hygiene', () => {
     expect(deadLinks([planted], onDisk)).toEqual(['retro/planted.md: ../NO-SUCH-FILE.md']);
   });
 
+  // DESIGN's "Battle mechanics", where the units are described, names every
+  // combatant. Only that section counts, since a unit's name can stand
+  // elsewhere for something else (a Soldier is also a character, in "Run
+  // structure"). The catalog is read raw: a combatant is a record with stats
+  // of its own or a child of one, which gives only what differs. It is a
+  // floor: a name used in passing satisfies it.
+  type RawUnits = Readonly<Record<string, { readonly name?: string; readonly baseStats?: unknown; readonly extends?: string }>>;
+  const sectionOf = (doc: string, heading: string): string => {
+    const lines = doc.split(/\r?\n/);
+    const start = lines.indexOf(heading);
+    if (start === -1) return '';
+    const rest = lines.slice(start + 1);
+    const end = rest.findIndex((l) => l.startsWith('## '));
+    return rest.slice(0, end === -1 ? rest.length : end).join('\n');
+  };
+  const unnamedCombatants = (units: RawUnits, design: string): string[] => {
+    const section = sectionOf(design, '## Battle mechanics');
+    return Object.entries(units)
+      .filter(([, u]) => u.baseStats !== undefined || u.extends !== undefined)
+      .filter(([, u]) => u.name === undefined || !new RegExp(`\\b${u.name}\\b`, 'i').test(section))
+      .map(([id]) => id);
+  };
+
+  it('DESIGN\'s "Battle mechanics" names every combatant', () => {
+    const units = JSON.parse(read('config/units.json')) as RawUnits;
+    const design = read('DESIGN.md');
+    expect(sectionOf(design, '## Battle mechanics').length, 'DESIGN.md has no "## Battle mechanics" section').toBeGreaterThan(1000);
+    expect(Object.values(units).filter((u) => u.baseStats !== undefined).length, 'read no combatants').toBeGreaterThan(20);
+    expect(
+      unnamedCombatants(units, design),
+      'combatants that DESIGN.md\'s "Battle mechanics" never names: say what each is there (ARCHITECTURE "A new archetype")',
+    ).toEqual([]);
+  });
+
+  it('the combatant check catches planted misses and passes what it should', () => {
+    const planted: RawUnits = {
+      named: { name: 'Ice Mage', baseStats: {} },
+      child: { name: 'Lancer', extends: 'named' },
+      elsewhere: { name: 'Soldier', baseStats: {} },
+      inside: { name: 'Mage', baseStats: {} },
+      part: { name: 'Rat', baseStats: {} },
+      nameless: { baseStats: {} },
+      scenery: {},
+    };
+    const design = "# DESIGN\n\n## Battle mechanics\n\nThe ice mage's storm. The pirate.\n\n## Run structure\n\nThe Soldier, a character; a Lancer.\n";
+    expect(unnamedCombatants(planted, design)).toEqual(['child', 'elsewhere', 'part', 'nameless']);
+  });
+
   // No tracked file names a home folder, since the repository is public: a
   // Windows profile path with either slash, doubled in a string or not, its
   // Git Bash form, or the transcript folder's name built from it. Sessions

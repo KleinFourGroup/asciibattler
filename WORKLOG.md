@@ -272,3 +272,61 @@ glyph stop.
 - `scratch/165a/` holds the self-heal probe and its vitest config
   (`npx vitest run --config scratch/165a/vitest.probe.config.ts
   --silent=false`), named in TODO's self-arm row.
+
+### 166c — the checklist (2026-11-28)
+
+**Step zero.** The cut's list came from reading, so it was planted:
+`scratch/166c/plant-newcomer.mjs` joins a made-up unit everywhere but one
+place in a detached worktree and lists what fails on `npm test` and the
+smoke. Three kinds, each joined everywhere and run whole, are the
+controls, 0 failures in each: a draftable with a new ability and the same
+body out of the draft (4117 tests at `b72e0700`), and a child of the
+mercenary (4119, with the two new docs tests and the Sword's wielders
+joined); 588 on the smoke each time. Sixteen of the table's eighteen rows
+were then left out one at a time, on the checklist's own test files: each
+failed the test its row names, and DESIGN's line at `b72e0700` failed
+nothing, the gap the step closes. The record's own row and
+`REQUIRED_UNIT_IDS` were read, not planted. It found four things the cut
+did not have:
+
+- *Four more rows.* The cut's fourteen became eighteen: the roster table's
+  coverage apart from the prior table's, an ability's `description`
+  (151e's test), the count of abilities with a minimum range
+  (`src/ui/abilityDetail.test.ts`), and the Sword's wielders
+  (`tests/tools/stat-sheet.test.ts`), which both reskins meet, since a
+  child of the mercenary carries his Sword.
+- *The docs test as the cut had it would have passed the soldier.*
+  DESIGN already says "Soldier", for the starting character, so a search
+  of the whole file finds the name. The test reads "Battle mechanics"
+  alone, where the units are described; of this round's four names
+  (soldier, conscript, commissar, vampire) none stands there today. The
+  mercenary was named only in the glyph list, so he gained his name there
+  with the three lines the cut lists. It is a floor: a name used in
+  passing satisfies it.
+- *A raw reader the two audits missed.* `tests/tools/stat-sheet.test.ts`
+  keeps a raw record with `baseStats`, so a child without one is skipped
+  and a child with a stat or two of its own (the conscript) stops the file
+  loading (`u.abilities` undefined, shown by the planted child). It reads a
+  child whole from the raw file now, its own commit; the control, that
+  merge without the child's own stats, fails three of its tests on the
+  planted child.
+- *Two units on one glyph fail nothing* (the whole suite and the smoke,
+  a planted draftable on the mercenary's `M`). The archetype editor names
+  a shared glyph; no test does. Listed at the stop, not built: a new guard
+  is the user's call. No two combatants share one today.
+
+**Built.** ARCHITECTURE's "A new archetype", under "Where to add things",
+a table of the eighteen; the docs test with its planted control; DESIGN's
+paragraph on the stormcaller, the luminant and the prodigy from their
+configs; `src/config/units.ts`'s header, which said a newcomer is data
+only, points at the table; `config/redraw-level-fisher.json` deleted with
+its import and its row, and the fuzz CLI's example of it.
+
+**Checks.** The docs test against HEAD's DESIGN names the mercenary, the
+luminant, the stormcaller and the prodigy, and passes on the new one. The
+fisher file refused before its deletion, as TODO's row says (`--redraw=` on
+it throws in `parseRedrawPolicy`). The corpus: 0 of 34 differ before and
+after the deletion; re-recorded, the 34 journals differ from HEAD's by the
+config hash alone (`54319cd5` to `167cd88a`,
+`scratch/166c/corpus-hash-only.mjs`, its control a moved `ms`, caught) and
+the baseline not at all. Typecheck clean.

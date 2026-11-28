@@ -21,10 +21,11 @@
  * attack cadence and range come from its abilities, its range being the
  * largest of theirs (`rangeForArchetype`, `src/sim/archetypes.ts`).
  *
- * A new archetype is data only: add its entry to the JSON, or author it in
- * the archetype editor, and the open record validates it and its id resolves
- * everywhere. Add it to `REQUIRED_UNIT_IDS` only if game code names it by
- * literal.
+ * A new archetype is data: its entry in the JSON, by hand or in the archetype
+ * editor, which the open record validates and whose id resolves everywhere.
+ * The other places that hold something about every unit, each with what
+ * fails when a newcomer misses it, are ARCHITECTURE's "A new archetype". It
+ * joins `REQUIRED_UNIT_IDS` only if game code names it by literal.
  */
 
 import { z } from 'zod';

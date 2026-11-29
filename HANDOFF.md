@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 166g, the play** (`stop`): the soldier, the conscript and his numbers, the editor, put and waiting on the user (WORKLOG "The hand-off after 166f") ([ROADMAP.md](ROADMAP.md) §166, the cut signed 2026-11-28; the design, the spec's tranche 2B, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 166b (the editors), 166e (the soldier) and 166f (the conscript, on a lean), all read at 166g.
+- **NEXT — ROUND 13 (The unit kit): 166g, the play** (`stop`): the editor and the soldier read (the epaulettes added); the conscript's design open, put to the user (WORKLOG 166g) ([ROADMAP.md](ROADMAP.md) §166, the cut signed 2026-11-28; the design, the spec's tranche 2B, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 166e (the soldier's epaulettes, unseen in play) and 166f (the conscript, not accepted as built).
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v42** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).

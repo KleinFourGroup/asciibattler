@@ -506,3 +506,34 @@ the soldier's oracle, its recorded runs (`before/`) and `corpus-mapped.ts`;
 `scratch/166f/` the conscript's duel and the three act-2 arm scripts, with
 their outputs. The commissar, due in §170, has no glyph yet: the epauletted
 `C` is the cavalier's.
+
+### 166g — the stop put again, and the reads answered (2026-11-29)
+
+**Put** by a new session with two checks made that morning in the pane.
+*The editor's save:* STR set to 4 on the soldier, the save's request caught
+before it wrote: the body differed from the file by the soldier's
+`baseStats: { strength: 4 }` and the comma before it, and the reset returned
+the export to the file. *The conscript's fall:* his URL's first turn lost the
+whole hand, three conscripts booked at 0, and morale went 40 to 37 for the
+other three.
+
+**Answered.** *The editor (166b):* "Editor looks good!". *The soldier
+(166e):* "I think we do need to add the epaulettes. They're the radical for
+professional military, not just elites, and it feels a bit dissonant
+without." *The conscript (166f):* not accepted, below. The Vanguard's line
+was not named.
+
+**The epaulettes** (166e-post). U+E023 `S.epaulettes`, the drawing put at
+166d as the trial's U+E041, in the shipped table; the soldier wears it.
+The radical's rule changes from officers and elite troops (160a) to the
+professional military, so DESIGN and the face's README say so; the
+halberdier, whom the user kept plain at 160a, the mercenary and the conscript
+stay plain. The face rebuilt: 12 drawn glyphs, all 46 live atlas glyphs in a
+shipped face; the reskin, glyph-face, font-coverage and units tests 118 of
+118. The corpus re-recorded: 34 journals move by the config hash alone
+(`scratch/166c/corpus-hash-only.mjs`, its control caught), the baseline not
+at all. As at 160a the corpus cannot see a glyph (a replay with the glyph
+mapped to a wrong one reads the same), so a search carries the claim:
+`src/sim` and `src/run` only copy `.glyph` and `glyphForArchetype` into a
+unit, a save or the promotion screen's payload. In the pane the forced Vanguard
+fields two red epauletted `S`s, on the board and on their cards.

@@ -50,9 +50,9 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
 - ☑ **166a — the merge** (`none`): `extends` resolved before the parse,
   its refusals planted; today's catalog deep-equal before and after, a
   planted child. Byte-identical, its control caught (WORKLOG 166a).
-- ◐ **166b — the editors** (`batch`, read at 166g): both on the raw
+- ☑ **166b — the editors** (`batch`, read at 166g): both on the raw
   records, inherited fields marked; a child's own keys written alone;
-  `knownAbilityIds` gone. Built, unread (WORKLOG 166b).
+  `knownAbilityIds` gone. Read at 166g (WORKLOG 166b).
 - ☑ **166c — the checklist** (`none`): "A new archetype" in
   ARCHITECTURE; every combatant named in DESIGN, a docs test; the
   redraw-fisher file deleted. Eighteen rows, sixteen planted (WORKLOG 166c).
@@ -60,7 +60,8 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
   candidates in the sampler. Signed: `S` and `d` (WORKLOG 166d).
 - ◐ **166e — the soldier** (`batch`): an enemy in act 2's Warband
   Vanguard and the Generalissimo's fight, playing as the mercenary did.
-  Event for event over 40 runs, unread (WORKLOG 166e).
+  Event for event over 40 runs; read at 166g, the epaulettes added
+  (WORKLOG 166g).
 - ◐ **166f — the conscript** (`batch`): weaker, power 0, a draftable
   common. Built on a lean, unread; power 0 outweighs his body (WORKLOG
   166f, BALANCE 2026-11-28).

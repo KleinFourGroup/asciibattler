@@ -798,7 +798,7 @@
   "soldier": {
     "extends": "mercenary",
     "name": "Soldier",
-    "glyph": "S",
+    "glyph": "",
     "draftable": false
   },
   "conscript": {

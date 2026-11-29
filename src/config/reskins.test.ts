@@ -46,7 +46,7 @@ describe('the soldier', () => {
     const { name, glyph, draftable, ...body } = UNIT_DEFS.soldier!;
     const { name: parentName, glyph: parentGlyph, draftable: parentDraftable, ...parentBody } = UNIT_DEFS.mercenary!;
     expect(body).toEqual(parentBody);
-    expect([name, glyph, draftable]).toEqual(['Soldier', 'S', false]);
+    expect([name, glyph, draftable]).toEqual(['Soldier', '\uE023', false]);
     expect([parentName, parentGlyph, parentDraftable]).toEqual(['Mercenary', 'M', true]);
   });
 

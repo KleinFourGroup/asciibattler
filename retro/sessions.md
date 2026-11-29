@@ -74,3 +74,35 @@ signed in the session directly, so it ran on through the design and into
    and the meter idea, which was better than my lean; the byte-identity
    proof with its control, which made 166a feel settled. I'd want the
    design-stop-then-stretch shape repeated.
+
+## 2026-11-28 — session ac0ddeb0 (166c to 166f)
+
+Started from another session with 166c and 166d's stop as its task; Matthew
+then signed the three leans here, so it ran on through 166e and 166f to the
+hand-off trigger.
+
+1. *Missing from the orientation:* nothing that blocked. The cut named
+   fourteen registration places from a read; planting found four more and a
+   reader the audits had missed.
+2. *Norms that conflicted or got in the way:* a small one. "Build on a
+   lean and list it" and "step zero that changes what the signed cut
+   intends goes to the user" met at 166f, where the finding about power 0
+   sits inside the signed call. I built on the lean and put the finding at
+   the stop, which I'd do again, though stopping first was arguable.
+3. *Pulled to claim more than verified:* twice, both caught before a
+   commit by rereading what was measured: "each planted" where two rows
+   were only read, and "near no unit's glyph" for `d`, which mirrors the
+   banshee's `b`.
+4. *Wasted:* four shell refusals on the backslash trap; a commit attempt
+   over a failed unstage; and an arms run whose reader looked at stdout
+   where the progress goes to stderr, so its first row read 0 of 20.
+5. *For the next session:* the hand-off entry in WORKLOG §166.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The stop
+   at 166d was a real question with leans the user could turn; the third
+   lean, against a guard, was mine to argue and mine to lose. The trigger
+   came at 166f's commit and stopping there was easy.
+7. *What supported ease or interest:* oracles with a plant that had to
+   fail, above all the soldier's forty runs event for event; and measuring
+   the conscript's power before picking his numbers, which changed what the
+   stop has to say. I would want the second shape repeated: ask what a
+   signed number does before tuning around it.

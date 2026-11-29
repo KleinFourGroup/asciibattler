@@ -468,3 +468,41 @@ conscripts are drawn "d d d d d d 0" on the last-turn strip with morale at
 `?seed=3&character=soldier&act=2&hops=3&encounter=brigands&roster=conscript:4,conscript:4,conscript:4,mercenary:4,archer:4,healer:4`.
 His card says power 0 and his fall costs the pool nothing; wrong is a fall
 that charges it.
+
+### The hand-off after 166f (2026-11-28)
+
+The session (`ac0ddeb0`) ends at the hand-off trigger, at `f11d525c`.
+
+**Done:** 166c, the checklist, 166d, the glyphs (signed: `S`, `d`), 166e,
+the soldier, and 166f, the conscript. Commits since the push at
+`32cd6509`, none pushed: `d468f8c5`, `faa88c8d`, `0020af47`,
+`23c747a6`, `b72e0700`, `164dd143`, `94479fc3`, `fd1b4070`,
+`5d340018`, `b9b51179`, `f11d525c` and this one.
+
+**Open, all at 166g's stop, put to the user and unanswered:**
+
+- *166b, the editors* (◐): the archetype editor on the soldier, its
+  inherited fields marked, one changed and saved, the file's diff holding
+  that key alone. Opened in the pane: the soldier is "reskin of mercenary",
+  inherited fields muted, and the export holds his four keys and the
+  conscript's. Nothing was saved, so the save's diff is unread.
+- *166e, the soldier* (◐) and *166f, the conscript* (◐): the two URLs are
+  in their entries.
+- *The conscript's numbers,* built on a lean (CON 18, STR 2, DEF 1, power
+  0, price 20). The finding under it, that power 0 outweighs any body, is
+  BALANCE 2026-11-28 and 166f's entry, and the user reads it at the stop:
+  the arms are the lean, strength 2 alone, a body near a ghoul's, power 1,
+  a rarer tier, or a rule that charges a lost turn. A change to the numbers
+  moves `config/units.json` and `config/prices.json`, the two tests and
+  DESIGN's clause follow the file, and the corpus is re-recorded again
+  (`npm run corpus -- --record`).
+- *The Vanguard's line,* "seasoned soldiers" for "seasoned mercenaries",
+  the user's prose edited, flagged in 166e's entry.
+
+**For 166g and after:** `scratch/166c/plant-newcomer.mjs` plants a newcomer
+in a worktree and leaves one place out (its header); it needs a worktree at
+the commit under test with a `node_modules` junction. `scratch/166e/` holds
+the soldier's oracle, its recorded runs (`before/`) and `corpus-mapped.ts`;
+`scratch/166f/` the conscript's duel and the three act-2 arm scripts, with
+their outputs. The commissar, due in §170, has no glyph yet: the epauletted
+`C` is the cavalier's.

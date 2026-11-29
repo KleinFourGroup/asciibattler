@@ -6931,5 +6931,5 @@ deltas. The pre-X H7c→O log lives at
   it. Four conscripts as built read with the good uncommons, so the trouble
   is the stack. A mean hop's error here is about 0.4, so only the larger
   gaps are a read. The callers' arm gave the ability to the enemy's officers
-  too, three entries' worth. Two summoned bodies at once was tried and
-  dropped: the second hardly fired.
+  too, three entries' worth. Two bodies called once each read as one did
+  (5.2 and 5.2 at four copies), and why was not looked at.

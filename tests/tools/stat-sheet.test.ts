@@ -357,7 +357,7 @@ describe('the stat sheet model: the duel', () => {
 
   it('the weapon table: every combatant strike or heal, with its wielders', () => {
     const table = weaponTable();
-    expect([...table.find((w) => w.id === 'sword')!.wielders].sort()).toEqual(['mercenary', 'prodigy']);
+    expect([...table.find((w) => w.id === 'sword')!.wielders].sort()).toEqual(['mercenary', 'prodigy', 'soldier']);
     expect(table.find((w) => w.id === 'chain_lightning')!.verb).toBe('chain');
     expect(table.find((w) => w.id === 'heal_ally')!.verb).toBe('heal');
     for (const { weapon } of cases) expect(table.some((w) => w.id === weapon), weapon).toBe(true);

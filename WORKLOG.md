@@ -373,3 +373,50 @@ stripe, a chevron point down at each corner (U+E045 on `S`, U+E046 on
 and blurs at 18. The epaulette without its fringe (U+E043, U+E044) was drawn
 too and left off the pages: it reads as a pair of accents, as 160a's
 sloping board did.
+
+### 166d — signed (2026-11-28)
+
+**Signed** ("Agreed on all three leans, Claude! 😁"): the plain `S` for
+the soldier, `d` for the conscript, and no test that refuses two units on
+one glyph.
+
+### 166e — the soldier (2026-11-28)
+
+**Built.** `soldier` in `config/units.json`, after the cavalier: `extends:
+"mercenary"`, Soldier, `S`, out of the draft. He stands where the
+mercenary stood in the Warband Vanguard's wave and in the Generalissimo's
+first and last stages, and the Vanguard's line reads "seasoned soldiers"
+in place of "seasoned mercenaries", since its mercenaries are gone (the
+line is the user's prose; flagged at the stop). The places by the
+checklist: both fuzz records and the five vectors, the locale lines,
+EXCLUDED, the Sword's wielders, DESIGN. The docs test failed until DESIGN
+named him, its first newcomer. `src/config/reskins.test.ts` pins him: the
+parsed record equal to the mercenary's but for name, glyph and draft flag,
+and the two fights' entries read from the raw file, a fight that keeps its
+mercenaries the control.
+
+**The oracle** (`scratch/166e/fights.ts`). Forty runs recorded at
+`5d340018` with mercenaries, twenty of the forced Warband Vanguard and
+twenty of the forced Generalissimo, held orders among them, and replayed
+on the new tree with `archetype: soldier` taken back to `mercenary` and
+`glyph: S` to `M`: every event of the 275 battles equal (658,266 events)
+and every end snapshot. On the old tree the recording matches itself. What
+was fielded, by the encounters themselves: 294 and 272 mercenaries before,
+294 and 272 soldiers after, every other archetype's count the same. The
+plant, a soldier of strength 4 in a worktree: 40 of 40 differ. A first run
+of the check reported 39 differing; it compared the end snapshots without
+the mapping, and every differing line of the events was the id alone.
+
+**The corpus.** Two of 34 field soldiers (40 bodies) and differ unmapped;
+mapped, 0 of 34 in events and in end snapshots
+(`scratch/166e/corpus-mapped.ts`; the planted strength diverges it).
+Re-recorded: the config hash in each, and in those two the end's hash and
+the baseline's digests, nothing else.
+
+**In the pane:** the forced Vanguard fields red `S`s on the board and the
+cards, and a card's tooltip says Soldier.
+
+**Read** (`batch`, at 166g):
+`?seed=1&character=soldier&act=2&hops=2&firstNode=elite&encounter=warband-vanguard&roster=mercenary:6,mercenary:6,ronin:6,archer:6,archer:6,healer:6`.
+Red `S`s where mercenaries marched; wrong is a soldier that fights
+differently or a card that says Mercenary.

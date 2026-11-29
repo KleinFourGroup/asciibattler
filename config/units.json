@@ -795,6 +795,12 @@
       "mobility": 0.26
     }
   },
+  "soldier": {
+    "extends": "mercenary",
+    "name": "Soldier",
+    "glyph": "S",
+    "draftable": false
+  },
   "wolf": {
     "name": "Wolf",
     "description": "Hunts in packs, and is never alone for long.",

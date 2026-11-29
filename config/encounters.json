@@ -326,7 +326,7 @@
   {
     "id": "warband-vanguard",
     "name": "Warband Vanguard",
-    "description": "A combined-arms strike team — seasoned mercenaries screening their archers, a battle-mage lobbing fire from the rear. The detour that earns its keep.",
+    "description": "A combined-arms strike team — seasoned soldiers screening their archers, a battle-mage lobbing fire from the rear. The detour that earns its keep.",
     "healthPool": 20,
     "kind": "elite",
     "rewards": [
@@ -346,7 +346,7 @@
               "count": { "kind": "hand", "factor": 0.8 },
               "levelCap": { "kind": "roster", "delta": 2 },
               "units": [
-                { "archetype": "mercenary", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
+                { "archetype": "soldier", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                 { "archetype": "archer", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                 { "archetype": "cavalier", "count": { "kind": "weight", "weight": 0.5 }, "level": { "kind": "weight", "weight": 1 } },
                 { "archetype": "mage", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 } }
@@ -718,7 +718,7 @@
                   "levelBudget": { "kind": "mean", "factor": 1.24 },
                   "count": { "kind": "hand", "factor": 1.2 },
                   "units": [
-                    { "archetype": "mercenary", "count": { "kind": "weight", "weight": 2 }, "level": { "kind": "weight", "weight": 1 } },
+                    { "archetype": "soldier", "count": { "kind": "weight", "weight": 2 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "archer", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "officer", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3, "boss": true }
                   ]
@@ -753,7 +753,7 @@
                   "levelCap": { "kind": "roster", "delta": 2 },
                   "units": [
                     { "archetype": "officer", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 2 }, "power": 3, "boss": true },
-                    { "archetype": "mercenary", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
+                    { "archetype": "soldier", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "halberdier", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "gunslinger", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } }
                   ]

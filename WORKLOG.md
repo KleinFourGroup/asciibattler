@@ -537,3 +537,34 @@ mapped to a wrong one reads the same), so a search carries the claim:
 `src/sim` and `src/run` only copy `.glyph` and `glyphForArchetype` into a
 unit, a save or the promotion screen's payload. In the pane the forced Vanguard
 fields two red epauletted `S`s, on the board and on their cards.
+
+**The conscript, not accepted** (2026-11-29). The user on power 0: "I like
+it in theory, but this feels way broken on a common unit... You can just keep
+throwing waves at the enemy and as long as you kill two or three enemies, it's
+worthwhile, since you don't take any damage either. It feels like this would
+need to be at least a tier rarer, maybe two... But that clashes with the
+conscript premise. There should be a lot of them. Which also runs into the
+point you raised about it only showing up 1/12... Human wave should be a
+valid tactic, but... That's kinda hard to do when the default hand size is
+six. I'm a bit at a loss here and would like your thoughts." And: "do we want
+to just rename it to 'draftee,' so the glyph matches?"
+
+**Measured before answering** (BALANCE 2026-11-29). Morale is bodies under
+the casualty rule, so a wave that charges for each body loses and one that
+charges for none can't lose; what works is a free body limited by something
+else. The designs, put to the user with the session's pick the first:
+
+- *(1) Called, not drafted:* the commissar (§170, rare) calls conscripts, so
+  a call is a summon, booked at 0 today; he leaves the draft, his power 0 and
+  the power table's exception go. No existing fight fields a commissar.
+- *(2) Drafted and spent:* power 0, a fallen one sits out the encounter. Ten
+  of him then read near ten mercenaries. A third card pile, its screen, a
+  Run bump. Doesn't make more of him.
+- *(3) A squad card:* power 1, one card fields him and a summoned body or
+  two. Reads weak or degenerate by the refill alone.
+- *(4) On top of the hand:* power 1, drawing one draws another card. Reads
+  worse than not drafting him.
+- *(5) Rarer as built:* the stack stays as strong, and the premise goes.
+
+Probes kept: `scratch/166g/prototype.mjs` (a worktree only) and the three
+`arms` scripts with their outputs.

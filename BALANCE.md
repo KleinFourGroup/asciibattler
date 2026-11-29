@@ -6889,3 +6889,47 @@ deltas. The pre-X H7c→O log lives at
   eight mercenaries and only a ghoul's body draws level. At power 1 the
   same body is a little under the mercenary, as a weaker body should be.
   Twenty seeds and one bot: the directions, not the sizes, are the read.
+
+- **2026-11-29 — what would make a human wave, a desk read** (§166, 166g).
+  The user found power 0 too strong on a common and asked for designs.
+  Prototyped in a detached worktree at `1919d0d3`
+  (`scratch/166g/prototype.mjs`), on 166f's harness: act 2 alone, the
+  greedy bot, every body at level 6, the conscript's body CON 18 STR 2
+  DEF 1 throughout; `scratch/166g/arms*.mjs`. The controls reproduce
+  166f's: as built, eight in the company 2 wins, 6 at the boss, hop 6.9;
+  ten alone 7, 16, 9.3.
+
+  *Ten of him and nothing else*, where a design is degenerate or it isn't
+  (runs that reached the boss · mean hop; 20 seeds, † 40):
+
+  | roster | boss | hop |
+  |---|---|---|
+  | 10 mercenaries † | 3 of 40 | 4.9 |
+  | as built, power 0 | 16 of 20 | 9.3 |
+  | power 1, and each one drawn draws another card (to 10) | 1 of 20 | 2.5 |
+  | power 0, a fallen one sits out the encounter | 4 of 20 | 5.6 |
+  | power 1, and each brings one summoned body † | 2 of 40 | 3.1 |
+  | power 1, and each keeps two summoned bodies up † | 23 of 40 | 8.0 |
+
+  *Drafted into the company* (40 seeds; the company alone 8 of 40, 5.8):
+
+  | drafted | boss | hop |
+  |---|---|---|
+  | 4 mercenaries / archers / rogues / healers / rioters | 7 / 6 / 6 / 10 / 8 | 5.5 / 5.3 / 4.7 / 5.7 / 5.7 |
+  | 4 ronin / grenadiers (uncommon) | 10 / 11 | 6.2 / 6.0 |
+  | 4 conscripts as built | 9 | 6.2 |
+  | 4 conscripts at power 1 | 6 | 4.9 |
+  | 4 at power 0, a fallen one sits out | 10 | 5.9 |
+  | 1 / 2 / 4 officers as shipped | 5 / 6 / 5 | 5.6 / 4.7 / 3.9 |
+  | 1 / 2 / 4 officers who call conscripts, 8 s, two live | 10 / 14 / 20 | 6.5 / 7.3 / 7.7 |
+  | 1 / 2 / 4 officers who call conscripts, 15 s, two live | 10 / 13 / 15 | 6.5 / 6.7 / 7.0 |
+
+  Read: a wave that charges morale by the body loses, one that charges
+  nothing can't, and the fix is a free body limited by something else (a
+  supply, or a caller's clock). A called conscript is a summon, booked at 0
+  already. The caller's worth grows slowly with copies, and the clock moves
+  it. Four conscripts as built read with the good uncommons, so the trouble
+  is the stack. A mean hop's error here is about 0.4, so only the larger
+  gaps are a read. The callers' arm gave the ability to the enemy's officers
+  too, three entries' worth. Two summoned bodies at once was tried and
+  dropped: the second hardly fired.

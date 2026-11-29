@@ -475,7 +475,7 @@ The session (`ac0ddeb0`) ends at the hand-off trigger, at `f11d525c`.
 
 **Done:** 166c, the checklist, 166d, the glyphs (signed: `S`, `d`), 166e,
 the soldier, and 166f, the conscript. Commits since the push at
-`32cd6509`, none pushed: `d468f8c5`, `faa88c8d`, `0020af47`,
+`32cd6509`, none pushed: `fad55e82`, `d468f8c5`, `faa88c8d`, `0020af47`,
 `23c747a6`, `b72e0700`, `164dd143`, `94479fc3`, `fd1b4070`,
 `5d340018`, `b9b51179`, `f11d525c` and this one.
 

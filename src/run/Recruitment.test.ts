@@ -59,10 +59,11 @@ describe('rollOffer', () => {
     // deterministic seed scan never surfaces one in an actual offer.
     // 'prodigy' is the event-grant-only legendary; the beasts are the wilds'
     // enemies; the bandit, taken out of the draft, stays an enemy; the soldier
-    // is the mercenary as an enemy only.
+    // is the mercenary as an enemy only; the draftee is benched.
     const EXCLUDED = [
       'ice_mage', 'warlock', 'luminant', 'banshee', 'ghoul', 'prodigy',
       'wolf', 'giant_rat', 'fox', 'puma', 'tiger', 'bear', 'bandit', 'soldier',
+      'draftee',
     ] as const;
     for (const a of EXCLUDED) expect(DRAFTABLE_ARCHETYPES).not.toContain(a);
     expect(DRAFTABLE_ARCHETYPES.length).toBe(ALL_ARCHETYPES.length - EXCLUDED.length);

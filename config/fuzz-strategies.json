@@ -35,7 +35,7 @@
     "ninja": 0,
     "cavalier": 0,
     "soldier": 0,
-    "conscript": 0
+    "draftee": 0
   },
   "composition": {
     "mercenary": 0,
@@ -72,7 +72,7 @@
     "ninja": 0,
     "cavalier": 0,
     "soldier": 0,
-    "conscript": 0
+    "draftee": 0
   },
   "compWeight": 0,
   "level": 0,

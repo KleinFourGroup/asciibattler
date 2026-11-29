@@ -45,7 +45,8 @@ merge is inert until a child exists and its guards then catch each later
 newcomer's misses. **Risk:** low-medium (two editors' saves).
 **Exit:** the merge proven byte-identical with its planted child; both
 editors round-tripping a child; a test for every newcomer's place; the
-soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
+soldier in play, and the conscript too until 166g benched him (WORKLOG
+166g). Cut signed 2026-11-28 (WORKLOG §166).
 
 - ☑ **166a — the merge** (`none`): `extends` resolved before the parse,
   its refusals planted; today's catalog deep-equal before and after, a
@@ -62,10 +63,11 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
   Vanguard and the Generalissimo's fight, playing as the mercenary did.
   Event for event over 40 runs; read at 166g, the epaulettes added
   (WORKLOG 166g).
-- ◐ **166f — the conscript** (`batch`): weaker, power 0, a draftable
-  common. Built on a lean, unread; power 0 outweighs his body (WORKLOG
-  166f, BALANCE 2026-11-28).
-- ☐ **166g — the play** (`stop`): both reskins, the appeal, the editor.
+- ☑ **166f — the conscript** (`batch`): weaker, power 0, a draftable
+  common. Read at 166g, too strong: renamed the draftee and benched (WORKLOG
+  166g, BALANCE 2026-11-29).
+- ◐ **166g — the play** (`stop`): both reskins, the appeal, the editor.
+  Answered, the soldier's epaulettes unseen (WORKLOG 166g).
 
 ## Phase 167 — the dodge
 
@@ -100,8 +102,8 @@ mechanism the round builds.
 
 The ranged weapons' release after 0.3 s, an experiment kept or dropped;
 the officer's study re-read on base mobility 3, then his redesign; the
-commissar on him. Last of the kits, since the commissar extends the
-officer. **Risk:** low-medium (config, and a local study sized at its
+commissar on him, and whether he calls the draftee (preferred at 166g).
+Last of the kits, since the commissar extends the officer. **Risk:** low-medium (config, and a local study sized at its
 kickoff by `process/measurement.md`). **Reads, foreseen:** the release a
 `stop`; the redesign a `stop`; the commissar `batch`; the play a `stop`.
 

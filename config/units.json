@@ -801,15 +801,15 @@
     "glyph": "",
     "draftable": false
   },
-  "conscript": {
+  "draftee": {
     "extends": "mercenary",
-    "name": "Conscript",
+    "name": "Draftee",
     "glyph": "d",
+    "draftable": false,
     "baseStats": {
       "constitution": 18,
       "strength": 2,
-      "defense": 1,
-      "power": 0
+      "defense": 1
     }
   },
   "wolf": {

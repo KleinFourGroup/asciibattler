@@ -216,7 +216,10 @@ sure!", "Exactly!", "Agreed", and the two below; WORKLOG 165a, in
   checklist with a test where one is missing; the redraw-fisher file
   deleted unless a reader wants it.
 - *The soldier:* `soldier`, an enemy only, for act 2. *The conscript:*
-  power 0, his fall costing the pool nothing, a draftable common.
+  power 0, his fall costing the pool nothing, a draftable common. *Amended
+  at 166g (2026-11-29):* power 0 is too strong on a common, so he is the
+  Draftee, out of the draft and at the mercenary's power, and waits for §170
+  to call him.
 
 ### Later, at their phases
 
@@ -227,6 +230,11 @@ sure!", "Exactly!", "Agreed", and the two below; WORKLOG 165a, in
   packet's names and numbers.
 - *§169:* the global special's numbers.
 - *§170:* the ranged release kept or dropped; the officer's redesign; the
-  commissar's status, its hue and symbol.
+  commissar's status, its hue and symbol. The draftee (the user at 166g:
+  "I definitely like this idea, at least directionally! The other idea I had
+  was to make the draftee a swarm unit, but we obviously haven't built that
+  yet... I think I like a summons more"): the commissar calls him, a summon
+  on a clock with a ceiling, their numbers and the line between this and the
+  shaman's raise; the other arm, a swarm, is Round 19's.
 - *§171:* the box's size and cost; each new draftable's disposition under
   the rarity protocol; any sheet re-sign.

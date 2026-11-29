@@ -568,3 +568,25 @@ else. The designs, put to the user with the session's pick the first:
 
 Probes kept: `scratch/166g/prototype.mjs` (a worktree only) and the three
 `arms` scripts with their outputs.
+
+**Signed** (2026-11-29). Of the summons: "I definitely like this idea, at
+least directionally! The other idea I had was to make the draftee a swarm
+unit, but we obviously haven't built that yet. Either way, it sits out for
+now. But I think I like a summons more." Of the rename and the Vanguard's
+line: "signed!". So the conscript is the Draftee, id and all, and benched;
+how he comes back is §170's, in the spec's Open list, a swarm the other arm
+(META-ROADMAP, Round 19).
+
+**Built** (166f-post). `draftee` in `config/units.json`, `draftable: false`
+and no power of his own, so the mercenary's: a summon is booked at 0 whatever
+its record says, and the power table's one exception goes with it. Put back
+to 166e's text, since 166f alone had changed them: the power pins, the World
+test, both PENDING tables, the price. The fuzz records and the five vectors
+renamed; EXCLUDED, the Sword's wielders, the locale line, his pin and DESIGN
+follow. He stands in no fight and no draft, so no player meets him.
+
+**The corpus, the oracle.** Predicted: 166e's corpus back, since the draft was
+166f's one effect. Re-recorded, the 34 journals are `b9b51179`'s but for the
+config hash and the baseline is its byte for byte
+(`scratch/166g/corpus-vs.mjs b9b51179`); the control, the same comparison
+with 166f's, differs in 24 baseline rows.

@@ -10,7 +10,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v42** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).
-- **Tests:** **4125 main** in 293 files, **588 fuzz:smoke** in 60 files and **1 fuzz:jobs-parity** at `f11d525c` (166f, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 166f (24 moved by the draft) and again at 166g (his benching, back to 166e's).
+- **Tests:** **4123 main** in 293 files, **588 fuzz:smoke** in 60 files and **1 fuzz:jobs-parity** at `5137418d` (166f-post, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 166f (24 moved by the draft) and again at 166g (his benching, back to 166e's).
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §165**, the design, closed 2026-11-28 (with §164, the kickoff): the spec and eight phases signed; the dodge a meter of n in d strikes on the rogue, the ninja and a lesser adventurer; lifesteal literal and unbooked; the self arm carried; a `board` selector and a global heal on the shaman; `extends` as leaned (`archive/worklog-phase-165.md`).
 

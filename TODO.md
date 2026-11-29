@@ -369,7 +369,8 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   officer at base mobility 3). He now costs 1.3–1.9 more an encounter,
   mostly because he dies less. The other levers were read at base 6, so
   Round 13 reads them again on base 3. The cut slows the generalissimo's
-  officer too.
+  officer too. A desk read of an officer who calls draftees, beside the
+  shipped one: BALANCE 2026-11-29.
 
 - [ ] **The kit watches carried from §154** (signed 2026-11-11, on the
   prior table v9, BALANCE 2026-11-10): the mercenary (−17.5 ± 7 pooled;
@@ -396,12 +397,7 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   bimodal in difficulty, so healing helps on neither kind (WORKLOG 150h).
   The row's history from the 94h signing is in TODO at `bf2c811c`.
 
-- [ ] **`knownAbilityIds` has one reader left, the archetype editor.**
-  The unit catalog stopped calling it at the load cycle's fix, so no
-  test reaches it. The editor could read `Object.keys(ABILITY_DEFS)` and
-  the function go, which would order the editor's ability list by the
-  catalog instead of the registry (`archive/post-118-worklog.md` §123, "The reach-diff over
-  the seven").
+- ✅ **`knownAbilityIds` has one reader left, the archetype editor** — deleted at 166b, the editor's list read off the catalog (`archive/worklog-phase-166.md`, 166b).
 
 - [ ] **The whirlwind's `evadable`, settled with the dodge** (signed at
   163a, 2026-11-27). The ronin's whirlwind, an area on its caster, is
@@ -414,7 +410,7 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   one commit (WORKLOG 163a, in `archive/worklog-phase-163.md` after
   §163's close).
 
-- ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (WORKLOG §166, 166c).
+- ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (`archive/worklog-phase-166.md`, 166c).
 
 - [ ] **A line for every unit, the user's to write.** A unit's
   `description` (145c) is optional, and only the six beasts have one;

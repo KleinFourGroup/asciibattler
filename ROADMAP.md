@@ -36,38 +36,22 @@ Both tranches signed; the design is the spec's tranches 2A and 2B
   lifesteal literal and unbooked; the self arm carried; the `board`
   selector; a global heal on the shaman; `extends` as leaned.
 
-## Phase 166 — `extends`, the checklist and the mercenary's reskins
+## Phase 166 — `extends`, the checklist and the mercenary's reskins ✅ (closed 2026-11-29)
 
-The merge, both editors' round trip with `knownAbilityIds`'s last reader,
-and 163a's recount as a checklist with a test for each place a new
-archetype can miss; then the soldier and the conscript. First, since the
-merge is inert until a child exists and its guards then catch each later
-newcomer's misses. **Risk:** low-medium (two editors' saves).
-**Exit:** the merge proven byte-identical with its planted child; both
-editors round-tripping a child; a test for every newcomer's place; the
-soldier in play, and the conscript too until 166g benched him (WORKLOG
-166g). Cut signed 2026-11-28 (WORKLOG §166).
+A unit can extend another; a newcomer's places are a checklist with their
+tests; the soldier in two act-2 fights, the conscript benched as the draftee
+for §170 (`archive/worklog-phase-166.md`).
 
-- ☑ **166a — the merge** (`none`): `extends` resolved before the parse,
-  its refusals planted; today's catalog deep-equal before and after, a
-  planted child. Byte-identical, its control caught (WORKLOG 166a).
-- ☑ **166b — the editors** (`batch`, read at 166g): both on the raw
-  records, inherited fields marked; a child's own keys written alone;
-  `knownAbilityIds` gone. Read at 166g (WORKLOG 166b).
-- ☑ **166c — the checklist** (`none`): "A new archetype" in
-  ARCHITECTURE; every combatant named in DESIGN, a docs test; the
-  redraw-fisher file deleted. Eighteen rows, sixteen planted (WORKLOG 166c).
-- ☑ **166d — the glyphs** (`stop`): the soldier's and the conscript's
-  candidates in the sampler. Signed: `S` and `d` (WORKLOG 166d).
-- ◐ **166e — the soldier** (`batch`): an enemy in act 2's Warband
-  Vanguard and the Generalissimo's fight, playing as the mercenary did.
-  Event for event over 40 runs; read at 166g, the epaulettes added
-  (WORKLOG 166g).
-- ☑ **166f — the conscript** (`batch`): weaker, power 0, a draftable
-  common. Read at 166g, too strong: renamed the draftee and benched (WORKLOG
-  166g, BALANCE 2026-11-29).
-- ◐ **166g — the play** (`stop`): both reskins, the appeal, the editor.
-  Answered, the soldier's epaulettes unseen (WORKLOG 166g).
+- ☑ **166a — the merge** (`none`) — byte-identical, its control caught.
+- ☑ **166b — the editors** (`batch`) — read at 166g; `knownAbilityIds` gone.
+- ☑ **166c — the checklist** (`none`) — eighteen rows, sixteen planted.
+- ☑ **166d — the glyphs** (`stop`) — `S`, with the epaulettes from 166g,
+  and `d`.
+- ☑ **166e — the soldier** (`batch`) — the mercenary event for event over 40
+  runs; read at 166g.
+- ☑ **166f — the conscript** (`batch`) — read at 166g, too strong: the
+  draftee, benched (BALANCE 2026-11-29).
+- ☑ **166g — the play** (`stop`) — signed 2026-11-29.
 
 ## Phase 167 — the dodge
 

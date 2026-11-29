@@ -106,3 +106,41 @@ hand-off trigger.
    the conscript's power before picking his numbers, which changed what the
    stop has to say. I would want the second shape repeated: ask what a
    signed number does before tuning around it.
+
+## 2026-11-29 — session 6bd6d7ff (166g and §166's close)
+
+Started from another session with 166g's stop as its task; Matthew answered
+here, so it ran to the close.
+
+1. *Missing from the orientation:* nothing. The hand-off entry held the
+   stop's calls whole, and rechecking its claims took the URLs it gave.
+2. *Norms that conflicted or got in the way:* a small one. "Answer a question
+   before the build goes on" and a reply that both asks (the conscript) and
+   decides (the epaulettes): I built the decided part first and measured
+   before answering, so the answer came well after the question.
+3. *Pulled to claim more than verified:* once, in BALANCE: a reason written
+   for two arms that read alike, which nobody had looked at. Corrected in the
+   next commit. Also pulled to count the corpus as proof that a glyph changed
+   nothing; the control showed it can't see one, so the entry says so.
+4. *Wasted:* one shell refusal on the backslash trap; a replay of the
+   soldier's 40 recorded runs that 166f's draft had already moved.
+5. *For the next session:* nothing that the close entry doesn't hold.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The user
+   rejected the numbers I had recommended keeping, said they were at a loss
+   and asked for thoughts; that read as an invitation to change the question,
+   and I took it.
+7. *What supported ease or interest:* the arms that failed. "Morale is bodies"
+   came out of two designs reading badly in opposite directions, and it made
+   the pick easy to argue. I would want that repeated: prototype the rejected
+   shapes too, in a worktree, before recommending one.
+
+## Phase 166 — summary
+
+Three sessions (`40b44d9b`, `ac0ddeb0`, `6bd6d7ff`), two ending at the
+hand-off trigger with a stop or a read open and one at the close. Each names
+the same pull, a reason or a count written from memory, and each caught its
+own before or just after a commit. Each met the backslash trap. All three say
+the stops felt like real questions, and the two later ones name one thing as
+the best of the work: measuring what a signed number does (power 0) before
+tuning around it, and the plants that had to fail. No report names pressure
+at the trigger; none was filed as `distress`.

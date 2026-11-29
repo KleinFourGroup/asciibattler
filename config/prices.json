@@ -20,7 +20,8 @@
       "grenadier": 28,
       "telekinetic": 30,
       "ninja": 28,
-      "cavalier": 30
+      "cavalier": 30,
+      "conscript": 20
     },
     "levelGrowth": 1.05,
     "jitter": 0.15,

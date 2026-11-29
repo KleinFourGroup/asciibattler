@@ -353,12 +353,24 @@ describe('the power table (headcount weights)', () => {
 
   const BY_RARITY = { common: 1, uncommon: 1, rare: 2, legendary: 3 } as const;
 
-  it.each(COMBATANT_ENTRIES)('%s: power by rarity, 1 / 1 / 2 / 3', (_id, def) => {
-    expect(def.baseStats.power).toBe(BY_RARITY[def.rarity]);
+  /** The units whose power is not their rarity's, each with its reason. */
+  const POWER_OF_ITS_OWN: Readonly<Record<string, number>> = {
+    conscript: 0, // his appeal: his fall costs his side's pool nothing
+  };
+
+  it.each(COMBATANT_ENTRIES)('%s: power by rarity, 1 / 1 / 2 / 3, or its own', (id, def) => {
+    expect(def.baseStats.power).toBe(POWER_OF_ITS_OWN[id] ?? BY_RARITY[def.rarity]);
   });
 
-  it('every power sits in {1, 2, 3} — no archetype carries a hidden weight or a zero', () => {
-    for (const [, def] of COMBATANT_ENTRIES) expect([1, 2, 3]).toContain(def.baseStats.power);
+  it('every power sits in {1, 2, 3} but the named ones — no archetype carries a hidden weight or a zero', () => {
+    for (const [id, def] of COMBATANT_ENTRIES) {
+      if (id in POWER_OF_ITS_OWN) continue;
+      expect([1, 2, 3], id).toContain(def.baseStats.power);
+    }
+    // A named exception is a unit, and one its rarity would weigh otherwise.
+    for (const [id, own] of Object.entries(POWER_OF_ITS_OWN)) {
+      expect(own, id).not.toBe(BY_RARITY[UNIT_DEFS[id]!.rarity]);
+    }
     // Each tier the catalog holds is in use, so the table is not vacuous.
     expect(new Set(COMBATANT_ENTRIES.map(([, d]) => d.rarity))).toEqual(new Set(RARITY_TIERS));
   });

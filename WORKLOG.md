@@ -420,3 +420,51 @@ cards, and a card's tooltip says Soldier.
 `?seed=1&character=soldier&act=2&hops=2&firstNode=elite&encounter=warband-vanguard&roster=mercenary:6,mercenary:6,ronin:6,archer:6,archer:6,healer:6`.
 Red `S`s where mercenaries marched; wrong is a soldier that fights
 differently or a card that says Mercenary.
+
+### 166f — the conscript (2026-11-28)
+
+**Step zero.** 165a read every reader of power and each takes a 0; a
+search of `src` finds no division by it. The premise neither the spec nor
+165a tested is what power 0 does to a run, so it was measured before the
+numbers were picked (BALANCE 2026-11-28, "the conscript at power 0"):
+**power 0 carries him and his body barely does.** Ten conscripts in act 2
+reach the boss in 16 to 19 of 20 runs whatever their stats, where ten
+mercenaries reach it in 2; a skirmish in which all six fall costs no
+morale and takes five off the enemy's (seen in the pane). Drafted into the
+Soldier's company, eight at strength 2 beat eight mercenaries by about 1.7
+hops and eight at a ghoul's body draw level. The reach is the rule's, not
+the bot's: casualties are the only charge a decisive turn makes, so a hand
+that weighs nothing cannot lose one. It is within the signed call (power
+0, his fall costing the pool nothing) and changes how the number should be
+read, so it goes to 166g with the arms.
+
+**Built on a lean:** constitution 18, strength 2, defense 1 (the
+mercenary's 22, 3, 2), power 0, the kit and growth inherited, common,
+price 20 (the mercenary's 25). "A bit weaker" is the user's word, and the
+literal reading is strength 2 alone, which wins 13 to 14 % of 5 v 5s
+against mercenaries; the lean is under it (1 to 6 %), since power 0 is
+worth so much.
+
+**Joined** by the checklist: the fuzz records and five vectors, the
+locale, his price, PENDING in the prior and roster tables, the Sword's
+wielders, DESIGN. The power table's two pins name him as their one
+exception, checked to be one his rarity would weigh otherwise; a World
+test books a fallen conscript at 0 as a body, not a summon;
+`src/config/reskins.test.ts` pins him (the parent's kit and growth, no
+stat above the parent's, only what differs given, at or under the
+mercenary's price).
+
+**The corpus.** Predicted to move by the recruit offers: 24 of 34 differ,
+and with him out of the draft 0 of 34, so the 24 are the draft's.
+Re-recorded: 21 of 21 command kinds still change a run, its test 40 of 40.
+
+**In the pane:** his card reads POW 0 and level 4 cards of 5 to 7 damage;
+the pre-turn screen reads "at risk this turn: up to 3 morale" for three
+conscripts and three others, and "up to 0" for a hand of six; six fallen
+conscripts are drawn "d d d d d d 0" on the last-turn strip with morale at
+40 / 40.
+
+**Read** (`batch`, at 166g):
+`?seed=3&character=soldier&act=2&hops=3&encounter=brigands&roster=conscript:4,conscript:4,conscript:4,mercenary:4,archer:4,healer:4`.
+His card says power 0 and his fall costs the pool nothing; wrong is a fall
+that charges it.

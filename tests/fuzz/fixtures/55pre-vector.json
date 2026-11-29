@@ -40,7 +40,8 @@
     "telekinetic": 0,
     "ninja": 0,
     "cavalier": 0,
-    "soldier": 0
+    "soldier": 0,
+    "conscript": 0
   },
   "composition": {
     "mercenary": -0.6397586455568671,
@@ -76,7 +77,8 @@
     "telekinetic": 0,
     "ninja": 0,
     "cavalier": 0,
-    "soldier": 0
+    "soldier": 0,
+    "conscript": 0
   },
   "compWeight": 0.17792339948937297,
   "level": -0.5987305897288024,

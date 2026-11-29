@@ -1158,6 +1158,21 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     expect(fielded.effectiveStats.power).toBeGreaterThan(0);
   });
 
+  it('a CONSCRIPT (power 0 in the table, no stamp) is booked at 0: its fall costs its side nothing', () => {
+    const { bus, w, ends } = pair();
+    const conscript = w.spawnUnit(rollUnit('conscript', new RNG(13)), 'player', { x: 8, y: 8 });
+    expect(conscript.summonedBy).toBeNull();
+    const deaths: { unitId: number; power: number; summoned: boolean }[] = [];
+    bus.on('unit:died', (e) => deaths.push({ unitId: e.unitId, power: e.power, summoned: e.summoned }));
+    conscript.currentHp = 0;
+    w.tick(); // reaped; the other player unit still stands → no end
+    expect(w.ended).toBe(false);
+    // A body like any other, recorded as one, at no charge.
+    expect(deaths).toEqual([{ unitId: conscript.id, power: 0, summoned: false }]);
+    w.resolveAsDraw();
+    expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: 0 });
+  });
+
   it('a template with an OVERRIDDEN power (the per-encounter lever) is booked at the stamped weight, not the table', () => {
     const { w, ends } = pair();
     const tpl = rollUnit('mercenary', new RNG(12));

@@ -801,6 +801,17 @@
     "glyph": "S",
     "draftable": false
   },
+  "conscript": {
+    "extends": "mercenary",
+    "name": "Conscript",
+    "glyph": "d",
+    "baseStats": {
+      "constitution": 18,
+      "strength": 2,
+      "defense": 1,
+      "power": 0
+    }
+  },
   "wolf": {
     "name": "Wolf",
     "description": "Hunts in packs, and is never alone for long.",

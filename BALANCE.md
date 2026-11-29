@@ -6842,3 +6842,50 @@ deltas. The pre-X H7c→O log lives at
   | arb-walk-regen | 50, 0.417, 0.500, 14.80 (25) | 18, 0.150, 0.167 |
   | walk-deploy (doctrine) | 33, 0.825, 0.121, 20.17 (29) | 28, 0.700, 0.143 |
   | walk-regen (doctrine) | 9, 0.225, 0.556, 17.00 (4) | 2, 0.050, 0.000 |
+
+- **2026-11-28 — the conscript at power 0, a desk read** (§166, 166f).
+  Two local probes, run before his numbers were picked; neither is a
+  board, and the bot is greedy with no searcher.
+
+  *The body* (`scratch/166f/duel.ts`): mercenary teams on 40 procedural
+  act-2 boards, one side given a candidate's stats at the mercenary's
+  growth, each side in turn, 80 fights a row. The mirror, the control,
+  wins 46 % and 56 % of its 5 v 5s.
+
+  | body | 5 v 5, level 1 / 6 | 6 v 5, level 1 / 6 |
+  |---|---|---|
+  | the mercenary (mirror) | 46 % / 56 % | 78 % / 84 % |
+  | CON 20 | 31 % / 39 % | 64 % / 71 % |
+  | CON 18 | 26 % / 30 % | 56 % / 61 % |
+  | DEF 1 | 31 % / 31 % | 63 % / 61 % |
+  | STR 2 | 14 % / 13 % | 39 % / 44 % |
+  | CON 20 DEF 1 | 13 % / 16 % | 33 % / 38 % |
+  | CON 18 STR 2 DEF 1 | 6 % / 1 % | 6 % / 10 % |
+
+  *The run* (`scratch/166f/arms*.mjs`): act 2 alone (`--act=2 --hops=11
+  --strategy=greedy`), 20 seeds an arm, every body at level 6, power 0
+  unless said. Wins · runs that reached the boss · mean hop (0 to 10):
+
+  | roster | wins | boss | hop |
+  |---|---|---|---|
+  | 10 mercenaries | 0 | 2 | 5.1 |
+  | 10 conscripts, STR 2 | 10 | 18 | 9.4 |
+  | 10 conscripts, CON 18 STR 2 DEF 1 | 7 | 16 | 9.3 |
+  | 10 conscripts, the mercenary's body | 12 | 19 | 9.6 |
+  | 5 and 5, STR 2 | 1 | 11 | 8.0 |
+  | the company (6 mercenaries, 4 archers) | 0 | 2 | 5.6 |
+  | and 4 mercenaries / 4 conscripts, STR 2 | 0 / 1 | 3 / 6 | 5.7 / 6.5 |
+  | and 8 mercenaries / 8 conscripts, STR 2 | 0 / 1 | 2 / 10 | 5.8 / 7.5 |
+  | and 8 conscripts, CON 18 STR 2 DEF 1 | 2 | 6 | 6.9 |
+  | and 8 conscripts, CON 15 STR 1 DEF 1 | 1 | 5 | 6.5 |
+  | and 8 conscripts, a ghoul's body | 0 | 5 | 5.8 |
+  | and 8 conscripts, STR 2, power 1 | 0 | 2 | 5.2 |
+  | 4 archers and 8 conscripts, STR 2 | 1 | 18 | 9.4 |
+
+  Read: power 0 carries him and his body barely does. Ten conscripts
+  reach the boss in 16 to 19 runs of 20 whatever their stats, since a
+  hand that costs no morale loses none in battle but at a turn's cap;
+  drafted into the company, eight at STR 2 are worth about 1.7 hops over
+  eight mercenaries and only a ghoul's body draws level. At power 1 the
+  same body is a little under the mercenary, as a weaker body should be.
+  Twenty seeds and one bot: the directions, not the sizes, are the read.

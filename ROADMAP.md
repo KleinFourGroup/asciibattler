@@ -61,8 +61,9 @@ soldier and the conscript in play. Cut signed 2026-11-28 (WORKLOG §166).
 - ◐ **166e — the soldier** (`batch`): an enemy in act 2's Warband
   Vanguard and the Generalissimo's fight, playing as the mercenary did.
   Event for event over 40 runs, unread (WORKLOG 166e).
-- ☐ **166f — the conscript** (`batch`): weaker, power 0, a draftable
-  common.
+- ◐ **166f — the conscript** (`batch`): weaker, power 0, a draftable
+  common. Built on a lean, unread; power 0 outweighs his body (WORKLOG
+  166f, BALANCE 2026-11-28).
 - ☐ **166g — the play** (`stop`): both reskins, the appeal, the editor.
 
 ## Phase 167 — the dodge

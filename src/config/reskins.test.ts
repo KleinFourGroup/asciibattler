@@ -17,6 +17,30 @@ function entriesOf(encounterId: string, archetype: string): number {
   return JSON.stringify(encounter.waves).split(`"archetype":"${archetype}"`).length - 1;
 }
 
+const PRICES = JSON.parse(readFileSync('config/prices.json', 'utf8')) as { units: { baseByArchetype: Record<string, number> } };
+const RAW_UNITS = JSON.parse(readFileSync('config/units.json', 'utf8')) as Record<string, { baseStats: Record<string, number> }>;
+
+describe('the conscript', () => {
+  it('is the mercenary with a weaker body and power 0: a draftable common with the same kit and growth', () => {
+    const { name, glyph, baseStats, ...rest } = UNIT_DEFS.conscript!;
+    const { name: _n, glyph: _g, baseStats: parentStats, ...parentRest } = UNIT_DEFS.mercenary!;
+    expect(rest).toEqual(parentRest);
+    expect([name, glyph, rest.rarity, rest.draftable]).toEqual(['Conscript', 'd', 'common', true]);
+    expect(baseStats.power).toBe(0);
+    // Nothing above the mercenary's and something besides power under it; what
+    // he gives is what differs, in the file too.
+    const keys = Object.keys(parentStats) as (keyof typeof parentStats)[];
+    for (const k of keys) expect(baseStats[k], k).toBeLessThanOrEqual(parentStats[k]);
+    const under = keys.filter((k) => baseStats[k] < parentStats[k]);
+    expect(under.filter((k) => k !== 'power').length).toBeGreaterThan(0);
+    expect(Object.keys(RAW_UNITS.conscript!.baseStats).sort()).toEqual([...under].sort());
+  });
+
+  it('is priced at the mercenary or under him', () => {
+    expect(PRICES.units.baseByArchetype.conscript!).toBeLessThanOrEqual(PRICES.units.baseByArchetype.mercenary!);
+  });
+});
+
 describe('the soldier', () => {
   it('is the mercenary but for his name, his glyph and the draft', () => {
     const { name, glyph, draftable, ...body } = UNIT_DEFS.soldier!;

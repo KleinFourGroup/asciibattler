@@ -187,3 +187,22 @@ adventurer; the names and lines; Inspire's cadence off the card and the
 promotions; a held dodger still dodges; the `dealt` sum with §168's op;
 `dodges` and `strikes`. The cut is in the ROADMAP; the stretch runs 167a
 to 167d, then 167e's stop.
+
+### 167a — the seam (2026-11-30)
+
+Built as the cut has it. One addition inside its intent: an ability with
+no ops never proposes whatever it carries (`isPassive`, `schema.ts`),
+where the skip asked for an aura, so the rule has one form and 167b's
+displays read it too. The sweep list is at 1 hit, which is no claim about
+a dodge (`landing-notes.mjs`); `applyDamage`'s comment carries lifesteal's
+landing note (the HP summed on the boundary's scratch, §168).
+
+**Checks.** `src/sim/dodge.test.ts`, 32 tests, passed on its first run, so
+each rule was planted out (`scratch/167a/plants.json`, run in a worktree):
+39 of 39 caught, the clean tree last and passing. The five riders are read
+off the raw config and driven by real ticks (the cleaver, the light ray,
+the rake, the Snag, the charge); the meter in a kit, its save and a rollout
+clone through a catalog dash stood in as a dodge. The corpus, in the same
+worktree: 0 of 34 journals differ; with a dodge of 1 in 3 on every
+mercenary, 34 of 34. Typecheck and eslint on the touched folders clean;
+`src/sim` and `src/config` with both snapshot files, 1713 of 1713.

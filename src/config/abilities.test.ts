@@ -10,8 +10,8 @@ import { STATS } from './stats';
  * Loader contract: the shipped `config/abilities.json` parses, every entry is
  * keyed by its own id, and the accessor throws loudly on an unknown id.
  *
- * Structural pins, on the `AbilityDef` shape: WHICH verbs are evadable (kept
- * for a dodge; every strike lands today), WHICH can crit, that the heal
+ * Structural pins, on the `AbilityDef` shape: WHICH verbs are evadable (the
+ * strikes a dodge may stop), WHICH can crit, that the heal
  * carries no combat profile, and the weapons' ids (below). They pin
  * STRUCTURE — not the by-feel might/critBase
  * VALUES (tuned in the editor and, per BALANCE.md, deliberately not
@@ -87,6 +87,22 @@ describe('abilities catalog — combat profile + verb shapes', () => {
     for (const id of BASIC_STRIKES) expect(damageOpOf(id)!.evadable, id).toBe(true);
     // The AoE blast / artillery shot are unmissable (dodged positionally or not at all).
     for (const id of UNMISSABLE_ATTACKS) expect(damageOpOf(id)!.evadable, id).toBe(false);
+  });
+
+  it('every damage op in the raw file is evadable but eight: the blasts, the bolts and the lobbed shots', () => {
+    // A new damage op is evadable or joins this list, by choice.
+    type RawOp = { kind: string; evadable?: boolean; ops?: RawOp[] };
+    const raw = JSON.parse(readFileSync('config/abilities.json', 'utf8')) as Record<string, { effects: { op: RawOp }[] }>;
+    const damageOps = Object.entries(raw).flatMap(([id, def]) =>
+      def.effects
+        .flatMap((e) => [e.op, ...(e.op.ops ?? [])])
+        .filter((op) => op.kind === 'damage')
+        .map((op) => ({ id, evadable: op.evadable })),
+    );
+    expect(damageOps.filter((o) => o.evadable !== true).map((o) => o.id).sort()).toEqual([
+      'catapult_shot', 'chain_lightning', 'grenade', 'ice_storm', 'magic_bolt', 'molotov', 'repulse', 'vial',
+    ]);
+    expect(damageOps.filter((o) => o.evadable === true)).toHaveLength(27);
   });
 
   it('critable is UNIVERSAL on ability damage ops (luck speaks everywhere)', () => {

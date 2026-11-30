@@ -30,16 +30,14 @@ import { claimantOf, isFree, unitDistance } from '../occupancy';
  * A scratch shared by every op that fires on one phase boundary
  * (`EffectAction.fireOpsAt` makes one and passes it to each op). It holds the
  * misses: the targets a damage op on this boundary missed, so an `applyStatus`
- * on the same phase skips them and a status lands only on a hit.
+ * or a `push` on the same phase skips them and a rider lands only on a hit.
  *
- * Every strike lands today, so it stays empty. Landing note for the dodge
- * planned as a passive special (Round 13): `World.applyDamage` returns false
- * for a dodged strike, and the damage op records it here. It records misses
- * rather than hits because damage that cannot be evaded (no shipped area op
- * is `evadable`) and a ring cell that rounds to 0 are never missed: an area
- * status lands on everyone the blast covered, and only a dodged strike drops
- * its rider. A dead or fizzled target is left out by `applyStatus`'s own
- * alive check.
+ * A target is missed when it dodged the strike (`World.applyDamage` returns
+ * null) or when a leap or a charge fell short of it (`withinLandingReach`).
+ * It records misses rather than hits because damage that cannot be evaded and
+ * a ring cell that rounds to 0 are never missed: an area status lands on
+ * everyone the blast covered. A dead or fizzled target is left out by
+ * `applyStatus`'s own alive check.
  */
 interface FireScratch {
   /** The unit ids a damage op on this boundary missed. */
@@ -177,11 +175,12 @@ function executeDamage(
     for (const { unit: victim, mult } of victims) {
       const damage = Math.round(baseDamage * critFactor * mult);
       if (damage <= 0) continue; // a ring cell that rounds to 0
-      const landed = world.applyDamage(caster.id, victim, damage, {
+      const removed = world.applyDamage(caster.id, victim, damage, {
         crit,
+        evadable: op.evadable,
         bypassDefense: op.bypassDefense,
       });
-      if (!landed) ctx.fireScratch.missed.add(victim.id); // for applyStatus
+      if (removed === null) ctx.fireScratch.missed.add(victim.id); // for the riders
     }
     return;
   }
@@ -196,11 +195,12 @@ function executeDamage(
     const crit = world.combatRng.next() < critChance;
     const damage = Math.round(baseDamage * (crit ? STATS.critMult : 1));
     if (damage <= 0) return;
-    const landed = world.applyDamage(caster.id, target!, damage, {
+    const removed = world.applyDamage(caster.id, target!, damage, {
       crit,
+      evadable: op.evadable,
       bypassDefense: op.bypassDefense,
     });
-    if (!landed) ctx.fireScratch.missed.add(target!.id); // for applyStatus
+    if (removed === null) ctx.fireScratch.missed.add(target!.id); // for the riders
     return;
   }
 
@@ -209,11 +209,12 @@ function executeDamage(
   if (!withinLandingReach(target, ctx)) return;
   const crit = world.combatRng.next() < critChance;
   const damage = Math.round(baseDamage * (crit ? STATS.critMult : 1));
-  const landed = world.applyDamage(caster.id, target, damage, {
+  const removed = world.applyDamage(caster.id, target, damage, {
     crit,
+    evadable: op.evadable,
     bypassDefense: op.bypassDefense,
   });
-  if (!landed) ctx.fireScratch.missed.add(target.id); // for applyStatus
+  if (removed === null) ctx.fireScratch.missed.add(target.id); // for the riders
 }
 
 /**

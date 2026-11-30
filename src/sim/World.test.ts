@@ -630,7 +630,7 @@ describe('World.applyDamage — defense mitigation', () => {
   });
 });
 
-describe('World.applyDamage — every strike lands', () => {
+describe('World.applyDamage — a strike on a unit with no dodge lands', () => {
   // A 2-unit duel with the World's `combatRng` seeded directly (the 6th ctor
   // arg), the attacker and target able to stand on any tile. Captures both the
   // hit and miss event channels.
@@ -672,7 +672,7 @@ describe('World.applyDamage — every strike lands', () => {
       const { world, attacker, target, attacks, misses } = duel({ combatSeed: seed });
       const before = world.combatRng.toJSON().state;
       const hpBefore = target.currentHp;
-      expect(world.applyDamage(attacker.id, target, 10, { crit: false })).toBe(true);
+      expect(world.applyDamage(attacker.id, target, 10, { crit: false, evadable: true })).toBe(10);
       expect(world.combatRng.toJSON().state).toBe(before);
       expect(misses).toHaveLength(0);
       expect(attacks).toEqual([{ attackerId: attacker.id, targetId: target.id, damage: 10, crit: false }]);

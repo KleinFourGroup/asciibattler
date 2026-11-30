@@ -94,7 +94,7 @@ describe('executeOp — damage (single-target)', () => {
     expect(events).toHaveLength(0);
   });
 
-  it('evadable: the strike lands, drawing only the crit (no to-hit roll)', () => {
+  it('evadable, on a target with no dodge: the strike lands, drawing only the crit (no to-hit roll)', () => {
     const { world, events } = setup();
     const caster = makeUnit('player', { x: 0, y: 0 });
     const target = makeUnit('enemy', { x: 1, y: 0 });
@@ -355,10 +355,8 @@ describe('executeOp — applyStatus (status-on-hit)', () => {
     expect(has(target)).toBe(false);
   });
 
-  it('the gate skips a target recorded as missed on the shared scratch (kept for a dodge)', () => {
-    // Every strike lands today, so no damage op records a miss; the gate is
-    // kept for the dodge planned as a passive special, and pinned here by
-    // recording one directly.
+  it('the gate skips a target recorded as missed on the shared scratch', () => {
+    // The miss is recorded directly; a dodge's own is `dodge.test.ts`'s.
     const { world } = setup();
     const caster = makeUnit('player', { x: 0, y: 0 });
     const target = makeUnit('enemy', { x: 1, y: 0 });

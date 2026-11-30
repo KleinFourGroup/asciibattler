@@ -248,14 +248,12 @@ export interface GameEvents extends Record<string, unknown> {
     crit: boolean;
   };
   /**
-   * A strike that did not land: no HP moved, no damage was recorded and no
-   * crit applies, which is why it is not a `unit:attacked` for 0. Nothing
-   * emits it today, since every strike lands. Landing note for the dodge
-   * planned as a passive special (Round 13): `World.applyDamage` emits it for
-   * a dodged strike, only for a damage op authored `evadable`, and the
-   * renderer's "Miss" hitsplat and its sound are kept for it. The swing and
-   * its sound ride `action:phase`, which fires either way, so the renderer
-   * keys only the hitsplat off this event.
+   * A strike that did not land, since its target dodged it
+   * (`World.applyDamage`, only for a damage op authored `evadable`): no HP
+   * moved, no damage was recorded and no crit applies, which is why it is not
+   * a `unit:attacked` for 0. The swing and its sound ride `action:phase`,
+   * which fires either way, so the renderer keys only the hitsplat off this
+   * event.
    */
   'unit:missed': { attackerId: number; targetId: number };
   /**

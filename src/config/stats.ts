@@ -32,7 +32,8 @@
  *   defense never fully negates an attack. Environmental damage (fire,
  *   chasm) is not mitigated and never sees it.
  *
- * Every strike lands: there is no to-hit roll.
+ * There is no to-hit roll: a strike lands unless its target's dodge, a
+ * count of strikes and not a chance, takes it (`World.applyDamage`).
  */
 
 import { z } from 'zod';

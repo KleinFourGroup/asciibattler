@@ -313,7 +313,7 @@ export class BattleRenderer {
     this.subscriptions.push(bus.on('unit:swapAborted', this.onUnitSwapAborted));
     this.subscriptions.push(bus.on('unit:attacked', this.onUnitAttacked));
     this.subscriptions.push(bus.on('unit:attacked', this.onChargeHit));
-    // A dodged single-target strike: "Miss" floats instead of a number. The
+    // A dodged strike: "Miss" floats instead of a number. The
     // swing rides `action:phase`, which fires on a miss too.
     this.subscriptions.push(bus.on('unit:missed', this.onUnitMissed));
     this.subscriptions.push(bus.on('unit:fell', this.onUnitFell));
@@ -1417,10 +1417,9 @@ export class BattleRenderer {
   };
 
   /**
-   * A single-target strike was dodged: float "Miss" over the target instead
-   * of a number. No HP refresh: a miss changes no HP. The swing rides
-   * `action:phase`, which fires on a hit and a miss alike, so this floats
-   * only the word. Idle until there is a dodge, kept for it (`unit:missed`).
+   * A strike was dodged: float "Miss" over the target instead of a number.
+   * No HP refresh: a miss changes no HP. The swing rides `action:phase`, which
+   * fires on a hit and a miss alike, so this floats only the word.
    */
   private onUnitMissed = ({ targetId }: GameEvents['unit:missed']): void => {
     this.spawnHitsplat(targetId, t('hitsplat.miss'), 'miss');

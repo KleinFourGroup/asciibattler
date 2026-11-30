@@ -12,7 +12,7 @@ import type { Ability } from '../abilities/Ability';
 import type { Unit } from '../Unit';
 import type { World } from '../World';
 import type { ActionProposal } from '../Action';
-import type { AbilityDef, Aura } from './schema';
+import type { AbilityDef, Aura, Dodge } from './schema';
 import { proposeEffectAbility } from './propose';
 
 export class EffectAbility implements Ability {
@@ -21,6 +21,8 @@ export class EffectAbility implements Ability {
   readonly ignoresLineOfSight?: boolean;
   /** Copied from the def; documented on `Ability`. */
   readonly aura?: Aura;
+  /** Copied from the def; documented on `Ability`. */
+  readonly dodge?: Dodge;
   /** The def's range when it blinks; documented on `Ability`. */
   readonly blinkRange?: number;
 
@@ -30,6 +32,7 @@ export class EffectAbility implements Ability {
     // assigning `undefined` to an optional field.
     if (def.ignoresLineOfSight) this.ignoresLineOfSight = def.ignoresLineOfSight;
     if (def.aura) this.aura = def.aura;
+    if (def.dodge) this.dodge = def.dodge;
     if (def.effects.some((e) => e.op.kind === 'move' && e.op.mode === 'blink')) this.blinkRange = def.rangeCells;
   }
 

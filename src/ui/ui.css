@@ -393,7 +393,7 @@ body {
   color: var(--color-terminal-amber);
 }
 
-/* A dodged single-target strike: a loud, bright italic call-out that stands
+/* A dodged strike: a loud, bright italic call-out that stands
    out against the bright sprites and apart from the other numbers' hues
    (white damage, red crit, cyan heal, the DoTs' status hues), a cool
    near-white with a blue glow, bigger and heavier than a damage number.

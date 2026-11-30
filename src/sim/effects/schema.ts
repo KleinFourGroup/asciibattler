@@ -91,18 +91,17 @@ export const ScalarOrScaledSchema = z.union([z.number(), ScaledValueSchema]);
 
 /**
  * `damage`, through `World.applyDamage`. The interpreter applies the crit
- * factor, rolling the crit on `combatRng`; every strike lands. `critBase` is
- * read only when `critable`. `bypassDefense` skips the defense mitigation,
+ * factor, rolling the crit on `combatRng`. `critBase` is read only when
+ * `critable`. `bypassDefense` skips the defense mitigation,
  * as the status DoTs do; every ability's damage takes it.
  *
  * `mightPerCell` adds that much might for each cell the def's charge walked
  * (a `move` op in `charge` mode), captured at cast; absent, nothing is
  * added, as for every strike without a charge.
  *
- * `evadable` is read by nothing today. Landing note for the dodge planned as
- * a passive special (Round 13): it marks the strikes a dodge may stop, the
- * single-target weapons, as against blasts, spells and ticks, and
- * `World.applyDamage` is where it decides.
+ * `evadable` marks the strikes a dodge may stop: the blades and the shots,
+ * the whirlwind's cut among them, as against blasts, spells and ticks. Where a
+ * dodge decides is `World.applyDamage`.
  */
 const DamageOpSchema = z.object({
   kind: z.literal('damage'),
@@ -407,6 +406,26 @@ const AuraSchema = z.object({
   affects: AffectsSchema,
 });
 
+/**
+ * A passive dodge: its carrier dodges `dodges` of every `strikes` evadable
+ * strikes made at it, spread as evenly as whole strikes allow (1 in 3 is every
+ * third; 2 in 5 is the third, the fifth, the eighth, the tenth). Both are
+ * whole, so any share is exact. The count is the carrier's `dodgeMeter`, and
+ * `World.applyDamage` moves it; it draws no RNG. A def with one has no ops and
+ * no aura and targets `self` (refined below), so it never proposes
+ * (`proposeEffectAbility`), and an archetype's kit holds one at most
+ * (`src/config/units.ts`).
+ */
+const DodgeSchema = z
+  .object({
+    dodges: z.number().int().positive(),
+    strikes: z.number().int().positive(),
+  })
+  .refine((d) => d.dodges < d.strikes, {
+    message: 'a dodge must let some strikes land: `dodges` below `strikes`',
+    path: ['dodges'],
+  });
+
 export const AbilityDefSchema = z
   .object({
     id: z.string().min(1),
@@ -448,6 +467,8 @@ export const AbilityDefSchema = z
     fx: FxSchema.optional(),
     /** A passive aura (`AuraSchema`). */
     aura: AuraSchema.optional(),
+    /** A passive dodge (`DodgeSchema`). */
+    dodge: DodgeSchema.optional(),
     /**
      * The release gate. At the `release` boundary, the band and line-of-sight
      * test the propose step ran (`firingBandCell`, positioning.ts) runs again
@@ -484,6 +505,10 @@ export const AbilityDefSchema = z
       "a pure aura (no effect ops) must target 'self' — any other selector would inflate " +
       'derived.attackRange to the aura radius and strand the carrier out of engagement',
     path: ['aura'],
+  })
+  .refine((def) => !def.dodge || (def.effects.length === 0 && !def.aura && def.target.kind === 'self'), {
+    message: "a dodge is the whole of its ability: no effect ops, no aura, and the 'self' selector",
+    path: ['dodge'],
   })
   .refine((def) => !def.releaseGate || def.timeline.some((p) => p.phase === 'release'), {
     message: "releaseGate requires a 'release' phase in the timeline (nothing else fires it)",
@@ -538,7 +563,17 @@ export type TargetSelector = z.infer<typeof TargetSelectorSchema>;
 export type TimelinePhase = z.infer<typeof TimelinePhaseSchema>;
 export type EffectEntry = z.infer<typeof EffectEntrySchema>;
 export type Aura = z.infer<typeof AuraSchema>;
+export type Dodge = z.infer<typeof DodgeSchema>;
 export type AbilityDef = z.infer<typeof AbilityDefSchema>;
+
+/**
+ * Whether the ability is passive: it has no ops (a pure aura, a dodge), so it
+ * never proposes, and its cooldown and timeline, which the schema requires of
+ * every def, mean nothing and are shown nowhere.
+ */
+export function isPassive(def: Pick<AbilityDef, 'effects'>): boolean {
+  return def.effects.length === 0;
+}
 
 /** One ability definition, parsed; throws on a malformed shape. */
 export function parseAbilityDef(raw: unknown): AbilityDef {

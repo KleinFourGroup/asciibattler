@@ -95,6 +95,9 @@ export const GROWTH_KEYS = Object.keys(GrowthRatesSchema.shape) as readonly (key
 // Asking the registry instead would import the sim's effects layer, which
 // imports this module back (gotcha #114).
 const ABILITY_IDS = Object.keys(ABILITY_DEFS);
+/** The ids of a kit's abilities that carry a dodge; one at most, since a unit
+ *  has one `dodgeMeter` and `World.applyDamage` reads the first. */
+const dodgesOf = (ids: readonly string[]): string[] => ids.filter((id) => ABILITY_DEFS[id]?.dodge !== undefined);
 const AbilityIdSchema = z.string().refine((id) => ABILITY_IDS.includes(id), {
   message: `unknown ability id; known: [${ABILITY_IDS.join(', ')}]`,
 });
@@ -125,7 +128,10 @@ export const CombatantUnitDefSchema = z.object({
   // (`descriptionForArchetype`).
   description: prose().optional(),
   glyph: z.string().length(1),
-  abilities: z.array(AbilityIdSchema).min(1),
+  abilities: z
+    .array(AbilityIdSchema)
+    .min(1)
+    .refine((ids) => dodgesOf(ids).length <= 1, { message: 'a kit holds one dodge at most' }),
   baseStats: BaseStatsSchema,
   growthRates: GrowthRatesSchema,
   // Required, so every archetype names its targeting policy.

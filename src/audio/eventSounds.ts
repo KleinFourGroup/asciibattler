@@ -124,7 +124,7 @@ export const SILENT_EVENTS: Readonly<
   'unit:waited': 'bookkeeping',
   // The swing or whoosh rides `action:phase`, so a miss plays it too.
   'unit:attacked': 'fxChannel',
-  'unit:missed': 'fxChannel', // idle until there is a dodge, kept for it
+  'unit:missed': 'fxChannel', // the swing's own cue, the same on a hit
   'unit:chained': 'fxChannel', // `chain_arc`, per hop
 
   'status:applied': 'bookkeeping',

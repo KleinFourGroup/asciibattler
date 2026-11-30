@@ -1,7 +1,7 @@
 import type { ActionProposal } from '../Action';
 import type { Unit } from '../Unit';
 import type { World } from '../World';
-import type { Aura } from '../effects/schema';
+import type { Aura, Dodge } from '../effects/schema';
 
 /**
  * A unit's ability. Each tick `AbilityBehavior` asks every entry in
@@ -34,6 +34,11 @@ export interface Ability {
    * private def. Absent on every non-aura ability.
    */
   readonly aura?: Aura;
+  /**
+   * The def's dodge, surfaced so `World.applyDamage` can read a struck unit's
+   * share through `unit.abilities`. Absent on every other ability.
+   */
+  readonly dodge?: Dodge;
   /**
    * A blink's range (the def's `rangeCells`, for a `move` op in `blink`
    * mode), surfaced so the positioning protocol can approach to it while the

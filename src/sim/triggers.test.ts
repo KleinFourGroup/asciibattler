@@ -11,8 +11,8 @@ import type { TriggerContextMap } from './triggers';
 
 /**
  * The World fires combat/lifecycle triggers (`dealHit`/`takeHit`/`kill`/
- * `death`/`spawn`) to registered handlers, on a 2-unit duel. `dealMiss` and
- * `evade` stay unfired until there is a dodge: every strike lands.
+ * `death`/`spawn`) to registered handlers, on a 2-unit duel of units with no
+ * dodge. `dealMiss` and `evade` are `dodge.test.ts`'s.
  */
 
 function mkUnit(id: number, team: Team, over: Partial<UnitStats>, x: number): Unit {
@@ -67,7 +67,7 @@ describe('World trigger dispatch', () => {
     expect(takeCtx.crit).toBe(true);
   });
 
-  it('every strike lands: no draw, dealHit and takeHit, and never dealMiss or evade', () => {
+  it('an evadable strike on a unit with no dodge: no draw, dealHit and takeHit, and never dealMiss or evade', () => {
     const { world, attacker, target } = duel(7);
     const fired: string[] = [];
     for (const name of ['dealHit', 'takeHit', 'dealMiss', 'evade'] as const) {
@@ -75,7 +75,7 @@ describe('World trigger dispatch', () => {
     }
     const before = JSON.stringify(world.combatRng.toJSON());
     for (let i = 0; i < 20; i++) {
-      expect(world.applyDamage(attacker.id, target, 1, { crit: false })).toBe(true);
+      expect(world.applyDamage(attacker.id, target, 1, { crit: false, evadable: true })).toBe(1);
     }
     expect(JSON.stringify(world.combatRng.toJSON())).toBe(before);
     expect(fired.filter((n) => n === 'dealHit')).toHaveLength(20);

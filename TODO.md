@@ -399,16 +399,7 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
 - ✅ **`knownAbilityIds` has one reader left, the archetype editor** — deleted at 166b, the editor's list read off the catalog (`archive/worklog-phase-166.md`, 166b).
 
-- [ ] **The whirlwind's `evadable`, settled with the dodge** (signed at
-  163a, 2026-11-27). The ronin's whirlwind, an area on its caster, is
-  authored `evadable: true` ("evadable as the katana", 160f), so two
-  landing notes for the dodge are false: `src/sim/effects/interpreter.ts`
-  says no shipped area op is `evadable`, and `src/sim/effects/schema.ts`
-  that the flag marks the single-target weapons, as against blasts. The
-  flag is read by nothing today. The dodge's design decides whether a
-  dodger can slip a whirlwind's cut; the flag and both notes change in
-  one commit (WORKLOG 163a, in `archive/worklog-phase-163.md` after
-  §163's close).
+- ✅ **The whirlwind's `evadable`, settled with the dodge** — evadable as authored, both notes rewritten at 167a (WORKLOG §167).
 
 - ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (`archive/worklog-phase-166.md`, 166c).
 

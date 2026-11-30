@@ -137,8 +137,9 @@ src/
                              # J1: objective (player-team shared steering, tile|enemy) — set via WorldCommand, auto-clears on enemy death
                              # GP2: applyDamage() — the single combat-damage chokepoint (HP -= + ledger
                              #      + unit:attacked emit + subtractive defense mitigation); tile damage bypasses it
-                             # Round 9 (§137): no to-hit roll, every strike lands (precision, evasion, accuracy and the tile mods deleted);
-                             #     the miss path is kept idle for the dodge planned as a passive special: unit:missed, dealMiss/evade, a false return
+                             # Round 9 (§137): no to-hit roll (precision, evasion, accuracy and the tile mods deleted)
+                             # the dodge (v42→v43): an evadable strike moves its target's dodgeMeter in applyDamage; a dodged one emits unit:missed, fires
+                             #     dealMiss/evade and returns null, and any other strike returns the HP it removed
                              # K1: applyDamage reads effectiveStats (def) + fires dealHit/takeHit/kill triggers (post-resolution)
                              # 47f: installBattleRules (once per battle; data serialized, handlers re-registered on fromJSON)
                              #      + tallies {bits} (battle-earned run resources → the battle:ended payload, settled by Run.gainBits)
@@ -160,10 +161,11 @@ src/
                              # K1: effects[] (status effects) + effectiveStats (cached fold; === stats when empty) + addEffect/expireEffects/refreshDerived
                              # 75b/d: campId (null = the pre-75 world) + the isActiveNeutral/isInertNeutral predicate PAIR — the §75d/e widening's single vocabulary (an active neutral is a mobile combatant on team 'neutral'; inert = walls/cover/rubble; ~40 call sites gate on these, never on bare team checks)
                              # boss: an encounter's boss, from its wave entry's `boss: true` through the template (World v41)
+                             # dodgeMeter: how far the unit's dodge has filled; empty each turn, since a turn builds its units afresh (World v43)
     statusEffects.ts         # K1: generic status-effect system — StatusEffect (per-stat add/mul mods + lifetime + merge policy) + foldEffects + combineMagnitude
     statusBehavior.ts        # 28: behaviorFlags — the def-resolve fold turning a unit's effects[] into merged AI overrides (frozen/blind/panic/confusion) the selector/movement/targeting consumers read
     statusReadout.ts         # §32c: readUnitStatuses — pure projection of effects[] → per-status display facts (name/kind/stacks/remaining/durationFraction/potencyPerSec); feeds the board pip-strip + card row (sim truth only; color lives render-side)
-    triggers.ts              # K1: TriggerContextMap (combat: dealHit/takeHit/dealMiss/evade/kill/death/spawn; dealMiss/evade unfired until a dodge) + generic TriggerDispatcher<M,O> (shared by World + Run)
+    triggers.ts              # K1: TriggerContextMap (combat: dealHit/takeHit/dealMiss/evade/kill/death/spawn; dealMiss/evade for a dodged strike) + generic TriggerDispatcher<M,O> (shared by World + Run)
     stats.ts                 # deriveStats / inertDerived / ZERO_STATS + damage/heal/range/cadence helpers
                              # — pure functions; the crit is rolled as a damage op fires (effects/interpreter.ts); K1: unit-taking helpers read effectiveStats
     leveling.ts              # E3: simulateLevelUps (player rolls) + scaleStats (enemies, deterministic)
@@ -721,7 +723,7 @@ unit:fell               { unitId: number; into: TileKind; pusherId: number | nul
 unit:moveDecision       { unitId: number; kind: MoveDecisionKind }                  # §42a: the movement layer's per-poll decision record (exactly one per Movement/SupportMovement poll) — purely observational, never serialized; taxonomy in src/sim/moveDecision.ts; the §42b metrics harness is the consumer
 unit:waited             { unitId: number }                                          # §44b: a WaitAction EXECUTED (won the selector, resolved within the tick — the instantaneous-action rule keeps it out of activeAction/serialization); vs moveDecision{wait} = propose-time intent; no consumer yet (§45 "queued" stance is the intended first)
 unit:attacked           { attackerId: number; targetId: number; damage: number; crit: boolean }   # E1: damage post-crit; GP2: post-defense (via world.applyDamage)
-unit:missed             { attackerId: number; targetId: number }                   # I2: a single-target strike that did not land; 0 dmg, no HP/ledger touch. Unemitted since every strike lands (Round 9), kept for a dodge
+unit:missed             { attackerId: number; targetId: number }                   # I2: a dodged strike (World.applyDamage); 0 dmg, no HP/ledger touch, no unit:attacked
 unit:healed             { unitId: number; amount: number; healerId: number | null }   # healerId: caster (ability heal, F5) or null (hypothetical env heal); 27d: the healing-TILE chip moved to the rejuvenate status
 unit:chained            { casterId: number; targetId: number; from: GridCoord; to: GridCoord; jumpIndex: number }   # §29c: one ARC of a chain attack, per hop, on the tick that hop's damage lands (render-only geometry — the damage rides each hop's own unit:attacked); missing from this catalog until the §104 key diff found it
 unit:died               { unitId; team; campId; archetype; level; power; summoned; tick }  # team carried because the unit is already spliced out (C1b); 75h: campId on the same rationale — the death SFX plays for a camp member but not crumbling masonry; 94d: the identity + the BOOKED power (what the casualty rule charged — 0 for a summon/neutral) so the Run fallen ledger can record who fell

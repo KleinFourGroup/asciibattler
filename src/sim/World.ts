@@ -90,7 +90,7 @@ import { getCamp } from '../config/camps';
  * a side's fallen power under-charged). Bump it with any change to
  * `WorldSnapshot`'s shape or to what one of its fields means.
  */
-const WORLD_SCHEMA_VERSION = 42;
+const WORLD_SCHEMA_VERSION = 43;
 
 /** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
  *  is alive and blocks pathing and line of sight. Never a damage target:
@@ -142,6 +142,7 @@ interface UnitSnapshot {
   blocksLineOfSight: boolean;
   targetId: number | null;
   outOfLosTicks: number;
+  dodgeMeter: number;
   behaviors: string[];
   /** The registry ids of `Unit.abilities`, in its order, since
    *  `AbilityBehavior` breaks a score tie by it. Empty for walls and
@@ -760,34 +761,63 @@ export class World {
   }
 
   /**
-   * Applies a strike: `dealDamage`, the event and the combat triggers. Every
-   * strike lands; nothing is drawn here. The damage op calls it with
+   * Moves a struck unit's dodge meter by one evadable strike (`Dodge`), and
+   * says whether the strike is dodged. A unit with no dodge never dodges. Being
+   * held (stunned, frozen, panicked) changes nothing: the meter counts every
+   * evadable strike.
+   */
+  private takeDodge(target: Unit): boolean {
+    for (const { dodge } of target.abilities) {
+      if (dodge === undefined) continue;
+      target.dodgeMeter += dodge.dodges;
+      if (target.dodgeMeter < dodge.strikes) return false;
+      target.dodgeMeter -= dodge.strikes;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Applies a strike: the target's dodge, or else `dealDamage`, the event and
+   * the combat triggers. Nothing is drawn here. The damage op calls it with
    * `rawDamage` already scaled by the crit and a blast's ring, and decides
-   * whether a unit is hit at all.
+   * whether a unit is struck at all.
    *
    * - `crit` — the flag the op rolled, carried to `unit:attacked`.
+   * - `evadable` — whether a dodge may stop it, the op's flag; false by
+   *   default, and then no meter moves.
    * - `bypassDefense` — passed to `dealDamage`.
    *
-   * Returns true. The `applyStatus` op reads it, so a status rides only a
-   * strike that lands, which is every strike until there is a dodge.
+   * A dodged strike emits `unit:missed`, fires `dealMiss` (the attacker's
+   * side) then `evade` (the dodger's), and does nothing else: no HP, no
+   * ledger, no camp angered, no `dealHit`.
+   *
+   * Returns the HP the strike removed, at most the HP its target had, or null
+   * for a dodged strike. The damage op records the null, so a status or a push
+   * rides only a strike that lands. Landing note for lifesteal (Round 13): its
+   * op heals by this HP, the damage op summing it on its boundary's scratch.
    */
   applyDamage(
     attackerId: number,
     target: Unit,
     rawDamage: number,
-    opts: { crit: boolean; bypassDefense?: boolean },
-  ): boolean {
+    opts: { crit: boolean; evadable?: boolean; bypassDefense?: boolean },
+  ): number | null {
     // Looked up once, for the triggers; the lookup draws nothing.
     const attacker = this.findUnit(attackerId);
-    // Landing note for the dodge planned as a passive special (Round 13): it
-    // decides here, for a strike whose op is authored `evadable`, before any
-    // HP moves. A dodged strike emits `unit:missed`, fires `dealMiss` (the
-    // attacker's side) then `evade` (the dodger's), and returns false, so
-    // the `applyStatus` op lays nothing. Each of those is kept, idle, for it;
-    // a dodge that draws takes `combatRng` after the crit's draw.
+    if (opts.evadable === true && this.takeDodge(target)) {
+      this.emit('unit:missed', { attackerId, targetId: target.id });
+      if (attacker) {
+        this.fireTrigger('dealMiss', { attacker, target });
+        this.fireTrigger('evade', { target, attacker });
+      }
+      return null;
+    }
+    const hpBefore = Math.max(0, target.currentHp);
     const final = this.dealDamage(attacker, target, rawDamage, {
       bypassDefense: opts.bypassDefense ?? false,
     });
+    const removed = hpBefore - Math.max(0, target.currentHp);
     this.emit('unit:attacked', {
       attackerId,
       targetId: target.id,
@@ -802,7 +832,7 @@ export class World {
       this.fireTrigger('takeHit', { target, attacker, damage: final, crit: opts.crit });
       if (target.currentHp <= 0) this.fireTrigger('kill', { attacker, victim: target });
     }
-    return true;
+    return removed;
   }
 
   /** Test-only read of the damage ledger. */
@@ -2350,6 +2380,7 @@ export class World {
       unit.currentHp = us.currentHp;
       unit.targetId = us.targetId;
       unit.outOfLosTicks = us.outOfLosTicks;
+      unit.dodgeMeter = us.dodgeMeter;
       for (const [actionId, cd] of us.actionCooldowns) {
         unit.actionCooldowns.set(actionId, cd);
       }
@@ -2469,6 +2500,7 @@ function snapshotUnit(unit: Unit): UnitSnapshot {
     blocksLineOfSight: unit.blocksLineOfSight,
     targetId: unit.targetId,
     outOfLosTicks: unit.outOfLosTicks,
+    dodgeMeter: unit.dodgeMeter,
     behaviors: unit.behaviors.map((b) => b.kind),
     abilities: unit.abilities.map((a) => a.id),
     actionCooldowns: Array.from(unit.actionCooldowns.entries()),

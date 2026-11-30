@@ -28,7 +28,7 @@ import { SIM } from '../../config/sim';
 import { secondsToTicks } from '../../config';
 import { pushLanding } from '../push';
 import type { GridCoord } from '../../core/types';
-import type { AbilityDef, EffectOp, SummonOp } from './schema';
+import { isPassive, type AbilityDef, type EffectOp, type SummonOp } from './schema';
 import { EffectAction } from './EffectAction';
 import type { OpResolution } from './interpreter';
 import { evalScaled, resolveDamageScalars, resolveHealAmount } from './resolveScalars';
@@ -43,12 +43,13 @@ export function proposeEffectAbility(
   unit: Unit,
   world: World,
 ): ActionProposal | null {
-  // An aura with no ops never proposes: `World.applyAuraStatuses` runs it
-  // outside the ability pipeline, so the carrier stays free to move or strike
-  // on the same tick. Without this, an op-less `self` def would fall into
-  // `proposeSelfMove` and spend the action on a leap that does nothing. A def
-  // with ops and an aura proposes normally; the aura still radiates.
-  if (def.aura && def.effects.length === 0) return null;
+  // A passive never proposes: `World` runs an aura (`applyAuraStatuses`) and
+  // a dodge (`applyDamage`) outside the ability pipeline, so the carrier stays
+  // free to move or strike on the same tick. Without this, an op-less `self`
+  // def would fall into `proposeSelfMove` and spend the action on a leap that
+  // does nothing. A def with ops and an aura proposes normally; the aura still
+  // radiates.
+  if (isPassive(def)) return null;
   switch (def.target.kind) {
     case 'enemyInRange':
       return isCharge(def) ? proposeCharge(def, unit, world) : proposeSingleTargetAttack(def, unit, world);

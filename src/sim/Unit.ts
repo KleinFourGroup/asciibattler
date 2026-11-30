@@ -308,6 +308,13 @@ export class Unit {
    */
   outOfLosTicks = 0;
   /**
+   * How far the unit's dodge has filled (`Dodge`, `World.applyDamage`): each
+   * evadable strike at it adds the share's `dodges`, and the strike that
+   * reaches its `strikes` is dodged and takes them off. Empty as the unit is
+   * built, which is at each turn's start. Stays 0 on a unit with no dodge.
+   */
+  dodgeMeter = 0;
+  /**
    * The active statuses, changed in place by `addEffect` (a merge),
    * `removeEffect` and `expireEffects`, folded into `effectiveStats` and
    * snapshotted. Empty in the common case, and then `effectiveStats` is

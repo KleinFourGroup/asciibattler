@@ -176,3 +176,14 @@ through 167b; the three carriers in play with the Miscreants held; the look
 and the numbers signed. **Predicted over the phase:** World v43 and nothing
 else. **To §171:** the Miscreants, the Guarded Adventurer and the Bandit
 King named beside the kit watches; the watches read against v10's rows.
+
+### The cut signed (2026-11-30)
+
+**Signed** (the user: "Signing the cut and its reads.  I agree with with
+your leans as well! 😁"): 167a to 167e with their reads, and every call on
+its lean: the meter empties each turn; 1 in 3 for the rogue and the ninja
+with the Miscreants' count cut to hold their cost, 1 in 5 for the
+adventurer; the names and lines; Inspire's cadence off the card and the
+promotions; a held dodger still dodges; the `dealt` sum with §168's op;
+`dodges` and `strikes`. The cut is in the ROADMAP; the stretch runs 167a
+to 167d, then 167e's stop.

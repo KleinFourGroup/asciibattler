@@ -61,8 +61,22 @@ carriers. Before lifesteal, which reads the return beside it, and before
 the board, since the kit watches wait on it. **Risk:** medium (the path
 every strike takes). **Predicted:** World v42 → v43, the dodge's meter
 on each unit (signed at 165a); no RNG draw; the corpus moves with the
-carriers. **Reads, foreseen:** the seam `none`;
-each carrier `batch`; the play a `stop`.
+carriers. **Exit:** the meter's rules pinned and planted; the corpus
+unchanged through 167b; the three carriers in play with the Miscreants
+held; the look and the numbers signed. Cut signed 2026-11-30 (WORKLOG
+§167).
+
+- ☐ **167a — the seam** (`none`): the `dodge` block, the meter saved on
+  the unit, `applyDamage`'s return, the miss path woken, the whirlwind's
+  two notes; the corpus unchanged, its control moved.
+- ☐ **167b — what shows an ability** (`batch`, read at 167e): the card,
+  the promotion, both editors, the stat sheet; a passive shows no cadence.
+- ☐ **167c — the rogue and the ninja** (`batch`, read at 167e): 1 in 3;
+  the Miscreants' count cut to hold their cost.
+- ☐ **167d — the adventurer** (`batch`, read at 167e): the Sidestep, 1 in
+  5.
+- ☐ **167e — the look, and the play** (`stop`): the word, the sound, the
+  body, the meter, both arms behind a dev dial.
 
 ## Phase 168 — lifesteal
 

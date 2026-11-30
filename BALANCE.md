@@ -6933,3 +6933,85 @@ deltas. The pre-X H7c→O log lives at
   gaps are a read. The callers' arm gave the ability to the enemy's officers
   too, three entries' worth. Two bodies called once each read as one did
   (5.2 and 5.2 at four copies), and why was not looked at.
+
+- **2026-11-30 — what a dodge's share does, a desk read** (§167's kickoff).
+  At `64d23385`, nothing built: two probes over the shipped game
+  (`scratch/167/`, outputs in its `out/`).
+
+  *How many strikes a carrier meets* (`strikes.ts`, observing only). Seeds
+  1000 to 1199 on `greedy` (4,019 battles) and `pure-random` (4,106); a
+  life is one unit in one turn, since a turn builds its units afresh. Its
+  checks: strikes counted equal the bus's `unit:attacked` (286,954 and
+  285,079); every strike outside an action's boundary is a stormcaller's,
+  the chain's later hops; the control, every boundary's strike counted as
+  evadable (20 seeds, same battles), moves the not-evadable column to 0
+  but for those hops. Evadable strikes a life, greedy / random (the last
+  three columns summed from rounded shares, good to a point or two):
+
+  | unit, side | lives | a life | lives that meet 3 or more | 4 or more | 5 or more |
+  |---|---|---|---|---|---|
+  | rogue, player | 468 / 395 | 4.72 / 4.45 | 70 / 66 % | 56 / 53 % | 40 / 38 % |
+  | ninja, player | 308 / 237 | 7.60 / 7.45 | 90 / 92 % | 80 / 82 % | 69 / 71 % |
+  | adventurer, player | 193 / 164 | 5.79 / 5.62 | 77 / 74 % | 62 / 64 % | 46 / 52 % |
+  | rogue, enemy | 236 / 219 | 2.78 / 2.80 | 59 / 63 % | 26 / 26 % | 9 / 9 % |
+  | adventurer, enemy boss | 35 / 41 | 4.66 / 4.61 | 97 / 91 % | 77 / 76 % | 54 / 44 % |
+
+  Of the HP these lose to strikes, 84 to 97 % goes to evadable ones. At
+  most 1.5 % of the strikes met find the carrier held (stunned, frozen or
+  panicked).
+
+  *A prototype of the meter* (`share.ts`, patched over `applyDamage` in its
+  own process: n a strike, dodged at d, empty at each spawn). One forced
+  fight a run from a fresh start, on the officer study's shape: three
+  mercenaries, two archers and the carrier, no daemon, seeds 1 to 40, every
+  arm on the same seeds. Its checks: a share of 0 replays the unpatched
+  fight on every seed of every fight; dodges equal `unit:missed`; each
+  life's dodged strikes are the ones `floor(k·n/d)` names. Five fights
+  pooled (brigands and the wolfpack at level 3, deserters and the Elemental
+  Trio at 6, the Miscreants at 9; 200 runs a row), the player's pool lost a
+  fight, the change ± one standard error, and the lives that dodge at all:
+
+  | share | rogue | ninja | adventurer |
+  |---|---|---|---|
+  | none | 10.68 | 10.38 | 10.03 |
+  | 1 in 6 | −0.28 ± 0.09 · 29 % | −0.03 ± 0.12 · 57 % | −0.33 ± 0.11 · 49 % |
+  | 1 in 5 | −0.33 ± 0.10 · 40 % | −0.25 ± 0.20 · 69 % | −0.43 ± 0.14 · 60 % |
+  | 1 in 4 | −0.45 ± 0.14 · 54 % | −0.56 ± 0.16 · 83 % | −0.76 ± 0.18 · 73 % |
+  | 1 in 3 | −0.86 ± 0.16 · 72 % | −0.95 ± 0.23 · 94 % | −1.14 ± 0.17 · 80 % |
+  | 2 in 5 | −1.09 ± 0.18 · 72 % | −1.55 ± 0.30 · 94 % | −1.54 ± 0.20 · 80 % |
+  | 1 in 2 | −1.59 ± 0.23 · 83 % | −2.69 ± 0.30 · 97 % | −2.23 ± 0.22 · 87 % |
+
+  In the carrier's place with no dodge, a mercenary loses 9.01, a
+  gunslinger 8.31 and a ronin 8.07. A share comes out under its card in
+  play, since a turn's leftover is lost: at 1 in 3 the rogue dodges 26 % of
+  the strikes it meets and the ninja 29 %, at 1 in 5 the adventurer 14 %.
+
+  *The same on the enemy's side* (the same roster with a mercenary in the
+  carrier's place). The adventurer leading the Guarded Adventurer and the
+  Bandit King: at 1 in 5, +0.06 ± 0.03 on 20.70 over both, 30 % of his
+  lives dodging; at 1 in 4, +0.09 ± 0.12, 64 %. Rogues alone: at 1 in 3 the
+  Guarded Adventurer +0.25 ± 0.14 on 8.55 and the Bandit King +0.50 ± 0.27
+  on 32.85. **The Miscreants**, a swarm of rogues and ninjas, over their
+  band already (BALANCE 2026-11-27, 7.32 a fight):
+
+  | the Miscreants (40 seeds) | pool lost | won |
+  |---|---|---|
+  | none | 19.13 | 36 |
+  | rogues alone, 1 in 4 · 1 in 3 | 20.05 · 22.85 | 36 · 33 |
+  | rogues and ninjas, 1 in 4 · 1 in 3 | 22.90 · 28.10 | 35 · 27 |
+  | and their count ×1.34 for ×1.5: none · 1 in 4 · 1 in 3 | 13.18 · 14.95 · 20.95 | 38 · 35 · 32 |
+  | and ×1.17 | 11.32 · 13.70 · 21.40 | 38 · 38 · 36 |
+  | and ×1 | 17.15 · 20.77 · 25.75 | 34 · 31 · 30 |
+
+  The count is not a monotone lever: ×1 fields fewer bodies than ×1.17 and
+  costs more. Why was not looked at.
+
+  *In phase.* A meter could lock onto one attacker of a fixed rotation (two
+  quick strikes and a slow one at 1 in 3 dodges the slow one each time). It
+  doesn't in these fights: of the pairs where one attacker struck one
+  carrier three times or more in a life, every strike dodged, against
+  independent draws at the share: the rogue at 1 in 3, 2 of 456 (10.4), the
+  ninja 6 of 795 (19.1); at 2 in 5, 6 of 491 (19.5) and 16 of 870 (36.3).
+
+  The fights are first fights with a level roster, so the sizes are not a
+  run's; the board at §171 reads those.

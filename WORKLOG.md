@@ -21,3 +21,158 @@ return, the meter, the whirlwind, the carriers), with 165a's record and
 §164's audit of the damage path (`archive/worklog-phase-165.md`); TODO's
 Round 13 row for the whirlwind's `evadable`; the spec's Open list for §167
 (each carrier's number, the dodge's look).
+
+### The kickoff's audit, and the cut put to the user (2026-11-30)
+
+Read at `64d23385`. Since §164's read (`a95f12e2`) only the units catalog,
+its tests, the config hash and the ability registry's dead export have
+changed under `src`, so the damage path stands as read there. The numbers
+are BALANCE 2026-11-30, "what a dodge's share does"; the probes,
+`scratch/167/`.
+
+**What holds of the signed design.**
+
+- *One path.* `World.applyDamage` has three callers, the damage op's three
+  branches (`src/sim/effects/interpreter.ts`), and each knows its op, so
+  `evadable` reaches it through its options. Counted in play: every strike
+  the probe saw was a `unit:attacked`, and the only ones outside an
+  action's boundary were the chain's later hops, not evadable.
+- *27 evadable and 8 not,* recounted (`riders.mjs`), the chain's inner op
+  among the 8. Where an evadable hit has a rider, the rider fires after it
+  on the same phase (the cleaver, the light ray, the rake, the Snag, the
+  charge), so a dodge drops the bleed, the blind, the pull and the
+  knockback; the Gambit's and the Harry's spring back is a move on a phase
+  of its own and still happens. A leap or a charge that falls short misses
+  before `applyDamage`, so it moves no meter and shows no word.
+- *The whirlwind's flag is already true,* so nothing flips: its two notes
+  are landing notes of the dodge itself and go with it, in 167a's commit.
+- *No Run bump:* the meter is on the battle's unit, which no save holds.
+  The corpus pins events and the Run's hash, so it replays unchanged until
+  a carrier's config lands.
+- *A rollout's clone* is the World's snapshot read back
+  (`src/bot/rollout.ts`), so a saved meter is carried into it.
+
+**What the audit found.**
+
+- *A meter lives one turn.* Each turn builds its units afresh
+  (`battleWorld`), so "empty at each fight's start", with the meter on the
+  unit, is empty at each turn's start, and a turn's leftover is lost. A
+  rogue meets 4.7 evadable strikes a turn, an enemy rogue 2.8, so a small
+  share seldom shows: at 1 in 6 a rogue dodges in 29 % of its lives.
+- *The Miscreants are the cost.* In the prototype, 1
+  in 3 on the player's rogue takes 0.86 off a fight's 10.68; on the
+  Miscreants' rogues and ninjas it takes the fight from 19.13 to 28.10 and
+  wins from 36 of 40 to 27. They read over their band already.
+- *The rogue is the one behind.* TODO's kit watches quote the prior table
+  v9; on v10 (BALANCE 2026-11-27) the rogue is −40.2 ± 8, the ninja +3.6 ±
+  12, the rioter −2.4 ± 9, and the adventurer −1.4 ± 13, up from −28.4
+  with the Snag. No share short of 1 in 2 brings the rogue level with a
+  mercenary in the prototype.
+- *The meter doesn't lock onto a rhythm.* Round 9's worry about a timer (two
+  fixed cadences in phase shut a slow attacker out) has a meter's form, a
+  fixed rotation of attackers. In the prototype an attacker who struck a
+  carrier three times or more in a life had every strike dodged less often
+  than independent draws would have it, at both shares read.
+- *The dodge has no sound.* Three places say the miss has one
+  (`src/core/events.ts`, DESIGN's combat section, META-ROADMAP's Round 13)
+  and 165a repeated it: `fxChannel` in `src/audio/eventSounds.ts` means the
+  swing's own cue, which plays on a hit too, and `SOUND_SOURCES` has no key
+  for a miss. Today a dodge would be the word "Miss" over the dodger, in
+  the swing's sound, and nothing on the dodger's body.
+- *A passive's dummy cooldown shows.* The schema wants a cooldown and a
+  timeline of an op-less ability, and three readers print them: the card's
+  cadence column, the promotion's lines (probed, `inspire-delta.ts`: an
+  officer's says "Inspire: cadence 0.70s → 0.55s" today, which means
+  nothing) and the archetype editor's preview. The card's detail has no
+  branch for a dodge and would read "dash 0" (`src/ui/abilityDetail.ts`).
+- *Two tools would be blind:* the attack editor's formatter drops a key it
+  doesn't know, caught by its round-trip test once a dodge ships; the stat
+  sheet's duel lands every strike on a dodger.
+- *The comments and docs* that a dodge makes false: 33 lines found by
+  `landing-notes.mjs` (`git grep` over src, tools, tests and four docs), a
+  few of them no claim about a dodge; `src/ui/HITSPLATS.md` is one. The
+  sweep list for 167a. The pins that change on purpose: no strike emits
+  `unit:missed` (`src/sim/World.test.ts`, `src/sim/triggers.test.ts`), the
+  World's version (`snapshot-roundtrip.test.ts`, `spawn-overflow.test.ts`)
+  and the adventurer's kit (`src/sim/snag.test.ts`).
+- *No camp fields a carrier,* so a dodged strike that leaves a camp passive
+  doesn't arise.
+
+**The cut.** No batch runs; the probes above were local.
+
+- **167a — the seam** (`none`). A `dodge` block on an ability (`dodges` n
+  in `strikes` d, whole, 1 ≤ n < d), refused at parse unless the ability
+  has no ops and no aura and targets `self`, and refused on a unit that
+  already has one; the proposer skips it as it skips an op-less aura;
+  `Unit` gains the meter, saved. `applyDamage` takes `evadable`, returns
+  the HP the strike removed (at most what its target had) or null for a
+  dodged one, and the op's three branches record the null as they record
+  the false today. A dodged strike: the crit already drawn, the meter
+  moved, `unit:missed`, then `dealMiss` and `evade`, and nothing else. Both
+  whirlwind notes and every line of the sweep rewritten; TODO's row closed.
+  Exit: a test per rule with its plant (the literal sequence of dodged
+  strikes at 1 in 3, 2 in 5 and 1 in 4; an unevadable strike, a fall and a
+  tick moving no meter; each of the five riders dropped; no battle rule on
+  a dodge; no draw; overkill returning the HP there was; a snapshot and a
+  rollout clone taken mid-meter; the 27 and the 8 pinned from the raw
+  config), and the journal corpus replayed unchanged, with a control that
+  moves it (a dodge planted on the mercenary in a worktree). Commit:
+  `src/sim`, `src/core/events.ts`, their tests, DESIGN, ARCHITECTURE,
+  HITSPLATS, TODO. Predicts: World v42 → v43, no Run bump, no draw and no
+  stream; the smoke fires and replays unchanged.
+- **167b — what shows an ability** (`batch`). The card reads "dodges 1 in
+  3" with its cadence column blank, as Inspire's becomes, and Inspire's
+  line leaves the officer's promotion; the archetype editor's preview says
+  what a passive does; the attack editor writes and edits the block, its
+  round trip pinned; the stat sheet's duel drops the strikes the meter
+  drops. Commit: `src/ui`, `tools`, the tests. Predicts: no snapshot; no
+  smoke (no sim path staged). Read at 167e: an officer's card has no
+  seconds beside Inspire and its weapon keeps its own; wrong is a weapon
+  without seconds.
+- **167c — the rogue and the ninja** (`batch`). `dodge`, "Dodge", "Slips
+  blades and shots; blasts and bolts always land.", 1 in 3, on both, and
+  the Miscreants' count cut from ×1.5 to the factor that holds their cost
+  in the study (×1.34 read 20.95 against today's 19.13); registry, locale,
+  the fx list, DESIGN's lines. Commit: the configs, the tests, DESIGN.
+  Predicts: no snapshot; the smoke fires and its seeded fights with a rogue
+  may move; the corpus moves and is re-recorded. Read at 167e:
+  `?encounter=brigands&roster=rogue:3,rogue:3,ninja:3,ninja:3,mercenary:3,archer:3`:
+  a word over a rogue's third strike of a turn, and over every third after;
+  wrong is a word on a blast, or a hit's number beside it.
+- **167d — the adventurer** (`batch`). `sidestep`, "Sidestep", "Slips the
+  odd blade or shot; blasts and bolts always land.", 1 in 5. Commit and
+  predictions as 167c's, with the kit's pin in `snag.test.ts`. Read at
+  167e: `?act=2&encounter=adventurer-with-guards&roster=adventurer:6,adventurer:6,mercenary:6,mercenary:6,archer:6,archer:6`:
+  yours on every fifth strike of a turn, and theirs in the last wave when
+  he lasts that long; wrong is one that dodges the first strike.
+- **167e — the look, and the play** (`stop`). Both arms of each built
+  behind a dev dial (named at the step), on the carriers in play: the word,
+  "Miss" as it is or "Dodge"; a sound of its own, a short whoosh
+  (`scripts/gen-sfx.mjs`), or none; the body, a quick sidestep and back
+  (off under reduced motion) or still; the meter on the board, none or a
+  thin bar. Leans: "Dodge", the whoosh, the sidestep, no meter. The shares,
+  the names and the lines read in the same play. The losing arms and the
+  dial go in a `-post`. Commit: `src/render`, the audio, the locale.
+  Predicts: no snapshot, no smoke.
+
+**The calls, with leans.** Two change what a reader of the signed design
+may have pictured: (1) the meter empties each turn; (2) the numbers, 1 in 3
+for the rogue and the ninja with the Miscreants' count cut, 1 in 5 for the
+adventurer. Arms of (1): carried from turn to turn on the player's roster
+slots (Run state, the enemy's never carried), or started half full (1 in 3
+dodging the second, fifth and eighth). Arms of (2): 1 in 4 and the
+Miscreants left alone (22.90 against 19.13 in the study, the rogue's gain
+about halved); 1 in 3 and the Miscreants left alone (28.10). Smaller, built
+on their leans unless the user says otherwise: (3) the names and the lines;
+(4) Inspire's cadence off the officer's card and promotions; (5) a held
+dodger (stunned, frozen, panicked) still dodges, as "each evadable strike"
+has it, on at most 1.5 % of strikes; (6) the `dealt` sum on the boundary's
+scratch lands with its reader, §168's op, the return landing here; (7) the
+block's field names.
+
+**The stretch the sign opens:** 167a to 167d, then 167e's stop. **The
+phase's exit:** the meter's rules pinned and planted; the corpus unchanged
+through 167b; the three carriers in play with the Miscreants held; the look
+and the numbers signed. **Predicted over the phase:** World v43 and nothing
+else. **To §171:** the Miscreants, the Guarded Adventurer and the Bandit
+King named beside the kit watches; the watches read against v10's rows.

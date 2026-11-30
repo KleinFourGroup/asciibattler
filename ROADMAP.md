@@ -53,32 +53,20 @@ for §170 (`archive/worklog-phase-166.md`).
   draftee, benched (BALANCE 2026-11-29).
 - ☑ **166g — the play** (`stop`) — signed 2026-11-29.
 
-## Phase 167 — the dodge
+## Phase 167 — the dodge ✅ (closed 2026-11-30)
 
-The widened damage return; the dodge's seat and draw, the idle miss path
-woken; the whirlwind's flag and its two notes in one commit; then its
-carriers. Before lifesteal, which reads the return beside it, and before
-the board, since the kit watches wait on it. **Risk:** medium (the path
-every strike takes). **Predicted:** World v42 → v43, the dodge's meter
-on each unit (signed at 165a); no RNG draw; the corpus moves with the
-carriers. **Exit:** the meter's rules pinned and planted; the corpus
-unchanged through 167b; the three carriers in play with the Miscreants
-held; the look and the numbers signed. Cut signed 2026-11-30 (WORKLOG
-§167).
+A passive that dodges n of every d evadable strikes, counted on the unit's
+meter and drawing nothing: the rogue and the ninja at 1 in 3, the adventurer
+at 1 in 5, on either side; World v43 (`archive/worklog-phase-167.md`).
 
-- ☑ **167a — the seam** (`none`) — World v43; the corpus 0 of 34, its
-  control 34 of 34; 39 plants caught (WORKLOG 167a).
-- ☑ **167b — what shows an ability** (`batch`, read at 167e): the card,
-  the promotion, both editors, the stat sheet; a passive shows no cadence
-  (WORKLOG 167b).
-- ☑ **167c — the rogue and the ninja** (`batch`, read at 167e): 1 in 3;
-  the Miscreants' count cut to ×1.34, +0.95 ± 0.53 on 13.49 in the hands
-  read (WORKLOG 167c).
-- ☑ **167d — the adventurer** (`batch`, read at 167e): the Sidestep, 1 in
-  5 (WORKLOG 167d).
-- ☑ **167e — the look, and the play** (`stop`): "Dodge", the whoosh, the
-  sidestep, no meter, signed 2026-11-30; the losing arms and the dials out
-  in 167e-post (WORKLOG §167).
+- ☑ **167a — the seam** (`none`) — the corpus 0 of 34, its control 34 of 34;
+  39 plants caught.
+- ☑ **167b — what shows an ability** (`batch`) — read at 167e.
+- ☑ **167c — the rogue and the ninja** (`batch`) — read at 167e; the
+  Miscreants at ×1.34 (BALANCE 2026-11-30).
+- ☑ **167d — the adventurer** (`batch`) — read at 167e.
+- ☑ **167e — the look, and the play** (`stop`) — signed 2026-11-30: "Dodge",
+  the whoosh, the sidestep, no meter.
 
 ## Phase 168 — lifesteal
 

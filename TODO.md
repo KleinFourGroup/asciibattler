@@ -372,17 +372,29 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   officer too. A desk read of an officer who calls draftees, beside the
   shipped one: BALANCE 2026-11-29.
 
-- [ ] **The kit watches carried from §154** (signed 2026-11-11, on the
-  prior table v9, BALANCE 2026-11-10): the mercenary (−17.5 ± 7 pooled;
-  every character starts with four to six, so his recruit row reads an
-  extra copy as much as his kit), the halberdier (−30.9 ± 16; his bought
-  row swings between tables at n 38 to 60), the catapult (taken free
-  −49.2 ± 19) and the shaman (−27.9 ± 14), named watches; the adventurer
-  (−28.4 ± 12), the rioter (−16.2 ± 7) and the rogue (−29.5 ± 9, v9's
-  clearest negative unit), held until this round gives them their dodge
-  back, then re-read. The rioter gets none (the user at 165a, 2026-11-28:
-  "I don't think the rioter fits thematically. If it looks weak in the
-  balance data, we can give it one"), so the board reads him on his kit.
+- [ ] **The kit watches carried from §154** (signed 2026-11-11; read next at
+  §171, on the table it builds, against v10's pooled rows, BALANCE
+  2026-11-26, v9's in brackets): the mercenary (−9.9 ± 7 [−17.5]; every
+  character starts with four to six, so his recruit row reads an extra
+  copy as much as his kit), the halberdier (−21.8 ± 12 [−30.9]; his bought
+  row swings between tables), the catapult (+4.7 ± 18 [−28.7]; taken free
+  −10.3 ± 18 [−49.2]) and the shaman (−47.4 ± 12 [−27.9]), named watches;
+  the adventurer (−1.4 ± 13 [−28.4]) and the rogue (−40.2 ± 8 [−29.5], v10's
+  clearest negative unit), who have their dodge back since §167, v10 being
+  without it; the rioter (−2.4 ± 9 [−16.2]), who gets none (the user at
+  165a, 2026-11-28: "I don't think the rioter fits thematically. If it
+  looks weak in the balance data, we can give it one"), so the board reads
+  him on his kit. The ninja (+3.6 ± 12 on v10) has the rogue's dodge too.
+
+- [ ] **The enemies that dodge, named watches at the next board** (the cut
+  and 167e's sign, 2026-11-30; numbers, BALANCE 2026-11-30). *The
+  Miscreants,* rogues and ninjas at 1 in 3, their count cut ×1.5 → ×1.34:
+  over their band at §162's board already (7.32 a pool an instance). In
+  single fights with no daemon the count alone holds them to +1.37 ± 0.53 on
+  13.49, and the level budget ×0.95 with it to +0.18 ± 0.47, the next lever
+  if the board reads them high. *The Guarded Adventurer and the Bandit
+  King,* their adventurer at 1 in 5 (+0.06 ± 0.03 on 20.70 over both) and
+  their rogues at 1 in 3 (+0.25 ± 0.14 on 8.55, +0.50 ± 0.27 on 32.85).
 
 - [ ] **The priest's and the gambler's parity against the soldier**
   (C16; carried from Round 11 at 156d, 2026-11-13). At §155's closing
@@ -399,7 +411,7 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
 - ✅ **`knownAbilityIds` has one reader left, the archetype editor** — deleted at 166b, the editor's list read off the catalog (`archive/worklog-phase-166.md`, 166b).
 
-- ✅ **The whirlwind's `evadable`, settled with the dodge** — evadable as authored, both notes rewritten at 167a (WORKLOG §167).
+- ✅ **The whirlwind's `evadable`, settled with the dodge** — evadable as authored, both notes rewritten at 167a (`archive/worklog-phase-167.md`, 167a).
 
 - ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (`archive/worklog-phase-166.md`, 166c).
 
@@ -795,7 +807,7 @@ META-ROADMAP §"Round 24 — Onboarding & Feel" names each group (the old Round 
 
 - [ ] **SFX diversity** (verdict 7d) — a content item. The worklist now lives in code: the 14 `candidate` rows of `SILENT_EVENTS` ([eventSounds.ts](src/audio/eventSounds.ts), §104) — promoting one = move it to `EVENT_SOUNDS` + a `gen:sfx` recipe.
 
-- [ ] **A hitsplat gallery dev key.** The 98d split was "very hard to test" (the user, 2026-09-16): a DoT number lives 0.6 s and needs a DoT-applying enemy on the board (the shortcut used: `?layout=isthmus&encounter=plagueDoctors`, then a DOM `MutationObserver` on `.hitsplat`). A Ctrl+Alt chord that spawns one sample of EVERY `HitsplatKind` on the first player unit (`~7` / `‡7` / `☠7` / `+7` / `12` / a crit / Miss) would make any number tweak a two-second eyeball check. `src/dev/devKeys.ts` is the home; the overlay's `spawnHitsplat` is private to BattleRenderer today — needs a dev hook through Game or BattleScene.
+- [ ] **A hitsplat gallery dev key.** The 98d split was "very hard to test" (the user, 2026-09-16): a DoT number lives 0.6 s and needs a DoT-applying enemy on the board (the shortcut used: `?layout=isthmus&encounter=plagueDoctors`, then a DOM `MutationObserver` on `.hitsplat`). A Ctrl+Alt chord that spawns one sample of EVERY `HitsplatKind` on the first player unit (`~7` / `‡7` / `☠7` / `+7` / `12` / a crit / Dodge) would make any number tweak a two-second eyeball check. `src/dev/devKeys.ts` is the home; the overlay's `spawnHitsplat` is private to BattleRenderer today — needs a dev hook through Game or BattleScene.
 
 - [ ] **The band constants by eye** (98e) — amplitude 0.22 and one band per tile (98e-post: two read as a hazard stripe; the diagonal now runs in world space in both shaders); one constant each in terrain.frag (`DEEP_BAND_AMPLITUDE` / `DEEP_BANDS_PER_TILE`) and the literal pair in apron.frag.
 

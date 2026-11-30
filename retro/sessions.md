@@ -199,3 +199,36 @@ Started from another session with 167b to 167d and the stop as its task.
    own hands, where the study's level turned out not to be the level met; the
    shipped dodge matching the prototype on 172 fights, event for event. I'd
    want that shape again: the prototype first, then the thing held to it.
+
+## 2026-11-30 — session 640e3414 (167e's stop put again, 167e-post, §167's close)
+
+Started from another session with the stop, the `-post` and the close as its
+task.
+
+1. *Missing from the orientation:* nothing. The hand-off listed every place
+   the losing arms lived, and a grep found no other but a comment.
+2. *Norms that conflicted or got in the way:* none that cost. The brief and
+   the process said the same thing this time (put the stop, wait).
+3. *Pulled to claim more than verified:* three times in one short entry, on
+   counts I had on screen from two runs at once (filed). Writing the sentence
+   felt like the end of reading the numbers, and wasn't.
+4. *Wasted:* about ten minutes on resends of my own making (filed).
+5. *For the next session:* nothing without a home.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The stop was
+   a real one and waiting on it cost nothing. I added a step nobody asked for,
+   driving the URLs before handing them over, and nothing made that feel like
+   overstepping.
+7. *What supported ease or interest:* finding that a read's "wrong" could not
+   happen at its own URL before the user spent a fight on it; and a reply that
+   said how it felt to play. I'd want both again.
+
+## Phase 167 — summary
+
+Three sessions (`e3ba0a57`, `03420f7a`, `640e3414`), one ending at the
+hand-off trigger, one past it at the stop and one at the close. Each reports
+the same pull, a figure or a line written before it was read, and each caught
+its own before the commit. Two name a prototype held against the shipped
+thing as the best of the work. One filed a mild `distress`, a brief's "stop
+at" against the process's "run to"; the brief after it was worded "put it
+again first" and its session met no conflict. All three say there was room to
+ask and to stop.

@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 167e's stop, the look and the play** (`stop`) — built and put to the user (WORKLOG "167e's stop"), with the reads of 167b to 167d in the same play ([ROADMAP.md](ROADMAP.md) §167, the cut signed 2026-11-30; WORKLOG §167; the design, the spec's tranche 2A, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 167b, 167c, 167d and 167e, read at 167e's stop.
+- **NEXT — ROUND 13 (The unit kit): §168's kickoff** — lifesteal: the audit and the cut, put to the user ([ROADMAP.md](ROADMAP.md) §168; the design signed at 165a, the spec's tranche 2A, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v43** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).
-- **Tests:** **4181 main** in 295 files at `7713ec32` (167e, its hook), **588 fuzz:smoke** in 60 and **1 fuzz:jobs-parity** at `c9d38185` (167d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 167d.
+- **Tests:** **4180 main** in 295 files at `d892c077` (167e-post, its hook), **588 fuzz:smoke** in 60 and **1 fuzz:jobs-parity** at `c9d38185` (167d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 167d.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §166**, `extends` and the reskins, closed 2026-11-29: a unit can extend another, both editors keeping a child as its own keys; "A new archetype" in ARCHITECTURE, eighteen places with their tests; the soldier in act 2's Vanguard and the Generalissimo's ranks; the conscript read too strong at power 0, renamed the draftee and benched for §170 (`archive/worklog-phase-166.md`).
+- **Last phase: §167**, the dodge, closed 2026-11-30: a passive that dodges n of every d evadable strikes, counted on the unit's meter and empty each turn; the rogue and the ninja 1 in 3, the adventurer 1 in 5; "Dodge", a whoosh and a sidestep; the Miscreants' count ×1.34, read again at §171 (`archive/worklog-phase-167.md`).
 
 ## Current state
 

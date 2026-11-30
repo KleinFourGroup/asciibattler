@@ -3,7 +3,7 @@
 **Hitsplats** are the little bits of text that float up off a unit when
 something happens to it in battle: a **damage number**, a red **crit**, a cyan
 **heal** (`+5`), a **DoT tick** (`~5` burn, `‡5` bleed, `☠5` poison — each in
-its status colour), or the italic **"Miss"**. This guide is for changing how
+its status colour), or the italic **"Dodge"**. This guide is for changing how
 they *look*. Everything here lives in one file:
 
 ```
@@ -21,7 +21,7 @@ You don't need to know CSS going in — copy a value, tweak it, save, look.
    (no rebuild, no restart).
 3. **You have to be in a battle to see a hitsplat.** Pick a map node and start
    the turn — the splats appear as units trade blows. (Plain damage numbers
-   are the most frequent, so those show up fastest. The Miss shows over a
+   are the most frequent, so those show up fastest. The Dodge shows over a
    unit that dodges a strike, so it needs a dodger in the fight.)
 
 If a change doesn't seem to take, hard-refresh the page (`Ctrl+Shift+R`).
@@ -40,7 +40,7 @@ everything else from the base.
 | crit | a critical hit | `.hitsplat--crit` |
 | heal | an ability's heal, or a rejuvenate tick (`+N`) | `.hitsplat--heal` |
 | burn / bleed / poison | a DoT tick (`~5` / `‡5` / `☠5`) | `.hitsplat--burn`, `--bleed`, `--poison` — **the colour is NOT here**: the overlay sets it inline from the status table (`statusColor` in `src/render/statusDisplay.ts`, the same hue as the unit's status pip); the prefix glyph is `HITSPLAT_PREFIX` in `src/render/fxRegistry.ts`, which reads a DoT's from the same table (its status's symbol, the one over its pip). The CSS rule carries only an amber fallback colour. |
-| **miss** | a dodged strike ("Miss") | `.hitsplat--miss` |
+| **miss** | a dodged strike ("Dodge") | `.hitsplat--miss` |
 
 Two gotchas worth knowing up front:
 
@@ -198,7 +198,7 @@ durations drift apart.
 
 These live in the TypeScript, not the CSS — listed so you don't go hunting:
 
-- **The words shown** — the `"Miss"` text is `hitsplat.miss` in
+- **The words shown** — the `"Dodge"` text is `hitsplat.dodge` in
   `locales/en/ui.json`; the numbers themselves come from
   `src/render/BattleRenderer.ts` (search `spawnHitsplat`).
 - **How high above the unit they start** (the glyph's visual top — the

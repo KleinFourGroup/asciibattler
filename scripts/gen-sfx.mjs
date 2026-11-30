@@ -344,6 +344,19 @@ const SOUNDS = {
     return finish(b, 0.75);
   },
 
+  // A dodged strike (`unit:missed`, played with the dodge's look by
+  // BattleRenderer): a short whoosh of air that opens bright, swells past the
+  // ear and closes dark, over in a fifth of a second, lighter than the dash's
+  // and with no body under it, so it reads as a strike that met nothing.
+  dodge: () => {
+    const b = buffer(0.2);
+    const rng = mulberry32(0xd0d6);
+    const swell = (t) => Math.sin(Math.PI * Math.min(1, t / 0.17)) ** 2;
+    addNoise(b, { rng, lp: 0.35, amp: (t) => (t < 0.17 ? 0.7 * swell(t) * (1 - t / 0.2) : 0) });
+    addOsc(b, { type: 'sine', freq: (t) => 1500 * Math.exp(-t / 0.08) + 320, amp: (t) => (t < 0.17 ? 0.12 * swell(t) : 0) });
+    return finish(b, 0.6);
+  },
+
   // A fall into a chasm (`unit:fell`, played with its look by BattleRenderer):
   // a whistle that drops in pitch as it fades, the cartoon fall, over a thin
   // rush of air, gone before it lands, since nothing is heard landing.

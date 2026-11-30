@@ -88,10 +88,29 @@ interface ActiveShove {
   elapsed: number;
 }
 
+/**
+ * A sidestep: an offset on the ground laid over wherever the sprite is, so it
+ * plays through a slide or a shove rather than replacing one. The offset last
+ * written is taken off before the slides write their positions each frame, and
+ * the new one added after.
+ */
+interface ActiveSidestep {
+  readonly dirX: number;
+  readonly dirZ: number;
+  readonly distance: number;
+  readonly duration: number;
+  readonly at: (t: number) => number;
+  elapsed: number;
+  /** The offset on the sprite now. */
+  ox: number;
+  oz: number;
+}
+
 export class SpriteAnimator {
   private readonly lerps = new Map<SpriteHandle, ActiveLerp>();
   private readonly fades = new Map<SpriteHandle, ActiveFade>();
   private readonly shoves = new Map<SpriteHandle, ActiveShove>();
+  private readonly sidesteps = new Map<SpriteHandle, ActiveSidestep>();
   private readonly scratch = new THREE.Vector3();
 
   constructor(private readonly sprites: SpriteRenderer) {}
@@ -106,8 +125,10 @@ export class SpriteAnimator {
     targetProvider?: () => THREE.Vector3 | null,
   ): void {
     // A move overrides any in-flight melee shove, so the two never fight
-    // over this sprite's position.
+    // over this sprite's position, and a sidestep, whose offset the move's
+    // `from` already holds.
     this.shoves.delete(handle);
+    this.sidesteps.delete(handle);
     if (durationSeconds <= 0) {
       this.sprites.updateSprite(handle, { position: to });
       this.lerps.delete(handle);
@@ -142,6 +163,7 @@ export class SpriteAnimator {
     ease: GroundEase = 'linear',
   ): void {
     this.shoves.delete(handle);
+    this.sidesteps.delete(handle);
     if (durationSeconds <= 0) {
       this.sprites.updateSprite(handle, { position: to });
       this.lerps.delete(handle);
@@ -179,6 +201,12 @@ export class SpriteAnimator {
     const origin = this.sprites.getPosition(handle, this.scratch);
     if (!origin) return;
     const o = origin.clone();
+    // A sidestep's offset is laid over the shove, so it is not part of it.
+    const side = this.sidesteps.get(handle);
+    if (side) {
+      o.x -= side.ox;
+      o.z -= side.oz;
+    }
     const peak = o.clone();
     peak.x += dirX * distance;
     peak.z += dirZ * distance;
@@ -189,6 +217,30 @@ export class SpriteAnimator {
       outDuration: outSeconds,
       backDuration: backSeconds,
       elapsed: 0,
+    });
+  }
+
+  /**
+   * Step the sprite aside toward `(dirX, 0, dirZ)` (unit-length in XZ) and
+   * back: `at(t)` of `distance` world units off wherever it is, over
+   * `seconds`. It drops nothing in flight (`ActiveSidestep`); a second one on
+   * the same handle replaces the first. A no-op with no live sprite.
+   */
+  startSidestep(
+    handle: SpriteHandle,
+    dirX: number,
+    dirZ: number,
+    distance: number,
+    seconds: number,
+    at: (t: number) => number,
+  ): void {
+    if (seconds <= 0 || !this.sprites.getPosition(handle, this.scratch)) return;
+    const prior = this.sidesteps.get(handle);
+    this.sidesteps.set(handle, {
+      dirX, dirZ, distance, duration: seconds, at,
+      elapsed: 0,
+      ox: prior?.ox ?? 0,
+      oz: prior?.oz ?? 0,
     });
   }
 
@@ -239,15 +291,17 @@ export class SpriteAnimator {
     });
   }
 
-  /** Drops a handle's in-flight position lerp + shove without touching its
-   *  sprite. Used on death so a pending revert can't fight the fade-out. */
+  /** Drops a handle's in-flight position lerp, shove and sidestep without
+   *  touching its sprite. Used on death so a pending revert can't fight the fade-out. */
   cancel(handle: SpriteHandle): void {
     this.lerps.delete(handle);
     this.shoves.delete(handle);
+    this.sidesteps.delete(handle);
   }
 
   /**
-   * Drops every in-flight lerp, shove and fade without firing an onComplete.
+   * Drops every in-flight lerp, shove, sidestep and fade without firing an
+   * onComplete.
    * BattleRenderer.detach flushes with it between battles, so no removeSprite
    * runs on handles about to be wiped anyway.
    */
@@ -255,9 +309,24 @@ export class SpriteAnimator {
     this.lerps.clear();
     this.fades.clear();
     this.shoves.clear();
+    this.sidesteps.clear();
   }
 
   update(dt: number): void {
+    // The sidesteps' offsets come off first, so the slides below write the
+    // sprites' own positions.
+    for (const [handle, side] of this.sidesteps) {
+      const pos = this.sprites.getPosition(handle, this.scratch);
+      if (!pos) {
+        this.sidesteps.delete(handle);
+        continue;
+      }
+      pos.x -= side.ox;
+      pos.z -= side.oz;
+      this.sprites.updateSprite(handle, { position: pos });
+      side.ox = 0;
+      side.oz = 0;
+    }
     for (const [handle, lerp] of this.lerps) {
       lerp.elapsed += dt;
       // Homing: re-point `to` at the moving target each frame (a null return
@@ -305,6 +374,23 @@ export class SpriteAnimator {
         this.scratch.copy(shove.peak).lerp(shove.origin, t);
       }
       this.sprites.updateSprite(handle, { position: this.scratch });
+    }
+    // The sidesteps go over whatever the slides left; at its end the sprite
+    // has no offset, so it stands where they put it.
+    for (const [handle, side] of this.sidesteps) {
+      side.elapsed += dt;
+      if (side.elapsed >= side.duration) {
+        this.sidesteps.delete(handle);
+        continue;
+      }
+      const out = side.at(side.elapsed / side.duration) * side.distance;
+      const pos = this.sprites.getPosition(handle, this.scratch);
+      if (!pos) continue;
+      side.ox = side.dirX * out;
+      side.oz = side.dirZ * out;
+      pos.x += side.ox;
+      pos.z += side.oz;
+      this.sprites.updateSprite(handle, { position: pos });
     }
     for (const [handle, fade] of this.fades) {
       fade.elapsed += dt;

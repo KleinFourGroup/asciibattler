@@ -162,6 +162,19 @@ export const DIALS = {
     def: 1,
     hint: 'camera-up, in tiles — the flyer pose only',
   },
+  /** The dodge's look, four taste calls the user makes in play
+   *  (src/render/dodgeLooks.ts, whose arms the defaults are); they go when the
+   *  look is signed. */
+  dodgeWord: {
+    kind: 'enum',
+    label: 'dodge word',
+    options: ['dodge', 'miss'],
+    def: 'dodge',
+    hint: 'the word over a unit that dodged a strike',
+  },
+  dodgeSound: { kind: 'bool', label: 'dodge whoosh', def: true, hint: "a whoosh over the swing's cue - off = the swing alone" },
+  dodgeBody: { kind: 'bool', label: 'dodge sidestep', def: true, hint: 'the dodger steps aside and back - off = it stands still' },
+  dodgeMeter: { kind: 'bool', label: 'dodge meter', def: false, hint: "a thin white bar over a carrier's HP bar, filling as its dodge nears" },
   /** Bookmark-only: the panel starts collapsed (the dials still apply). */
   hide: { kind: 'bool', label: 'start hidden', def: false },
 } as const satisfies Record<string, DialSpec>;

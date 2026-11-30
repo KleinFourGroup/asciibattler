@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 167e, the look and the play** (`stop`) — the arms behind a dev dial, and the reads of 167b to 167d in the same play ([ROADMAP.md](ROADMAP.md) §167, the cut signed 2026-11-30; WORKLOG §167; the design, the spec's tranche 2A, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 167b, 167c and 167d, read at 167e.
+- **NEXT — ROUND 13 (The unit kit): 167e's stop, the look and the play** (`stop`) — built and put to the user (WORKLOG "167e's stop"), with the reads of 167b to 167d in the same play ([ROADMAP.md](ROADMAP.md) §167, the cut signed 2026-11-30; WORKLOG §167; the design, the spec's tranche 2A, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 167b, 167c, 167d and 167e, read at 167e's stop.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v43** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).

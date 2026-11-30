@@ -5,6 +5,7 @@ import type { GridCoord } from '../core/types';
 import { explosionPlacement, SPIN_SPARKS, spinSparkOffset } from './burstPlacement';
 import { FALL_SECONDS, fallPose, type FallInto } from './fallMotion';
 import { BLINK_SECONDS, blinkPose, CHARGE_HIT_SHAKE, chargeRush, DASH_TRAIL, trailFractions, type TrailSpec } from './moveLooks';
+import { SIDESTEP_SECONDS, SIDESTEP_TILES, dodgeArms, sidestepAt, sidestepDirection } from './dodgeLooks';
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
 import type { ObjectiveTarget } from '../sim/objective';
@@ -313,7 +314,7 @@ export class BattleRenderer {
     this.subscriptions.push(bus.on('unit:swapAborted', this.onUnitSwapAborted));
     this.subscriptions.push(bus.on('unit:attacked', this.onUnitAttacked));
     this.subscriptions.push(bus.on('unit:attacked', this.onChargeHit));
-    // A dodged strike: "Miss" floats instead of a number. The
+    // A dodged strike: a word floats instead of a number. The
     // swing rides `action:phase`, which fires on a miss too.
     this.subscriptions.push(bus.on('unit:missed', this.onUnitMissed));
     this.subscriptions.push(bus.on('unit:fell', this.onUnitFell));
@@ -1417,12 +1418,22 @@ export class BattleRenderer {
   };
 
   /**
-   * A strike was dodged: float "Miss" over the target instead of a number.
-   * No HP refresh: a miss changes no HP. The swing rides `action:phase`, which
-   * fires on a hit and a miss alike, so this floats only the word.
+   * A strike was dodged: a word floats over the dodger instead of a number, a
+   * whoosh plays, and the dodger steps aside and back (`dodgeArms`,
+   * dodgeLooks.ts). No HP refresh: a dodge changes no HP. The swing and its cue
+   * ride `action:phase`, which fires on a hit and a dodge alike, so the whoosh
+   * is over it. The sidestep is off under reduced motion.
    */
-  private onUnitMissed = ({ targetId }: GameEvents['unit:missed']): void => {
-    this.spawnHitsplat(targetId, t('hitsplat.miss'), 'miss');
+  private onUnitMissed = ({ attackerId, targetId }: GameEvents['unit:missed']): void => {
+    const arms = dodgeArms();
+    this.spawnHitsplat(targetId, arms.word === 'dodge' ? t('hitsplat.dodge') : t('hitsplat.miss'), 'miss');
+    if (arms.sound) this.audio.play('dodge');
+    const handle = this.handles.get(targetId);
+    const target = this.world?.findUnit(targetId);
+    if (!arms.body || reducedMotion() || !handle || !target) return;
+    const striker = this.world?.findUnit(attackerId);
+    const dir = sidestepDirection(striker ? striker.position : null, target.position);
+    this.animator.startSidestep(handle, dir.x, dir.z, SIDESTEP_TILES * footprintOf(target), SIDESTEP_SECONDS, sidestepAt);
   };
 
   /**
@@ -2092,7 +2103,8 @@ export class BattleRenderer {
    * 3. The fades: opacity 1 → 0 over FADE_SECONDS on death, then the
    *    overlay is removed; 0 → 1 over the spawn lockout for a mid-battle
    *    spawn.
-   * 4. The status pips, once a sim tick.
+   * 4. The status pips, and a dodger's meter where its arm shows it, once a
+   *    sim tick.
    */
   private updateOverlays(dt: number): void {
     const now = this.renderClockMs;
@@ -2147,6 +2159,8 @@ export class BattleRenderer {
       if (overlay.statusTick !== world.currentTick) {
         overlay.statusTick = world.currentTick;
         this.overlays.updateStatuses(overlay, readUnitStatuses(unit.effects, world.currentTick));
+        const dodge = dodgeArms().meter ? unit.abilities.find((a) => a.dodge !== undefined)?.dodge : undefined;
+        this.overlays.updateDodgeMeter(overlay, dodge ? unit.dodgeMeter / dodge.strikes : null);
       }
     }
   }

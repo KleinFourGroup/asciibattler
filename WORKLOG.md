@@ -414,3 +414,28 @@ Miscreants' ×1.34 or with the level budget ×0.95 among them.
   BALANCE 2026-11-27.
 - *The tools:* `scratch/167a/plant.ts` with a `plants.json` per step
   (`scratch/167b` to `167e`), run in a worktree; the last one is removed.
+
+### 167e's stop, put again (2026-11-30)
+
+Put again by the session `640e3414`, which booted each URL first
+(`scratch/167e-stop/stop-urls.js`, the hidden runner, the build at
+`0d6cb348`, two to four turns each, the driver's picks). Every dodge in 224
+strikes at a carrier (167c's URL and 167d's as listed, and the Miscreants'
+below) is the one the rule names, counted from the attackers' names with the
+mage's and the grenadier's as the unevadable ones (`rule.mjs`; its control,
+nobody unevadable, is off on 22 of the Miscreants' 131); no console error.
+Two of the read scripts could not show what they ask for, and are replaced:
+
+- *167c's wrong, "a word on a blast",* could not come up: Brigands fields
+  bandits and archers. Read it on the Miscreants, which also has the cluster
+  of whooshes and had no URL (one to five dodges a turn, six turns):
+  `?act=3&encounter=miscreants&roster=mage:12,grenadier:12,mercenary:12,archer:12,rogue:12,ninja:12`.
+- *167d's fifth strike* did not come up in seven turns on two seeds for the
+  player's adventurers as listed, who met four at most. With two healers it
+  came up in three of six turns on two seeds, and at seed 8 the boss dodged
+  his fifth in the third turn:
+  `?act=2&encounter=adventurer-with-guards&roster=adventurer:6,adventurer:6,healer:6,healer:6,archer:6,archer:6&seed=8`.
+
+The URLs open on the character select unless `character=soldier` is added.
+For the line as read: of the 27 evadable, the magic ones are the Jinx, the
+Icicle and the Light Ray; the Bolt, the Chain and the blasts are not.

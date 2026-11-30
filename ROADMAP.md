@@ -68,8 +68,9 @@ held; the look and the numbers signed. Cut signed 2026-11-30 (WORKLOG
 
 - ☑ **167a — the seam** (`none`) — World v43; the corpus 0 of 34, its
   control 34 of 34; 39 plants caught (WORKLOG 167a).
-- ☐ **167b — what shows an ability** (`batch`, read at 167e): the card,
-  the promotion, both editors, the stat sheet; a passive shows no cadence.
+- ◐ **167b — what shows an ability** (`batch`, read at 167e): the card,
+  the promotion, both editors, the stat sheet; a passive shows no cadence
+  (WORKLOG 167b).
 - ☐ **167c — the rogue and the ninja** (`batch`, read at 167e): 1 in 3;
   the Miscreants' count cut to hold their cost.
 - ☐ **167d — the adventurer** (`batch`, read at 167e): the Sidestep, 1 in

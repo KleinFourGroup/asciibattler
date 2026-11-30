@@ -13,17 +13,18 @@
  * Each ability's row reuses `abilityDetailParts` and diffs the parts by
  * position: their structure depends only on the def, never on stats, so
  * the old and new arrays align. Parts that don't depend on stats (`reach
- * N`, riders, auras) compare equal and drop out, and an op kind the detail
- * builder learns needs no code here. The speed-scaled cadence, which the
- * card shows in its own column, is diffed beside them.
+ * N`, riders, auras, a dodge's share) compare equal and drop out, and an op
+ * kind the detail builder learns needs no code here. The cadence, which the
+ * card shows in its own column, is diffed beside them by the same function
+ * (`abilityCadence`), so a flat one and a passive's blank drop out too.
  */
 
 import type { Archetype, UnitStats } from '../sim/Unit';
 import { abilityIdsForArchetype } from '../sim/archetypes';
 import { abilityDef } from '../config/abilities';
 import { t } from '../i18n/ui';
-import { abilityDetailParts } from './abilityDetail';
-import { attackCooldownTicksFor, deriveStats } from '../sim/stats';
+import { abilityCadence, abilityDetailParts } from './abilityDetail';
+import { deriveStats } from '../sim/stats';
 import { ticksToSeconds } from '../config';
 
 function secs(ticks: number): string {
@@ -68,11 +69,9 @@ export function promotionDeltaParts(
     for (let i = 0; i < before.length; i++) {
       if (before[i] !== after[i]) changed.push(`${before[i]} → ${after[i]}`);
     }
-    if (def.speedScaled) {
-      const b = secs(attackCooldownTicksFor(def.cooldownSeconds, oldStats.speed));
-      const a = secs(attackCooldownTicksFor(def.cooldownSeconds, newStats.speed));
-      if (b !== a) changed.push(`cadence ${b} → ${a}`);
-    }
+    const b = abilityCadence(def, oldStats.speed);
+    const a = abilityCadence(def, newStats.speed);
+    if (b !== a) changed.push(`cadence ${b} → ${a}`);
     if (changed.length > 0) lines.push(`${def.name}: ${changed.join(' · ')}`);
   }
 

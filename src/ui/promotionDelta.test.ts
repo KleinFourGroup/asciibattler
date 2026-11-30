@@ -84,6 +84,21 @@ describe('promotionDeltaParts (derived deltas, only-if-changed)', () => {
     expect(line).toContain(`cadence ${cad(base)}s → ${cad(grown)}s`);
   });
 
+  it("a speed gain moves an officer's cane and says nothing of Inspire, which never casts", () => {
+    const officer = rollUnit('officer', new RNG(1)).stats;
+    const lines = promotionDeltaParts(officer, { ...officer, speed: officer.speed + 3 }, 'officer');
+    expect(lines.find((l) => l.startsWith(`${abilityDef('cane').name}:`))).toContain('cadence ');
+    expect(lines.filter((l) => l.startsWith(`${abilityDef('inspire').name}:`))).toEqual([]);
+  });
+
+  it("a flat cooldown is not a speed gain's line (the rogue's dash)", () => {
+    expect(abilityDef('dash').speedScaled).toBe(false); // the premise
+    const rogue = rollUnit('rogue', new RNG(1)).stats;
+    const lines = promotionDeltaParts(rogue, { ...rogue, speed: rogue.speed + 5 }, 'rogue');
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.filter((l) => l.startsWith(`${abilityDef('dash').name}:`))).toEqual([]);
+  });
+
   it('stat-independent parts (rng) never emit a delta row', () => {
     const grown = bump({
       constitution: base.constitution + 3,

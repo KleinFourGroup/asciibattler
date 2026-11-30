@@ -107,6 +107,23 @@ describe('formatAbilitiesJson', () => {
     expect(text).toContain('"aura": { "radius": 2, "statusId": "emboldened", "affects": "all" }');
   });
 
+  it('round-trips the dodge, inline and after the aura, and writes none on a def without one', () => {
+    const passive = {
+      name: 'Passive', cooldownSeconds: 1, rangeCells: 0, target: { kind: 'self' },
+      timeline: [{ phase: 'recovery', seconds: 'fill' }],
+      orphanPolicy: 'commit-at-cast', priority: 0, effects: [],
+    };
+    const catalog: Record<string, AbilityDef> = {
+      dodging: parseAbilityDef({ ...passive, id: 'dodging', dodge: { dodges: 2, strikes: 5 } }),
+      radiating: parseAbilityDef({ ...passive, id: 'radiating', aura: { radius: 3, statusId: 'emboldened', affects: 'allies' } }),
+    };
+    const text = formatAbilitiesJson(catalog);
+    const FileSchema = z.record(z.string(), AbilityDefSchema);
+    expect(FileSchema.parse(JSON.parse(text))).toEqual(catalog);
+    expect(text).toContain('"effects": [],\n    "dodge": { "dodges": 2, "strikes": 5 }\n  }');
+    expect(text.match(/"dodge"/g)).toHaveLength(1);
+  });
+
   it('round-trips the description, emitted after the name, and omits an absent one', () => {
     const catalog: Record<string, AbilityDef> = {
       described: parseAbilityDef({ ...ABILITY_DEFS.sword!, id: 'described', description: 'A plain blade.' }),

@@ -6,10 +6,12 @@
  * The timeline steps a tick at a time, in the sim's order within a tick:
  * statuses expire, the attacker strikes (every `resolveCadenceTicks`
  * ticks from the first tick) for its expected damage and puts its
- * weapon's damage-over-time riders on, then the riders tick. A rider's
- * first tick is one interval after it goes on, a re-application keeps the
- * tick's anchor and renews the duration, and an `add` merge stacks its
- * magnitude, so a bleed kept up grows; a status expires on the tick its
+ * weapon's damage-over-time riders on, then the riders tick. A target with
+ * a dodge counts each evadable strike on a meter, empty at the start, and a
+ * dodged strike does neither (`World.takeDodge`). A rider's first tick is
+ * one interval after it goes on, a re-application keeps the tick's anchor
+ * and renews the duration, and an `add` merge stacks its magnitude, so a
+ * bleed kept up grows; a status expires on the tick its
  * duration ends, before that tick's damage. `tests/tools/stat-sheet.test.ts`
  * pins the count of ticks against the sim's. Time to kill is the first
  * tick the expected damage reaches the target's hit points, within
@@ -26,7 +28,7 @@ import { evalScaled } from '../../src/sim/effects/resolveScalars';
 import { resolveCadenceTicks } from '../../src/sim/effects/timeline';
 import type { UnitStats } from '../../src/sim/Unit';
 import { fieldedEnemies, type EnemyOptions } from './enemies';
-import { expectedStrike, healPerSecond, maxHpOf, statsAt, strikeOpOf, weaponOf } from './model';
+import { dodgeOf, expectedStrike, healPerSecond, maxHpOf, statsAt, strikeOpOf, weaponOf } from './model';
 
 export const MAX_SECONDS = 120;
 
@@ -113,10 +115,11 @@ export interface Timeline {
   readonly ttkSeconds: number;
   readonly strikeDamage: number;
   readonly dotDamage: number;
-  /** The damage over the strikes made times their period: the standing
-   *  damage a second when the weapon has no rider, and with one, its
-   *  ticks added over the fight. Not the hit points over the time to
-   *  kill, which a kill on the first strike would make unbounded. */
+  /** The damage over the strikes made, dodged ones too, times their
+   *  period: the standing damage a second when the weapon has no rider and
+   *  the target no dodge, and with a rider, its ticks added over the fight.
+   *  Not the hit points over the time to kill, which a kill on the first
+   *  strike would make unbounded. */
   readonly dps: number;
 }
 
@@ -130,7 +133,9 @@ export function timeline(attacker: Fighter, defender: Fighter): Timeline {
   const period = resolveCadenceTicks(abilityDef(weapon), attacker.stats.speed);
   const strike = expectedStrike(attacker.stats, weapon, defense);
   const riders = ridersOf(weapon, attacker);
+  const dodge = strikeOpOf(weapon)!.evadable ? dodgeOf(defender.archetype) : undefined;
   const dots = new DotTrack();
+  let meter = 0;
   let strikeDamage = 0;
   let dotDamage = 0;
   let strikes = 0;
@@ -145,8 +150,13 @@ export function timeline(attacker: Fighter, defender: Fighter): Timeline {
     dots.expire(tick);
     if (tick % period === 0) {
       strikes++;
-      strikeDamage += strike;
-      for (const r of riders) dots.put(r.statusId, r.magnitude, r.durationTicks, tick);
+      meter += dodge?.dodges ?? 0;
+      if (dodge && meter >= dodge.strikes) {
+        meter -= dodge.strikes;
+      } else {
+        strikeDamage += strike;
+        for (const r of riders) dots.put(r.statusId, r.magnitude, r.durationTicks, tick);
+      }
     }
     dotDamage += dots.tickDamage(tick, defense);
     if (strikeDamage + dotDamage >= hp) return result(tick / TICK_RATE);

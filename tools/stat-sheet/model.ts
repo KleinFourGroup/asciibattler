@@ -21,7 +21,7 @@ import { UNIT_DEFS } from '../../src/config/units';
 import { scaledUnit } from '../../src/sim/archetypes';
 import { resolveCadenceTicks } from '../../src/sim/effects/timeline';
 import { resolveDamageScalars, resolveHealAmount } from '../../src/sim/effects/resolveScalars';
-import type { DamageOp } from '../../src/sim/effects/schema';
+import type { DamageOp, Dodge } from '../../src/sim/effects/schema';
 import type { UnitStats } from '../../src/sim/Unit';
 
 /** Which way a unit's level-ups are built. */
@@ -85,6 +85,13 @@ export function weaponOf(archetype: string): string | undefined {
   return def.abilities.find((id) => strikeOpOf(id) !== undefined);
 }
 
+/** The unit's dodge, the one its kit may hold, or undefined. */
+export function dodgeOf(archetype: string): Dodge | undefined {
+  const def = UNIT_DEFS[archetype];
+  if (!def) throw new Error(`dodgeOf: no combatant '${archetype}'`);
+  return def.abilities.map((id) => abilityDef(id).dodge).find((d) => d !== undefined);
+}
+
 /** A healer's heal a second: its heal ability's amount (`resolveHealAmount`)
  *  over its period; 0 for a unit with no heal. */
 export function healPerSecond(archetype: string, stats: UnitStats): number {
@@ -99,10 +106,11 @@ export function strikePeriodSeconds(abilityId: string, speed: number): number {
 }
 
 /**
- * The expected damage of one strike of `abilityId` against a target with
- * `targetDefense`: `(1 − p) · hit(B) + p · hit(B × critMult)`, where B is
- * the strike's base and p its crit chance, and `hit` takes the defense off
- * with the floor of `minDamage` unless the op bypasses defense. The game
+ * The expected damage of one strike of `abilityId` that lands on a target
+ * with `targetDefense`: `(1 − p) · hit(B) + p · hit(B × critMult)`, where B
+ * is the strike's base and p its crit chance, and `hit` takes the defense
+ * off with the floor of `minDamage` unless the op bypasses defense. A
+ * target's dodge is the duel's (`timeline`), not a factor here. The game
  * rounds `B × critMult`; with whole stats and a whole multiplier the round
  * changes nothing, so it is left out here too (the test guards the
  * multiplier).

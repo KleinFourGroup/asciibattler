@@ -34,6 +34,7 @@ import type { UnitStats } from '../../src/sim/Unit';
 import {
   AbilityDefSchema,
   ScalingStatSchema,
+  isPassive,
   type AbilityDef,
   type EffectOp,
   type ChainInnerOp,
@@ -141,6 +142,8 @@ const reaimScalesEl = mustQuery<HTMLInputElement>('#reaimScales');
 const targetHostEl = mustQuery<HTMLDivElement>('#target-host');
 const auraEnabledEl = mustQuery<HTMLInputElement>('#aura-enabled');
 const auraHostEl = mustQuery<HTMLDivElement>('#aura-host');
+const dodgeEnabledEl = mustQuery<HTMLInputElement>('#dodge-enabled');
+const dodgeHostEl = mustQuery<HTMLDivElement>('#dodge-host');
 const timelineHostEl = mustQuery<HTMLDivElement>('#timeline-host');
 const addPhaseBtn = mustQuery<HTMLButtonElement>('#add-phase');
 const effectsHostEl = mustQuery<HTMLDivElement>('#effects-host');
@@ -259,6 +262,25 @@ function attachIdentity(): void {
     renderAura();
     refreshDerived();
   });
+  // The dodge toggle, the same optional-field pattern.
+  dodgeEnabledEl.addEventListener('change', () => {
+    if (dodgeEnabledEl.checked) def().dodge = { dodges: 1, strikes: 3 };
+    else delete def().dodge;
+    renderDodge();
+    refreshDerived();
+  });
+}
+
+/** Rebuild the dodge's two fields from the active def (empty when it has no
+ *  dodge). The schema's rules on a dodge (no ops, no aura, `self`, some strikes
+ *  landing) complain in the validation pane, not here. */
+function renderDodge(): void {
+  dodgeHostEl.innerHTML = '';
+  const dodge = def().dodge;
+  dodgeEnabledEl.checked = dodge !== undefined;
+  if (!dodge) return;
+  numberField(dodgeHostEl, 'Dodges', dodge.dodges, 1, (v) => (def().dodge!.dodges = v));
+  numberField(dodgeHostEl, 'In strikes', dodge.strikes, 1, (v) => (def().dodge!.strikes = v));
 }
 
 /** §76a — rebuild the aura sub-fields from the active def (radius / status /
@@ -335,6 +357,7 @@ function syncForm(): void {
   syncReleaseGate();
   renderTargetSelector(targetHostEl, () => def().target, (t) => (def().target = t));
   renderAura();
+  renderDodge();
   renderTimelineEditor();
   renderEffects();
 }
@@ -687,12 +710,19 @@ function refreshPreview(): void {
     addPreview('Aura', `sustains ${sd?.name ?? d.aura.statusId} · r${d.aura.radius} → ${d.aura.affects}`);
   }
 
+  if (d.dodge) addPreview('Dodge', `${d.dodge.dodges} of every ${d.dodge.strikes} evadable strikes`);
+
   // Cadence + the phase timeline resolved to TICKS at the sample speed — through
   // the same `resolveCadenceTicks` / `resolvePhases` the sim uses (never re-derived).
-  const cadence = resolveCadenceTicks(d, speed);
-  addPreview('Cadence', `${cadence}t · ${secs(cadence)}s${d.speedScaled ? ' speed-scaled' : ' flat'} · prio ${d.priority}`);
-  const phases = resolvePhases(d, speed);
-  addPreview('Timeline', phases.map((p) => `${p.phase} ${p.ticks}t (${secs(p.ticks)}s)`).join(' · '));
+  // A passive casts nothing, so neither means anything there.
+  if (isPassive(d)) {
+    addPreview('Cadence', 'none: a passive (no effect ops) never casts');
+  } else {
+    const cadence = resolveCadenceTicks(d, speed);
+    addPreview('Cadence', `${cadence}t · ${secs(cadence)}s${d.speedScaled ? ' speed-scaled' : ' flat'} · prio ${d.priority}`);
+    const phases = resolvePhases(d, speed);
+    addPreview('Timeline', phases.map((p) => `${p.phase} ${p.ticks}t (${secs(p.ticks)}s)`).join(' · '));
+  }
 
   // Each effect resolved against the sample caster (the cast-time scalars).
   for (const e of d.effects) addPreview(`@ ${e.phase}`, outlineOp(e.op, source));

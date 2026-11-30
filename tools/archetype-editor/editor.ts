@@ -55,6 +55,7 @@ import {
   type UnitDef,
 } from '../../src/config/units';
 import type { UnitStats } from '../../src/sim/Unit';
+import { abilityDetailParts } from '../../src/ui/abilityDetail';
 import { STAT_LABELS } from '../../src/ui/statLabels';
 import { knownTargetingIds } from '../../src/sim/targetingStrategies';
 import { ABILITY_DEFS, abilityDef, damageOpOf, healOpOf } from '../../src/config/abilities';
@@ -63,6 +64,7 @@ import { STATS } from '../../src/config/stats';
 import { ticksToSeconds } from '../../src/config';
 import { critChanceFor, deriveStats } from '../../src/sim/stats';
 import { scalingStatValue } from '../../src/sim/effects/resolveScalars';
+import { isPassive } from '../../src/sim/effects/schema';
 import { resolveCadenceTicks } from '../../src/sim/effects/timeline';
 import { scaleStats } from '../../src/sim/leveling';
 import { atlasCellsFor, ATLAS_CELL_BUDGET } from '../../src/render/glyphs';
@@ -809,9 +811,11 @@ function refreshPreview(): void {
 }
 
 /** The per-ability preview line: the resolved output (damage/heal via the op's
- *  own scaling), crit, and any status rider — robust for any archetype. */
+ *  own scaling), crit, and any status rider — robust for any archetype. A passive
+ *  reads as the card's detail does and has no cadence. */
 function abilityOutputLine(id: string, stats: UnitStats): string {
   const def = abilityDef(id);
+  if (isPassive(def)) return `passive · ${abilityDetailParts(id, stats).join(' · ')}`;
   const kinds = def.effects.map((e) => e.op.kind);
 
   // A self-target reposition (the dash): no damage; flat motion + cooldown

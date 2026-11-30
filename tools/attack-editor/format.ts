@@ -15,8 +15,8 @@
  *    `minRangeCells` (0), aoe `ringMultiplier` (1), timeline `scalesWithSpeed`
  *    (false), chain `hopDelaySeconds` (0.1), summon `level`/`count` (1) /
  *    `radiusCells` (2), summon `at` ({kind:'self'}). TRUE-OPTIONAL fields
- *    (`ignoresLineOfSight`, `fx`, applyStatus `magnitude`/`durationSeconds`) are
- *    emitted only when present.
+ *    (`ignoresLineOfSight`, `fx`, `aura`, `dodge`, applyStatus
+ *    `magnitude`/`durationSeconds`) are emitted only when present.
  *  - Small objects are inline (the target selector, each timeline phase, `fx`,
  *    and the `heal`/`move`/`applyStatus`/`summon` ops); the multi-field `damage`
  *    op and the `chain` op expand one field per line (matching the source).
@@ -213,6 +213,11 @@ export function formatAbilitiesJson(config: Record<string, AbilityDef>): string 
       lines.push(
         `${F}"aura": { "radius": ${n(a.radius)}, "statusId": ${s(a.statusId)}, "affects": ${s(a.affects)} }`,
       );
+    }
+    // The dodge (true-optional, inline, after the aura as in the schema).
+    if (def.dodge !== undefined) {
+      const g = def.dodge;
+      lines.push(`${F}"dodge": { "dodges": ${n(g.dodges)}, "strikes": ${n(g.strikes)} }`);
     }
     return `  ${s(key)}: {\n${lines.join(',\n')}\n  }`;
   });

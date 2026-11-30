@@ -1,9 +1,9 @@
 /**
  * The detail line of a unit card's ability row, pure so that what an
  * ability does is tested headless: it maps an `AbilityDef`'s effect ops to
- * the terse ` · `-joined parts shown under the ability's name.
- * `UnitCard.abilityRow` owns the DOM (the name and cadence columns, the
- * styled AoE tag); this owns the wording.
+ * the terse ` · `-joined parts shown under the ability's name, and the
+ * cadence beside it (`abilityCadence`). `UnitCard.abilityRow` owns the DOM
+ * (the name and cadence columns, the styled AoE tag); this owns the wording.
  *
  * It must cover every op an archetype's ability fields, `applyStatus`,
  * `summon`, `push` and `chain` (whose damage is nested in the chain's inner
@@ -11,9 +11,10 @@
  */
 
 import type { UnitStats } from '../sim/Unit';
-import type { AbilityDef, EffectOp } from '../sim/effects/schema';
+import { isPassive, type AbilityDef, type EffectOp } from '../sim/effects/schema';
 import { abilityDef } from '../config/abilities';
-import { critChanceFor } from '../sim/stats';
+import { ticksToSeconds } from '../config';
+import { attackCooldownTicksFor, critChanceFor } from '../sim/stats';
 import { resolveDamageScalars, resolveHealAmount } from '../sim/effects/resolveScalars';
 import { t } from '../i18n/ui';
 
@@ -83,6 +84,10 @@ export function abilityDetailPartsForDef(def: AbilityDef, stats: UnitStats): str
     // engagement reach. It must come before the dash branch, which would
     // otherwise label it a dash.
     parts.push(`aura ${def.aura.statusId}`, `reach ${def.aura.radius}`);
+  } else if (def.dodge) {
+    // A dodge (no ops; the schema makes it target `self`): its share, as the
+    // fraction it is written in. It must come before the dash branch too.
+    parts.push(t('card.ability.dodges', { n: def.dodge.dodges, d: def.dodge.strikes }));
   } else if (def.target.kind === 'self') {
     // A pure reposition (the dash, the blink): no damage or heal, only its
     // distance (its recharge shows in the card's cadence column).
@@ -103,6 +108,20 @@ export function abilityDetailPartsForDef(def: AbilityDef, stats: UnitStats): str
   }
 
   return parts;
+}
+
+/**
+ * The card's cadence column: the seconds between two casts at `speed`. A
+ * speed-scaled ability's is the attack cadence; any other's is its flat
+ * cooldown (the dash). A passive casts nothing, so its column is blank: the
+ * cooldown the schema requires of it means nothing.
+ */
+export function abilityCadence(def: AbilityDef, speed: number): string {
+  if (isPassive(def)) return '';
+  const seconds = def.speedScaled
+    ? ticksToSeconds(attackCooldownTicksFor(def.cooldownSeconds, speed))
+    : def.cooldownSeconds;
+  return `${seconds.toFixed(2)}s`;
 }
 
 /** The reach: the farthest cell the ability fires at, and where it has a

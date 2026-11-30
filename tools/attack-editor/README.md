@@ -39,6 +39,10 @@ is a no-op diff.
   30a (defaults omitted, e.g. `speedScaled:true` / `minRangeCells:0` /
   `ringMultiplier:1`; trailing-zero floats trimmed). Semantically null — the
   deep-equal round-trip test (`tests/tools/attack-editor.test.ts`) guards it.
+- The optional blocks (the release gate, the aura, the dodge) each have a
+  toggle: on seeds a default, off deletes the key. A passive (no effect ops)
+  never casts, so the preview shows no cadence and no timeline for one, though
+  the schema wants both.
 - A genuinely **new** ability id needs a registry wiring to be spawnable
   in-game; the editor only authors the data. Creating/renaming abilities is a
   later sub-step.

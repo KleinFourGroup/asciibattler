@@ -1,13 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { RNG } from '../core/RNG';
 import { rollUnit } from '../sim/archetypes';
-import { abilityDetailParts, abilityDetailPartsForDef } from './abilityDetail';
+import { abilityCadence, abilityDetailParts, abilityDetailPartsForDef } from './abilityDetail';
 import { ABILITY_DEFS, damageOpOf } from '../config/abilities';
 import { parseAbilityDef } from '../sim/effects/schema';
 import { critChanceFor } from '../sim/stats';
 import type { Archetype, UnitStats } from '../sim/Unit';
 import { UNIT_DEFS } from '../config/units';
 import abilitiesJson from '../../config/abilities.json';
+import statsJson from '../../config/stats.json';
 
 /**
  * The afflicters', the summoner's and the chain caster's abilities have ops
@@ -163,6 +164,56 @@ describe('abilityDetailPartsForDef (the aura branch)', () => {
   });
 });
 
+describe('abilityDetailPartsForDef (the dodge branch)', () => {
+  const stats = rollUnit('mercenary', new RNG(1)).stats;
+  const dodge = (dodges: number, strikes: number) =>
+    parseAbilityDef({
+      id: 'test_dodge', name: 'Test Dodge', cooldownSeconds: 1, rangeCells: 0,
+      target: { kind: 'self' },
+      timeline: [{ phase: 'recovery', seconds: 'fill' }],
+      orphanPolicy: 'commit-at-cast', priority: 0, effects: [],
+      dodge: { dodges, strikes },
+    });
+
+  it('a dodge reads as its share and nothing else, never "dash"', () => {
+    expect(abilityDetailPartsForDef(dodge(1, 3), stats)).toEqual(['dodges 1 in 3']);
+    expect(abilityDetailPartsForDef(dodge(2, 5), stats)).toEqual(['dodges 2 in 5']);
+  });
+});
+
+describe("the card's cadence column", () => {
+  // The expectation is worked from the raw config: `max(1, round(cooldown ×
+  // max(speedMinCdScale, 1 − speed × speedCdPerStat) × ticks))` ticks for a
+  // speed-scaled ability, the flat cooldown for one marked `speedScaled:
+  // false`, and nothing for an ability with no ops.
+  type RawDef = { cooldownSeconds: number; speedScaled?: boolean; effects: unknown[] };
+  const RAW = abilitiesJson as unknown as Record<string, RawDef>;
+  const TICKS = 20;
+
+  function worked(raw: RawDef, speed: number): string {
+    if (raw.effects.length === 0) return '';
+    if (raw.speedScaled === false) return `${raw.cooldownSeconds.toFixed(2)}s`;
+    const scale = Math.max(statsJson.speedMinCdScale, 1 - speed * statsJson.speedCdPerStat);
+    return `${(Math.max(1, Math.round(raw.cooldownSeconds * scale * TICKS)) / TICKS).toFixed(2)}s`;
+  }
+
+  it('is the seconds between casts on every shipped ability with ops, and blank on one with none', () => {
+    const blank: string[] = [];
+    const flat: string[] = [];
+    for (const [id, raw] of Object.entries(RAW)) {
+      if (raw.speedScaled === false) flat.push(id);
+      if (raw.effects.length === 0) blank.push(id);
+      for (const speed of [0, 4, 11]) {
+        expect(abilityCadence(ABILITY_DEFS[id]!, speed), `${id} at speed ${speed}`).toBe(worked(raw, speed));
+      }
+    }
+    // Both arms exist, or the pass says nothing about them.
+    expect(blank).toContain('inspire');
+    expect(flat).toContain('dash');
+    expect(worked(RAW.sword!, 0)).not.toBe(worked(RAW.sword!, 11));
+  });
+});
+
 describe("the card's damage and heal number is the one the sim uses", () => {
   // The expectation comes from the raw config, not from the sim's helpers the
   // card calls: an op's `might` plus the caster stat its `scaling` names. The
@@ -208,8 +259,8 @@ describe("the card's reach is the band the sim fires in", () => {
   // min–max" and the rest "reach max". A leap that strikes (a `self` def
   // with a `move` in `advance` mode beside its damage, the pounce) lands a
   // cell short of its foe and strikes from there, so its max is a cell past
-  // its leap. A pure aura's reach is its radius (pinned above), so it is
-  // left out here.
+  // its leap. A pure aura's reach is its radius and a dodge has none (both
+  // pinned above), so a passive is left out here.
   type RawDef = {
     rangeCells: number;
     minRangeCells?: number;
@@ -224,7 +275,7 @@ describe("the card's reach is the band the sim fires in", () => {
     const wrong: string[] = [];
     let floored = 0;
     for (const [id, raw] of Object.entries(RAW)) {
-      if (raw.effects.length === 0) continue; // a pure aura
+      if (raw.effects.length === 0) continue; // a passive
       const shown = abilityDetailParts(id, stats).find((p) => p.startsWith('reach '));
       if (shown === undefined) continue; // the dash shows its leap, no reach
       const min = raw.minRangeCells ?? 0;

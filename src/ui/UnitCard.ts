@@ -24,10 +24,8 @@ import {
   nameForArchetype,
   rarityForArchetype,
 } from '../sim/archetypes';
-import { attackCooldownTicksFor } from '../sim/stats';
 import { abilityDef } from '../config/abilities';
-import { abilityDetailParts } from './abilityDetail';
-import { ticksToSeconds } from '../config';
+import { abilityCadence, abilityDetailParts } from './abilityDetail';
 import { xpProgress, displayLevel } from '../sim/xp';
 import { statusColor, statusSymbol, empowerColor, empowerLabel } from '../render/statusDisplay';
 import { STAT_LABELS } from './statLabels';
@@ -648,12 +646,13 @@ function buildXpBar(data: UnitCardData): HTMLDivElement {
 
 /**
  * One ability row: the name, the detail line of what the ability does
- * (`abilityDetailParts`) with an AoE tag, then the cadence in seconds. The
- * ability's own line (its `description`, what the numbers don't say) is the
- * name's tooltip, a text site with a dotted underline and a tab stop, so the
- * card keeps its height; everything to act on is in the numbers. All of it is
- * read from the `AbilityDef` (`config/abilities.json`) through the sim's own
- * helpers, so the card can't disagree with battle.
+ * (`abilityDetailParts`) with an AoE tag, then the cadence in seconds
+ * (`abilityCadence`), blank for a passive. The ability's own line (its
+ * `description`, what the numbers don't say) is the name's tooltip, a text
+ * site with a dotted underline and a tab stop, so the card keeps its height;
+ * everything to act on is in the numbers. All of it is read from the
+ * `AbilityDef` (`config/abilities.json`) through the sim's own helpers, so
+ * the card can't disagree with battle.
  */
 function abilityRow(id: string, stats: UnitStats, touch: 'tap' | 'press'): HTMLDivElement {
   const def = abilityDef(id);
@@ -687,12 +686,7 @@ function abilityRow(id: string, stats: UnitStats, touch: 'tap' | 'press'): HTMLD
 
   const cadence = document.createElement('div');
   cadence.className = 'unit-card__ability-cadence';
-  // A non-speed-scaled ability's cooldown is flat (the dash); an attack's or
-  // a heal's cadence scales with the unit's speed.
-  const seconds = def.speedScaled
-    ? ticksToSeconds(attackCooldownTicksFor(def.cooldownSeconds, stats.speed))
-    : def.cooldownSeconds;
-  cadence.textContent = `${seconds.toFixed(2)}s`;
+  cadence.textContent = abilityCadence(def, stats.speed);
   row.appendChild(cadence);
 
   return row;

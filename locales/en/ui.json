@@ -205,6 +205,7 @@
   "card.hint.level": "Lv",
   "card.hint.morale": "morale",
   "card.ability.perCell": "+{n} dmg a cell run",
+  "card.ability.dodges": "dodges {n} in {d}",
   "save.rejected": "This run was saved by an older version of the game and can't be continued. Your settings and unlocks are kept.",
   "save.continue": "Continue",
   "save.elsewhere": "The game is open in another tab. This tab can't continue your run, and a run started here won't be saved.",

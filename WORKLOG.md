@@ -245,3 +245,31 @@ user. Next: 167b, then 167c, 167d and 167e's stop, as signed.
 - *A new ability's rows* are ARCHITECTURE's "A new archetype", the "With a
   new ability" ones: the registry, `description`, `fx` or its reason
   (`src/render/fxRegistry.test.ts`), the locale.
+
+### 167b — what shows an ability (2026-11-30)
+
+Step zero: the five places are as the kickoff read them, and nothing else
+in `src` or `tools` outside the sim prints a cooldown or a timeline but the
+attack editor's preview and the stat sheet's weapon table (strikes and
+heals only). Built as the cut has it, with one addition inside its intent:
+the attack editor's preview said a passive's cadence and timeline too, and
+says neither now, since `isPassive`'s own rule is that they are shown
+nowhere.
+
+- The cadence is one function (`abilityCadence`, `src/ui/abilityDetail.ts`)
+  that the card prints and the promotion diffs. On the card it is a line
+  under the detail, so a passive's blank takes no height (read in the pane:
+  Inspire's row 50 px, the Cane's 64).
+- The share reads through the locale (`card.ability.dodges`).
+- The duel counts the target's meter, empty at its start, on an evadable
+  weapon alone; a dodged strike does no damage and puts no rider on, and
+  still counts as a strike made in the damage a second.
+
+**Checks.** Eight new tests, worked from the raw config, passed on their
+first run; 21 of 21 plants caught in a worktree (`scratch/167b/plants.json`),
+the four clean files passing after. In the pane at `363a43f4` and dirty: the
+officer's card (the Cane 0.50s, Inspire "aura inspired · reach 4" and no
+seconds; the Sword, the Gambit and the Dash keep theirs), both editors (a
+dodge toggled, edited to 2 in 5, refused beside an aura, on a weapon and at
+5 in 5, and reverted to the byte). No read of a dodge on a card: no unit has
+one until 167c.

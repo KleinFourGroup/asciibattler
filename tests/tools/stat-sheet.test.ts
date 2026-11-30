@@ -18,7 +18,7 @@
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   expectedDps,
   expectedStrike,
@@ -30,6 +30,8 @@ import {
 import { fieldedEnemies, fightWaves, turnsFor } from '../../tools/stat-sheet/enemies';
 import { DotTrack, duel, ranks, timeline, weaponTable } from '../../tools/stat-sheet/duel';
 import { placeOf, shade } from '../../tools/stat-sheet/colour';
+import { ABILITY_DEFS } from '../../src/config/abilities';
+import { parseAbilityDef } from '../../src/sim/effects/schema';
 import { World } from '../../src/sim/World';
 import { Unit } from '../../src/sim/Unit';
 import { EventBus } from '../../src/core/EventBus';
@@ -56,6 +58,7 @@ interface RawOp {
   might: number;
   critBase: number;
   critable: boolean;
+  evadable: boolean;
   bypassDefense: boolean;
 }
 
@@ -313,6 +316,73 @@ describe('the stat sheet model: the duel', () => {
     expect(t.ttkSeconds).toBeCloseTo((k - 1) * workedPeriodSeconds('sword', me.stats.speed), 10);
     // With no rider, the duel's damage a second is the standing one.
     expect(t.dps).toBeCloseTo(s / workedPeriodSeconds('sword', me.stats.speed), 10);
+  });
+
+  describe('against a dodger', () => {
+    // The officer's Inspire is stood in for by a dodge; the catalog is
+    // put back after each. What the timeline should do is worked by hand: a
+    // strike k (from 1) is dodged where the whole dodges earned by k strikes,
+    // floor(k·n/d), step up, so k strikes land k − floor(k·n/d) times.
+    const DODGES: [number, number][] = [[1, 3], [2, 5], [1, 5], [3, 7]];
+    const keep = { ...ABILITY_DEFS.inspire! };
+    const standIn = (n: number, d: number): void => {
+      ABILITY_DEFS.inspire = parseAbilityDef({
+        id: 'inspire', name: 'Stand-in', cooldownSeconds: 1, rangeCells: 0, target: { kind: 'self' },
+        timeline: [{ phase: 'recovery', seconds: 'fill' }],
+        orphanPolicy: 'commit-at-cast', priority: 0, effects: [], dodge: { dodges: n, strikes: d },
+      });
+    };
+    afterEach(() => {
+      ABILITY_DEFS.inspire = keep;
+    });
+    const landed = (k: number, n: number, d: number): number => k - Math.floor((k * n) / d);
+    const at = (id: string, side: 'player' | 'enemy') => ({ archetype: id, level: 1, stats: statsAt(id, 1, side) });
+
+    it('the strikes its meter drops deal nothing: the first strike whose landed damage reaches its hit points kills', () => {
+      const me = at('mercenary', 'player');
+      const s = workedStrike(me.stats as unknown as Stats, 'sword', UNITS.officer.baseStats.defense);
+      const period = workedPeriodSeconds('sword', me.stats.speed);
+      const foe = { ...at('officer', 'enemy'), stats: { ...at('officer', 'enemy').stats, constitution: 97 } };
+      const plain = timeline(me, foe).ttkSeconds;
+      for (const [n, d] of DODGES) {
+        standIn(n, d);
+        let k = 1;
+        while (landed(k, n, d) * s < 97) k++;
+        const t = timeline(me, foe);
+        expect(t.ttkSeconds, `${n} in ${d}`).toBeCloseTo((k - 1) * period, 10);
+        expect(t.dps, `${n} in ${d}`).toBeCloseTo((landed(k, n, d) * s) / (k * period), 10);
+        expect(t.ttkSeconds, `${n} in ${d}`).toBeGreaterThan(plain);
+      }
+    });
+
+    it('a dodged strike puts no rider on: the first bleed waits for the strike that lands', () => {
+      // The reaver's cleaver bleeds. At 4 in 5 the first strike lands (the
+      // meter at 4) and the next four are dodged; an undodged run keeps
+      // stacking the bleed, so its damage over time is the larger.
+      const reaver = at('reaver', 'player');
+      expect(damageOp('cleaver')!.evadable).toBe(true); // the premise
+      const foe = { ...at('officer', 'enemy'), stats: { ...at('officer', 'enemy').stats, constitution: 30 } };
+      const period = workedPeriodSeconds('cleaver', reaver.stats.speed);
+      const plain = timeline(reaver, foe);
+      standIn(4, 5);
+      const dodged = timeline(reaver, foe);
+      expect(plain.dotDamage).toBeGreaterThan(0);
+      // The damage over time a second, to the same end of the fight or not.
+      expect(dodged.dotDamage / dodged.ttkSeconds).toBeLessThan(plain.dotDamage / plain.ttkSeconds);
+      expect(dodged.ttkSeconds).toBeGreaterThan(plain.ttkSeconds + period);
+    });
+
+    it('an unevadable strike moves no meter', () => {
+      for (const id of ['mage', 'stormcaller']) {
+        const weapon = UNITS[id].abilities.find((a: string) => JSON.stringify(ABILITIES[a].effects).includes('"kind":"damage"'));
+        expect(JSON.stringify(ABILITIES[weapon].effects), weapon).toContain('"evadable":false');
+        const foe = { ...at('officer', 'enemy'), stats: { ...at('officer', 'enemy').stats, constitution: 97 } };
+        const plain = timeline(at(id, 'player'), foe);
+        standIn(1, 2);
+        expect(timeline(at(id, 'player'), foe), id).toEqual(plain);
+        ABILITY_DEFS.inspire = keep;
+      }
+    });
   });
 
   it('a duel row reads both ways, its shares summing to 1', () => {

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DODGE_ARMS, SIDESTEP_SECONDS, sidestepAt, sidestepDirection } from './dodgeLooks';
+import { SIDESTEP_SECONDS, sidestepAt, sidestepDirection } from './dodgeLooks';
 import { SpriteAnimator } from './animation/SpriteAnimator';
 import type { SpriteHandle, SpriteRenderer } from './SpriteRenderer';
-import { DIALS, defaultDials } from '../dev/boardPanel/state';
 
 /**
  * The look of a dodged strike: the sidestep's pose, the way it goes, and how
@@ -139,13 +138,5 @@ describe('the sidestep over what the sprite is doing', () => {
     s.animator.cancel(handle);
     s.run(0.3);
     expect(s.at().equals(at)).toBe(true);
-  });
-});
-
-describe('the arms', () => {
-  it('the dials at their defaults are the arms an untouched game shows', () => {
-    const d = defaultDials();
-    expect({ word: d.dodgeWord, sound: d.dodgeSound, body: d.dodgeBody, meter: d.dodgeMeter }).toEqual(DODGE_ARMS);
-    expect(DIALS.dodgeWord.options).toEqual(['dodge', 'miss']);
   });
 });

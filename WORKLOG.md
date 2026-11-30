@@ -439,3 +439,27 @@ Two of the read scripts could not show what they ask for, and are replaced:
 The URLs open on the character select unless `character=soldier` is added.
 For the line as read: of the 27 evadable, the magic ones are the Jinx, the
 Icicle and the Light Ray; the Bolt, the Chain and the blasts are not.
+
+### 167e signed, with the reads of 167b to 167d (2026-11-30)
+
+**Signed** (the user, after the four fights: "Wow, Claude.  I have very
+little to add here 🤣 That feels really good.  I think I agree with all of
+your leans! 😁"): the word "Dodge", the whoosh, the sidestep, no meter on
+the board; 1 in 3 for the rogue and the ninja and 1 in 5 for the adventurer,
+with the names and the lines as built; the Miscreants at ×1.34 and their
+level budget as it was, §171's board to read it. 167b, 167c and 167d read
+in the same play, no finding on any.
+
+### 167e-post — the losing arms and the dials out (2026-11-30)
+
+The four `dodge…` dials, `dodgeArms`, the meter's bar and `hitsplat.miss`
+are gone; `dodgeLooks.ts` keeps the sidestep's pose and direction.
+
+**Checks.** The board panel's two files, `UnitOverlayLayer.ts` and `ui.css`
+are byte-identical to `c9d38185`, before 167e. The wiring, on a build of the
+tree in the hidden runner (`scratch/167e-post/wiring.js`, three turns of the
+Miscreants): 8 dodges, 8 "Dodge", 8 whooshes played, 8 sidesteps and no meter
+element; the same on a bookmark with the old dials in it; under reduced
+motion the same with no sidestep. Its control, a build with the word, the cue
+and the motion test each broken: each is off, "Dodge" 0 and the whoosh 0 of
+8, and the sidestep 0 of 8, or 8 of 0 under reduced motion.

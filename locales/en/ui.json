@@ -136,7 +136,6 @@
   "rest.option": "Best we take a break",
   "rest.effect": "Morale +{heal} · every unit +{xp} XP",
   "rest.effectFull": "Morale is full · every unit +{xp} XP",
-  "hitsplat.miss": "Miss",
   "hitsplat.dodge": "Dodge",
   "common.lv": "Lv {level}",
   "unit.levelName": "Level {level} {name}",

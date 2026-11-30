@@ -1,35 +1,8 @@
 /**
- * The look and the sound of a dodged strike (`unit:missed`), each in two arms
- * for the user to choose in play: the word over the dodger, a whoosh, a quick
- * sidestep, and the dodge's meter as a thin bar. Pure, so the sidestep's pose
- * is pinned headless (dodgeLooks.test.ts) and BattleRenderer only places what
- * it returns. The board panel's `dodge…` dials set the arms, a dev seam that
- * goes when the look is signed.
+ * The sidestep of a unit that dodged a strike (`unit:missed`): how far out it
+ * is and which way it goes. Pure, so it is pinned headless
+ * (dodgeLooks.test.ts) and BattleRenderer only places what it returns.
  */
-
-export interface DodgeArms {
-  /** The word over the dodger. */
-  readonly word: 'dodge' | 'miss';
-  /** Whether a whoosh plays, over the swing's own cue. */
-  readonly sound: boolean;
-  /** Whether the dodger's sprite steps aside and back. */
-  readonly body: boolean;
-  /** Whether a carrier's meter shows as a thin bar over its HP bar. */
-  readonly meter: boolean;
-}
-
-/** The arms an untouched game shows. */
-export const DODGE_ARMS: DodgeArms = { word: 'dodge', sound: true, body: true, meter: false };
-
-let arms: DodgeArms = DODGE_ARMS;
-
-export function dodgeArms(): DodgeArms {
-  return arms;
-}
-
-export function setDodgeArms(next: DodgeArms): void {
-  arms = next;
-}
 
 /** The sidestep's whole length, out and back. */
 export const SIDESTEP_SECONDS = 0.26;

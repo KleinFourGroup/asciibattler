@@ -275,26 +275,6 @@ body {
   background: var(--color-flourescent-blue);
 }
 
-/* A dodger's meter, between the action bar and the HP bar: a thin white
-   bar that fills as its dodge nears (UnitOverlayLayer.updateDodgeMeter). */
-.unit-overlay .dodge-meter {
-  width: 100%;
-  height: 3px;
-  background: rgba(0, 0, 0, 0.85);
-  border: 1px solid rgb(from var(--color-miss-white) r g b / 0.35);
-  overflow: hidden;
-}
-
-.unit-overlay .dodge-meter[hidden] {
-  display: none;
-}
-
-.unit-overlay .dodge-meter-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--color-miss-white);
-}
-
 /* The release gate's re-aim bar (`unit:actionHeld`): the same element in
    TERMINAL_AMBER, draining from full to empty over the re-aim window. It
    differs from the cyan action fill by two signals, colour and direction,

@@ -33,11 +33,6 @@ export interface UnitOverlayHandle {
   /** The status pips' container, above the bars; `updateStatuses`
    *  reconciles its `.status-pip`s. */
   readonly statusStrip: HTMLDivElement;
-  /** The dodge meter's bar, built the first time it shows
-   *  (`updateDodgeMeter`), and its last applied fill (0..1), or null when
-   *  hidden. */
-  dodgeMeter: HTMLDivElement | null;
-  dodgePct: number | null;
   team: Team;
   /** Last applied opacity. Skips DOM writes when unchanged. */
   alpha: number;
@@ -148,8 +143,6 @@ export class UnitOverlayLayer {
       progressFill,
       levelBadge,
       statusStrip,
-      dodgeMeter: null,
-      dodgePct: null,
       team,
       alpha,
       hpPct: 1,
@@ -312,28 +305,6 @@ export class UnitOverlayLayer {
     }
     handle.progressFill.style.width = `${(clamped * 100).toFixed(2)}%`;
     handle.progressPct = clamped;
-  }
-
-  /** Show a dodger's meter at `pct` as a thin bar right over its HP bar, or
-   *  hide it with `null`. */
-  updateDodgeMeter(handle: UnitOverlayHandle, pct: number | null): void {
-    if (pct === handle.dodgePct) return;
-    handle.dodgePct = pct;
-    if (pct === null) {
-      handle.dodgeMeter!.hidden = true;
-      return;
-    }
-    if (handle.dodgeMeter === null) {
-      const meter = document.createElement('div');
-      meter.className = 'dodge-meter';
-      const fill = document.createElement('div');
-      fill.className = 'dodge-meter-fill';
-      meter.appendChild(fill);
-      handle.hpBar.before(meter);
-      handle.dodgeMeter = meter;
-    }
-    handle.dodgeMeter.hidden = false;
-    (handle.dodgeMeter.firstElementChild as HTMLElement).style.width = `${(Math.max(0, Math.min(1, pct)) * 100).toFixed(2)}%`;
   }
 
   /**

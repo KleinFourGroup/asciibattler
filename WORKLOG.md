@@ -240,3 +240,17 @@ cut into the ROADMAP, then 168a to 168d and 168e's stop.
   own: a port by `script=` with `bits=`, or the dev handle.
 - *The plants:* `scratch/167a/plant.ts` with a `plants.json` a step, and
   `scratch/167a/corpus.sh`, both in a worktree.
+
+### The cut signed (2026-11-30)
+
+Put again whole, with the smaller leans and the chain's refusal named as the
+one place the cut differs from 165a's worked example. "Signing everything
+with one tweak to 3: let's go with leech jar for the name! 😁" So the cut, its
+reads and the five calls as leaned, with the idol the **Leech Jar** (its id
+`leech-jar`) at 0.15, 40 bits, weight 1; the packet stays **Leech**. 168d's
+read URL takes `daemon=leech-jar`.
+
+The kickoff's code facts the cut rests on were spot-checked again before it
+was put (the return and its callers, `dealHit`'s number, the chain's scratch,
+`v` free, the Posse's wave, the prices and the tables); the study was not
+re-run.

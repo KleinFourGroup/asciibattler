@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §168's sign** — lifesteal: the audit and the cut are put to the user (WORKLOG §168, "The kickoff's audit, and the cut put to the user"); on the sign, 168a to 168d, then 168e's stop ([ROADMAP.md](ROADMAP.md) §168). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): 168a** — lifesteal: the cut is signed (WORKLOG §168, "The cut signed"); 168a to 168d, then 168e's stop ([ROADMAP.md](ROADMAP.md) §168). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v43** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).

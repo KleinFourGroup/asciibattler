@@ -71,10 +71,16 @@ at 1 in 5, on either side; World v43 (`archive/worklog-phase-167.md`).
 ## Phase 168 — lifesteal
 
 The `lifesteal` op and the vampire; `healActor` with the idol and the
-packet. **Risk:** medium. **Predicted:** Run v51 → v52 and World v43 →
-v44 at `healActor`; no bump for the op. **Reads, foreseen:** the op and
-`healActor` `none`; the vampire's glyph a `stop`, his kit `batch`; the
-idol's and the packet's names and numbers a `stop`; the play a `stop`.
+packet. The cut signed 2026-11-30, with the glyph, the names and the
+numbers (WORKLOG §168). **Risk:** medium. **Predicted:** Run v51 → v52 and
+World v43 → v44 at 168b; no bump for the op.
+
+- ☐ **168a — the `lifesteal` op** (`none`).
+- ☐ **168b — `healActor`** (`none`) — Run v52, World v44.
+- ☐ **168c — the vampire** (`batch`) — a rare, `v`, and the Posse's first
+  wave.
+- ☐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech.
+- ☐ **168e — the look, and the play** (`stop`).
 
 ## Phase 169 — the specials and global reach
 

@@ -10,7 +10,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v43** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).
-- **Tests:** **4156 main** in 294 files and **588 fuzz:smoke** in 60 at `4dbefa41` (167a, its hook), **1 fuzz:jobs-parity** at `5137418d`; typecheck clean; the journal corpus, run by hand, 34 journals, unchanged at 167a.
+- **Tests:** **4181 main** in 295 files at `7713ec32` (167e, its hook), **588 fuzz:smoke** in 60 and **1 fuzz:jobs-parity** at `c9d38185` (167d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 167d.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §166**, `extends` and the reskins, closed 2026-11-29: a unit can extend another, both editors keeping a child as its own keys; "A new archetype" in ARCHITECTURE, eighteen places with their tests; the soldier in act 2's Vanguard and the Generalissimo's ranks; the conscript read too strong at power 0, renamed the draftee and benched for §170 (`archive/worklog-phase-166.md`).
 

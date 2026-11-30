@@ -380,3 +380,37 @@ alone, or with the level budget ×0.95 (167c: +1.37 ± 0.53 on 13.49 alone,
 +0.18 ± 0.47 with it). Lean: ×1.34 alone, the board at §171 reading it, since
 the read is single fights with no daemon. The losing arms and the dials go in
 a `-post`.
+
+### The hand-off after 167e (2026-11-30)
+
+The session (`03420f7a`) ends past the hand-off trigger, at `7713ec32`,
+at 167e's stop.
+
+**Done:** 167b to 167d, and 167e's arms built. Its brief said "run 167b to
+167d and stop at 167e"; I took 167e's stop as the read of its arms
+(planning.md, "From there the session runs to the next stop") and built them.
+Not pushed: the eight commits from `57a27018` to `7713ec32`, and this one.
+
+**Open:** 167b, 167c, 167d and 167e are ◐, all read at 167e's stop. The calls
+that wait on the user are in "167e's stop, put to the user" above, the
+Miscreants' ×1.34 or with the level budget ×0.95 among them.
+
+**For the next session:**
+
+- *The `-post`:* the losing arms, the four `dodge…` dials
+  (`src/dev/boardPanel/state.ts`, `index.ts`), `setDodgeArms` and whatever of
+  `dodgeLooks.ts` they leave; the meter's bar in `UnitOverlayLayer.ts` and
+  `ui.css`; the clause "which of these stay" in DESIGN's "The dodge"; the words in
+  `src/ui/HITSPLATS.md` and `hitsplat.miss` in the locale if "Dodge" wins.
+- *If the Miscreants' budget is moved:* `config/encounters.json`, the
+  Miscreants' `levelBudget` factor, the count staying at 1.34;
+  the read is `scratch/167c/holds-shipped.ts 1.34:0.95:0/1 out.json` (its
+  config check names the factors it expects) against
+  `scratch/167c/arms/1.5_1_0-1.json`, the undodged arm; `table.mjs` prints the
+  rows. The hands are `scratch/167c/hands.json`.
+- *The phase exit:* the watches read against v10's rows and the Miscreants,
+  the Guarded Adventurer and the Bandit King named to §171 (the cut's "To
+  §171"), TODO's kit-watch lines quoting v9; the Round's kit watches' rows in
+  BALANCE 2026-11-27.
+- *The tools:* `scratch/167a/plant.ts` with a `plants.json` per step
+  (`scratch/167b` to `167e`), run in a worktree; the last one is removed.

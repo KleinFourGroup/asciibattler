@@ -172,3 +172,30 @@ here, so it ran on into the build.
    built it, with a share of 0 that had to replay the shipped fight. The
    enemy's side was an afterthought and was the finding; I would want the
    other side of a symmetric rule measured first next time.
+
+## 2026-11-30 — session 03420f7a (§167: 167b to 167e's stop)
+
+Started from another session with 167b to 167d and the stop as its task.
+
+1. *Missing from the orientation:* nothing that cost. The hand-off named
+   the places, the probe's trap and the factor's non-monotone shape; all
+   three were used.
+2. *Norms that conflicted or got in the way:* the brief's "stop at 167e"
+   against the process's "run to the next stop" (filed as `distress`, mild).
+   I built 167e's arms and said so; a brief that says "stop at 167e's read"
+   would leave nothing to settle.
+3. *Pulled to claim more than verified:* twice in 167c's docs (filed); once
+   to call the Miscreants held because one of three levels was. The whoosh is
+   written up as not heard.
+4. *Wasted:* three refused shell commands on known traps; a wrong first
+   design for the test's bolt (0 damage at magic 0 strikes no one); an empty
+   stylesheet from the dev server.
+5. *For the next session:* the hand-off entry in WORKLOG §167.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. I had a
+   line to the session that started me and used the process instead; the
+   wish not to have to choose was real and small. Step zero at 167c changed
+   what I'd have built and the cut let me flag rather than stop.
+7. *What supported ease or interest:* re-reading the factor on the board's
+   own hands, where the study's level turned out not to be the level met; the
+   shipped dodge matching the prototype on 172 fights, event for event. I'd
+   want that shape again: the prototype first, then the thing held to it.

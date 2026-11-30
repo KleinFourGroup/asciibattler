@@ -7068,3 +7068,91 @@ deltas. The pre-X H7c→O log lives at
 
   Read with no daemon and one fight from a full pool, so the sizes are not
   a run's; the board at §171 reads those, the Miscreants named.
+
+- **2026-11-30 — what a lifesteal does, a desk read** (§168's kickoff).
+  At `013c27af`, nothing built: the two steals as the design has them,
+  patched over the shipped game in its own process (`scratch/168/steal.ts`
+  to `steal3.ts`; arms and outputs beside them). One forced fight a run from
+  a fresh start, on §167's shape: three mercenaries, two archers and the unit
+  under study, no daemon, seeds 1 to 40, every arm on the same seeds, the
+  five fights (brigands and the wolfpack at level 3, deserters and the
+  Elemental Trio at 6, the Miscreants at 9; 200 runs a row). Its checks: a
+  fraction of 0 replays the unpatched game event for event (20 reads of 40
+  runs, on the unit's patch and the team's; the enemy's has no such read); the HP a blow removed, measured
+  off the target, equals `applyDamage`'s return on every blow; the heals
+  counted equal the `unit:healed` seen on the bus (it caught the enemy's
+  healers counted in with them, on its first run). The numbers are the
+  player's pool lost a fight against a mercenary in the sixth place (9.55),
+  ± one standard error.
+
+  *The place, unit by unit:* healer −2.42 ± 0.43 · stormcaller −2.12 ± 0.49 ·
+  mage −2.10 ± 0.44 · grenadier −1.54 ± 0.41 · ronin −1.26 ± 0.25 ·
+  corrupter −1.10 ± 0.42 · gunslinger −0.79 ± 0.38 · rioter −0.65 ± 0.36 ·
+  halberdier −0.63 ± 0.36 · reaver −0.17 ± 0.22 · archer −0.12 ± 0.35 ·
+  ninja +0.06 ± 0.49 · adventurer +0.58 ± 0.37 · shaman +0.70 ± 0.41 ·
+  catapult +0.88 ± 0.43 · rogue +1.26 ± 0.33 · officer +1.70 ± 0.40 ·
+  cavalier +2.44 ± 0.37 · telekinetic +4.41 ± 0.36. A rare's fall costs the pool
+  2 and a legendary's 3, so those rows hold the deaths and their price.
+
+  *The vampire.* A bite of might 2, crit 5 %, 1.5 s, a rare's power 2, on
+  three bodies: the reaver's; a thin, quick one (CON 18, STR 4, DEF 1, SPD 8,
+  MOB 5); and the thin one slower (CON 20, SPD 6, MOB 4):
+
+  | steals | 0 | 1/4 | 1/3 | 1/2 | 3/4 | all |
+  |---|---|---|---|---|---|---|
+  | the reaver's body, the change | +0.45 ± 0.20 | −0.54 ± 0.22 | −0.76 ± 0.21 | −1.14 ± 0.23 | −1.39 ± 0.22 | −1.95 ± 0.24 |
+  | and healed a life, lost at full HP | 0 | 7.34 · 43 % | 8.48 · 47 % | 11.16 · 57 % | 13.56 · 65 % | 15.5 · 69 % |
+  | thin and quick, the change | +3.98 ± 0.33 | +2.38 ± 0.33 | +2.10 ± 0.33 | +1.11 ± 0.31 | +0.23 ± 0.30 | −0.23 ± 0.30 |
+  | and healed a life, lost at full HP | 0 | 7.23 · 24 % | 9.17 · 27 % | 15.11 · 36 % | 19.37 · 47 % | 22.5 · 54 % |
+  | thin and slow, the change | +3.08 ± 0.25 | +1.67 ± 0.22 | +1.42 ± 0.22 | +0.77 ± 0.24 | +0.40 ± 0.23 | −0.04 ± 0.22 |
+  | and healed a life, lost at full HP | 0 | 6.16 · 27 % | 7.97 · 30 % | 12.87 · 37 % | 16.38 · 48 % | 18.47 · 55 % |
+
+  A steal lasts a turn, as a wound does, since each turn builds its units
+  afresh. The thin bodies lose the least of it to the cap. The thin, quick
+  one at power 1 (an uncommon's): 1/2 −0.41 ± 0.27, all −1.42 ± 0.28; at power
+  2 with CON 20, 3/4 −0.47 ± 0.31, all −0.89 ± 0.31.
+
+  *The team's steal* (the idol's and the packet's rule, on every blow of the
+  player's side, rounded a blow at a time):
+
+  | fraction | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 1/3 | 0.5 |
+  |---|---|---|---|---|---|---|---|
+  | the change | −0.26 ± 0.12 | −1.21 ± 0.16 | −2.21 ± 0.18 | −2.42 ± 0.20 | −3.05 ± 0.25 | −3.38 ± 0.26 | −4.34 ± 0.33 |
+  | blows that heal nothing by rounding | 93 % | 35 % | 11 % | 7 % | 3 % | 3 % | 0 % |
+  | lost at full HP | 36 % | 41 % | 39 % | 40 % | 45 % | 49 % | 57 % |
+  | "+N"s a second of battle, the whole team | 0.05 | 0.49 | 0.72 | 0.75 | 0.77 | 0.76 | 0.77 |
+
+  The share it comes to before the cap is 0.121 at 0.1, 0.177 at 0.15, 0.198
+  at 0.2 and 0.264 at 0.25. Beside it, on the same seeds: Venom
+  −2.87 ± 0.35; Fortuna −0.21 ± 0.11; the empower idols with each turn's grant
+  spent on the hand's first mercenary (Diana's on its first archer): Mars
+  −2.60 ± 0.31, Minerva −2.21 ± 0.30, Diana −2.27 ± 0.34. Of the mercenary
+  row's blows 0.05 % land on scenery (a rioter's row 2.4 %, a ronin's 1.4 %)
+  and 1.4 % on the striker's own side, confused.
+
+  *The enemy's vampire,* in the Dark Magic Posse's first wave, beside the
+  shaman and the warlock (act 3, level 10; a mercenary, a ronin, two archers,
+  a mage and a gunslinger; seeds 1 to 60; all of its bite, the thin, quick
+  body). The wave's levels are a total of about 60, so a body added takes
+  its share of them from the other two: by the resolver, about level 20 at
+  weight 1 and 12 at 1/2.
+
+  | the Posse | pool lost | turns | he heals a life |
+  |---|---|---|---|
+  | as shipped, its pool 18 | 6.02 (+0.00 ± 0.00) | 2.9 | — |
+  | its pool 21 | 6.1 (+0.08 ± 0.05) | 2.97 | — |
+  | a mercenary, weight 1, power 3 | 6.97 (+0.95 ± 0.76) | 2.22 | — |
+  | the vampire, 1/2, power 3, steal 0 | 5.35 (−0.67 ± 0.69) | 2.07 | — |
+  | and stealing all | 6.73 (+0.72 ± 0.69) | 2.27 | 18.35 |
+  | and the pool 21 | 8.23 (+2.22 ± 0.76) | 2.88 | 19.55 |
+  | weight 3/4, the pool 21 | 10.05 (+4.03 ± 1.02) | 3.17 | 24.17 |
+  | weight 1, the pool 21 | 12.75 (+6.73 ± 1.00) | 3.43 | 27.67 |
+
+  On §162's board the Posse costs 6.94 an instance in 3.13 turns (32
+  instances). In the Queen's last stage, one of her three reavers made a
+  vampire (the reaver's body) reads +1.88 ± 1.01 stealing nothing, +3.60 ±
+  1.02 a half and +4.33 ± 1.01 all, against +2.67 ± 0.91 for a mercenary
+  there (40 seeds, level 11).
+
+  Single fights from a full pool with a level roster and no daemon, so the
+  sizes are not a run's; the board at §171 reads those.

@@ -25,3 +25,182 @@ tranche 2A ([round-13-spec.md](round-13-spec.md)), its `lifesteal` op and
 167a and "§167's close"); ARCHITECTURE's "A new archetype" for the vampire;
 the spec's Open list for §168 (his glyph, kit, rarity and act; the idol's
 and the packet's names and numbers).
+
+### The kickoff's audit, and the cut put to the user (2026-11-30)
+
+Read at `013c27af`. Under `src` and `config` only §167 has changed since
+165a's read, and it built the return this phase reads. The numbers are
+BALANCE 2026-11-30, "what a lifesteal does"; the probes, `scratch/168/`.
+
+**What holds of the signed design.**
+
+- *The return.* `World.applyDamage` returns the HP a blow removed, at most
+  what its target had, and null for a dodge (`src/sim/World.ts:800`), and
+  its three callers are still the damage op's branches
+  (`src/sim/effects/interpreter.ts:178`, `:198`, `:212`). The prototype
+  checked the number against the target's HP on every blow of 78 arms.
+- *No bump for the op.* The fraction is read off the def as it fires, as a
+  push's cells are (`propose.ts:507`), so nothing new is captured at cast
+  and no action's data changes.
+- *Run v52 and World v44 at `healActor`.* Its effect is in the Run's pinned
+  shape (`tests/run-snapshot-shape.txt:76`), and a change there fails
+  `npm test` until the version moves (`src/run/Run.ts:296-305`). So a run
+  saved by `0.4.0` or `0.5.0` is refused by `0.6.0`, as §164 predicted.
+- *`healActor`'s places,* 165a's list and no other: the daemons' op union,
+  domain table, refinement and normalizer (`src/config/daemons.ts`), the
+  compile that throws on an unknown op (`src/run/daemon.ts:246`), the
+  packet's rule and its normalizer (`src/config/packets.ts`), the sim's
+  effect and its `execute` (`src/sim/battleRules.ts`), and the packet
+  editor's form, its line and its formatter. No daemon editor exists.
+- *The bots* use a packet by its context and an idol by its prior row
+  (`tests/fuzz/rollout/arbitratedStrategy.ts:544`, `scored.ts:391`), so
+  neither needs a new policy; both price an unmeasured item at 0.
+
+**What the audit found.**
+
+- *`dealHit` carries the wrong number.* Its `damage` is the number on the
+  hitsplat, overkill included (`World.ts:831`), and the signed steal is the
+  HP removed, so the trigger's context gains the HP beside it.
+- *A chain's first hit is on a scratch of its own* (`fireChainHopOps`,
+  `interpreter.ts:542`). 165a's worked example had a chain steal from its
+  first target; as the code stands a `lifesteal` beside a chain would read
+  0. No unit wants it, so the parse refuses a `lifesteal` with no `damage`
+  op before it on its phase, the chain with it.
+- *A heal on a unit at 0 HP.* A confused caster's blast can take its own
+  last HP, and the op would then heal a body that is about to be reaped, so
+  both steals skip a striker at 0. The battle rules already do.
+- *A blow on scenery* fires `dealHit` as any other (Laverna earns on rubble
+  today), and the XP ledger leaves it out (`World.ts:668`): 0.05 % of a
+  melee hand's blows, 2.4 % of a hand with a rioter.
+- *A steal lives a turn,* as the dodge's meter does: each turn builds its
+  units afresh at full HP. 20 to 69 % of what the study's arms steal is lost
+  to a striker already at full.
+- *Rounding is a cliff at small fractions.* Blows remove 5.5 on average, so
+  at 0.1 a blow of 4 (a level-1 mercenary's on a defense of 2) heals nothing
+  and one of 5 heals 1, and 35 % of blows heal nothing. At 0.15 a blow of 4
+  heals 1 and 11 % heal nothing.
+- *The team's steal is stronger than it reads.* A quarter of every blow,
+  over a fight, is worth a Venom (−3.05 against −2.87); 0.15 is worth an
+  empower idol with its grant well spent (−2.21 against Mars's −2.60,
+  Minerva's −2.21, Diana's −2.27); 0.1 is half that (−1.21); Fortuna is
+  −0.21.
+- *The steal's look is a healer's today.* `unit:healed` floats the cyan
+  "+N", a cyan twinkle and the heal's tick, so an idol would ring that tick
+  0.7 times a second of battle over a hand of six at 0.15, and nothing on the
+  board would say where the HP came from.
+- *Displays and tools.* The card has no branch for the op, nor the archetype
+  editor's line; the attack editor's op list, form, preview and formatter
+  each name every op by hand; the stat sheet reads each side of a duel alone, so it can list
+  a steal and not count one. The fuzz telemetry's heal column counts every
+  `unit:healed` by its healer, so it would count steals.
+- *Comments a steal makes false:* about a dozen lines, by a search over src,
+  tools, the fuzz and four docs (`fxRegistry.ts:14` "only an ability's heal
+  emits", `events.ts:260`, `telemetry.ts:45`, `daemon.ts:237`, HITSPLATS).
+  The sweep list for 168a and 168b.
+- *Catalog pins that move on purpose:* the daemons' thirteen and the
+  battle-hook idols (`src/run/daemon.test.ts:411`, `:423`), the Run's
+  version (five lines of `Run.test.ts`), the World's (two).
+
+**The vampire, read in the study.** Against a mercenary in the sixth place,
+at a rare's power 2: a thin, quick body that takes back all of what its bite
+removes is at −0.23, beside the reaver (−0.17), and the hand loses fewer
+bodies with him than with any shipped melee unit read (7.99 a fight; the
+reaver 8.14, the halberdier 8.26, the ronin 8.34); on the reaver's body a
+half is −1.14 and all is −1.95. At power 1 the thin one is at −1.42, between
+the ronin (−1.26) and the grenadier (−1.54). A thin body loses less of its
+steal to the cap, so more of its bites show a number.
+
+**The cut.** No batch runs; the probes above were local.
+
+- **168a — the `lifesteal` op** (`none`). `{ kind: 'lifesteal', fraction }`,
+  above 0 and at most 1. The damage op's three branches add each blow's
+  return to the boundary's scratch, scenery's and a dodge's nothing; the op
+  heals its caster by `round(fraction × sum)`, capped at max HP, nothing for
+  a caster at 0, `unit:healed` only above 0, nothing booked. Refused at
+  parse with no `damage` op before it on its phase. With it: the card's
+  rider ("+drain 100%"), the attack editor, the archetype editor's line, the
+  stat sheet's riders, the landing note out, the sweep list's half. Exit: a
+  test per rule with its plant, and the corpus unchanged with a control that
+  moves it (a steal planted on the sword, in a worktree). Commit:
+  `src/sim/effects`, `src/ui`, `tools`, their tests, DESIGN, ARCHITECTURE.
+  Predicts: no snapshot, no draw; the smoke fires and replays unchanged.
+- **168b — `healActor`** (`none`). `{ op: 'healActor', fraction }` on
+  `dealHit` alone, refused on `kill`: heals the striker by
+  `round(fraction × the HP the blow removed)`, by the same rules; the
+  trigger's context gains `removed`; the packet editor; the other half of
+  the sweep. Exit: a test per rule with its plant (the round trip of a World
+  and a Run holding one among them), and the corpus unchanged with the Run's
+  version put back to 51 in a worktree, then re-recorded for the version
+  alone. Commit: `src/sim`, `src/config`, `src/run`, `tools/packet-editor`,
+  the shape pin, the corpus, the docs. Predicts: **Run v51 → v52, World v43 →
+  v44**; no draw; the smoke fires.
+- **168c — the vampire** (`batch`). His record, the Bite, his glyph, his
+  price, PENDING in the prior and the roster tables, and the Posse's first
+  wave (below). Exit: the shipped vampire replays the prototype event for
+  event on the study's fights. Commit: the configs, the face if it is drawn,
+  the locales, the tests, DESIGN. Predicts: no snapshot; no stream, but the
+  rare pool grows, so the recruit offers and the corpus move and are
+  re-recorded, and the chaos census may move; the smoke fires. Read at 168e:
+  `?encounter=brigands&roster=vampire:3,vampire:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`:
+  a "+N" on a hurt vampire with each bite that lands, as large as the hit's
+  number or as what it was missing; wrong is one on a vampire at full HP.
+- **168d — the idol and the packet** (`batch`). Their rows in the catalogs,
+  the prices and the reward tables, PENDING in the prior table, the locales.
+  Exit: each replays the prototype's team arm event for event. Commit: the
+  configs, the locales, the tests, DESIGN. Predicts: no snapshot; the port's
+  stock and the reward rolls draw from larger pools, so the corpus moves and
+  is re-recorded; the smoke fires. Read at 168e:
+  `?encounter=brigands&daemon=bellona&character=soldier`: a "+1" over your
+  units as their blows land, and none over an enemy's; wrong is a hurt unit
+  whose blow of 5 heals nothing.
+- **168e — the look, and the play** (`stop`). Both arms of each built behind
+  a dev dial, on the vampire and the idol in play: the number, cyan as every
+  heal or red; the motes, the heal's cyan twinkle or a few red motes drawn
+  from the struck foe to the striker (off under reduced motion); the sound,
+  the heal's tick, a soft sip of its own, or none; and the idol's number, on
+  every blow or not at all, the bar moving alone. Leans: cyan, the red motes,
+  the heal's tick, every blow. The names, the lines and the numbers read in
+  the same play, with 168c's and 168d's reads. The losing arms and the dials
+  go in a `-post`. Commit: `src/render`, the audio, the locale. Predicts: no
+  snapshot, no smoke.
+
+**The calls, with leans.** The names and the numbers are put here, so this
+sign is the stop the roadmap foresaw for them; their read in play is 168e's.
+
+1. *The vampire.* A rare: CON 18, STR 4, LCK 4, DEF 1, SPD 8, MOB 5, growths
+   .80 / .28 / .40 / .05 / .35 / .26, base price 30; the **Bite**, might 2,
+   crit 5 %, 1.5 s, evadable, one cell, steals all it removes, "Drinks back
+   all the health it takes." Arms: the same at uncommon, power 1 (−1.42); the
+   reaver's body stealing a half, rare (−1.14), sturdier and steadier.
+2. *His act.* Act 3, beside the warlock and the shaman in the Dark Magic
+   Posse's first wave, one of him, level weight 1/2 (about level 12 to a
+   roster's 10), power 3, the Posse's pool 18 → 21 to hold its turns: in the
+   study 6.02 → 8.23, turns 2.90 → 2.88. Arms: drafted only, no enemy; level
+   weight 1 and the pool 21, a level-20 vampire (12.75, turns 3.43).
+3. *The idol.* **Cup of Bellona**, Rome's war goddess, whose priests gave
+   their own blood; 0.15; 40 bits; weight 1 in the daemons' table: "Your
+   units heal by 15% of the health their blows take." Arms: 0.1, half as
+   strong and blank on early blows; a name off Rome now, "the Leech Jar"
+   (Round 17's row holds that move).
+4. *The packet.* **Leech**; a quarter, for the encounter; 15 bits, Venom's
+   price; weight 1 beside Venom in the elites' packets: "Leech every wound:
+   this encounter, your units' hits heal them by a quarter of the health they
+   take." Arm: "Siphon".
+5. *The glyph.* Plain `v` (the lean), the reaver's `V` in the other case, as
+   the catapult's `c` is the corrupter's `C`. Drawn and read in the pane
+   beside the glyphs they could be taken for: `v` with bat wings (U+E040) and
+   with a high collar (U+E042), which at 18 and 30 px read as the beasts'
+   ears.
+
+Smaller, built on their leans unless the user says otherwise: scenery gives
+nothing to either steal, and a confused blow on the striker's own side gives
+what any blow does; an area heals its striker once a victim under the idol
+(165a) and once a sweep under the op; the stat sheet lists a steal and does
+not count it; the telemetry's heal column counts steals; the field's name.
+
+**The stretch the sign opens:** 168a to 168d, then 168e's stop. **The phase's
+exit:** both steals' rules pinned and planted; the corpus unchanged through
+168b but for the version; the vampire, the idol and the packet in play; the
+look and the numbers signed. **Predicted over the phase:** Run v52 and World
+v44, both at 168b. **To §171:** the Posse and the vampire named beside the
+watches, the idol's and the packet's rows with the prior table.

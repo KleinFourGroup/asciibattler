@@ -86,8 +86,8 @@ interface XpAward {
  * - `livingUnitIds` — the units still alive at battle end.
  * - `damageDealt` — the damage ledger, summoners credited a share of their
  *   summons' damage.
- * - `utilityDone` — effective HP healed, overheal excluded
- *   (`World.recordHealing`).
+ * - `utilityDone` — effective HP healed, overheal excluded, and a steal's
+ *   left out (`World.recordHealing`).
  *
  * Awards follow `playerRosterIds`' insertion order, which is spawn order, so
  * the output is deterministic.

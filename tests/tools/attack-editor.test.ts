@@ -107,6 +107,20 @@ describe('formatAbilitiesJson', () => {
     expect(text).toContain('"aura": { "radius": 2, "statusId": "emboldened", "affects": "all" }');
   });
 
+  it('round-trips a lifesteal, inline', () => {
+    const sword = ABILITY_DEFS.sword!;
+    const catalog: Record<string, AbilityDef> = {
+      draining: parseAbilityDef({
+        ...sword, id: 'draining',
+        effects: [...sword.effects, { phase: sword.effects[0]!.phase, op: { kind: 'lifesteal', fraction: 0.25 } }],
+      }),
+    };
+    const text = formatAbilitiesJson(catalog);
+    const FileSchema = z.record(z.string(), AbilityDefSchema);
+    expect(FileSchema.parse(JSON.parse(text))).toEqual(catalog);
+    expect(text).toContain('"op": { "kind": "lifesteal", "fraction": 0.25 }');
+  });
+
   it('round-trips the dodge, inline and after the aura, and writes none on a def without one', () => {
     const passive = {
       name: 'Passive', cooldownSeconds: 1, rangeCells: 0, target: { kind: 'self' },

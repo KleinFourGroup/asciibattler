@@ -1,8 +1,9 @@
 /**
  * The effect-op interpreter: one `switch` over `op.kind` that runs a resolved op
  * against the world (`damage` through `world.applyDamage`, `heal`, `move`
- * through the reposition step, `applyStatus`, `chain`, `summon`). Its RNG draws
- * and its events are in an order the determinism tests pin.
+ * through the reposition step, `applyStatus`, `chain`, `summon`, `push`,
+ * `lifesteal`). Its RNG draws and its events are in an order the determinism
+ * tests pin.
  *
  * The scalars captured at cast (the base damage, the crit chance, the heal
  * amount, the move's cell, a status's magnitude and duration, a summon's level)
@@ -12,7 +13,7 @@
  */
 
 import type { GridCoord } from '../../core/types';
-import type { Archetype, Unit } from '../Unit';
+import { isInertNeutral, type Archetype, type Unit } from '../Unit';
 import type { World } from '../World';
 import type { OrphanPolicy } from '../Action';
 import { STATS } from '../../config/stats';
@@ -38,15 +39,22 @@ import { claimantOf, isFree, unitDistance } from '../occupancy';
  * a ring cell that rounds to 0 are never missed: an area status lands on
  * everyone the blast covered. A dead or fizzled target is left out by
  * `applyStatus`'s own alive check.
+ *
+ * It also holds the HP the boundary's blows removed and whose it was, for a
+ * `lifesteal` after them.
  */
 interface FireScratch {
   /** The unit ids a damage op on this boundary missed. */
   missed: Set<number>;
+  /** The HP this boundary's blows removed, scenery's left out. */
+  removed: number;
+  /** The unit ids that HP came from, in the order they were struck. */
+  bled: Set<number>;
 }
 
 /** An empty scratch for one phase boundary. */
 export function newFireScratch(): FireScratch {
-  return { missed: new Set<number>() };
+  return { missed: new Set<number>(), removed: 0, bled: new Set<number>() };
 }
 
 /** One op's values captured at cast (`propose.ts`'s `resolveOp`). */
@@ -128,6 +136,9 @@ export function executeOp(op: EffectOp, ctx: OpFireContext): void {
     case 'push':
       executePush(op, ctx);
       return;
+    case 'lifesteal':
+      executeLifesteal(op, ctx);
+      return;
     default: {
       const _exhaustive: never = op;
       throw new Error(`unknown effect op: ${JSON.stringify(_exhaustive)}`);
@@ -175,12 +186,7 @@ function executeDamage(
     for (const { unit: victim, mult } of victims) {
       const damage = Math.round(baseDamage * critFactor * mult);
       if (damage <= 0) continue; // a ring cell that rounds to 0
-      const removed = world.applyDamage(caster.id, victim, damage, {
-        crit,
-        evadable: op.evadable,
-        bypassDefense: op.bypassDefense,
-      });
-      if (removed === null) ctx.fireScratch.missed.add(victim.id); // for the riders
+      landBlow(op, ctx, victim, damage, crit);
     }
     return;
   }
@@ -195,12 +201,7 @@ function executeDamage(
     const crit = world.combatRng.next() < critChance;
     const damage = Math.round(baseDamage * (crit ? STATS.critMult : 1));
     if (damage <= 0) return;
-    const removed = world.applyDamage(caster.id, target!, damage, {
-      crit,
-      evadable: op.evadable,
-      bypassDefense: op.bypassDefense,
-    });
-    if (removed === null) ctx.fireScratch.missed.add(target!.id); // for the riders
+    landBlow(op, ctx, target!, damage, crit);
     return;
   }
 
@@ -209,12 +210,32 @@ function executeDamage(
   if (!withinLandingReach(target, ctx)) return;
   const crit = world.combatRng.next() < critChance;
   const damage = Math.round(baseDamage * (crit ? STATS.critMult : 1));
-  const removed = world.applyDamage(caster.id, target, damage, {
+  landBlow(op, ctx, target, damage, crit);
+}
+
+/**
+ * One blow of a damage op, its result noted on the boundary's scratch for the
+ * ops after it: a dodge as a miss, else the HP it removed, scenery's left out
+ * (a wall has none to steal).
+ */
+function landBlow(
+  op: Extract<EffectOp, { kind: 'damage' }>,
+  ctx: OpFireContext,
+  target: Unit,
+  damage: number,
+  crit: boolean,
+): void {
+  const removed = ctx.world.applyDamage(ctx.caster.id, target, damage, {
     crit,
     evadable: op.evadable,
     bypassDefense: op.bypassDefense,
   });
-  if (removed === null) ctx.fireScratch.missed.add(target.id); // for the riders
+  if (removed === null) {
+    ctx.fireScratch.missed.add(target.id);
+  } else if (removed > 0 && !isInertNeutral(target)) {
+    ctx.fireScratch.removed += removed;
+    ctx.fireScratch.bled.add(target.id);
+  }
 }
 
 /**
@@ -246,6 +267,16 @@ function executeHeal(_op: Extract<EffectOp, { kind: 'heal' }>, ctx: OpFireContex
   const healed = target.currentHp - before;
   ctx.world.recordHealing(ctx.caster.id, healed);
   ctx.world.emit('unit:healed', { unitId: target.id, amount: healed, healerId: ctx.caster.id });
+}
+
+/**
+ * Heals the caster by the op's fraction of the HP the boundary's blows removed
+ * (`World.stealHp`). Order matters, as it does for `applyStatus`: the damage
+ * ops must come before it on the phase, which the schema holds.
+ */
+function executeLifesteal(op: Extract<EffectOp, { kind: 'lifesteal' }>, ctx: OpFireContext): void {
+  const { removed, bled } = ctx.fireScratch;
+  ctx.world.stealHp(ctx.caster, op.fraction, removed, [...bled]);
 }
 
 function executeMove(op: Extract<EffectOp, { kind: 'move' }>, ctx: OpFireContext): void {

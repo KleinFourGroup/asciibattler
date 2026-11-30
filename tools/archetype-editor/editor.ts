@@ -846,6 +846,7 @@ function abilityOutputLine(id: string, stats: UnitStats): string {
     if (damageOp.critable) parts.push(`crit ${pct(critChanceFor(damageOp.critBase, stats.luck))} (×${STATS.critMult})`);
   }
   if (statusIds.length) parts.push(`applies ${statusIds.join('/')}`);
+  for (const e of def.effects) if (e.op.kind === 'lifesteal') parts.push(`drains ${pct(e.op.fraction)}`);
   return parts.join(' · ');
 }
 

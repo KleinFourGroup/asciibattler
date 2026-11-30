@@ -164,6 +164,23 @@ describe('abilityDetailPartsForDef (the aura branch)', () => {
   });
 });
 
+describe('abilityDetailPartsForDef (the lifesteal rider)', () => {
+  const stats = rollUnit('mercenary', new RNG(1)).stats;
+  const draining = (fraction: number) => {
+    const sword = ABILITY_DEFS.sword!;
+    return parseAbilityDef({
+      ...sword, id: 'test_drain',
+      effects: [...sword.effects, { phase: sword.effects[0]!.phase, op: { kind: 'lifesteal', fraction } }],
+    });
+  };
+
+  it('rides on its hit as the percent it gives back, and changes nothing else of the line', () => {
+    const plain = abilityDetailPartsForDef(ABILITY_DEFS.sword!, stats);
+    expect(abilityDetailPartsForDef(draining(1), stats)).toEqual([...plain, '+drain 100%']);
+    expect(abilityDetailPartsForDef(draining(0.35), stats)).toEqual([...plain, '+drain 35%']);
+  });
+});
+
 describe('abilityDetailPartsForDef (the dodge branch)', () => {
   const stats = rollUnit('mercenary', new RNG(1)).stats;
   const dodge = (dodges: number, strikes: number) =>

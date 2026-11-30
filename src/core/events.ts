@@ -257,15 +257,18 @@ export interface GameEvents extends Record<string, unknown> {
    */
   'unit:missed': { attackerId: number; targetId: number };
   /**
-   * A heal op restored HP (`interpreter.ts`), emitted after `currentHp`
-   * moved. Healing clamps at max HP, so `amount` is the HP gained, and 0
-   * when the unit was already full; it still fires. `healerId` is the
-   * caster, or null for a heal with no caster, which no shipped source
-   * emits; the heal sparkle plays only for a caster's heal. A healing tile
-   * does not emit this: it sustains the `rejuvenate` status, whose ticks
-   * surface as `status:ticked`.
+   * A heal op restored HP (`interpreter.ts`) or a unit stole it back with a
+   * blow (`World.stealHp`), emitted after `currentHp` moved. Healing clamps at
+   * max HP, so `amount` is the HP gained. A heal op's is 0 when the unit was
+   * already full, and still fires; a steal fires only above 0. `healerId` is
+   * the caster, or null for a heal with no caster, which no shipped source
+   * emits; the heal sparkle plays only for a caster's heal. A steal's is the
+   * striker, healing itself, with `stolenFrom` the units it struck, some of
+   * them perhaps at 0 HP and not yet reaped. A healing tile does not emit
+   * this: it sustains the `rejuvenate` status, whose ticks surface as
+   * `status:ticked`.
    */
-  'unit:healed': { unitId: number; amount: number; healerId: number | null };
+  'unit:healed': { unitId: number; amount: number; healerId: number | null; stolenFrom?: readonly number[] };
   /**
    * One arc of a chain attack reached a target, on the tick that hop's
    * damage lands, so with `hopDelaySeconds > 0` the renderer draws the

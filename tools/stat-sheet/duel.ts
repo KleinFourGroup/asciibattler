@@ -25,6 +25,7 @@ import { STATUS_DEFS } from '../../src/config/statuses';
 import { GROWTH_KEYS, UNIT_DEFS } from '../../src/config/units';
 import type { EncounterKind } from '../../src/config/encounters';
 import { evalScaled } from '../../src/sim/effects/resolveScalars';
+import type { AbilityDef } from '../../src/sim/effects/schema';
 import { resolveCadenceTicks } from '../../src/sim/effects/timeline';
 import type { UnitStats } from '../../src/sim/Unit';
 import { fieldedEnemies, type EnemyOptions } from './enemies';
@@ -294,6 +295,8 @@ export interface WeaponRow {
   readonly target: string;
   readonly critBase: number;
   readonly bypassDefense: boolean;
+  /** What rides its hit: the statuses it lays, and a lifesteal's share, which
+   *  no duel counts (a duel reads each side alone). */
   readonly riders: readonly string[];
 }
 
@@ -324,7 +327,16 @@ export function weaponTable(): WeaponRow[] {
       target: def.target.kind,
       critBase: strike?.critable ? strike.critBase : 0,
       bypassDefense: strike?.bypassDefense ?? false,
-      riders: def.effects.flatMap((e) => (e.op.kind === 'applyStatus' ? [e.op.statusId] : [])),
+      riders: riderNames(def),
     };
+  });
+}
+
+/** A weapon's riders by name, in the order it authors them. */
+export function riderNames(def: AbilityDef): string[] {
+  return def.effects.flatMap((e) => {
+    if (e.op.kind === 'applyStatus') return [e.op.statusId];
+    if (e.op.kind === 'lifesteal') return [`drain ${Math.round(e.op.fraction * 100)}%`];
+    return [];
   });
 }

@@ -28,7 +28,7 @@ import {
   weaponOf,
 } from '../../tools/stat-sheet/model';
 import { fieldedEnemies, fightWaves, turnsFor } from '../../tools/stat-sheet/enemies';
-import { DotTrack, duel, ranks, timeline, weaponTable } from '../../tools/stat-sheet/duel';
+import { DotTrack, duel, ranks, riderNames, timeline, weaponTable } from '../../tools/stat-sheet/duel';
 import { placeOf, shade } from '../../tools/stat-sheet/colour';
 import { ABILITY_DEFS } from '../../src/config/abilities';
 import { parseAbilityDef } from '../../src/sim/effects/schema';
@@ -423,6 +423,16 @@ describe('the stat sheet model: the duel', () => {
     expect(shade(0)).toBe('transparent');
     expect(shade(-1)).toMatch(/^rgba\(70, 130, 230,/);
     expect(shade(1)).toMatch(/^rgba\(240, 150, 40,/);
+  });
+
+  it("a weapon's riders name its statuses and a lifesteal's share, in order", () => {
+    const cleaver = ABILITY_DEFS.cleaver!;
+    const phase = cleaver.effects[0]!.phase;
+    const draining = parseAbilityDef({
+      ...cleaver, id: 'draining', effects: [...cleaver.effects, { phase, op: { kind: 'lifesteal', fraction: 0.5 } }],
+    });
+    expect(riderNames(cleaver)).toEqual(['bleed']);
+    expect(riderNames(draining)).toEqual(['bleed', 'drain 50%']);
   });
 
   it('the weapon table: every combatant strike or heal, with its wielders', () => {

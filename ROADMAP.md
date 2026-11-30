@@ -75,7 +75,8 @@ packet. The cut signed 2026-11-30, with the glyph, the names and the
 numbers (WORKLOG §168). **Risk:** medium. **Predicted:** Run v51 → v52 and
 World v43 → v44 at 168b; no bump for the op.
 
-- ☐ **168a — the `lifesteal` op** (`none`).
+- ☑ **168a — the `lifesteal` op** (`none`) — the corpus 0 of 34, its
+  control 34 of 34; 36 plants caught.
 - ☐ **168b — `healActor`** (`none`) — Run v52, World v44.
 - ☐ **168c — the vampire** (`batch`) — a rare, `v`, and the Posse's first
   wave.

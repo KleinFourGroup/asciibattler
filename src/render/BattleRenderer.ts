@@ -344,8 +344,9 @@ export class BattleRenderer {
     // tint still held, or the team color.
     this.subscriptions.push(bus.on('status:applied', this.onStatusApplied));
     this.subscriptions.push(bus.on('status:expired', this.onStatusExpired));
-    // An ability's heal: keep the HP bar in sync and float a cyan `+N`. A heal
-    // onto a full unit emits `amount: 0` (gotcha #80), so skip amount <= 0.
+    // An ability's heal or a steal: keep the HP bar in sync and float a cyan
+    // `+N`. A heal onto a full unit emits `amount: 0` (gotcha #80), so skip
+    // amount <= 0.
     this.subscriptions.push(
       bus.on('unit:healed', ({ unitId, amount, healerId }) => {
         this.refreshHpBar(unitId);

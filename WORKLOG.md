@@ -254,3 +254,22 @@ The kickoff's code facts the cut rests on were spot-checked again before it
 was put (the return and its callers, `dealHit`'s number, the chain's scratch,
 `v` free, the Posse's wave, the prices and the tables); the study was not
 re-run.
+
+### 168a — the `lifesteal` op (2026-11-30)
+
+Built as the cut has it. One addition inside its intent: `unit:healed` takes
+an optional `stolenFrom`, the units the blows struck, so 168e's motes have a
+foe to leave and the look can tell a steal from a heal; nothing reads it yet.
+The heal itself is `World.stealHp`, which 168b's rule calls too, so the two
+steals share their rounding, cap and silence at 0. The landing note is out.
+
+**Checks.** `src/sim/lifesteal.test.ts`, 19 tests, with one each for the card,
+the attack editor's formatter and the stat sheet's riders; 36 plants, 36
+caught, the clean tree last and passing (`scratch/168a/plants.json`, run in a
+worktree). The corpus, in the same worktree: 0 of 34 journals differ; with a
+full steal on the sword, 34 of 34, each parting on a battle's ticks. Typecheck
+and eslint on the touched folders clean.
+
+**Not covered:** the editors' forms (the attack editor's fraction field and
+preview line, the archetype editor's line) have no test; they typecheck and
+were not opened.

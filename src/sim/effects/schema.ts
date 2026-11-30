@@ -326,6 +326,22 @@ const PushOpSchema = z.object({
 });
 
 /**
+ * `lifesteal` heals its caster by `fraction` of the HP the damage ops before it
+ * on its phase removed, each blow's share of it at most what its target had:
+ * rounded once over the boundary's blows, so an area heals once a sweep, and
+ * clamped at max HP. A dodged blow and a blow on scenery give nothing, and a
+ * caster at 0 HP takes nothing. It is booked to no ledger, and draws no RNG;
+ * the fraction is read off the def as it fires, so nothing is captured at cast.
+ * A chain's hops keep scratches of their own, so a `lifesteal` beside a chain
+ * would read nothing: a `damage` op must come before it on its phase (refined
+ * below).
+ */
+const LifestealOpSchema = z.object({
+  kind: z.literal('lifesteal'),
+  fraction: z.number().positive().max(1),
+});
+
+/**
  * The closed op union: every operation an ability performs on what it resolved.
  * A new mechanic is a new variant here, never a new action class.
  */
@@ -337,6 +353,7 @@ export const EffectOpSchema = z.discriminatedUnion('kind', [
   ChainOpSchema,
   SummonOpSchema,
   PushOpSchema,
+  LifestealOpSchema,
 ]);
 
 /* -------------------------------------------------------------------------- */
@@ -541,6 +558,18 @@ export const AbilityDefSchema = z
       message:
         "a charge needs the 'enemyInRange' selector and fires its move on a 'travel' phase, " +
         "in a timeline with no 'fill' (the travel is sized per cast)",
+      path: ['effects'],
+    },
+  )
+  .refine(
+    (def) =>
+      def.effects.every(
+        (e, i) =>
+          e.op.kind !== 'lifesteal' ||
+          def.effects.slice(0, i).some((before) => before.op.kind === 'damage' && before.phase === e.phase),
+      ),
+    {
+      message: "a lifesteal heals by what the damage ops before it on its phase removed, and there is none",
       path: ['effects'],
     },
   );

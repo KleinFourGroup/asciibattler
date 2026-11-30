@@ -75,8 +75,8 @@ export const EVENT_SOUNDS = {
   // A victory moment, just not the last one: its own short sting.
   'sector:cleared': { sound: 'sectorwin' },
   'unit:died': { sound: 'death', when: audibleDeath },
-  // The ability heal's cue, on the heal op's own event. A healing tile's
-  // heal sounds through the `rejuvenate` tick's fx key instead.
+  // The cue of an ability's heal and of a steal, on the event both emit. A
+  // healing tile's heal sounds through the `rejuvenate` tick's fx key instead.
   'unit:healed': { sound: 'healtick', when: positiveAmount },
   // Keyed off the leap itself, not an inferred move distance, so a one-cell
   // dash still whooshes. Either team's.

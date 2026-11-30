@@ -6,8 +6,8 @@
  * (the name and cadence columns, the styled AoE tag); this owns the wording.
  *
  * It must cover every op an archetype's ability fields, `applyStatus`,
- * `summon`, `push` and `chain` (whose damage is nested in the chain's inner
- * ops) among them, or that ability's row is blank.
+ * `summon`, `push`, `lifesteal` and `chain` (whose damage is nested in the
+ * chain's inner ops) among them, or that ability's row is blank.
  */
 
 import type { UnitStats } from '../sim/Unit';
@@ -42,6 +42,7 @@ export function abilityDetailPartsForDef(def: AbilityDef, stats: UnitStats): str
   const summonOp = opOf(def, 'summon');
   const statusOp = opOf(def, 'applyStatus');
   const pushOp = opOf(def, 'push');
+  const lifestealOp = opOf(def, 'lifesteal');
 
   if (healOp) {
     parts.push(`${resolveHealAmount(healOp, stats)} heal`, reachPart(def));
@@ -100,6 +101,10 @@ export function abilityDetailPartsForDef(def: AbilityDef, stats: UnitStats): str
 
   // A push on top of another op rides as a rider: the Snag's hit, then its pull.
   if (pushOp && (healOp || damageOp || chainOp || summonOp || statusOp)) parts.push(`+${pushPart(pushOp)}`);
+
+  // A lifesteal always rides a hit (the schema's refine): the share of the
+  // HP its hit removes that it gives back.
+  if (lifestealOp) parts.push(t('card.ability.drains', { n: Math.round(lifestealOp.fraction * 100) }));
 
   // An ability with ops that also radiates an aura: the aura is a rider, so
   // the passive shows on the card.

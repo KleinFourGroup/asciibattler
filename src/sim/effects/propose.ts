@@ -508,5 +508,8 @@ function resolveOp(op: EffectOp, c: OpResolveContext): OpResolution {
       // Nothing: the cells, the sense and the origin are read off the op when
       // it fires, where the victims stand then.
       return {};
+    case 'lifesteal':
+      // Nothing: the fraction is read off the op when it fires.
+      return {};
   }
 }

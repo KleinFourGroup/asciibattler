@@ -12,9 +12,9 @@
  *
  *  - §30a: the scalar/identity fields + the target selector.
  *  - §30b: the recursive EFFECT-OP TREE — every effect's `{phase, op}` is form-
- *    edited, all six op kinds (damage / heal / move / applyStatus / chain /
- *    summon), with `chain`'s per-hop ops (damage | applyStatus) nesting and
- *    status-id / summon-archetype dropdowns from the live registries.
+ *    edited, every op kind (`TOP_OP_KINDS`), with `chain`'s per-hop ops
+ *    (damage | applyStatus) nesting and status-id / summon-archetype dropdowns
+ *    from the live registries.
  *  - §30c: the TIMELINE editor (editable phases — name / seconds-or-`fill` /
  *    `scalesWithSpeed`, add / remove) + a live RESOLUTION-OUTLINE preview that
  *    shares the real resolvers (`resolvePhases` / `resolveCadenceTicks` for the
@@ -64,7 +64,7 @@ const HEAL_SCALING = ['magic', 'none'] as const;
 const MOVE_MODES = ['advance', 'blink', 'charge', 'retreat'] as const;
 const PUSH_DIRECTIONS = ['away', 'toward'] as const;
 const PUSH_ORIGINS = ['caster', 'center'] as const;
-const TOP_OP_KINDS = ['damage', 'heal', 'move', 'applyStatus', 'chain', 'summon', 'push'] as const;
+const TOP_OP_KINDS = ['damage', 'heal', 'move', 'applyStatus', 'chain', 'summon', 'push', 'lifesteal'] as const;
 const INNER_OP_KINDS = ['damage', 'applyStatus'] as const; // a chain's per-hop payload
 
 const STATUS_IDS = Object.keys(STATUS_DEFS);
@@ -113,6 +113,8 @@ function defaultOp(kind: OpKind): EffectOp {
       return { kind: 'summon', summon: { archetype: ARCHETYPE_IDS[0] ?? 'ghoul', level: 1, count: 1, maxLive: 3, radiusCells: 2 }, at: { kind: 'self' } };
     case 'push':
       return { kind: 'push', cells: 1, direction: 'away', from: 'caster' };
+    case 'lifesteal':
+      return { kind: 'lifesteal', fraction: 0.5 };
   }
 }
 
@@ -590,6 +592,9 @@ function renderOp(host: HTMLElement, op: EffectOp, ctx: OpCtx): void {
       selectField(body, 'Direction', PUSH_DIRECTIONS, op.direction, (v) => (op.direction = v as typeof op.direction));
       selectField(body, 'From', PUSH_ORIGINS, op.from, (v) => (op.from = v as typeof op.from));
       break;
+    case 'lifesteal':
+      numberField(body, 'Fraction', op.fraction, 0, (v) => (op.fraction = v), true);
+      break;
     case 'applyStatus':
       selectField(body, 'Status', STATUS_IDS, op.statusId, (v) => (op.statusId = v));
       // §31d: magnitude/duration are `ScalarOrScaled` — the toggle widget edits both
@@ -769,6 +774,8 @@ function outlineOp(op: EffectOp, source: ScalingSource): string {
     }
     case 'push':
       return `push ${op.cells} ${op.direction} from ${op.from}`;
+    case 'lifesteal':
+      return `drain ${pct(op.fraction)} of the HP removed`;
   }
 }
 

@@ -43,7 +43,8 @@ export interface ArchetypeTelemetry {
    */
   damageTaken: number;
   /** Σ `unit:healed` amount credited to a player healer of this archetype
-   *  (ability heals only — `healerId` non-null; tile chip-heals have no caster). */
+   *  (ability heals and steals, a steal's striker being its own healer —
+   *  `healerId` non-null; tile chip-heals have no caster). */
   healingDone: number;
   /**
    * Times a player unit of this archetype was FIELDED — one per spawn, across

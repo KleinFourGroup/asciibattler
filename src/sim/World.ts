@@ -383,9 +383,9 @@ export class World {
   /**
    * The effective HP healed over the battle, healer id → total, read once
    * at `battle:ended` for the healing slice of `xpAwards`. Fed through
-   * `recordHealing` by the heal op and by a periodic heal that has a
-   * source; a healing tile's `rejuvenate` has none, so a tile earns nobody
-   * XP.
+   * `recordHealing` by the heal op and by a periodic heal that has a source;
+   * a steal feeds it nothing (`stealHp`), and a healing tile's `rejuvenate`
+   * has no source, so a tile earns nobody XP.
    */
   private readonly utilityDone: Map<number, number> = new Map();
   /**
@@ -793,9 +793,9 @@ export class World {
    * ledger, no camp angered, no `dealHit`.
    *
    * Returns the HP the strike removed, at most the HP its target had, or null
-   * for a dodged strike. The damage op records the null, so a status or a push
-   * rides only a strike that lands. Landing note for lifesteal (Round 13): its
-   * op heals by this HP, the damage op summing it on its boundary's scratch.
+   * for a dodged strike. The damage op notes both on its boundary's scratch:
+   * the null, so a status or a push rides only a strike that lands, and the HP,
+   * which a `lifesteal` after it heals by.
    */
   applyDamage(
     attackerId: number,
@@ -852,6 +852,27 @@ export class World {
   recordHealing(healerId: number, amount: number): void {
     if (amount <= 0) return;
     this.utilityDone.set(healerId, (this.utilityDone.get(healerId) ?? 0) + amount);
+  }
+
+  /**
+   * A steal: heals `striker` by `fraction` of the HP its blows removed, rounded,
+   * and clamped at its max HP. A striker at 0 takes nothing, since a body about
+   * to be reaped is not brought back (a confused caster's blast can take its
+   * own last HP). Emits `unit:healed` only when HP moved, with `bled`, the units
+   * it came from, as its `stolenFrom`. It books nothing to the healing ledger:
+   * the damage it rides on is already the XP.
+   */
+  stealHp(striker: Unit, fraction: number, removed: number, bled: readonly number[]): void {
+    if (striker.currentHp <= 0) return;
+    const healed = Math.min(Math.round(fraction * removed), striker.derived.maxHp - striker.currentHp);
+    if (healed <= 0) return;
+    striker.currentHp += healed;
+    this.emit('unit:healed', {
+      unitId: striker.id,
+      amount: healed,
+      healerId: striker.id,
+      stolenFrom: [...bled],
+    });
   }
 
   /** Test-only read of the healing ledger. */

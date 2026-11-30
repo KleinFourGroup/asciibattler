@@ -38,7 +38,7 @@ everything else from the base.
 |------|---------------|------------------|
 | plain damage | a normal hit | `.hitsplat` (the **base** — there is no `--normal` rule) |
 | crit | a critical hit | `.hitsplat--crit` |
-| heal | an ability's heal, or a rejuvenate tick (`+N`) | `.hitsplat--heal` |
+| heal | an ability's heal, a steal, or a rejuvenate tick (`+N`) | `.hitsplat--heal` |
 | burn / bleed / poison | a DoT tick (`~5` / `‡5` / `☠5`) | `.hitsplat--burn`, `--bleed`, `--poison` — **the colour is NOT here**: the overlay sets it inline from the status table (`statusColor` in `src/render/statusDisplay.ts`, the same hue as the unit's status pip); the prefix glyph is `HITSPLAT_PREFIX` in `src/render/fxRegistry.ts`, which reads a DoT's from the same table (its status's symbol, the one over its pip). The CSS rule carries only an amber fallback colour. |
 | **miss** | a dodged strike ("Dodge") | `.hitsplat--miss` |
 

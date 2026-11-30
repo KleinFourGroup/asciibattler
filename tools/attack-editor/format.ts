@@ -18,8 +18,8 @@
  *    (`ignoresLineOfSight`, `fx`, `aura`, `dodge`, applyStatus
  *    `magnitude`/`durationSeconds`) are emitted only when present.
  *  - Small objects are inline (the target selector, each timeline phase, `fx`,
- *    and the `heal`/`move`/`applyStatus`/`summon` ops); the multi-field `damage`
- *    op and the `chain` op expand one field per line (matching the source).
+ *    and every op but `damage` and `chain`, which expand one field per line
+ *    (matching the source)).
  */
 
 import type {
@@ -142,6 +142,8 @@ function fmtOp(op: EffectOp, indent: string): string {
       if (op.from !== 'caster') pairs.push(`"from": ${s(op.from)}`);
       return `{ ${pairs.join(', ')} }`;
     }
+    case 'lifesteal':
+      return `{ "kind": "lifesteal", "fraction": ${n(op.fraction)} }`;
     case 'applyStatus': {
       const pairs = [`"kind": "applyStatus"`, `"statusId": ${s(op.statusId)}`];
       if (op.magnitude !== undefined) pairs.push(`"magnitude": ${fmtScalarOrScaled(op.magnitude)}`);

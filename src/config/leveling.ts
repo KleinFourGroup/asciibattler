@@ -18,8 +18,9 @@
  * - `xpPerDamage` — XP per point of damage dealt to enemies.
  * - `xpPerHealing` — XP per point healed by an ability, from World's
  *   `utilityDone` ledger; at parity with `xpPerDamage` a healer keeps pace
- *   with a carry. A regen tile's heal is the tile's and earns nothing, and
- *   overheal counts 0, since the ledger sees the clamped change.
+ *   with a carry. A regen tile's heal is the tile's and earns nothing, nor
+ *   does a steal's, whose blow has earned already; overheal counts 0, since
+ *   the ledger sees the clamped change.
  * - `summonDamageXpShare` — the share of a summon's damage credited to its
  *   summoner (`World.recordDamage`), 0 to 1. A summon has no roster slot,
  *   so without it a summon-only caster such as the Shaman earns only the

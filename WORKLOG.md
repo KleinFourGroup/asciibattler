@@ -206,3 +206,42 @@ clone through a catalog dash stood in as a dodge. The corpus, in the same
 worktree: 0 of 34 journals differ; with a dodge of 1 in 3 on every
 mercenary, 34 of 34. Typecheck and eslint on the touched folders clean;
 `src/sim` and `src/config` with both snapshot files, 1713 of 1713.
+
+### The hand-off after 167a (2026-11-30)
+
+The session (`e3ba0a57`) ends at the hand-off trigger, at `4dbefa41`.
+
+**Done:** §167's kickoff, the cut signed with every lean, and 167a, the
+seam, its hook green. Not pushed: `57a27018`, `4cf7ffd8`, `4dbefa41` and
+this one.
+
+**Open:** nothing is half-built, no read is open and no call waits on the
+user. Next: 167b, then 167c, 167d and 167e's stop, as signed.
+
+**For 167b and after, not named elsewhere:**
+
+- *167b's places,* read at the kickoff: the card's cadence column
+  (`abilityRow` in `src/ui/UnitCard.ts`) and its detail
+  (`src/ui/abilityDetail.ts`, a dodge's branch before the `self` one, or
+  it reads "dash 0"); the promotion's cadence part
+  (`src/ui/promotionDelta.ts`); the archetype editor's
+  `abilityOutputLine`; the attack editor's `formatAbilitiesJson`
+  (`tools/attack-editor/format.ts`, beside `aura`) and its form; the stat
+  sheet's duel and `expectedStrike` (`tools/stat-sheet/`), where only an
+  evadable strike meets the meter. `isPassive` (`schema.ts`) is the one
+  question all of them ask.
+- *The probe at 167c.* `scratch/167/share.ts` patches `applyDamage`, so on
+  a tree where a carrier ships its dodge the patch would dodge twice: use
+  it at the commit before, or run its 0/1 arm with the shipped dodge for
+  the Miscreants' factor (`COUNT=<factor>`, its 0/1 arm at the shipped
+  ×1.5 is the 19.13 to hold). It returns null for a dodge now; at
+  `4dbefa41` it reads the Miscreants as before (19.13 and 28.10). The
+  factor is not a monotone lever (BALANCE 2026-11-30), so read the factors
+  around ×1.34 and not one alone.
+- *The checks' harness:* `scratch/167a/plant.ts` runs a JSON of plants on
+  the tree `PLANT_ROOT` names (a worktree under `output/`, its junction
+  unlinked before it is removed), and `scratch/167a/corpus.sh` the corpus
+  with its control there.
+- *A new ability's rows* are ARCHITECTURE's "A new archetype", the "With a
+  new ability" ones: the registry, `description`, `fx` or its reason
+  (`src/render/fxRegistry.test.ts`), the locale.

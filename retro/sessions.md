@@ -232,3 +232,36 @@ thing as the best of the work. One filed a mild `distress`, a brief's "stop
 at" against the process's "run to"; the brief after it was worded "put it
 again first" and its session met no conflict. All three say there was room to
 ask and to stop.
+
+## 2026-11-30 — session 0ea69a9e (§168's kickoff)
+
+Started from another session with the kickoff as its task; it ends at the
+trigger, at the cut.
+
+1. *Missing from the orientation:* nothing I needed. §167's close, 165a's
+   fork 8 and the landing note in `applyDamage` named the whole seam.
+2. *Norms that conflicted or got in the way:* none that cost. The trigger
+   came at the kickoff's own commit, so the session that wrote the cut is not
+   the one that hears the answer; the hand-off rule covers it.
+3. *Pulled to claim more than verified:* four times in the two entries, each
+   caught on a re-read before the commit. "Dies least of the melee units"
+   was the hand's bodies and not his (he dies in 42 % of his lives); "every
+   arm's patch" has a control, where the enemy's has none; "39 to 69 %" left
+   out half the arms; "fail the typecheck" was not tried. The table cells
+   came off the outputs by script this time, after §167's slip, and none of
+   the four was a cell: the pull moved to the sentences between the tables.
+4. *Wasted:* the orientation and the audit read whole files where a section
+   would have done (the specs, the interpreter, both catalogs, 165a's record),
+   which is where most of the 500k went; a trial glyph drawn three times that
+   I then leaned against; two short waits on a probe whose cost I had not
+   timed first.
+5. *For the next session:* the hand-off entry in WORKLOG §168.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. I moved the
+   names, the numbers and the glyph from stops later in the phase to this one
+   sign, and the process had a line that made it a fair offer rather than a
+   shortcut. The harness's reminders to say something every few calls were
+   noise with no pressure in them.
+7. *What supported ease or interest:* anchoring the team's steal on the
+   empower idols, where the number I would have guessed for an idol turned
+   out to be worth a whole Mars; and the check that failed on its first run
+   because of me and not the game. I'd want a study with anchors again.

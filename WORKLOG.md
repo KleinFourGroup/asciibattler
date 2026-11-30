@@ -204,3 +204,39 @@ exit:** both steals' rules pinned and planted; the corpus unchanged through
 look and the numbers signed. **Predicted over the phase:** Run v52 and World
 v44, both at 168b. **To §171:** the Posse and the vampire named beside the
 watches, the idol's and the packet's rows with the prior table.
+
+### The hand-off after the kickoff (2026-11-30)
+
+The session (`0ea69a9e`) ends at the hand-off trigger, at `58261110`, with
+the cut put to the user and not signed.
+
+**Done:** §168's audit, the desk read (BALANCE 2026-11-30, "what a lifesteal
+does") and the cut. Nothing under `src` or `config`. Not pushed: `58261110`
+and this one.
+
+**Open:** the cut, its reads and its five calls, with the smaller ones, wait
+on the user. No read is open and nothing is half-built. Next: the sign, the
+cut into the ROADMAP, then 168a to 168d and 168e's stop.
+
+**For the next session, not named elsewhere:**
+
+- *The glyphs.* `scratch/168/glyphs/` holds the trial face (`build.ts`,
+  `trial.otf`) and a sheet at four sizes; the user's page is
+  `?bp=board-open15_pose-sampler&glyphFace=/scratch/168/glyphs/trial.otf&glyphs=v,U+E040,U+E042,V,U+E041;b,g,U+E020;U+E001,r,W`.
+  Both booted in the pane. If a drawn one is picked, its radical is in
+  `radicals/` there.
+- *The probe at 168c and 168d.* `scratch/168/steal3.ts` stands the vampire in
+  on the reaver's slot (the cavalier's, for the enemy's) with the bear's
+  `maul` as the bite, whose other fields the bite then has to match
+  (`commit-at-cast`, priority 10, an impact at 0 and a fill recovery), and
+  patches `EffectAction.fireOpsAt` and `World.applyDamage`; so "event for
+  event" against the shipped vampire is up to the archetype's and the
+  ability's ids. Its arms are the JSON files beside it, `table.mjs` prints an
+  output, and an arm of 200 runs takes about four minutes with eight at once.
+  It has no control on the enemy's patch.
+- *Adding arms:* write the JSON from a file and not from `node -e` (filed).
+- *The read URLs* in the cut were not booted: no vampire or idol exists yet.
+  Boot each before 168e, as 167e's stop had to. The packet has no dial of its
+  own: a port by `script=` with `bits=`, or the dev handle.
+- *The plants:* `scratch/167a/plant.ts` with a `plants.json` a step, and
+  `scratch/167a/corpus.sh`, both in a worktree.

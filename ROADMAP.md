@@ -71,8 +71,9 @@ held; the look and the numbers signed. Cut signed 2026-11-30 (WORKLOG
 - ◐ **167b — what shows an ability** (`batch`, read at 167e): the card,
   the promotion, both editors, the stat sheet; a passive shows no cadence
   (WORKLOG 167b).
-- ☐ **167c — the rogue and the ninja** (`batch`, read at 167e): 1 in 3;
-  the Miscreants' count cut to hold their cost.
+- ◐ **167c — the rogue and the ninja** (`batch`, read at 167e): 1 in 3;
+  the Miscreants' count cut to ×1.34, +0.95 ± 0.53 on 13.49 in the hands
+  read (WORKLOG 167c).
 - ☐ **167d — the adventurer** (`batch`, read at 167e): the Sidestep, 1 in
   5.
 - ☐ **167e — the look, and the play** (`stop`): the word, the sound, the

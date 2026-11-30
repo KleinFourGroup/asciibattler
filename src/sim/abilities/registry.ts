@@ -68,6 +68,9 @@ const NINJA_ABILITY_IDS = ['dagger', 'blink'] as const;
 /** The cavalier's blade and its charge, a rush along sight's line. */
 const CAVALIER_ABILITY_IDS = ['sabre', 'charge'] as const;
 
+/** The dodges: passives that `World.applyDamage` reads off a struck unit. */
+const DODGE_ABILITY_IDS = ['dodge'] as const;
+
 const FACTORIES: Record<string, AbilityFactory> = {
   ...Object.fromEntries(
     [
@@ -80,6 +83,7 @@ const FACTORIES: Record<string, AbilityFactory> = {
       ...CASTER_SHOT_IDS,
       ...NINJA_ABILITY_IDS,
       ...CAVALIER_ABILITY_IDS,
+      ...DODGE_ABILITY_IDS,
     ].map((id) => [
       id,
       () => new EffectAbility(abilityDef(id)),

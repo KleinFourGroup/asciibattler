@@ -50,11 +50,12 @@ function setup() {
 }
 
 describe('the ninja, from the raw config', () => {
-  it('is draftable, carries a one-cell blade and the blink, and fights among the Miscreants', () => {
+  it('is draftable, carries a one-cell blade, the blink and a dodge, and fights among the Miscreants', () => {
     const ninja = RAW_UNITS.ninja!;
     expect(ninja.draftable).not.toBe(false);
     expect(ninja.glyph).toBe('n');
-    expect(ninja.abilities).toHaveLength(2);
+    expect(ninja.abilities).toHaveLength(3);
+    expect(ninja.abilities[2]).toBe('dodge');
     const [blade, blink] = ninja.abilities.map((id) => RAW_ABILITIES[id]!);
     expect(blade!.rangeCells).toBe(1);
     expect(blink!.target.kind).toBe('self');

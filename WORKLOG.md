@@ -273,3 +273,36 @@ seconds; the Sword, the Gambit and the Dash keep theirs), both editors (a
 dodge toggled, edited to 2 in 5, refused beside an aura, on a weapon and at
 5 in 5, and reverted to the byte). No read of a dodge on a card: no unit has
 one until 167c.
+
+### 167c — the rogue and the ninja (2026-11-30)
+
+Step zero, the factor. The cut's ×1.34 was a 40-seed read at level 9. Read
+again at three levels, and on the hands §162's board fielded where the
+Miscreants are met (about level 12), the count is a lever with a floor:
+eight bodies (×1.34 at a hand of six) is the cheapest count at 1 in 3 in
+every read, tied with seven at level 9, and it holds their cost to +1.4 of
+13.5 in the board's hands and +1.5 of 18.4 at the study's level 9 (BALANCE
+2026-11-30, "the Miscreants' count under the dodge"). Built at ×1.34, as
+signed. **For the user at 167e:** the count alone does not hold it
+quite, and not at levels 7 and 11 of the study's rosters (+4.4 and +6.5 over
+the undodged fight); the level budget ×0.95 with it reads +0.18 ± 0.47 in
+the board's hands. The cut's lever is the count, so the budget is not moved.
+
+Built as the cut has it: `dodge` on both kits, the registry's
+`DODGE_ABILITY_IDS`, the locale, the list of abilities with no `fx`. The
+player's copies gain by it too: in the 68 of those hands that hold one, the
+enemy's dodging alone loses 14.59 a fight and with the player's 13.10.
+
+**Checks.** The shipped dodge is the prototype's, event for event, on the
+172 hands where no carrier is the player's. The carriers' test (the kits
+pinned from the raw files; nine strikes of a blade, of an arrow and of a bolt
+at each) with nine plants caught. Three pins moved: the stand-ins in
+`dodge.test.ts` (the shipped dodge does now what the dash stood in for);
+the ninja's kit of two; and the chaos census, not foreseen, where on its
+seeds a `buyPortUnit` changes a run now and a `buyPortPacket` doesn't (the
+runs moved with the carriers; which fight did it was not looked for). The
+corpus: 19
+of 34 moved, re-recorded, 0 of 34 after. In the pane at `08976fb4` and
+dirty: the rogue's card (Gambit, Dash, "Dodge: dodges 1 in 3" and no
+seconds), and one turn's log at four carriers, hit, hit, miss and on, with
+"Miss" drawn.

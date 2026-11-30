@@ -141,7 +141,7 @@
   "rogue": {
     "name": "Rogue",
     "glyph": "r",
-    "abilities": ["gambit_strike","dash"],
+    "abilities": ["gambit_strike","dash","dodge"],
     "targeting": "nearest",
     "baseStats": {
       "constitution": 16,
@@ -168,7 +168,7 @@
   "ninja": {
     "name": "Ninja",
     "glyph": "n",
-    "abilities": ["dagger","blink"],
+    "abilities": ["dagger","blink","dodge"],
     "targeting": "nearest",
     "rarity": "uncommon",
     "baseStats": {

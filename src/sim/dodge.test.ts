@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { World } from './World';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
@@ -7,6 +7,7 @@ import type { GridCoord } from '../core/types';
 import type { Team, Unit, UnitStats } from './Unit';
 import { createMovementBehavior } from './behaviors/registry';
 import { AbilityBehavior } from './behaviors/AbilityBehavior';
+import { createAbility } from './abilities/registry';
 import { EffectAbility } from './effects/EffectAbility';
 import { parseAbilityDef, type AbilityDef } from './effects/schema';
 import { executeOp, newFireScratch, type OpFireContext } from './effects/interpreter';
@@ -418,22 +419,14 @@ describe("the dodge's seat", () => {
 });
 
 describe('in a kit', () => {
-  // The catalog's dash and gambit stand in as dodges, so the registry and the
-  // unit schema, which know only the catalog's ids, meet one.
-  const kept = { dash: ABILITY_DEFS.dash!, gambit: ABILITY_DEFS.gambit_strike! };
-  beforeEach(() => {
-    ABILITY_DEFS.dash = { ...dodgeDef(1, 3), id: 'dash' };
-  });
-  afterEach(() => {
-    ABILITY_DEFS.dash = kept.dash;
-    ABILITY_DEFS.gambit_strike = kept.gambit;
-  });
-
   it('holds one dodge at most', () => {
+    // The dash stands in as a second one beside the rogue's own.
     const rogue = (unitsJson as Record<string, unknown>).rogue;
+    const kept = ABILITY_DEFS.dash!;
     expect(CombatantUnitDefSchema.safeParse(rogue).success).toBe(true);
-    ABILITY_DEFS.gambit_strike = { ...dodgeDef(1, 4), id: 'gambit_strike' };
+    ABILITY_DEFS.dash = { ...dodgeDef(1, 4), id: 'dash' };
     const two = CombatantUnitDefSchema.safeParse(rogue);
+    ABILITY_DEFS.dash = kept;
     expect(two.success).toBe(false);
     expect(JSON.stringify(two.error?.issues)).toContain('one dodge at most');
   });
@@ -453,4 +446,45 @@ describe('in a kit', () => {
       expect(dodgedOf(w, attacker.id, u, 5)).toEqual([2, 5]);
     }
   });
+});
+
+describe('the carriers, from the raw config', () => {
+  type RawAbility = { dodge?: { dodges: number; strikes: number } };
+  const RAW = abilitiesJson as unknown as Record<string, RawAbility>;
+  const KITS = unitsJson as unknown as Record<string, { abilities?: string[] }>;
+  /** Each carrier's share, as its kit's dodge is written. */
+  const carriers = Object.entries(KITS).flatMap(([id, u]) =>
+    (u.abilities ?? []).flatMap((a) => (RAW[a]!.dodge ? [[id, `${RAW[a]!.dodge!.dodges} in ${RAW[a]!.dodge!.strikes}`] as const] : [])),
+  );
+
+  it('are the rogue and the ninja at 1 in 3', () => {
+    expect(Object.fromEntries(carriers)).toEqual({ rogue: '1 in 3', ninja: '1 in 3' });
+  });
+
+  /** How each of the first nine strikes at a carrier standing still with its
+   *  kit's abilities went, from a foe with `weapon` `cells` away. */
+  function struck(archetype: string, weapon: string, cells: number): string[] {
+    const { world, bus, spawn } = setup();
+    const u = world.spawnUnit({ archetype, level: 1, stats: BASE, xp: 0 }, 'player', { x: 8, y: 8 });
+    for (const id of KITS[archetype]!.abilities!) u.abilities.push(createAbility(id));
+    const foe = spawn('enemy', { x: 8 + cells, y: 8 }, { magic: 2 }); // an area whose damage is 0 strikes no one
+    foe.abilities.push(new EffectAbility(ABILITY_DEFS[weapon]!));
+    foe.behaviors.push(new AbilityBehavior());
+    const out: string[] = [];
+    bus.on('unit:attacked', (e) => { out.push(e.targetId === u.id ? 'hit' : 'other'); });
+    bus.on('unit:missed', (e) => { out.push(e.targetId === u.id ? 'miss' : 'other'); });
+    for (let i = 0; i < 4000 && out.length < 9; i++) world.tick();
+    return out;
+  }
+
+  // The strikes of nine that each share names, written out by hand.
+  const dodged: Record<string, number[]> = { rogue: [3, 6, 9], ninja: [3, 6, 9] };
+  for (const [id, which] of Object.entries(dodged)) {
+    it(`a ${id} dodges a blade's and an arrow's strikes by its share, and none of a bolt's`, () => {
+      const want = Array.from({ length: 9 }, (_, k) => (which.includes(k + 1) ? 'miss' : 'hit'));
+      expect(struck(id, 'sword', 1)).toEqual(want);
+      expect(struck(id, 'bow', 3)).toEqual(want);
+      expect(struck(id, 'magic_bolt', 3)).toEqual(Array(9).fill('hit'));
+    });
+  }
 });

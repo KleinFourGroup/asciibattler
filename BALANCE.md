@@ -7015,3 +7015,56 @@ deltas. The pre-X H7c→O log lives at
 
   The fights are first fights with a level roster, so the sizes are not a
   run's; the board at §171 reads those.
+
+- **2026-11-30 — the Miscreants' count under the dodge, a desk read** (167c).
+  At `08976fb4`, before the carriers shipped: §167's prototype
+  (`scratch/167/share.ts`, the meter patched over `applyDamage`) at 1 in 3
+  on the Miscreants' rogues and ninjas, then the shipped config.
+
+  *The study's shape, more seeds and two more levels* (three mercenaries,
+  two archers and a mercenary, level as given, no daemon; pool lost a
+  fight):
+
+  | the study, at level | 7 (100 seeds) | 9 (200 seeds) | 11 (100 seeds) |
+  |---|---|---|---|
+  | ×1.5, no dodge | 18.31 | 18.39 | 13.78 |
+  | ×1.5, 1 in 3 | 28.47 | 27.00 | 20.59 |
+  | ×1.34, 1 in 3 | 22.70 | 19.91 | 20.24 |
+  | ×1.17, 1 in 3 | 23.82 | 19.98 | 23.35 |
+  | ×1, 1 in 3 | — | 27.34 | — |
+
+  The count is whole bodies (a hand of six: nine, eight, seven, six), and the
+  level budget is a total, so fewer bodies are each a higher level: the cost
+  falls to eight or seven bodies and rises again.
+
+  *The hands the board fields there.* §162's board (`rosters.csv`, the arm's
+  act-3 turns at hops 3 to 9, six cards) has 642 hands, with drafted
+  units in them, and the study's level 9 is under what the fight is met at:
+  of the 240 picked, the mean level is 11.8 (quartiles 11.2 and 12.3). Each
+  fought once on its own seed with no daemon, the arms paired on them, the
+  change against ×1.5 with no dodge ± one standard error:
+
+  | arm | pool lost | change | turns | won |
+  |---|---|---|---|---|
+  | ×1.5, no dodge | 13.49 | | 3.47 | 206 |
+  | ×1.5, 1 in 3 | 16.99 | +3.50 ± 0.39 | 3.77 | 187 |
+  | ×1.34, 1 in 3 | 14.85 | +1.37 ± 0.53 | 3.64 | 198 |
+  | ×1.17, 1 in 3 | 16.91 | +3.42 ± 0.60 | 4.04 | 195 |
+  | ×1, 1 in 3 | 18.66 | +5.17 ± 0.60 | 4.58 | 186 |
+  | ×0.84, 1 in 3 | 17.06 | +3.57 ± 0.67 | 4.68 | 195 |
+  | ×1.34, 1 in 4 | 12.55 | −0.93 ± 0.51 | 3.42 | 199 |
+  | ×1.34 and the level budget ×0.95 | 13.67 | +0.18 ± 0.47 | 3.53 | 196 |
+  | ×1.34 and ×0.9 | 12.05 | −1.43 ± 0.47 | 3.40 | 205 |
+  | ×1.5 and ×0.9 · ×0.8 | 14.97 · 13.93 | +1.48 · +0.44 | 3.53 · 3.48 | 196 · 201 |
+
+  Its checks: a share of 0 replays the unpatched fight on all 240; each
+  life's dodged strikes are the ones `floor(k·n/d)` names. **×1.34 ships**,
+  the count nearest to holding, in the study at 9 and in the hands.
+
+  *The shipped dodge, unpatched, on the same 240:* the prototype's ×1.34 arm
+  event for event on the 172 hands with no rogue or ninja of the player's;
+  on the other 68 the player's carriers dodge too (14.59 → 13.10). Over all
+  240, 14.43, +0.95 ± 0.53, 202 won.
+
+  Read with no daemon and one fight from a full pool, so the sizes are not
+  a run's; the board at §171 reads those, the Miscreants named.

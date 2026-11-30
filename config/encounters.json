@@ -632,7 +632,7 @@
             "kind": "wave",
             "spec": {
               "levelBudget": { "kind": "mean", "factor": 1 },
-              "count": { "kind": "hand", "factor": 1.5 },
+              "count": { "kind": "hand", "factor": 1.34 },
               "units": [
                 { "archetype": "rogue", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                 { "archetype": "ninja", "count": { "kind": "weight", "weight": 0.5 }, "level": { "kind": "weight", "weight": 1 } },

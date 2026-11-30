@@ -103,6 +103,7 @@ const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['blink', 'the teleport is drawn and heard off unit:dashed by BattleRenderer (moveLooks.ts)'],
   ['chain_lightning', 'its arcs fire off the chain event, as chain_arc'],
   ['inspire', 'an aura: the ring and the wavefront are the aura renderer'],
+  ['dodge', 'a passive: a dodged strike is drawn off unit:missed (the "Miss" over the dodger)'],
 ]);
 /** Ticked keys that are visual only, each with its reason. None today. */
 const SILENT_TICKS: ReadonlyMap<string, string> = new Map();

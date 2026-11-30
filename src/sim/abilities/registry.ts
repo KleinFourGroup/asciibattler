@@ -69,7 +69,7 @@ const NINJA_ABILITY_IDS = ['dagger', 'blink'] as const;
 const CAVALIER_ABILITY_IDS = ['sabre', 'charge'] as const;
 
 /** The dodges: passives that `World.applyDamage` reads off a struck unit. */
-const DODGE_ABILITY_IDS = ['dodge'] as const;
+const DODGE_ABILITY_IDS = ['dodge', 'sidestep'] as const;
 
 const FACTORIES: Record<string, AbilityFactory> = {
   ...Object.fromEntries(

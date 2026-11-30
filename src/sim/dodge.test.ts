@@ -457,11 +457,11 @@ describe('the carriers, from the raw config', () => {
     (u.abilities ?? []).flatMap((a) => (RAW[a]!.dodge ? [[id, `${RAW[a]!.dodge!.dodges} in ${RAW[a]!.dodge!.strikes}`] as const] : [])),
   );
 
-  it('are the rogue and the ninja at 1 in 3', () => {
-    expect(Object.fromEntries(carriers)).toEqual({ rogue: '1 in 3', ninja: '1 in 3' });
+  it('are the rogue and the ninja at 1 in 3, the adventurer at 1 in 5', () => {
+    expect(Object.fromEntries(carriers)).toEqual({ rogue: '1 in 3', ninja: '1 in 3', adventurer: '1 in 5' });
   });
 
-  /** How each of the first nine strikes at a carrier standing still with its
+  /** How each of the first ten strikes at a carrier standing still with its
    *  kit's abilities went, from a foe with `weapon` `cells` away. */
   function struck(archetype: string, weapon: string, cells: number): string[] {
     const { world, bus, spawn } = setup();
@@ -473,18 +473,18 @@ describe('the carriers, from the raw config', () => {
     const out: string[] = [];
     bus.on('unit:attacked', (e) => { out.push(e.targetId === u.id ? 'hit' : 'other'); });
     bus.on('unit:missed', (e) => { out.push(e.targetId === u.id ? 'miss' : 'other'); });
-    for (let i = 0; i < 4000 && out.length < 9; i++) world.tick();
+    for (let i = 0; i < 4000 && out.length < 10; i++) world.tick();
     return out;
   }
 
-  // The strikes of nine that each share names, written out by hand.
-  const dodged: Record<string, number[]> = { rogue: [3, 6, 9], ninja: [3, 6, 9] };
+  // The strikes of ten that each share names, written out by hand.
+  const dodged: Record<string, number[]> = { rogue: [3, 6, 9], ninja: [3, 6, 9], adventurer: [5, 10] };
   for (const [id, which] of Object.entries(dodged)) {
-    it(`a ${id} dodges a blade's and an arrow's strikes by its share, and none of a bolt's`, () => {
-      const want = Array.from({ length: 9 }, (_, k) => (which.includes(k + 1) ? 'miss' : 'hit'));
+    it(`the ${id} dodges a blade's and an arrow's strikes by its share, and none of a bolt's`, () => {
+      const want = Array.from({ length: 10 }, (_, k) => (which.includes(k + 1) ? 'miss' : 'hit'));
       expect(struck(id, 'sword', 1)).toEqual(want);
       expect(struck(id, 'bow', 3)).toEqual(want);
-      expect(struck(id, 'magic_bolt', 3)).toEqual(Array(9).fill('hit'));
+      expect(struck(id, 'magic_bolt', 3)).toEqual(Array(10).fill('hit'));
     });
   }
 });

@@ -29,7 +29,7 @@
   "adventurer": {
     "name": "Adventurer",
     "glyph": "A",
-    "abilities": ["whip","snag"],
+    "abilities": ["whip","snag","sidestep"],
     "targeting": "nearest",
     "rarity": "uncommon",
     "baseStats": {

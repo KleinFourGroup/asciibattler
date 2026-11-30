@@ -306,3 +306,17 @@ of 34 moved, re-recorded, 0 of 34 after. In the pane at `08976fb4` and
 dirty: the rogue's card (Gambit, Dash, "Dodge: dodges 1 in 3" and no
 seconds), and one turn's log at four carriers, hit, hit, miss and on, with
 "Miss" drawn.
+
+### 167d — the adventurer (2026-11-30)
+
+Built as the cut has it: `sidestep`, 1 in 5, on the adventurer. The same
+block as the rogue's, so nothing but the kit and the share is new.
+
+**Checks.** The carriers' test reads the three shares from the raw files and
+ten strikes at each (a blade's and an arrow's dodged at the fifth and the
+tenth, a bolt's never); five plants caught. `snag.test.ts`'s kit pin moved,
+as the cut foresaw. The corpus: 2 of 34 moved, re-recorded, 0 of 34 after. In
+the pane, act 2's Guarded Adventurer on a full turn and more, per battle: the
+fifth strike at an adventurer is the miss (the archer's, a ronin's, a
+mercenary's, whoever makes it) and no earlier one is; his card reads
+"Sidestep: dodges 1 in 5", with no seconds.

@@ -1097,6 +1097,21 @@
     "effects": [],
     "dodge": { "dodges": 1, "strikes": 3 }
   },
+  "sidestep": {
+    "id": "sidestep",
+    "name": "Sidestep",
+    "description": "Slips the odd blade or shot; blasts and bolts always land.",
+    "cooldownSeconds": 1,
+    "rangeCells": 0,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "dodge": { "dodges": 1, "strikes": 5 }
+  },
   "gnaw": {
     "id": "gnaw",
     "name": "Gnaw",

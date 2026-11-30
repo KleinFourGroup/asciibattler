@@ -23,8 +23,8 @@ const BASE: UnitStats = {
 const raw = abilitiesJson as Record<string, { rangeCells: number; minRangeCells?: number }>;
 
 describe("the adventurer's Snag", () => {
-  it('carries the snag beside the whip', () => {
-    expect((unitsJson as unknown as Record<string, { abilities: string[] }>).adventurer!.abilities).toEqual(['whip', 'snag']);
+  it('carries the snag beside the whip, and the Sidestep', () => {
+    expect((unitsJson as unknown as Record<string, { abilities: string[] }>).adventurer!.abilities).toEqual(['whip', 'snag', 'sidestep']);
   });
 
   it("leaves the adventurer's reach its whip's, so it still closes to strike", () => {

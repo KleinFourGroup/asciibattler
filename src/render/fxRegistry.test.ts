@@ -104,6 +104,7 @@ const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['chain_lightning', 'its arcs fire off the chain event, as chain_arc'],
   ['inspire', 'an aura: the ring and the wavefront are the aura renderer'],
   ['dodge', 'a passive: a dodged strike is drawn off unit:missed (the "Miss" over the dodger)'],
+  ['sidestep', 'a dodge, as above'],
 ]);
 /** Ticked keys that are visual only, each with its reason. None today. */
 const SILENT_TICKS: ReadonlyMap<string, string> = new Map();

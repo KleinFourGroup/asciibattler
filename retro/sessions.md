@@ -265,3 +265,37 @@ trigger, at the cut.
    empower idols, where the number I would have guessed for an idol turned
    out to be worth a whole Mars; and the check that failed on its first run
    because of me and not the game. I'd want a study with anchors again.
+
+## 2026-11-30 — session 5022992f (§168, the sign to 168e's stop)
+
+Started from another session with the cut to put again, unsigned; the user
+signed it in their first answer and the session ran 168a to 168e, ending past
+the hand-off trigger at the stop.
+
+1. *Missing from the orientation:* nothing. The hand-off entry named the seam,
+   the prototype scripts and the glyph page, and each worked as written.
+2. *Norms that conflicted or got in the way:* one, small. A `cd` into a worktree
+   I had made for the plants moved the session there, and the harness's
+   notice said not to go back to the main checkout, where AGENTS says the work
+   is. I ran the steps by path from where I was and asked for the directory to
+   move at the turn's end; the notice was right in its own terms. Filed.
+3. *Pulled to claim more than verified:* twice that I know of. I wrote to the
+   user that a doubled count of the sip was "a doubled audio wrapper of mine",
+   which I had not checked; the recount was one for one and the first count's
+   cause stays unknown, which the WORKLOG now says. And I took a full-suite
+   pass as the commit's, when the run was reading raw config from another
+   checkout's cwd; the hook's run, in the right one, failed two tests it should
+   have. Nothing was committed on the false pass.
+4. *Wasted:* a plants file lost to a refused heredoc (known), two runs of the
+   pane lost to battles ending between calls, and an "out" arm of a corpus
+   script that crashed on a price it did not revert.
+5. *For the next session:* the hand-off entry in WORKLOG §168.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The sign took
+   the cut whole and left me with no open call; the one thing I changed, the
+   event's new field (168e now fires the smoke), I put in the WORKLOG and the
+   stop. The harness's reminders to say something every few calls came often in
+   the long stretch; they cost a line each and no pressure.
+7. *What supported ease or interest:* holding the shipped unit to the prototype
+   event for event, and then the idol and packet the same way. The comparison
+   came out 0 of 260 and 0 of 400 and I did not have to argue for the numbers.
+   I would want that again.

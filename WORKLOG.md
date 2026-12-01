@@ -379,3 +379,51 @@ steals silent. **Not seen:** whether the motes read at play size and speed, on
 the red enemies, what the sip and the tick sound like (nothing was heard), and
 Firefox. The first count of the sip read 16 for 8 steals and I could not
 reproduce it; the recount read one for one.
+
+### The hand-off after 168e (2026-11-30)
+
+The session (`5022992f`) ends at the hand-off trigger, at 168e's stop. The cut
+was signed in this session ("The cut signed"), and 168a to 168e are built and
+committed: `e5b4c62b`, `b57bde1a`, `811cd2b9`, `b4d65e9b` and `8bafe008`, with
+the sign's docs commit `5f189979` before them and this one after. Not pushed:
+all of those, and the kickoff's two.
+
+**Open:** 168e's stop, with 168c's and 168d's reads in the same play. Nothing
+is half-built. The stop, as put:
+
+- *The reads' URLs,* booted here on a dev server: the vampire,
+  `?encounter=brigands&roster=vampire:3,vampire:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`;
+  the idol, `?encounter=brigands&daemon=leech-jar&character=soldier`; the packet,
+  the idol and the vampire in one port (73, 15 and 40 bits, buy with 300),
+  `?bits=300&script=1:port=vampire/leech/leech-jar&character=soldier`.
+- *The arms,* set by the board panel's dials or a bookmark, one or several:
+  `&bp=stealNumber-red_stealMotes-twinkle_stealSound-sip_stealRule-none`.
+- *Their leans:* cyan, red motes, the heal's tick, the idol on every blow.
+- The names, the lines and the numbers are read in the same play.
+
+**On the sign,** the `-post`: the losing arms and the `steal…` dials out
+(`src/dev/boardPanel/state.ts`, `index.ts`, `stealLooks.ts`), the red
+number's `steal` kind and its CSS if the cyan is signed, the sip's
+`drink` (`AudioPlayer.ts`, `scripts/gen-sfx.mjs`, the WAV) if it is not, and
+`stealRule` if the idol's number stays; then DESIGN's "On the board a steal is"
+sentence and the ARCHITECTURE line, and 168c, 168d and 168e ticked. The -post
+touches `src/audio` and the locale as well as `src/render`. After it, §168's
+close (planning.md "Phase close").
+
+**For the next session, not named elsewhere:**
+
+- *The worktree* `output/wt168` (detached at `b4d65e9b`, with a `node_modules`
+  junction and an uncommitted copy of this step) is this session's. Unlink the
+  junction first (`cmd /c rmdir`), then `git worktree remove`. It could not be
+  removed here: the session's shell was in it, since a `cd` there moved the
+  whole session (filed).
+- *The scripts:* `scratch/168a/patch.mjs` (a multi-file patch that checks every
+  anchor first, its paths against this repo's root), `scratch/168c/replay.ts`
+  and `scratch/168d/team.ts` (the shipped unit, idol and packet against the
+  prototype), `scratch/168e/` (plants and the docs). The plants run from
+  `scratch/168a/plant.ts` with `PLANT_ROOT` at a worktree.
+- *In the pane,* a hidden pane's real frames run between two calls, so a battle
+  can be over at the next; do a whole check in one call after a `go`, and wait
+  4 to 5 seconds after a `go` before `ready()`.
+- *At §171:* the Posse and the vampire named beside the watches, and the prior
+  table's rows for the vampire, the Leech Jar and Leech (PENDING).

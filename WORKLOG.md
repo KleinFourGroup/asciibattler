@@ -427,3 +427,31 @@ close (planning.md "Phase close").
   4 to 5 seconds after a `go` before `ready()`.
 - *At §171:* the Posse and the vampire named beside the watches, and the prior
   table's rows for the vampire, the Leech Jar and Leech (PENDING).
+
+### 168e's stop, put again (2026-12-01)
+
+No sign was recorded, so the stop is put again at `792ed832`, whole. The plant
+worktree is gone: its 14 uncommitted files were each the same as the tree's, its
+junction unlinked first.
+
+**Two links added to the reads,** both booted: the packet bought and fired in a
+fight (`?bits=300&script=1:port=vampire/leech/leech-jar;2:encounter=brigands&character=soldier`),
+where the earlier link ended at the port, and the enemy's vampire in the Posse
+(`?act=3&firstNode=elite&encounter=darkMagicPosse&roster=mercenary:10,mercenary:10,reaver:10,archer:10,archer:10,healer:10&character=soldier`).
+
+**Counted in the pane,** an encounter each, by the page's own bus, the DOM and
+the audio's calls. The vampire's link: 40 steals, 40 "+N", 40 foes drawn from,
+40 ticks, none at 0. The idol's: 66 steals, all the player's and the rule's, 61
+of them "+1", among 444 other numbers. The packet's: 66, all the player's, "+1"
+39 and "+2" 26. Every losing arm at once, the idol on two vampires' roster: 27
+steals by the Bite, 27 red numbers, 27 sips, no drawn mote, and the rule's 33
+silent. The Posse: 11 steals, all the enemy vampire's, among 182 "+N" with the
+heal's tick, the rest the healer's and the shaman's. Nothing was heard, and the
+look at play speed was not seen.
+
+**For the user's read, beyond the leans.** Under reduced motion the drawn motes
+are off, so with the cyan number and the tick a steal is told from a heal only
+by having no twinkle. Leech's "a quarter of the health they take" can read as
+the damage your units take; the Leech Jar's "the health their blows take" can't.
+Found for the `-post`: `onSteal` was put between `onUnitMissed` and its doc
+comment (`BattleRenderer.ts`).

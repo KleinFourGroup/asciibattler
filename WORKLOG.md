@@ -192,3 +192,27 @@ table.
 
 **Not read:** a run, a daemon, the Frost Coven's fight; the Posse and the
 Spreaders at one roster and level each.
+
+### The hand-off after the kickoff (2026-12-01)
+
+The session (`13abe3f2`) had the kickoff as its task and stops at `31ff14d8`,
+with the cut put to the user and not signed. Nothing under `src` or `config`;
+not pushed: `31ff14d8` and this one.
+
+**Open:** the cut, its reads and its six calls, with the smaller ones. No read
+is open and nothing is half-built. Next: the sign, the cut into the ROADMAP,
+then 169a to 169e and 169f's stop.
+
+**For the next session, not named elsewhere:**
+
+- *The prototype* is `scratch/169/gheal2.ts` (`gheal.ts` is the first build,
+  whose `start` arms never took effect). It stands the heal in on the bear's
+  `maul` id, as an ally burst on its caster with no cells, patched over
+  `EffectAbility.prototype.propose` and `EffectAction.prototype.fireOpsAt`: so
+  169e's "event for event" is up to the ability's id. It heals in `world.units`
+  order and emits a 0 for a full body. An arm of 200 runs takes about 80 s
+  with seven processes at once.
+- *Adding arms:* `arms*.mjs` beside it write the JSON; `table.mjs` and
+  `tables.mjs` print the outputs.
+- *The read URLs:* the Posse's was booted at 168e; the shaman's was not, and
+  no heal exists yet. Boot both before 169f.

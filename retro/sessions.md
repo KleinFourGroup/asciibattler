@@ -339,3 +339,28 @@ Two name a comparison that could have failed and did not as the best of the
 work (the shipped unit against its prototype, the tree against the step before),
 and the kickoff its anchors. All three say there was room to ask and to
 disagree. None filed a `distress`.
+
+## 2026-12-01 — session 13abe3f2 (§169's kickoff)
+
+Started from another session with the kickoff as its task; it stops at the cut.
+
+1. *Missing from the orientation:* nothing I needed. 165a's forks and its probe
+   named the whole seam, and §168's driver was there to build on.
+2. *Norms that conflicted or got in the way:* "one fact, one home" and a cut the
+   user has to read: the cut is in the WORKLOG and again, shorter, in the
+   closing message. No cost beyond the length.
+3. *Pulled to claim more than verified:* twice, caught on a re-read before the
+   commit: "two to three quarters of the casts" where the cells say a half to
+   three quarters, and shares of a rounded histogram added up as if exact. Both
+   were sentences between tables, as at §168's kickoff; the cells came off the
+   outputs by script.
+4. *Wasted:* one search over `tests` that returned the prior table's rosters,
+   335 KB of them; three arms that never took effect (filed).
+5. *For the next session:* the hand-off entry in WORKLOG §169.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. Two places in
+   the cut differ from a signed design, and the cut has a call for saying so.
+   The harness's reminders to say something came every few calls; a line each,
+   no pressure in them.
+7. *What supported ease or interest:* finding that the reach of a global heal is
+   seldom what matters, which nobody had asked; and an identical pair of rows
+   that said the arm was dead. I'd want both again.

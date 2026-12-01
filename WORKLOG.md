@@ -466,3 +466,26 @@ point: "the damage they deal" is clearer, and takes in a poison's tick, which is
 its source's damage (`dealDamage` books it) and fires no `dealHit`, so it heals
 nothing; Venom is the other packet in Leech's table. Put back as "the damage
 their hits deal", with the Leech Jar's line to match. The `-post` waits on it.
+
+### 168e-post — the signed look, and the two lines (2026-12-01)
+
+"Signing both of them! 😁": Leech, "Leech every wound: this encounter, your units
+heal by a quarter of the damage their hits deal."; the Leech Jar, "Your units
+heal by 15% of the damage their hits deal." The Bite's line stays as signed,
+"Drinks back all the health it takes."
+
+The losing arms and the dials are out (`f9db77dd`). With the idol's steal shown on
+every blow nothing read the event's `byRule`, so it goes, and with the tick
+signed the cue is the sound registry's again. So the `-post` touched `src/sim`
+and ran the smoke, where the cut had 168e in `src/render`, the audio and the
+locale.
+
+**Checks.** Against `b4d65e9b` (168d), `src/sim`, `src/core`, `src/audio`,
+`src/dev` and the config differ in one file, the registry's test, which now holds
+that a steal sounds; 168e's version of that test held the opposite on the same
+event, so it is the control. The corpus: 0 of 34 (its controls, 168a's and
+168d's). In the pane, by the page's bus, the DOM, the particles and the audio's
+calls: the losing arms' old bookmark is ignored, 61 steals with 61 cyan "+N", 61
+ticks, 183 red motes and no twinkle; the Posse, 10 steals with 30 red motes and
+11 heals with the cyan twinkle; under reduced motion 7 steals with no mote and 46
+heals that still twinkle.

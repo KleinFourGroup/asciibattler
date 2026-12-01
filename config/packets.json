@@ -72,7 +72,7 @@
     {
       "id": "leech",
       "name": "Leech",
-      "description": "Leech every wound: this encounter, your units' hits heal them by a quarter of the health they take.",
+      "description": "Leech every wound: this encounter, your units heal by a quarter of the damage their hits deal.",
       "usableIn": ["preTurn"],
       "target": "none",
       "effect": {

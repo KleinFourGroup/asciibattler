@@ -79,12 +79,12 @@ World v43 → v44 at 168b; no bump for the op.
   control 34 of 34; 36 plants caught.
 - ☑ **168b — `healActor`** (`none`) — Run v52, World v44; the corpus 0 of
   34 at the old version; 32 plants caught.
-- ◐ **168c — the vampire** (`batch`) — the prototype event for event over 260
-  runs; to be read at 168e.
-- ◐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech, the
-  prototype event for event over 200 runs each; to be read at 168e.
-- ◐ **168e — the look, and the play** (`stop`) — the arms built; put to the
-  user.
+- ☑ **168c — the vampire** (`batch`) — the prototype event for event over 260
+  runs; read at 168e.
+- ☑ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech, the
+  prototype event for event over 200 runs each; read at 168e.
+- ☑ **168e — the look, and the play** (`stop`) — signed 2026-12-01: the cyan
+  number, the red motes, the heal's tick, every blow.
 
 ## Phase 169 — the specials and global reach
 

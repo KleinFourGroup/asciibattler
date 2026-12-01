@@ -223,7 +223,7 @@
     {
       "id": "leech-jar",
       "name": "Leech Jar",
-      "description": "Your units heal by 15% of the health their blows take.",
+      "description": "Your units heal by 15% of the damage their hits deal.",
       "rules": [
         {
           "kind": "hook",

@@ -13,7 +13,7 @@
   "packets.shield.description": "Raise a shield on one drawn card: +2 DEF for the encounter.",
   "packets.reroute.description": "Reroute the hand: redraw up to four cards, right now.",
   "packets.venom.description": "Lace every blade: this encounter, your units' hits inject poison.",
-  "packets.leech.description": "Leech every wound: this encounter, your units' hits heal them by a quarter of the health they take.",
+  "packets.leech.description": "Leech every wound: this encounter, your units heal by a quarter of the damage their hits deal.",
   "packets.overclock.description": "Overclock a roster unit: +4 STR / RNG, +8 MAG for the next encounter.",
   "packets.surge.description": "Surge the deck: draw three extra cards into this turn's hand.",
   "packets.discard-one.description": "Cull one drawn card: send it to the discard, no refill."

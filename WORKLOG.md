@@ -60,5 +60,5 @@ try.
 **Not tested:** a permission mode other than auto, the file tools on a path out
 there, a fresh session, and where the shell resets to when it was already moved.
 A folder inside the project still keeps the session, as the control shows, but
-with no note against going back. Where a plants worktree goes is a clause for
-`process/oracles.md`, put to the user.
+with no note against going back. Where a plants worktree goes is a clause in
+`process/oracles.md`, signed 2026-12-01.

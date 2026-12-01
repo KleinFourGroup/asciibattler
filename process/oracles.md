@@ -41,7 +41,9 @@ search behind the absence holds at any size (AGENTS "Evidence").
 - A control planted in any source file reloads every page a dev server
   has open, the user's included, once for the plant and once for the
   restore. Plant in a worktree: the proofs run there unchanged, the build
-  compare and the probe runner among them.
+  compare and the probe runner among them. Put it outside the repo
+  (`../asciibattler-wt/…`): a `cd` typed into a folder inside the project
+  keeps the session there, so later checks can read the wrong tree.
 - Which proof reaches which part of the code, what each was shown to fail
   on and what each missed: [TESTING.md](../TESTING.md) "The oracle map".
   `npm run oracle -- reach --at=<file>:<lines>` answers for one candidate.

@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 169f's stop** — 169a to 169e are built, and 169f's arms; the user plays and chooses (WORKLOG §169, "The stop at 169f"), then the losing arms go in a `-post` and §169 closes ([ROADMAP.md](ROADMAP.md) §169). 151f, the units' lines, lands when the user writes them. **Open ◐:** 169e (the shaman's heal) and 169f (its look), read in one play.
-- **In flight:** §169, at 169f's stop; nothing half-built.
+- **NEXT — ROUND 13 (The unit kit): §170's kickoff** — the kits by taste: the audit and the cut, put to the user ([ROADMAP.md](ROADMAP.md) §170; WORKLOG §170 has its inputs, with a worktree to remove first). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4285 main** in 302 files and **588 fuzz:smoke** in 60 at `fb4dd90b` (169f, its hook), **1 fuzz:jobs-parity** at `4f65b4b2` (169e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 169e.
+- **Tests:** **4285 main** in 302 files at `441f8f81` (169f-post, its hook), **588 fuzz:smoke** in 60 at `fb4dd90b` (169f, its hook), **1 fuzz:jobs-parity** at `4f65b4b2` (169e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 169e.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §168**, lifesteal, closed 2026-12-01: an op that heals its caster by the HP its blows removed, on the vampire (rare; one in the Dark Magic Posse), and `healActor`, the same for a team, in the Leech Jar (0.15, a run) and Leech (a quarter, an encounter); a steal is a cyan "+N", red motes from the foe and the heal's tick; Run v52, so `0.4.0`'s and `0.5.0`'s runs are refused (`archive/worklog-phase-168.md`).
+- **Last phase: §169**, the specials and global reach, closed 2026-12-01: an ability, an aura and a heal may reach the whole board; the Mending Rite on the shaman mends every ally on it, 6 and his magic every 12 s, with one cue and a cyan ring; a `self` ability with ops must move or summon; no bump (`archive/worklog-phase-169.md`).
 
 ## Current state
 

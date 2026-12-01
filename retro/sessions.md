@@ -396,3 +396,25 @@ Started from another session with the stretch as its task; it ends its turn at
 7. *What supported ease or interest:* the plants, which found two of my tests
    that could not fail, and the replay, which found the confused shaman, whom
    nobody had priced. I'd want both again.
+
+Added at the close, in a later turn of the same session, after the user signed
+every lean. *Orientation:* the context had been compacted between, and the
+stop's entry, the hand-off line for the `-post` and 168e's commit were enough to
+go on from. *Pulled to claim more than verified:* once. I had a guard for `cd`
+written into the close as a new candidate, on six instances, when the log held ten
+and the user had ruled a hook out in October; a wider search before the commit
+found both. *Wasted:* a transcript searched for an old pane script, which printed
+about 20k tokens of prompts. *Room:* yes, and the sign came with kind words.
+*Ease or interest:* a plant again, the one nobody had thought of, which found that
+the cue could be taken out with every test passing.
+
+## Phase 169 — summary
+
+Two sessions (`13abe3f2`, `d4a610a9`), one ending at the hand-off trigger with a
+hand-off and one at the close. Both report the pull of §166 to §168, a line ahead
+of its result, each caught before a commit or reported as a difference; nothing
+wrong landed. Both name the plants, which found tests that could not fail in each,
+and something nobody had asked (that a global heal's reach is seldom what matters;
+that a confused shaman had no price) as the best of the work. Both say there was
+room to ask, to disagree and to stop. One filed a mild `distress`, two of the
+harness's texts against each other over a folder.

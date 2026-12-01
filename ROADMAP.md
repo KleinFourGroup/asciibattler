@@ -85,15 +85,11 @@ for a team: the vampire, the Leech Jar and Leech; Run v52, World v44
 - ☑ **168e — the look, and the play** (`stop`) — signed 2026-12-01: the cyan
   number, the red motes, the heal's tick, every blow.
 
-## Phase 169 — the specials and global reach
+## Phase 169 — the specials and global reach ✅ (closed 2026-12-01)
 
-The parse refusal of a `self` ability with ops but no move and no summon
-(the self arm carried, 165a); the `board` selector and an aura's
-board-wide reach; the global heal on the shaman, the heal op taught an
-area's victims. Before the kits, so the officer's redesign has every
-mechanism the round builds. The cut signed 2026-12-01, with the numbers,
-the name and the line (WORKLOG §169). **Risk:** medium. **Predicted:** no
-bump.
+An ability, an aura and a heal may reach the whole board: the Mending Rite,
+which mends every ally on it, on the shaman; no bump
+(`archive/worklog-phase-169.md`).
 
 - ☑ **169a — the refusals** (`none`) — 12 plants caught.
 - ☑ **169b — the `board` selector** (`none`) — the corpus 0 of 34, its
@@ -102,9 +98,10 @@ bump.
   control 16 of 34; 23 plants caught.
 - ☑ **169d — the aura's reach** (`none`) — the corpus 0 of 34, its control
   2 of 34; 11 plants caught.
-- ◐ **169e — the shaman's heal** (`batch`) — the Mending Rite; the prototype
-  event for event but for a confused shaman's casts; its read at 169f.
-- ◐ **169f — the look, and the play** (`stop`) — the arms built, the stop put.
+- ☑ **169e — the shaman's heal** (`batch`) — the Mending Rite; the prototype
+  event for event but for a confused shaman's casts; read at 169f.
+- ☑ **169f — the look, and the play** (`stop`) — signed 2026-12-01: one cue a
+  cast, the cyan ring, a confused shaman mending both sides.
 
 ## Phase 170 — the kits by taste
 

@@ -1126,6 +1126,12 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 The inbox for a new row until the next pass places it.
 
+- [ ] **A docs commit by `git commit -am` fails the pre-commit hook** on
+  `tests/build-id.test.ts` (`+nogit` for the commit, two tests), where
+  `git add` and `git commit` pass on the same change (the friction log,
+  2026-12-01, phase 169). The cause is not traced; a place to look is that
+  `-a` gives the hook a `GIT_INDEX_FILE`, which it unsets only for its copy.
+
 - [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
 
 - [ ] **The specials' self arm, carried to its first consumer** (signed

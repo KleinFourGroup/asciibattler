@@ -6,11 +6,11 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 169a** — the specials and global reach: the cut is signed (WORKLOG §169, "The cut signed"); 169a to 169e, then 169f's stop ([ROADMAP.md](ROADMAP.md) §169). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
-- **In flight:** none.
+- **NEXT — ROUND 13 (The unit kit): 169c** — the specials and global reach: the cut is signed and 169a and 169b are built (WORKLOG §169, "The hand-off after 169b"); 169c to 169e, then 169f's stop ([ROADMAP.md](ROADMAP.md) §169). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **In flight:** §169, at 169c; nothing half-built.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4234 main** in 298 files and **588 fuzz:smoke** in 60 at `a2eaf83a` (168e-post, its hook), **1 fuzz:jobs-parity** at `b4d65e9b` (168d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 168d.
+- **Tests:** **4252 main** in 299 files and **588 fuzz:smoke** in 60 at `431b8cda` (169b, its hook), **1 fuzz:jobs-parity** at `b4d65e9b` (168d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 168d.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §168**, lifesteal, closed 2026-12-01: an op that heals its caster by the HP its blows removed, on the vampire (rare; one in the Dark Magic Posse), and `healActor`, the same for a team, in the Leech Jar (0.15, a run) and Leech (a quarter, an encounter); a steal is a cyan "+N", red motes from the foe and the heal's tick; Run v52, so `0.4.0`'s and `0.5.0`'s runs are refused (`archive/worklog-phase-168.md`).
 

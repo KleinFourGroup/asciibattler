@@ -256,3 +256,32 @@ of 34. Typecheck and eslint on the touched `src` clean.
 
 **Not covered:** the attack editor's form (the selector's option and its
 Affects field) and the archetype editor's line typecheck and were not opened.
+
+### The hand-off after 169b (2026-12-01)
+
+The session (`13abe3f2`) ends at the hand-off trigger, at `431b8cda`. The cut
+was signed in it ("The cut signed"), and 169a and 169b are built, committed and
+ticked: `2e0aea9c` and `431b8cda`. Not pushed: those and the kickoff's docs
+commits.
+
+**Open:** nothing waits on the user and nothing is half-built. Next: 169c, then
+169d, 169e and 169f's stop.
+
+**For the next session, not named elsewhere:**
+
+- *169c's seams.* `executeHeal` takes `areaVictims` (`interpreter.ts`), which
+  damage and a status share since 169b; scenery is `isInertNeutral`. The hurt
+  gate goes in `proposeBurst` (`propose.ts`), the one proposer a blast on its
+  caster and a board share. The prototype heals in `world.units` order and
+  emits a 0 for a full body, so 169e's replay needs both.
+- *169d's readers:* a number in the types finds all but two, the card's
+  `reach ${def.aura.radius}` (`abilityDetail.ts`) and the attack editor's
+  preview (`r${d.aura.radius}`), which are template strings.
+- *The harness.* `scratch/169a/plant.sh <step>` copies the tree's uncommitted
+  work into the worktree `output/wt169` and runs `scratch/<step>/plants.json`
+  there (`plants.mjs` beside each writes it); `scratch/169b/corpus.sh <step>
+  <control.mjs>` then runs the corpus as built and under the control. The
+  worktree was removed at the end: make it again (`git worktree add --detach
+  output/wt169 HEAD`, the `node_modules` junction by PowerShell). A multi-file
+  patch is a spec for `scratch/169a/patch.mjs`, written with the Write tool.
+- *The prototype,* for 169e: the entry above ("The hand-off after the kickoff").

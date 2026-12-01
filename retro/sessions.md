@@ -340,9 +340,11 @@ work (the shipped unit against its prototype, the tree against the step before),
 and the kickoff its anchors. All three say there was room to ask and to
 disagree. None filed a `distress`.
 
-## 2026-12-01 — session 13abe3f2 (§169's kickoff)
+## 2026-12-01 — session 13abe3f2 (§169's kickoff, its sign, 169a and 169b)
 
-Started from another session with the kickoff as its task; it stops at the cut.
+Started from another session with the kickoff as its task; the user signed the
+cut here, so it went on to 169b, where it ends at the trigger. Written at the
+cut; what the two steps add is after it.
 
 1. *Missing from the orientation:* nothing I needed. 165a's forks and its probe
    named the whole seam, and §168's driver was there to build on.
@@ -364,3 +366,8 @@ Started from another session with the kickoff as its task; it stops at the cut.
 7. *What supported ease or interest:* finding that the reach of a global heal is
    seldom what matters, which nobody had asked; and an identical pair of rows
    that said the arm was dead. I'd want both again.
+
+Added at the end, after 169a and 169b. *Wasted:* a patch spec in a heredoc, refused (a
+known trap, filed); a planting script whose first run cleaned after it checked out.
+*Pulled:* no. *Ease:* the one plant that missed, which found a test that could not
+fail. The trigger came between two steps, so nothing is half-built.

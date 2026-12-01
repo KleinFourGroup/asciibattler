@@ -95,8 +95,9 @@ mechanism the round builds. The cut signed 2026-12-01, with the numbers,
 the name and the line (WORKLOG §169). **Risk:** medium. **Predicted:** no
 bump.
 
-- ☐ **169a — the refusals** (`none`).
-- ☐ **169b — the `board` selector** (`none`).
+- ☑ **169a — the refusals** (`none`) — 12 plants caught.
+- ☑ **169b — the `board` selector** (`none`) — the corpus 0 of 34, its
+  control 13 of 34; 23 plants caught.
 - ☐ **169c — a heal on an area** (`none`).
 - ☐ **169d — the aura's reach** (`none`).
 - ☐ **169e — the shaman's heal** (`batch`) — the Mending Rite.

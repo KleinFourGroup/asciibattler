@@ -68,12 +68,11 @@ at 1 in 5, on either side; World v43 (`archive/worklog-phase-167.md`).
 - ☑ **167e — the look, and the play** (`stop`) — signed 2026-11-30: "Dodge",
   the whoosh, the sidestep, no meter.
 
-## Phase 168 — lifesteal
+## Phase 168 — lifesteal ✅ (closed 2026-12-01)
 
-The `lifesteal` op and the vampire; `healActor` with the idol and the
-packet. The cut signed 2026-11-30, with the glyph, the names and the
-numbers (WORKLOG §168). **Risk:** medium. **Predicted:** Run v51 → v52 and
-World v43 → v44 at 168b; no bump for the op.
+An op heals its caster by the HP its blows removed, and a battle rule does it
+for a team: the vampire, the Leech Jar and Leech; Run v52, World v44
+(`archive/worklog-phase-168.md`).
 
 - ☑ **168a — the `lifesteal` op** (`none`) — the corpus 0 of 34, its
   control 34 of 34; 36 plants caught.

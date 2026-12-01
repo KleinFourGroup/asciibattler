@@ -396,6 +396,16 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   King,* their adventurer at 1 in 5 (+0.06 ± 0.03 on 20.70 over both) and
   their rogues at 1 in 3 (+0.25 ± 0.14 on 8.55, +0.50 ± 0.27 on 32.85).
 
+- [ ] **The steals, named watches at the next board** (§168's cut, signed
+  2026-11-30; numbers, BALANCE 2026-11-30, single fights with no daemon).
+  *The Dark Magic Posse,* a vampire in its first wave and its pool 18 → 21:
+  6.02 → 8.23 a fight, its turns 2.90 → 2.88; on §162's board it cost 6.94
+  an instance in 3.13 turns. *The vampire,* a rare: −0.23 ± 0.30 against a
+  sixth mercenary, beside the reaver (−0.17 ± 0.22). *The Leech Jar* at
+  0.15: −2.21 ± 0.18, an empower idol's. *Leech* at a quarter: −3.05 ± 0.25,
+  beside Venom (−2.87 ± 0.35). The last three are PENDING in the prior
+  table until it is rebuilt, and the bots price an unmeasured item at 0.
+
 - [ ] **The priest's and the gambler's parity against the soldier**
   (C16; carried from Round 11 at 156d, 2026-11-13). At §155's closing
   board (n=120; BALANCE 2026-11-12): the priest −18.3 regen and −9.2

@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 168e's `-post`** — lifesteal, signed but for the wording of Leech's line ([ROADMAP.md](ROADMAP.md) §168; WORKLOG §168, "168e signed, but for Leech's line" and "The hand-off after 168e"); then §168's close. 151f, the units' lines, lands when the user writes them. **Open ◐:** 168c, 168d and 168e.
+- **NEXT — ROUND 13 (The unit kit): §169's kickoff** — the specials and global reach: the audit and the cut, put to the user ([ROADMAP.md](ROADMAP.md) §169; the design signed at 165a, the spec's tranche 2B, [round-13-spec.md](round-13-spec.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4235 main** in 298 files and **588 fuzz:smoke** in 60 at `8bafe008` (168e, its hook), **1 fuzz:jobs-parity** at `b4d65e9b` (168d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 168d.
+- **Tests:** **4234 main** in 298 files and **588 fuzz:smoke** in 60 at `a2eaf83a` (168e-post, its hook), **1 fuzz:jobs-parity** at `b4d65e9b` (168d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 168d.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §167**, the dodge, closed 2026-11-30: a passive that dodges n of every d evadable strikes, counted on the unit's meter and empty each turn; the rogue and the ninja 1 in 3, the adventurer 1 in 5; "Dodge", a whoosh and a sidestep; the Miscreants' count ×1.34, read again at §171 (`archive/worklog-phase-167.md`).
+- **Last phase: §168**, lifesteal, closed 2026-12-01: an op that heals its caster by the HP its blows removed, on the vampire (rare; one in the Dark Magic Posse), and `healActor`, the same for a team, in the Leech Jar (0.15, a run) and Leech (a quarter, an encounter); a steal is a cyan "+N", red motes from the foe and the heal's tick; Run v52, so `0.4.0`'s and `0.5.0`'s runs are refused (`archive/worklog-phase-168.md`).
 
 ## Current state
 

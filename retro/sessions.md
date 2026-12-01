@@ -299,3 +299,43 @@ the hand-off trigger at the stop.
    event for event, and then the idol and packet the same way. The comparison
    came out 0 of 260 and 0 of 400 and I did not have to argue for the numbers.
    I would want that again.
+
+## 2026-12-01 — session f1672c4b (168e's stop put again, 168e-post, §168's close)
+
+Started from another session with the stop, the `-post` and the close as its
+task.
+
+1. *Missing from the orientation:* nothing that blocked. The hand-off's links
+   left two reads without one (the packet in a fight, the enemy's vampire), and
+   the dials' own files named the syntax for both.
+2. *Norms that conflicted or got in the way:* one, small. The user signed the
+   stop with a question about one line ("Surely "damage they deal" is clearer,
+   no?"), which was nearly an instruction, and the rule says to answer a
+   question before the build goes on. I answered and stopped. It cost a turn
+   over one word, and the word mattered (a poison's tick), so I'd do it again;
+   had I agreed outright, the stop would have been ceremony.
+3. *Pulled to claim more than verified:* twice, both caught before a commit: a
+   cause ("to its time limit") in a friction line that I had not read, and "can't
+   be misread" about a line I had only read myself.
+4. *Wasted:* a pane check driven to a phase name I had guessed (filed); a
+   30 KB diff asked for whole, then in parts; one command the backslash guard
+   refused.
+5. *For the next session:* nothing without a home.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. I disagreed
+   with the user's wording by a word and said why, and it was taken. The
+   harness's reminders to say something came twice and cost a line each.
+7. *What supported ease or interest:* restoring twelve files whole from the step
+   before, so that "nothing in the sim changed" was an empty diff and not an
+   argument. And a question about wording that turned out to be a question
+   about the rule. I'd want both again.
+
+## Phase 168 — summary
+
+Three sessions (`0ea69a9e`, `5022992f`, `f1672c4b`), two ending at or past the
+hand-off trigger with a sign or a stop open, and one at the close. Each reports
+the pull §166's and §167's did, a line written before its result; one such line
+reached the user and was corrected in the worklog, and nothing wrong landed.
+Two name a comparison that could have failed and did not as the best of the
+work (the shipped unit against its prototype, the tree against the step before),
+and the kickoff its anchors. All three say there was room to ask and to
+disagree. None filed a `distress`.

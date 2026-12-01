@@ -13,7 +13,7 @@
  * the def when it fires.
  */
 
-import type { Unit } from '../Unit';
+import { isInertNeutral, type Unit } from '../Unit';
 import type { World } from '../World';
 import type { ActionProposal } from '../Action';
 import { currentTarget, hostileCandidate, lowestWoundedAlly } from '../Targeting';
@@ -58,7 +58,7 @@ export function proposeEffectAbility(
     case 'self':
       return proposeSelfAbility(def, unit, world);
     case 'aoe':
-      return proposeAreaBlast(def, unit, world);
+      return proposeAreaBlast(def, def.target, unit, world);
     case 'board':
       return proposeBurst(def, resolveBoardVictims(world, unit, def.target.affects), unit, world);
   }
@@ -351,14 +351,18 @@ function proposeSummon(
  * the `currentTarget` pick, the band gate and a line-of-sight gate, with the
  * aimed cell captured as the blast's centre. `targetId` is −1, since the blast
  * hits whoever stands in its cells at impact rather than a locked unit, so
- * `phaseTarget` surfaces only the cell. The interpreter's area branch of
- * `executeDamage` does the rest.
+ * `phaseTarget` surfaces only the cell. One that only heals abstains with no
+ * hurt ally in the blast (`mendsSomeone`). The interpreter's area branches do
+ * the rest.
  */
-function proposeAreaBlast(def: AbilityDef, unit: Unit, world: World): ActionProposal | null {
+function proposeAreaBlast(
+  def: AbilityDef,
+  sel: Extract<AbilityDef['target'], { kind: 'aoe' }>,
+  unit: Unit,
+  world: World,
+): ActionProposal | null {
   // Anchored on the caster: no aim, no target, no line of sight.
-  if (def.target.kind === 'aoe' && def.target.anchor === 'caster') {
-    return proposeCasterAnchoredBlast(def, def.target, unit, world);
-  }
+  if (sel.anchor === 'caster') return proposeCasterAnchoredBlast(def, sel, unit, world);
 
   const target = currentTarget(unit, world);
   if (target === null) return null;
@@ -376,6 +380,7 @@ function proposeAreaBlast(def: AbilityDef, unit: Unit, world: World): ActionProp
     collectLosBlockers(world),
   );
   if (aim === undefined) return null;
+  if (onlyHeals(def) && !mendsSomeone(resolveAreaVictims(world, unit, aim, sel), unit)) return null;
 
   const speed = unit.effectiveStats.speed;
   // No target unit: a blast is dodged by leaving its cells. The centre is
@@ -406,15 +411,32 @@ function burstIsFor(victim: Unit, caster: Unit, world: World): boolean {
   return currentTarget(caster, world)?.id === victim.id;
 }
 
+/** Whether an ability's ops are all heals, so that it is for a hurt body alone
+ *  (`mendsSomeone`). */
+function onlyHeals(def: AbilityDef): boolean {
+  return def.effects.every((e) => e.op.kind === 'heal');
+}
+
+/** Whether a heal on these victims would be for one of them: a hurt body of the
+ *  caster's own side, as the healer's target is (`lowestWoundedAlly`). Scenery
+ *  is not mended (`executeHeal`), and a foe an `all` heal would mend is no
+ *  reason to cast it. */
+function mendsSomeone(victims: readonly AreaVictim[], caster: Unit): boolean {
+  return victims.some(
+    ({ unit }) => unit.team === caster.team && !isInertNeutral(unit) && unit.currentHp < unit.derived.maxHp,
+  );
+}
+
 /**
  * A blast anchored on the caster (an `aoe` selector with `anchor: 'caster'`).
  * No target, no band and no line of sight; the one gate is whether the blast
  * would touch someone it is for now (`proposeBurst`), among the
  * `resolveAreaVictims` the interpreter runs when it fires. An
  * `affects: 'allies'` or `'all'` blast always finds the caster, whose footprint
- * covers the centre, so it fires on every cooldown. Nothing is captured as the
- * centre: the interpreter's `aoeCenter` reads the caster's live cell when it
- * fires, so a push during the wind-up moves the blast with the body.
+ * covers the centre, so unless it only heals it fires on every cooldown.
+ * Nothing is captured as the centre: the interpreter's `aoeCenter` reads the
+ * caster's live cell when it fires, so a push during the wind-up moves the
+ * blast with the body.
  */
 function proposeCasterAnchoredBlast(
   def: AbilityDef,
@@ -436,7 +458,8 @@ function proposeCasterAnchoredBlast(
  * caster, or a `board` ability, whose victims stand anywhere. It proposes when
  * one of them is someone it is for (`burstIsFor`): scenery and a passive camp
  * take it when it fires but never set it off, as an aimed blast takes them only
- * beside its target. `targetId` −1 and no cell, so `phaseTarget` surfaces
+ * beside its target. One that only heals proposes with a hurt body to mend
+ * (`mendsSomeone`). `targetId` −1 and no cell, so `phaseTarget` surfaces
  * nothing.
  */
 function proposeBurst(
@@ -445,7 +468,10 @@ function proposeBurst(
   unit: Unit,
   world: World,
 ): ActionProposal | null {
-  if (!victims.some((v) => burstIsFor(v.unit, unit, world))) return null;
+  const isFor = onlyHeals(def)
+    ? mendsSomeone(victims, unit)
+    : victims.some((v) => burstIsFor(v.unit, unit, world));
+  if (!isFor) return null;
 
   const speed = unit.effectiveStats.speed;
   const ops = def.effects.map((e) => resolveOp(e.op, { unit }));

@@ -264,11 +264,18 @@ export interface GameEvents extends Record<string, unknown> {
    * the caster, or null for a heal with no caster, which no shipped source
    * emits; the heal sparkle plays only for a caster's heal. A steal's is the
    * striker, healing itself, with `stolenFrom` the units it struck, some of
-   * them perhaps at 0 HP and not yet reaped. A healing tile does not emit
-   * this: it sustains the `rejuvenate` status, whose ticks surface as
-   * `status:ticked`.
+   * them perhaps at 0 HP and not yet reaped. `area` marks a heal op's that
+   * reached the unit by an area or the board, one of these for each body of
+   * the cast. A healing tile does not emit this: it sustains the `rejuvenate`
+   * status, whose ticks surface as `status:ticked`.
    */
-  'unit:healed': { unitId: number; amount: number; healerId: number | null; stolenFrom?: readonly number[] };
+  'unit:healed': {
+    unitId: number;
+    amount: number;
+    healerId: number | null;
+    stolenFrom?: readonly number[];
+    area?: true;
+  };
   /**
    * One arc of a chain attack reached a target, on the tick that hop's
    * damage lands, so with `hopDelaySeconds > 0` the renderer draws the

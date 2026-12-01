@@ -271,15 +271,32 @@ function withinLandingReach(target: Unit, ctx: OpFireContext): boolean {
   return false;
 }
 
+/**
+ * Mends the single target, or each victim of an area or the board: the amount
+ * captured at cast, a ring's share of it rounded. Scenery is never mended,
+ * though a camp member's own side holds it (both are neutral).
+ */
 function executeHeal(_op: Extract<EffectOp, { kind: 'heal' }>, ctx: OpFireContext): void {
+  const amount = ctx.resolution.healAmount ?? 0;
+  if (ctx.selector.kind === 'aoe' || ctx.selector.kind === 'board') {
+    for (const { unit, mult } of areaVictims(ctx.selector, ctx) ?? []) {
+      if (!isInertNeutral(unit)) mend(ctx, unit, Math.round(amount * mult), { area: true });
+    }
+    return;
+  }
   const target = ctx.target;
   if (!target || target.currentHp <= 0) return; // a dead target is skipped
-  const amount = ctx.resolution.healAmount ?? 0;
+  mend(ctx, target, amount, {});
+}
+
+/** One body's heal: clamped at its max HP, booked to the caster, and emitted
+ *  even when it was full (gotcha #80). */
+function mend(ctx: OpFireContext, target: Unit, amount: number, mark: { area?: true }): void {
   const before = target.currentHp;
   target.currentHp = Math.min(target.derived.maxHp, before + amount);
   const healed = target.currentHp - before;
   ctx.world.recordHealing(ctx.caster.id, healed);
-  ctx.world.emit('unit:healed', { unitId: target.id, amount: healed, healerId: ctx.caster.id });
+  ctx.world.emit('unit:healed', { unitId: target.id, amount: healed, healerId: ctx.caster.id, ...mark });
 }
 
 /**

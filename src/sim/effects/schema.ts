@@ -115,8 +115,11 @@ const DamageOpSchema = z.object({
 });
 
 /**
- * `heal` adds HP to the resolved ally, clamped at max HP: the flat `might` and
- * the `scaling` stat (`magic` or `none`). It never rolls to hit or to crit.
+ * `heal` adds HP to the resolved ally, or to each of an area's or the board's
+ * units but scenery, clamped at max HP: the flat `might` and the `scaling` stat
+ * (`magic` or `none`). It never rolls to hit or to crit. An area or a board
+ * whose ops are all heals proposes only with a hurt ally in it
+ * (`mendsSomeone`, `propose.ts`).
  * Its def's selector must reach the caster's side (`reachesOwnSide`, refined
  * below): a `self` leap and a strike both carry their foe as the action's
  * target, so a heal on one would mend the foe.
@@ -248,8 +251,8 @@ const EnemyInRangeSelectorSchema = z.object({ kind: z.literal('enemyInRange') })
 /**
  * An area of cells around an anchor, the caster or the target's cell. Only
  * `square` is built; `line` and `cross` parse and throw when an op fires one
- * (`targeting.ts`). `ringMultiplier` is the damage factor off the centre cell
- * (1, the default, is uniform). Cells become units through `unitsInCells`,
+ * (`targeting.ts`). `ringMultiplier` is a hit's or a heal's factor off the
+ * centre cell (1, the default, is uniform). Cells become units through `unitsInCells`,
  * which counts a unit's whole footprint.
  */
 const AoeSelectorSchema = z.object({

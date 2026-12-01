@@ -285,3 +285,16 @@ commits.
   output/wt169 HEAD`, the `node_modules` junction by PowerShell). A multi-file
   patch is a spec for `scratch/169a/patch.mjs`, written with the Write tool.
 - *The prototype,* for 169e: the entry above ("The hand-off after the kickoff").
+
+### 169c — a heal on an area (2026-12-01)
+
+Built as the cut has it. One body's heal is one function (`mend`), which the
+single target shares, so an area's and the healer's clamp, book and emit alike.
+`unit:healed` carries `area` for 169f. The gate reads the caster's own side: a
+hurt foe that an `all` heal would mend is no reason to cast it, and an area
+aimed at a foe that only heals is gated too, on the blast where it would land.
+
+**Checks.** `areaHeal.test.ts`, 16 tests; 23 plants, 23 caught, the clean tree
+last and passing. The corpus, in the worktree: 0 of 34 journals differ; with
+the healer's Heal made an area's, 16 of 34. Typecheck and eslint on the touched
+`src` clean.

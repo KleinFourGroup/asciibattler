@@ -450,6 +450,7 @@ function buildRuleForm(effect: Extract<WorkingEffect, { op: 'injectRule' }>): vo
         delete effect.rule.filter;
       }
       if (effect.rule.effect.op === 'applyStatus') delete effect.rule.effect.applyTo;
+      if (effect.rule.effect.op === 'healActor') effect.rule.effect = { op: 'gainBits', amount: 1 };
     }
     buildEffectForm();
     refreshDerived();
@@ -501,13 +502,17 @@ function buildRuleForm(effect: Extract<WorkingEffect, { op: 'injectRule' }>): vo
   const kindWrap = el('label', 'pool-num');
   kindWrap.append(el('span', undefined, 'rule effect'));
   const kindSel = el('select');
-  for (const k of ['gainBits', 'applyStatus']) kindSel.appendChild(option(k));
+  // `healActor` needs `dealHit`'s blow.
+  const kinds = ['gainBits', 'applyStatus', ...(effect.rule.on === 'dealHit' ? ['healActor'] : [])];
+  for (const k of kinds) kindSel.appendChild(option(k));
   kindSel.value = effect.rule.effect.op;
   kindSel.addEventListener('change', () => {
     effect.rule.effect =
       kindSel.value === 'gainBits'
         ? { op: 'gainBits', amount: 1 }
-        : { op: 'applyStatus', statusId: STATUS_IDS[0] ?? 'poison' };
+        : kindSel.value === 'healActor'
+          ? { op: 'healActor', fraction: 0.25 }
+          : { op: 'applyStatus', statusId: STATUS_IDS[0] ?? 'poison' };
     buildEffectForm();
     refreshDerived();
   });
@@ -519,6 +524,13 @@ function buildRuleForm(effect: Extract<WorkingEffect, { op: 'injectRule' }>): vo
     effectFormEl.appendChild(
       numField('bits per firing', ruleEffect.amount, 1, (v) => {
         ruleEffect.amount = Math.max(1, Math.trunc(v));
+        refreshDerived();
+      }),
+    );
+  } else if (ruleEffect.op === 'healActor') {
+    effectFormEl.appendChild(
+      optionalNumField('fraction of the HP the blow removed (above 0, at most 1)', ruleEffect.fraction, (v) => {
+        ruleEffect.fraction = v ?? 0;
         refreshDerived();
       }),
     );
@@ -681,7 +693,9 @@ function describeEffect(effect: WorkingEffect): string {
       const what =
         r.effect.op === 'gainBits'
           ? `earn ${r.effect.amount} bits`
-          : `apply ${STATUS_DEFS[r.effect.statusId]?.name ?? r.effect.statusId} to the ${
+          : r.effect.op === 'healActor'
+            ? `heal the striker by ${Math.round(r.effect.fraction * 100)}% of the HP its blow removed`
+            : `apply ${STATUS_DEFS[r.effect.statusId]?.name ?? r.effect.statusId} to the ${
               r.effect.applyTo === 'target' ? 'STRUCK unit' : 'acting unit'
             }`;
       const gate = [

@@ -403,6 +403,15 @@ describe('battleRulesFor (the battle-domain compile)', () => {
     ]);
   });
 
+  it('compiles a healActor as authored, and throws on a run op on a battle trigger', () => {
+    const on = (effect: unknown): DaemonConfig =>
+      ({ id: 'test-heal', name: 'Test Heal', description: 'a steal', rules: [{ kind: 'hook', on: 'dealHit', effect }] }) as DaemonConfig;
+    expect(battleRulesFor([on({ op: 'healActor', fraction: 0.15 })])).toEqual([
+      { on: 'dealHit', effect: { op: 'healActor', fraction: 0.15 } },
+    ]);
+    expect(() => battleRulesFor([on({ op: 'healPool', amount: 1 })])).toThrow(/parse-illegal/);
+  });
+
   it('no daemons / run-only daemons compile to an empty list', () => {
     expect(battleRulesFor([])).toEqual([]);
     expect(battleRulesFor([SURE_BOTH, COIN_REDRAW])).toEqual([]);

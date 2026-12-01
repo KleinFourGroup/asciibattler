@@ -92,6 +92,19 @@ describe('the Rule schema (the rule vocabulary)', () => {
       ).toBe(false);
     });
 
+    it('healActor rides dealHit alone, its fraction in (0, 1], and normalizes to itself', () => {
+      const heal = (on: string, fraction: unknown) => parses([{ kind: 'hook', on, effect: { op: 'healActor', fraction } }]);
+      expect(heal('dealHit', 0.15)).toBe(true);
+      expect(heal('dealHit', 1)).toBe(true);
+      for (const on of ['kill', 'turnStart', 'encounterStart', 'encounterEnd']) expect(heal(on, 0.15), on).toBe(false);
+      for (const fraction of [0, -0.1, 1.1, undefined]) expect(heal('dealHit', fraction), String(fraction)).toBe(false);
+      const effect = { op: 'healActor', fraction: 0.15 };
+      const [daemon] = DaemonsSchema.parse({
+        daemons: [{ id: 'test-heal', name: 'Test', description: 'A test.', rules: [{ kind: 'hook', on: 'dealHit', effect }] }],
+      }).daemons;
+      expect(normalizeDaemon(daemon!).rules).toEqual([{ kind: 'hook', on: 'dealHit', effect }]);
+    });
+
     it('rejects a grant off turnStart (grants are per-turn budgets)', () => {
       expect(
         parses([

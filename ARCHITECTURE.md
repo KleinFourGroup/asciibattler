@@ -151,7 +151,8 @@ src/
                              # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
-                             # combatRng; gainBits → tallies, applyStatus → the ACTING unit by default, def-resolved at fire
+                             # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed
+                             # (World.stealHp, dealHit-only), applyStatus → the ACTING unit by default, def-resolved at fire
                              # time; 49e: applyTo:'target' lands on the STRUCK unit — dealHit-only, corpse-guarded AFTER the
                              # chance draw so draw counts never depend on hp state)
     Unit.ts                  # Unit + UnitTemplate + UnitStats (GP1 vocab + GP2 defense) + UnitDerived + Team + Behavior

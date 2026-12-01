@@ -273,3 +273,26 @@ and eslint on the touched folders clean.
 **Not covered:** the editors' forms (the attack editor's fraction field and
 preview line, the archetype editor's line) have no test; they typecheck and
 were not opened.
+
+### 168b — `healActor` (2026-11-30)
+
+Built as the cut has it: on `dealHit` alone, by `World.stealHp`, the trigger's
+context gaining `removed`; Run v52 and World v44. One addition inside its
+intent: the check that runs when a World installs its rules
+(`assertBattleRules`, renamed from `assertBattleRuleStatusRefs`) refuses a
+`healActor` on `kill` too, so a rule built in memory meets the line the
+schemas hold. Moving a packet's rule from `dealHit` to `kill` in the packet
+editor turns its `healActor` into a `gainBits`, as its other `dealHit`-only
+fields are pruned there.
+
+**Checks.** Fourteen tests in `battleRules.test.ts`, one for the trigger's two
+numbers, and one each for the hook's and the packet's parse, the normalizers,
+the compile, the packet editor's round trip and a Run saved holding one; 32
+plants, 31 caught as first run, the thirty-second rewritten (it changed no
+outcome: a chance of 0 is refused either way) and caught. The corpus, in a
+worktree: with the Run's version put back to 51 and the World's to 43, 0 of 34
+journals differ; with both as built, 34 of 34, every one by its end hash
+alone. Re-based for that (34 lines of the baseline, no journal), then 0 of 34.
+
+**Not covered:** the packet editor's form for it (the select, the fraction
+field, the summary line) has no test and was not opened.

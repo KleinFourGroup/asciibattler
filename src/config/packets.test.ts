@@ -142,6 +142,18 @@ describe('the packet schema', () => {
     expect(venomish('kill')).toBe(false);
   });
 
+  it('healActor rides a dealHit rule alone, its fraction in (0, 1]', () => {
+    const leech = (on: string, fraction: unknown) =>
+      parses({
+        ...legalFor('injectRule'),
+        effect: { op: 'injectRule', rule: { on, effect: { op: 'healActor', fraction } }, duration: 'encounter' },
+      });
+    expect(leech('dealHit', 0.25)).toBe(true);
+    expect(leech('dealHit', 1)).toBe(true);
+    expect(leech('kill', 0.25)).toBe(false);
+    for (const fraction of [0, -0.1, 1.1, undefined]) expect(leech('dealHit', fraction), String(fraction)).toBe(false);
+  });
+
   it("rejects the dormant seams for EVERY op — 'tile' targets and 'midBattle' contexts", () => {
     // Derived from the exported matrices: no op admits either value yet
     // (the seam ships, the feature doesn't). If a future op legalizes one,

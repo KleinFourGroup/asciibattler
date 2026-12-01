@@ -234,16 +234,16 @@ interface RunFireContext {
  * Compile the owned daemons' battle hooks into the `BattleRule[]` the World
  * installs at battle setup (the evaluation is in `src/sim/battleRules.ts`).
  * Daemons in ownership order, rules in authored order, as in the run walks.
- * The schema (`config/daemons.ts`) keeps a battle hook's op to `gainBits` or
- * `applyStatus` and its filter to the battle filters; a daemon built in
- * memory that breaks this throws here.
+ * The schema (`config/daemons.ts`) keeps a battle hook's op to `gainBits`,
+ * `applyStatus` or `healActor` and its filter to the battle filters; a daemon
+ * built in memory that breaks this throws here.
  */
 export function battleRulesFor(daemons: readonly DaemonConfig[]): BattleRule[] {
   const rules: BattleRule[] = [];
   for (const daemon of daemons) {
     for (const rule of daemon.rules ?? []) {
       if (rule.kind !== 'hook' || TRIGGER_DOMAIN[rule.on] !== 'battle') continue;
-      if (rule.effect.op !== 'gainBits' && rule.effect.op !== 'applyStatus') {
+      if (rule.effect.op !== 'gainBits' && rule.effect.op !== 'applyStatus' && rule.effect.op !== 'healActor') {
         throw new Error(
           `battleRulesFor: daemon '${daemon.id}' authors op '${rule.effect.op}' on battle trigger '${rule.on}' (parse-illegal — bespoke daemon?)`,
         );

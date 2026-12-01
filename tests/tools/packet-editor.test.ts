@@ -74,6 +74,18 @@ describe('formatPacketsJson', () => {
           },
         },
         {
+          id: 'leech-demo',
+          name: 'Leech Demo',
+          description: 'An injected steal.',
+          usableIn: ['preTurn'],
+          target: 'none',
+          effect: {
+            op: 'injectRule',
+            rule: { on: 'dealHit', effect: { op: 'healActor', fraction: 0.25 } },
+            duration: 'encounter',
+          },
+        },
+        {
           id: 'mul-demo',
           name: 'Mul Demo',
           description: 'A mul-carrying buff mod.',
@@ -92,5 +104,6 @@ describe('formatPacketsJson', () => {
       ],
     }).packets.map(normalizePacket);
     expect(reload(formatPacketsJson(fixture))).toEqual(fixture);
+    expect(formatPacketsJson(fixture)).toContain('"effect": { "op": "healActor", "fraction": 0.25 }');
   });
 });

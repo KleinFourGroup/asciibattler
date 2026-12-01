@@ -30,11 +30,13 @@ function inlineMod(mod: NonNullable<Mods[keyof Mods]>): string {
   return `{ ${parts.join(', ')} }`;
 }
 
-/** An injected rule's effect (`gainBits` | `applyStatus`), inline. */
+/** An injected rule's effect, inline. */
 function inlineRuleEffect(effect: InjectedRule['effect']): string {
   const parts = [`"op": ${JSON.stringify(effect.op)}`];
   if (effect.op === 'gainBits') {
     parts.push(`"amount": ${JSON.stringify(effect.amount)}`);
+  } else if (effect.op === 'healActor') {
+    parts.push(`"fraction": ${JSON.stringify(effect.fraction)}`);
   } else {
     parts.push(`"statusId": ${JSON.stringify(effect.statusId)}`);
     if (effect.magnitude !== undefined) {

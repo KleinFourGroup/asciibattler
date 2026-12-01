@@ -84,6 +84,16 @@ describe('World trigger dispatch', () => {
     expect(fired).not.toContain('evade');
   });
 
+  it("dealHit carries the hitsplat's number and the HP it removed, at most what the target had", () => {
+    const { world, attacker, target } = duel(7);
+    const seen: number[][] = [];
+    world.registerTrigger('dealHit', ({ damage, removed }) => seen.push([damage, removed]));
+    target.currentHp = 10;
+    world.applyDamage(attacker.id, target, 4, { crit: false, bypassDefense: true });
+    world.applyDamage(attacker.id, target, 9, { crit: false, bypassDefense: true });
+    expect(seen).toEqual([[4, 4], [9, 6]]);
+  });
+
   it('fires kill when the blow is lethal (after dealHit/takeHit)', () => {
     const { world, attacker, target } = duel(7);
     const kill = vi.fn();

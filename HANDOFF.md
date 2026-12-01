@@ -6,10 +6,10 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 168b** — lifesteal: the cut is signed (WORKLOG §168, "The cut signed"); 168b to 168d, then 168e's stop ([ROADMAP.md](ROADMAP.md) §168). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): 168c** — lifesteal: the cut is signed (WORKLOG §168, "The cut signed"); 168c and 168d, then 168e's stop ([ROADMAP.md](ROADMAP.md) §168). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
-- **Snapshots:** WorldSnapshot **v43** (no player keeps one) · RunSnapshot **v51** (a v50 save, `0.3.0`'s, rejects; `0.4.0`'s continues).
+- **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4180 main** in 295 files at `d892c077` (167e-post, its hook), **588 fuzz:smoke** in 60 and **1 fuzz:jobs-parity** at `c9d38185` (167d, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 167d.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §167**, the dodge, closed 2026-11-30: a passive that dodges n of every d evadable strikes, counted on the unit's meter and empty each turn; the rogue and the ninja 1 in 3, the adventurer 1 in 5; "Dodge", a whoosh and a sidestep; the Miscreants' count ×1.34, read again at §171 (`archive/worklog-phase-167.md`).

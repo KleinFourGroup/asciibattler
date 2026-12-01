@@ -149,6 +149,145 @@ describe('registerBattleRules — evaluation semantics', () => {
   });
 });
 
+describe('healActor — the striker healed by its blow', () => {
+  const steal = (fraction: number, over: Partial<BattleRule> = {}): BattleRule => ({
+    on: 'dealHit', effect: { op: 'healActor', fraction }, ...over,
+  });
+  /** Blows of a fixed size: past defense, no crit. */
+  const BLOW = { crit: false, bypassDefense: true };
+  function hurt(rules: readonly BattleRule[]) {
+    const s = scene(rules);
+    for (const u of [s.player, s.rogue, s.enemy]) {
+      u.derived = { ...u.derived, maxHp: 100 };
+      u.currentHp = 50;
+    }
+    const healed: GameEvents['unit:healed'][] = [];
+    s.bus.on('unit:healed', (e) => healed.push(e));
+    return { ...s, healed };
+  }
+
+  it('heals the striker by the fraction of the HP its blow removed, the foe named, and no one else', () => {
+    const { world, player, rogue, enemy, healed } = hurt([steal(0.5)]);
+    world.applyDamage(player.id, enemy, 12, BLOW);
+    expect([player.currentHp, rogue.currentHp, enemy.currentHp]).toEqual([56, 50, 38]);
+    expect(healed).toEqual([{ unitId: player.id, amount: 6, healerId: player.id, stolenFrom: [enemy.id] }]);
+  });
+
+  it('is past defense', () => {
+    const { world, player, enemy } = hurt([steal(1)]);
+    world.applyDamage(player.id, enemy, 12, { crit: false });
+    expect(enemy.currentHp).toBeGreaterThan(50 - 12); // the control: the mercenary's defense took some
+    expect(player.currentHp - 50).toBe(50 - enemy.currentHp);
+  });
+
+  it('is at most what its target had', () => {
+    const { world, player, enemy } = hurt([steal(1)]);
+    enemy.currentHp = 3;
+    world.applyDamage(player.id, enemy, 12, BLOW);
+    expect(player.currentHp).toBe(53);
+  });
+
+  it('is rounded a blow, and below a half gives nothing and says nothing', () => {
+    const { world, player, enemy, healed } = hurt([steal(0.1)]);
+    world.applyDamage(player.id, enemy, 4, BLOW); // 0.4
+    world.applyDamage(player.id, enemy, 4, BLOW);
+    expect(player.currentHp).toBe(50);
+    expect(healed).toEqual([]);
+    world.applyDamage(player.id, enemy, 5, BLOW); // 0.5
+    expect(player.currentHp).toBe(51);
+  });
+
+  it('gives once a victim, so three halves of one are three and not two', () => {
+    const { world, player, enemy, healed } = hurt([steal(0.5)]);
+    for (let i = 0; i < 3; i++) world.applyDamage(player.id, enemy, 1, BLOW);
+    expect(player.currentHp).toBe(53);
+    expect(healed.length).toBe(3);
+  });
+
+  it('stops at max HP, and a full striker shows none', () => {
+    const { world, player, enemy, healed } = hurt([steal(1)]);
+    player.currentHp = 98;
+    world.applyDamage(player.id, enemy, 10, BLOW);
+    expect(player.currentHp).toBe(100);
+    world.applyDamage(player.id, enemy, 10, BLOW);
+    expect(player.currentHp).toBe(100);
+    expect(healed.map((e) => e.amount)).toEqual([2]);
+  });
+
+  it('never brings back a striker at 0, even where its own blow took it there', () => {
+    const { world, player, healed } = hurt([steal(1)]);
+    player.currentHp = 5;
+    world.applyDamage(player.id, player, 12, BLOW);
+    expect(player.currentHp).toBeLessThanOrEqual(0);
+    expect(healed).toEqual([]);
+  });
+
+  it("is the player's alone, and pays on a blow at its own side as at any foe", () => {
+    const { world, player, rogue, enemy, healed } = hurt([steal(1)]);
+    world.applyDamage(enemy.id, player, 10, BLOW);
+    expect(enemy.currentHp).toBe(50);
+    expect(healed).toEqual([]);
+    world.applyDamage(player.id, rogue, 4, BLOW);
+    expect([player.currentHp, rogue.currentHp]).toEqual([44, 46]);
+  });
+
+  it('gives nothing off scenery, though it is struck', () => {
+    const { world, player, healed } = hurt([steal(1)]);
+    const cover = world.spawnEnvironment({ archetype: 'half_cover_destructible', position: { x: 4, y: 4 }, maxHp: 100 });
+    world.applyDamage(player.id, cover, 10, BLOW);
+    expect(cover.currentHp).toBe(90); // the control
+    expect(player.currentHp).toBe(50);
+    expect(healed).toEqual([]);
+  });
+
+  it('honours the archetype and the crit filters, and a chance', () => {
+    const rogues = hurt([steal(1, { filter: { archetype: 'rogue' } })]);
+    rogues.world.applyDamage(rogues.player.id, rogues.enemy, 5, BLOW);
+    expect(rogues.player.currentHp).toBe(50);
+    rogues.world.applyDamage(rogues.rogue.id, rogues.enemy, 5, BLOW);
+    expect(rogues.rogue.currentHp).toBe(55);
+    const crits = hurt([steal(1, { filter: { crit: true } })]);
+    crits.world.applyDamage(crits.player.id, crits.enemy, 5, BLOW);
+    expect(crits.player.currentHp).toBe(50);
+    crits.world.applyDamage(crits.player.id, crits.enemy, 5, { ...BLOW, crit: true });
+    expect(crits.player.currentHp).toBe(55);
+    const never = hurt([steal(1, { chance: 0 })]);
+    never.world.applyDamage(never.player.id, never.enemy, 5, BLOW);
+    expect(never.player.currentHp).toBe(50);
+  });
+
+  it('stacks with a second steal, each on the whole of the blow', () => {
+    const { world, player, enemy } = hurt([steal(0.15), steal(0.25)]);
+    world.applyDamage(player.id, enemy, 12, BLOW); // round(1.8) + round(3)
+    expect(player.currentHp).toBe(55);
+  });
+
+  it('books nothing to the healing ledger and draws nothing', () => {
+    const { world, player, enemy } = hurt([steal(1)]);
+    const before = world.combatRng.toJSON();
+    world.applyDamage(player.id, enemy, 10, BLOW);
+    expect(player.currentHp).toBe(60); // the control
+    expect(world.utilityDoneBy(player.id)).toBe(0);
+    expect(world.combatRng.toJSON()).toEqual(before);
+  });
+
+  it('round-trips, and the restored world still heals by it', () => {
+    const { world, player, enemy } = hurt([BITS_ON_HIT, steal(0.5)]);
+    const wire = JSON.parse(JSON.stringify(world.toJSON()));
+    expect(wire.battleRules[1]).toEqual({ on: 'dealHit', effect: { op: 'healActor', fraction: 0.5 } });
+    const restored = World.fromJSON(wire, new EventBus<GameEvents>());
+    const striker = restored.findUnit(player.id)!;
+    striker.derived = { ...striker.derived, maxHp: 100 };
+    restored.applyDamage(striker.id, restored.findUnit(enemy.id)!, 12, BLOW);
+    expect(striker.currentHp).toBe(56);
+  });
+
+  it('a healActor on kill, which carries no blow, throws at INSTALL time', () => {
+    const world = new World(new EventBus<GameEvents>(), new RNG(1));
+    expect(() => world.installBattleRules([steal(0.5, { on: 'kill' })])).toThrow(/healActor needs 'dealHit'/);
+  });
+});
+
 describe('installBattleRules — the install contract', () => {
   it('an unknown applyStatus ref throws at INSTALL time, never mid-tick', () => {
     const world = new World(new EventBus<GameEvents>(), new RNG(1));

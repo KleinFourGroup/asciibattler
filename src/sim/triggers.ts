@@ -31,8 +31,10 @@ import type { World } from './World';
 export interface TriggerContextMap {
   /** A unit was placed on the grid, by any path, walls included. */
   spawn: { unit: Unit };
-  /** The attacker landed a damage op's hit. */
-  dealHit: { attacker: Unit; target: Unit; damage: number; crit: boolean };
+  /** The attacker landed a damage op's hit. `damage` is the number on the
+   *  hitsplat, overkill included; `removed` is the HP it took, at most what
+   *  the target had. */
+  dealHit: { attacker: Unit; target: Unit; damage: number; removed: number; crit: boolean };
   /** The target took a landed hit. */
   takeHit: { target: Unit; attacker: Unit; damage: number; crit: boolean };
   /** The attacker's evadable strike was dodged; no HP moved. Fires before

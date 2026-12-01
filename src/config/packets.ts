@@ -46,6 +46,7 @@ import {
   BATTLE_TRIGGER_KEYS,
   GainBitsOpSchema,
   GrantRedrawsOpSchema,
+  HealActorOpSchema,
   HealPoolOpSchema,
 } from './daemons';
 import { BuffSchema, normalizeBuff, type EmpowerConfig } from './empower';
@@ -81,7 +82,7 @@ const InjectedRuleSchema = z.object({
       crit: z.boolean().optional(),
     })
     .optional(),
-  effect: z.discriminatedUnion('op', [GainBitsOpSchema, ApplyStatusOpSchema]),
+  effect: z.discriminatedUnion('op', [GainBitsOpSchema, ApplyStatusOpSchema, HealActorOpSchema]),
 });
 
 const InjectRuleOpSchema = z.object({
@@ -185,6 +186,16 @@ const PacketSchema = z
         message: `applyTo 'target' is only carried by 'dealHit' (a '${packet.effect.rule.on}' firing has no living target)`,
       });
     }
+    if (
+      packet.effect.op === 'injectRule' &&
+      packet.effect.rule.effect.op === 'healActor' &&
+      packet.effect.rule.on !== 'dealHit'
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `'healActor' is only carried by 'dealHit' (a '${packet.effect.rule.on}' firing has no blow)`,
+      });
+    }
   });
 
 /** The whole-file schema, exported for the schema tests and the packet
@@ -258,6 +269,7 @@ function normalizeRuleEffect(
   raw: Extract<RawPacket['effect'], { op: 'injectRule' }>['rule']['effect'],
 ): BattleRule['effect'] {
   if (raw.op === 'gainBits') return { op: 'gainBits', amount: raw.amount };
+  if (raw.op === 'healActor') return { op: 'healActor', fraction: raw.fraction };
   const effect: BattleRule['effect'] = { op: 'applyStatus', statusId: raw.statusId };
   if (raw.magnitude !== undefined) effect.magnitude = raw.magnitude;
   if (raw.durationSeconds !== undefined) effect.durationSeconds = raw.durationSeconds;

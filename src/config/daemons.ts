@@ -56,6 +56,7 @@ const OP_DOMAIN = {
   gainBits: 'both',
   healPool: 'run',
   applyStatus: 'battle',
+  healActor: 'battle',
 } as const;
 
 /** Daemons and packets share one pool of effect ops, so each op's schema is
@@ -94,12 +95,21 @@ export const ApplyStatusOpSchema = z.object({
   applyTo: z.enum(['actor', 'target']).optional(),
 });
 
+/** Heals the striker by `fraction` of the HP its blow removed, rounded a
+ *  blow; legal on `dealHit` only, since a `kill` carries no blow (checked
+ *  here and in `packets.ts`). */
+export const HealActorOpSchema = z.object({
+  op: z.literal('healActor'),
+  fraction: z.number().positive().max(1),
+});
+
 const EffectOpSchema = z.discriminatedUnion('op', [
   GrantRedrawsOpSchema,
   GrantEmpowersOpSchema,
   GainBitsOpSchema,
   HealPoolOpSchema,
   ApplyStatusOpSchema,
+  HealActorOpSchema,
 ]);
 
 const RuleFilterSchema = z.object({
@@ -146,6 +156,12 @@ const RuleSchema = z
       ctx.addIssue({
         code: 'custom',
         message: `applyTo 'target' is only carried by 'dealHit' (a '${rule.on}' firing has no living target)`,
+      });
+    }
+    if (rule.effect.op === 'healActor' && rule.on !== 'dealHit') {
+      ctx.addIssue({
+        code: 'custom',
+        message: `'healActor' is only carried by 'dealHit' (a '${rule.on}' firing has no blow)`,
       });
     }
     if (
@@ -215,7 +231,8 @@ export type EffectOp =
       magnitude?: number;
       durationSeconds?: number;
       applyTo?: 'actor' | 'target';
-    };
+    }
+  | { op: 'healActor'; fraction: number };
 
 /** A passive change to a run stat, folded by `foldRunStats`. */
 interface ModifierRule {
@@ -278,6 +295,8 @@ function normalizeEffectOp(raw: Extract<RawRule, { kind: 'hook' }>['effect']): E
       if (raw.applyTo !== undefined) op.applyTo = raw.applyTo;
       return op;
     }
+    case 'healActor':
+      return { op: 'healActor', fraction: raw.fraction };
   }
 }
 

@@ -3114,7 +3114,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(51); // the format since Mars was narrowed to strength
+      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       // The stores carry provenance ({rule, sourceId}).
       expect(restored.injectedEncounterRules).toEqual([
@@ -3127,6 +3127,18 @@ describe('Run', () => {
       expect(() =>
         Run.fromJSON({ ...wire, schemaVersion: 32 }, new EventBus<GameEvents>()),
       ).toThrow(/unsupported schema version/);
+    });
+
+    it('a saved injected healActor loads and joins the battle it is injected into', () => {
+      const { run } = gatedToFirstTurnIntro(1, null);
+      const leech = { on: 'dealHit', effect: { op: 'healActor', fraction: 0.25 } };
+      const wire = JSON.parse(JSON.stringify(run.toJSON()));
+      wire.injectedEncounterRules = [{ rule: leech, sourceId: 'venom' }];
+      const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
+      expect(restored.injectedEncounterRules).toEqual([{ rule: leech, sourceId: 'venom' }]);
+      restored.dispatch({ kind: 'advanceTurn' });
+      expect(restored.currentEncounter!.battleRules).toEqual([leech]);
+      expect(JSON.parse(JSON.stringify(restored.toJSON())).injectedEncounterRules).toEqual(wire.injectedEncounterRules);
     });
 
     it('the pending store round-trips (a save between fire and next encounter keeps the buff)', () => {
@@ -3304,7 +3316,7 @@ describe('Run', () => {
       const { run, bus } = freshRunWithBus(1, { daemon: null });
       dockAtPort(run, bus);
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(51); // the format since Mars was narrowed to strength
+      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
       expect(wire.phase).toBe('port');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.phase).toBe('port');
@@ -3655,7 +3667,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
       chipTurn(bus, { player: 0, enemy: 0 }, [], { bits: 9 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(51); // the format since Mars was narrowed to strength
+      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
       expect(wire.phase).toBe('reward');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.pendingRewards).toEqual([
@@ -6042,7 +6054,7 @@ describe('the event phase', () => {
     const run = openEventAtSeedScan({ forcedEventId: 'corrupted-shrine' });
     expect(run.phase).toBe('event');
     const wire = run.toJSON();
-    expect(wire.schemaVersion).toBe(51); // the format since Mars was narrowed to strength
+    expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
     expect(wire.activeEvent).toEqual({ eventId: 'corrupted-shrine', pageId: 'start' });
     const restored = Run.fromJSON(JSON.parse(JSON.stringify(wire)), new EventBus<GameEvents>());
     expect(restored.phase).toBe('event');
@@ -6772,7 +6784,7 @@ describe('the fallen ledger (Run-owned, in the snapshot)', () => {
     bus.emit('unit:died', death({ unitId: 1, team: 'player', archetype: 'archer', power: 2 }));
     bus.emit('unit:died', death({ unitId: 2, team: 'enemy', archetype: 'bandit', power: 1 }));
     const wire = JSON.parse(JSON.stringify(run.toJSON()));
-    expect(wire.schemaVersion).toBe(51); // the format since Mars was narrowed to strength
+    expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
     expect(wire.fallenLedger).toHaveLength(2);
     const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
     expect(restored.fallenLedger).toEqual(run.fallenLedger);

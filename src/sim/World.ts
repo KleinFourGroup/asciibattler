@@ -40,7 +40,7 @@ import type { StatusDef } from './effects/statusSchema';
 import { buildStatusEffect } from './effects/statusRuntime';
 import { TriggerDispatcher } from './triggers';
 import type { TriggerContextMap, TriggerHandler, TriggerName } from './triggers';
-import { assertBattleRuleStatusRefs, registerBattleRules, type BattleRule } from './battleRules';
+import { assertBattleRules, registerBattleRules, type BattleRule } from './battleRules';
 import { createAction } from './actions/registry';
 import { processChainHops, type PendingChainHop } from './effects/interpreter';
 import { createBehavior, createMovementBehavior } from './behaviors/registry';
@@ -90,7 +90,7 @@ import { getCamp } from '../config/camps';
  * a side's fallen power under-charged). Bump it with any change to
  * `WorldSnapshot`'s shape or to what one of its fields means.
  */
-const WORLD_SCHEMA_VERSION = 43;
+const WORLD_SCHEMA_VERSION = 44;
 
 /** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
  *  is alive and blocks pathing and line of sight. Never a damage target:
@@ -498,7 +498,7 @@ export class World {
       throw new Error('World.installBattleRules: rules already installed');
     }
     if (rules.length === 0) return;
-    assertBattleRuleStatusRefs(rules);
+    assertBattleRules(rules);
     this.battleRules = rules;
     registerBattleRules(this, rules);
   }
@@ -828,7 +828,7 @@ export class World {
     // not this one. `kill` fires on a lethal blow, here where the attacker is
     // known, before the reap. None fire with the attacker gone.
     if (attacker) {
-      this.fireTrigger('dealHit', { attacker, target, damage: final, crit: opts.crit });
+      this.fireTrigger('dealHit', { attacker, target, damage: final, removed, crit: opts.crit });
       this.fireTrigger('takeHit', { target, attacker, damage: final, crit: opts.crit });
       if (target.currentHp <= 0) this.fireTrigger('kill', { attacker, victim: target });
     }

@@ -131,6 +131,37 @@ export const DIALS = {
     def: 0,
     hint: 'the plate corner radius, world units - 0 = square; a large radius drifts toward the player circle',
   },
+  /** A steal's look and sound, four taste calls the user makes in play
+   *  (src/render/stealLooks.ts, whose arms the defaults are); they go when the
+   *  look is signed. */
+  stealNumber: {
+    kind: 'enum',
+    label: 'steal number',
+    options: ['cyan', 'red'],
+    def: 'cyan',
+    hint: 'the "+N" over a unit that stole HP back: cyan as every heal, or the bleed\'s red',
+  },
+  stealMotes: {
+    kind: 'enum',
+    label: 'steal motes',
+    options: ['drawn', 'twinkle'],
+    def: 'drawn',
+    hint: 'drawn = red motes from the struck foe to the striker · twinkle = the heal\'s cyan burst on the striker',
+  },
+  stealSound: {
+    kind: 'enum',
+    label: 'steal sound',
+    options: ['tick', 'sip', 'none'],
+    def: 'tick',
+    hint: 'the heal\'s tick, a soft sip of its own, or nothing',
+  },
+  stealRule: {
+    kind: 'enum',
+    label: 'idol steal',
+    options: ['every', 'none'],
+    def: 'every',
+    hint: 'an idol\'s or a packet\'s steal shows on every blow, or its HP bar moves alone',
+  },
   /** The posed fixtures (fixtures.ts `placePose`): render-only sprites with
    *  real overlay bars, on whatever board is up. `row` is `g ▄ ╥ M a r`; the
    *  clumps and the flyer are the board geometry tests'

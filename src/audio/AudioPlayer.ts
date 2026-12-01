@@ -42,6 +42,7 @@ export type SoundKey =
   | 'blink'
   | 'charge'
   | 'dodge'
+  | 'drink'
   | 'splash'
   | 'shoot'
   | 'stattick'
@@ -103,6 +104,9 @@ export const SOUND_SOURCES: Record<SoundKey, string> = {
   // A dodged strike's whoosh, over the swing's cue, played with the dodge's
   // look by BattleRenderer (generated, `scripts/gen-sfx.mjs`).
   dodge: 'audio/dodge.wav',
+  // A steal's soft sip, played with its look by BattleRenderer (generated,
+  // `scripts/gen-sfx.mjs`).
+  drink: 'audio/drink.wav',
   splash: 'audio/splash.wav',
   // The pool bar's landing cue, played by the HUD on every orb landing and
   // scaled per play by `lossCue` (src/ui/lossFx.ts): gain up and rate down
@@ -163,6 +167,8 @@ const VOLUMES: Record<SoundKey, number> = {
   charge: 0.7,
   // Under the swing it answers, since a swarm's dodges come in clusters.
   dodge: 0.55,
+  // Soft: a hand that steals sips 0.7 times a second of battle.
+  drink: 0.45,
   splash: 0.75,
   // The landing cue's ceiling: `lossCue` scales each play's gain from about
   // half of this at a small loss up to all of it at the shake's ceiling, so
@@ -227,6 +233,7 @@ const PITCH_VARIANCE: Record<SoundKey, number> = {
   blink: 0.08,
   charge: 0.08,
   dodge: 0.12,
+  drink: 0.12,
   splash: 0.08,
 };
 

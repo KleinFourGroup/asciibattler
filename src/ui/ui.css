@@ -381,6 +381,10 @@ body {
   color: var(--color-flourescent-blue); /* FLOURESCENT_BLUE (cyan) */
 }
 
+.hitsplat--steal {
+  color: var(--color-blood-crimson); /* the red arm of a steal's number */
+}
+
 /* The three DoT kinds: burn, bleed and poison. A number's hue is set
    inline by the overlay from the status table (`statusColor(kind)`), so
    the pip, the card's status row and the number share one source, and its

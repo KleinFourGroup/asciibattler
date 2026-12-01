@@ -120,7 +120,7 @@ function execute(
     world.tallyBits(effect.amount);
   } else if (effect.op === 'healActor') {
     if (blow === undefined || isInertNeutral(blow.target)) return;
-    world.stealHp(actor, effect.fraction, blow.removed, [blow.target.id]);
+    world.stealHp(actor, effect.fraction, blow.removed, [blow.target.id], true);
   } else {
     // The def is found as it fires (gotcha #114). The check at install
     // guarantees the id, so the throwing `statusDef` never throws mid-tick.

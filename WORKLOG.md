@@ -347,3 +347,35 @@ Re-recorded, and 0 of 34 after.
 
 **Not verified:** the read is 168e's; neither was seen in the pane, and the
 packet's line and price were not read in a port.
+
+### 168e — the arms, built for the stop (2026-11-30)
+
+`src/render/stealLooks.ts` holds the arms and the drawn motes' path; the board
+panel's `stealNumber`, `stealMotes`, `stealSound` and `stealRule` dials switch
+them (a `?bp=stealNumber-red_stealMotes-twinkle` bookmark sets them at boot),
+a dev seam that goes when the look is signed. The defaults are the cut's leans:
+the cyan number, red motes from the foe to the striker, the heal's tick, the
+idol's steal on every blow. The sip is a generated `drink.wav`.
+
+**A deviation from the cut's prediction.** The cut had 168e touch `src/render`,
+the audio and the locale and fire no smoke. Telling the idol's steal from the
+Bite's, for the "every blow or none" arm, needed the event to say so, so
+`unit:healed` carries `byRule` for a battle rule's steal, set in
+`World.stealHp`; no snapshot, no draw, and the corpus is 0 of 34, but the hook
+runs the smoke. A steal's cue is now BattleRenderer's, with its look, where the
+sound registry played every heal's tick; the registry's `audibleHeal` leaves
+steals out, so the tick arm plays it there.
+
+**Checks.** `stealLooks.test.ts` (the arms, the motes' fan and flight), the event's
+`byRule` pinned in `battleRules.test.ts`, the registry in
+`eventSounds.test.ts`; 10 plants, 10 caught. In the pane, by the page's own
+bus: the vampire's URL boots, his card reads "+drain 100%", and a steal shows
+"+4" with three red motes whose removal takes red out of the canvas crop (106
+against 113); the idol's URL boots with Leech Jar owned, 9 steals, all the
+player's, "+1" each, none over an enemy; `bits=300&script=1:port=vampire/leech/leech-jar`
+docks a port with the three at 73, 15 and 40; the red and the sip arm: 20
+steals, 20 red numbers, 20 sips; `stealRule-none`: 6 Bite steals shown and 8 rule
+steals silent. **Not seen:** whether the motes read at play size and speed, on
+the red enemies, what the sip and the tick sound like (nothing was heard), and
+Firefox. The first count of the sip read 16 for 8 steals and I could not
+reproduce it; the recount read one for one.

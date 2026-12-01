@@ -83,7 +83,8 @@ World v43 → v44 at 168b; no bump for the op.
   runs; to be read at 168e.
 - ◐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech, the
   prototype event for event over 200 runs each; to be read at 168e.
-- ☐ **168e — the look, and the play** (`stop`).
+- ◐ **168e — the look, and the play** (`stop`) — the arms built; put to the
+  user.
 
 ## Phase 169 — the specials and global reach
 

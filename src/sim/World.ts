@@ -859,10 +859,11 @@ export class World {
    * and clamped at its max HP. A striker at 0 takes nothing, since a body about
    * to be reaped is not brought back (a confused caster's blast can take its
    * own last HP). Emits `unit:healed` only when HP moved, with `bled`, the units
-   * it came from, as its `stolenFrom`. It books nothing to the healing ledger:
-   * the damage it rides on is already the XP.
+   * it came from, as its `stolenFrom`, and `byRule` for a battle rule's steal. It
+   * books nothing to the healing ledger: the damage it rides on is already the
+   * XP.
    */
-  stealHp(striker: Unit, fraction: number, removed: number, bled: readonly number[]): void {
+  stealHp(striker: Unit, fraction: number, removed: number, bled: readonly number[], byRule = false): void {
     if (striker.currentHp <= 0) return;
     const healed = Math.min(Math.round(fraction * removed), striker.derived.maxHp - striker.currentHp);
     if (healed <= 0) return;
@@ -872,6 +873,7 @@ export class World {
       amount: healed,
       healerId: striker.id,
       stolenFrom: [...bled],
+      ...(byRule ? { byRule: true as const } : {}),
     });
   }
 

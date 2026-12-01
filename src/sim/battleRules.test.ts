@@ -170,7 +170,7 @@ describe('healActor — the striker healed by its blow', () => {
     const { world, player, rogue, enemy, healed } = hurt([steal(0.5)]);
     world.applyDamage(player.id, enemy, 12, BLOW);
     expect([player.currentHp, rogue.currentHp, enemy.currentHp]).toEqual([56, 50, 38]);
-    expect(healed).toEqual([{ unitId: player.id, amount: 6, healerId: player.id, stolenFrom: [enemy.id] }]);
+    expect(healed).toEqual([{ unitId: player.id, amount: 6, healerId: player.id, stolenFrom: [enemy.id], byRule: true }]);
   });
 
   it('is past defense', () => {

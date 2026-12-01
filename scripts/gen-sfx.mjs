@@ -357,6 +357,19 @@ const SOUNDS = {
     return finish(b, 0.6);
   },
 
+  // A steal (`unit:healed` with `stolenFrom`, played with its look by
+  // BattleRenderer): a soft sip, a breath of air that darkens as it goes and a
+  // small liquid gulp rising under it, over in a sixth of a second and quiet
+  // in the top end, so a hand of sippers never hisses.
+  drink: () => {
+    const b = buffer(0.17);
+    const rng = mulberry32(0xd217);
+    const swell = (t) => Math.sin(Math.PI * Math.min(1, t / 0.15)) ** 2;
+    addNoise(b, { rng, lp: 0.12, amp: (t) => (t < 0.15 ? 0.55 * swell(t) * (1 - t / 0.2) : 0) });
+    addOsc(b, { type: 'sine', freq: (t) => 190 + 420 * (t / 0.15), amp: (t) => (t < 0.15 ? 0.35 * swell(t) : 0) });
+    return finish(b, 0.5);
+  },
+
   // A fall into a chasm (`unit:fell`, played with its look by BattleRenderer):
   // a whistle that drops in pitch as it fades, the cartoon fall, over a thin
   // rush of air, gone before it lands, since nothing is heard landing.

@@ -314,6 +314,7 @@ describe("a shipped weapon's rider rides only a strike that lands", () => {
   function strikeOnce(id: string, dodges: boolean) {
     const { world, log, spawn, dodger } = setup();
     const caster = spawn('player', { x: 2, y: 8 });
+    caster.currentHp = 50; // room for a lifesteal
     caster.abilities.push(new EffectAbility(ABILITY_DEFS[id]!));
     caster.behaviors.push(new AbilityBehavior());
     const at = { x: 2 + RAW[id]!.rangeCells, y: 8 };
@@ -321,7 +322,7 @@ describe("a shipped weapon's rider rides only a strike that lands", () => {
     foe.dodgeMeter = dodges ? 1 : 0;
     for (let i = 0; i < 80 && log.length === 0; i++) world.tick();
     for (let i = 0; i < 4; i++) world.tick(); // a knockback's or a pull's slide
-    return { log, foe, at, effects: foe.effects.map((e) => e.key) };
+    return { log, foe, at, caster, effects: foe.effects.map((e) => e.key) };
   }
 
   // The riders, from the raw config: what else an ability with an evadable hit
@@ -332,9 +333,9 @@ describe("a shipped weapon's rider rides only a strike that lands", () => {
     return def.effects.filter((e) => e !== hit && e.phase === hit.phase && e.op.kind !== 'move').map((e) => [id, e.op.kind] as const);
   });
 
-  it('five weapons carry one', () => {
+  it('six weapons carry one', () => {
     expect(riders.map(([id, kind]) => `${id} ${kind}`).sort()).toEqual([
-      'charge push', 'cleaver applyStatus', 'light_ray applyStatus', 'rake applyStatus', 'snag push',
+      'bite lifesteal', 'charge push', 'cleaver applyStatus', 'light_ray applyStatus', 'rake applyStatus', 'snag push',
     ]);
   });
 
@@ -347,6 +348,9 @@ describe("a shipped weapon's rider rides only a strike that lands", () => {
       if (kind === 'push') {
         expect(landed.foe.position).not.toEqual(landed.at);
         expect(dodged.foe.position).toEqual(dodged.at);
+      } else if (kind === 'lifesteal') {
+        expect(landed.caster.currentHp).toBeGreaterThan(50);
+        expect(dodged.caster.currentHp).toBe(50);
       } else {
         expect(landed.effects.length).toBe(1);
         expect(dodged.effects).toEqual([]);

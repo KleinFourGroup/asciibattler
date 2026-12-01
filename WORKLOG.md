@@ -296,3 +296,31 @@ alone. Re-based for that (34 lines of the baseline, no journal), then 0 of 34.
 
 **Not covered:** the packet editor's form for it (the select, the fraction
 field, the summary line) has no test and was not opened.
+
+### 168c — the vampire (2026-11-30)
+
+Built as signed: a rare, `v`, the thin quick body, the Bite (id `bite`), base
+price 30, and one of him in the Posse's first wave at level weight 1/2 and
+power 3, the Posse's pool 18 to 21. His record, the Bite, the fuzz records, the
+five vectors, the locales, the price, PENDING in the prior and the roster
+tables, and DESIGN by ARCHITECTURE's checklist. The glyph is a letter the face
+already ships, so nothing was drawn. Two tests found him by themselves, both
+censuses: the dodge's, of weapons with a rider on their evadable hit, where the
+Bite joins as the sixth, and which now checks a steal as the striker's HP; and
+the raw file's, of evadable damage ops, at 28.
+
+**The exit.** `scratch/168c/replay.ts`: the shipped vampire, unpatched, against
+the study's prototype (the reaver's slot with the maul as the bite, and the
+steal patched over `EffectAction` and `World`), every battle event folded with
+the two names mapped onto one another: 0 of 200 runs differ over the study's
+five fights (seeds 1 to 40), and 0 of 60 for the enemy's in the Posse (seeds 1
+to 60), at the kickoff's numbers (9.32 pool lost beside the mercenary's 9.55;
+the Posse 8.23 in 2.88 turns). Its control, the prototype at a fraction of 0.9,
+parts on 23 of 50 and 9 of 10. Steals fired in 195 and 58 of those runs.
+
+**The corpus.** 13 of 34 journals differ as built, 0 with him out of the draft
+(the Posse's change left in), so the 13 are the draft's. No journal meets the
+Posse. Re-recorded, and 0 of 34 after.
+
+**Not verified:** the read is 168e's. He was not seen in the pane; its URL is
+booted there.

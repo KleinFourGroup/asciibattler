@@ -43,6 +43,7 @@
   "abilities.pounce.name": "Pounce",
   "abilities.rake.name": "Rake",
   "abilities.maul.name": "Maul",
+  "abilities.bite.name": "Bite",
   "abilities.sword.description": "A plain blade.",
   "abilities.club.description": "A heavy club.",
   "abilities.katana.description": "A curved blade, keen at the edge.",
@@ -86,5 +87,6 @@
   "abilities.swipe.description": "A quick swipe of the claws.",
   "abilities.pounce.description": "Leaps on a foe three or four cells off and strikes as it lands.",
   "abilities.rake.description": "Raking claws; the wounds bleed.",
-  "abilities.maul.description": "A crushing blow."
+  "abilities.maul.description": "A crushing blow.",
+  "abilities.bite.description": "Drinks back all the health it takes."
 }

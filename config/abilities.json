@@ -1301,5 +1301,38 @@
       }
     ],
     "fx": { "impact": "melee_swing" }
+  },
+  "bite": {
+    "id": "bite",
+    "name": "Bite",
+    "description": "Drinks back all the health it takes.",
+    "cooldownSeconds": 1.5,
+    "rangeCells": 1,
+    "target": { "kind": "enemyInRange" },
+    "timeline": [
+      { "phase": "impact", "seconds": 0 },
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 10,
+    "effects": [
+      {
+        "phase": "impact",
+        "op": {
+          "kind": "damage",
+          "scaling": "strength",
+          "might": 2,
+          "critBase": 0.05,
+          "critable": true,
+          "evadable": true,
+          "bypassDefense": false
+        }
+      },
+      {
+        "phase": "impact",
+        "op": { "kind": "lifesteal", "fraction": 1 }
+      }
+    ],
+    "fx": { "impact": "melee_swing" }
   }
 }

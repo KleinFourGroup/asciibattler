@@ -812,6 +812,34 @@
       "defense": 1
     }
   },
+  "vampire": {
+    "name": "Vampire",
+    "glyph": "v",
+    "abilities": ["bite"],
+    "targeting": "nearest",
+    "rarity": "rare",
+    "baseStats": {
+      "constitution": 18,
+      "strength": 4,
+      "ranged": 0,
+      "magic": 0,
+      "luck": 4,
+      "defense": 1,
+      "speed": 8,
+      "mobility": 5,
+      "power": 2
+    },
+    "growthRates": {
+      "constitution": 0.8,
+      "strength": 0.28,
+      "ranged": 0,
+      "magic": 0,
+      "luck": 0.4,
+      "defense": 0.05,
+      "speed": 0.35,
+      "mobility": 0.26
+    }
+  },
   "wolf": {
     "name": "Wolf",
     "description": "Hunts in packs, and is never alone for long.",

@@ -56,6 +56,9 @@ const FORCED_MOVE_ABILITY_IDS = ['snag', 'grenade', 'repulse'] as const;
 /** The bursts on their casters that move no one. */
 const SELF_BURST_ABILITY_IDS = ['whirlwind'] as const;
 
+/** The strikes that heal their striker (the `lifesteal` op). */
+const LIFESTEAL_ABILITY_IDS = ['bite'] as const;
+
 // The burst casters' basic attacks, swung between bursts.
 const CASTER_MELEE_IDS = ['punch', 'scratch'] as const;
 
@@ -79,6 +82,7 @@ const FACTORIES: Record<string, AbilityFactory> = {
       ...BEAST_ABILITY_IDS,
       ...FORCED_MOVE_ABILITY_IDS,
       ...SELF_BURST_ABILITY_IDS,
+      ...LIFESTEAL_ABILITY_IDS,
       ...CASTER_MELEE_IDS,
       ...CASTER_SHOT_IDS,
       ...NINJA_ABILITY_IDS,

@@ -102,7 +102,7 @@ describe('abilities catalog — combat profile + verb shapes', () => {
     expect(damageOps.filter((o) => o.evadable !== true).map((o) => o.id).sort()).toEqual([
       'catapult_shot', 'chain_lightning', 'grenade', 'ice_storm', 'magic_bolt', 'molotov', 'repulse', 'vial',
     ]);
-    expect(damageOps.filter((o) => o.evadable === true)).toHaveLength(27);
+    expect(damageOps.filter((o) => o.evadable === true)).toHaveLength(28);
   });
 
   it('critable is UNIVERSAL on ability damage ops (luck speaks everywhere)', () => {

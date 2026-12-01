@@ -361,7 +361,7 @@
     "id": "darkMagicPosse",
     "name": "Dark Magic Posse",
     "description": "Who are these people, and what unholy horrors do they have in store for you?",
-    "healthPool": 18,
+    "healthPool": 21,
     "kind": "elite",
     "rewards": [
       { "table": "bits-large", "trigger": { "chance": 1 } },
@@ -380,7 +380,8 @@
               "count": { "kind": "hand", "factor": 1.5 },
               "units": [
                 { "archetype": "shaman", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 4 },
-                { "archetype": "warlock", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3 }
+                { "archetype": "warlock", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3 },
+                { "archetype": "vampire", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 0.5 }, "power": 3 }
               ]
             }
           },

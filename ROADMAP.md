@@ -79,8 +79,8 @@ World v43 → v44 at 168b; no bump for the op.
   control 34 of 34; 36 plants caught.
 - ☑ **168b — `healActor`** (`none`) — Run v52, World v44; the corpus 0 of
   34 at the old version; 32 plants caught.
-- ☐ **168c — the vampire** (`batch`) — a rare, `v`, and the Posse's first
-  wave.
+- ◐ **168c — the vampire** (`batch`) — the prototype event for event over 260
+  runs; to be read at 168e.
 - ☐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech.
 - ☐ **168e — the look, and the play** (`stop`).
 

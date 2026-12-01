@@ -56,9 +56,11 @@ interface Catalog {
 /**
  * What cannot be in the table yet, each with its reason and what clears it.
  * An entry is `unit:<archetype>` or `sectors`; an entry that is no longer
- * needed fails (5). Empty while the table covers the catalog.
+ * needed fails (5).
  */
-const PENDING: ReadonlyMap<string, string> = new Map<string, string>();
+const PENDING: ReadonlyMap<string, string> = new Map<string, string>([
+  ['unit:vampire', "Round 13's newcomer, drafted from 168c; the roster table is rebuilt from §171's board cohort"],
+]);
 
 function readJson<T>(rel: string): T {
   return JSON.parse(readFileSync(join(ROOT, rel), 'utf8')) as T;

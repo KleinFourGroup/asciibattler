@@ -25,3 +25,170 @@ and global special, with 165a's record and §164's audit
 (TODO, "Not yet placed"); what a heal and a steal show
 (`archive/worklog-phase-168.md`, "§168's close"); the spec's Open list for §169
 (the global special's numbers).
+
+### The kickoff's audit, and the cut put to the user (2026-12-01)
+
+Read at `eee2d9c1`. Under `src` and `config` §166 to §168 have changed
+since 165a's read; the surfaces below were read again. The numbers are BALANCE 2026-12-01, "what a global heal
+does"; the prototype, its arms and outputs, `scratch/169/`.
+
+**What holds of the signed design.**
+
+- *The self arm stays carried.* 165a's probe re-run today reads as it did. The
+  seven shipped `self` abilities pass the refusal: the dash, the blink and the
+  pounce move, Raise Dead summons, Inspire and the two dodges have no ops.
+- *No bump, no draw.* A heal's amount is already what an action captures, the
+  selector is read off the def as it fires, and a waiting chain hop holds no
+  selector; a heal rolls nothing. So World v44 and Run v52 stand through the
+  phase, by the code.
+- *The aura's reach is one compare* in a pass that already measures every pair
+  (`World.ts:1351`).
+- *The shaman's reach stays 6:* nothing engages for him, so his range is the
+  largest `rangeCells` of his kit (`archetypes.ts:62`), and the bots class him
+  as artillery by it.
+
+**What the audit found.**
+
+- *The refusal as signed leaves the heal on the wrong side.* A `self` leap that
+  also heals passes it, and the probe's fourth row is that ability: the leap
+  moved its caster and the heal of 30 took the foe 40 → 70. A heal on
+  `enemyInRange` mends the foe too, by the code (`interpreter.ts:261` heals the
+  action's target). So beside the signed refusal, a heal needs a selector that
+  reaches its caster's side: `lowestHpAlly`, or an area or board that affects
+  `allies` or `all`.
+- *"When it has a victim" fires on every cooldown for a heal,* since the caster
+  is one of its own victims (`propose.ts:414`), so it would chant at full
+  health from the first tick. A heal's victim is a hurt body, as the healer's is
+  (`Targeting.ts:720`).
+- *A camp's `allies` holds the rubble.* Teams alone are compared
+  (`targeting.ts:60`), and scenery with HP can be hit (`:78`), so the Frost
+  Coven's shaman would mend rubble. A heal skips scenery, as a steal does. He
+  would also mend another camp, as signed (fork 14); the one layout that draws
+  the Coven has one camp site, and no act's theme is the tundra's.
+- *What a board selector must refuse:* a summon's `at` is any selector
+  (`schema.ts:308`) and a board has no cell; a chain needs a primary and a move
+  a landing; a `rangeCells` or a floor other than 0 means nothing on it and the
+  range above would read it.
+- *A cast mends two bodies,* not a board: at might 6 and 12 s, 44 % of casts
+  mend one, 24 % two, 28 % more (nine at most) and 4 % none, their one hurt
+  body having died in the wind-up. Damage falls on a few bodies at a time, so
+  the reach is seldom what matters, and 83 % of the heal is over the cap. The
+  cooldown is the lever more than the amount.
+- *A gate costs nothing up to a quarter.* Wanting two hurt bodies, three, or a
+  quarter of the heal's whole worth reads −1.61, −1.58 and −1.70 against −1.77
+  without, each ± 0.4, at a half to three quarters of the casts; wanting half of
+  it reads −0.34.
+- *The shaman pays his place.* +0.70 ± 0.41 as shipped against a sixth
+  mercenary, −2.14 ± 0.39 with it, beside the stormcaller's −2.12 ± 0.49 and
+  the healer's −2.42 ± 0.43; his XP goes from half his hand's (70 to 136) to a
+  little over it (159 to 142), since a heal is booked; and the turns that run
+  to the cap go from 17 to 9.
+- *The enemy's shaman is the larger change.* The Dark Magic Posse 9.20 → 12.74
+  a fight (+3.54 ± 0.62), the Plague Spreaders, three shamans in their last
+  stage, 18.04 → 19.42 (+1.38 ± 0.69). On §162's board they cost 6.94 and
+  10.22 an instance (the Posse's before its vampire), in an elite's band of 6
+  to 18 with its target at 12 (act 3 is not yet read against it). Levels ×0.85 hold each (+0.13 ± 0.69 and −0.23 ±
+  0.57).
+- *The sound.* Each healed body plays the heal's tick (`eventSounds.ts:80`), so
+  a cast plays up to nine at once on a key with four elements
+  (`AudioPlayer.ts:233`).
+- *A board aura has no edge to draw:* the ring and the wave run at the radius
+  (`BattleRenderer.ts:504`). No unit carries one before Round 14's totems, so
+  nobody can read its look this round.
+- *Displays and tools.* The card would read "reach 0" and no area tag; the
+  attack editor's selector list, form, preview and formatter name each selector
+  by hand, and its aura form a whole radius; the stat sheet reads a heal as one
+  body's. `explosionPlacement` gives a board no cell, so it draws no burst.
+- *A comment out of place:* `proposeCasterAnchoredBlast`'s sits over
+  `burstIsFor`'s (`propose.ts:393`); fixed in 169b.
+- *The prior table's shaman* is the one without the heal until §171 rebuilds
+  it, so the ARM prices him at −47 till then.
+
+**The cut.** No batch runs; the probes above were local.
+
+- **169a — the refusals** (`none`). At parse: a `self` ability with ops must
+  carry a move or a summon (as signed); a heal's selector must reach its
+  caster's side (above). Exit: a test for each with its plant, every shipped
+  def still parsing. Commit: the schema, its tests, the TODO row. Predicts: no
+  snapshot, no draw; the smoke fires.
+- **169b — the `board` selector** (`none`). `{ kind: 'board', affects }`: every
+  combat-targetable unit `affects` admits, in `world.units` order, no cells;
+  damage (one crit roll, no ring), a status and a push from the caster; a
+  confused caster's is `all`; proposed when it has a victim, as a burst on its
+  caster is; no cell or unit surfaced; its reach null; the refusals above. With
+  it the card ("whole board"), the attack editor, the archetype editor's line.
+  Exit: a test per rule with its plant; the corpus unchanged, with a control
+  that moves it (the wail made a board's, in a worktree). Commit:
+  `src/sim/effects`, `archetypes.ts`, `src/ui`, `tools`, their tests, DESIGN,
+  ARCHITECTURE. Predicts: no snapshot, no draw by a shipped ability; the smoke
+  fires and replays unchanged.
+- **169c — a heal on an area** (`none`). On an `aoe` or a board the heal op
+  mends each victim but scenery by the amount captured at cast (a ring's share
+  rounded), clamped, each booked; `unit:healed` for each, the full ones at 0
+  (gotcha #80), marked as an area's for 169f. An ability whose ops are heals
+  proposes only with a hurt body among them. Exit and commit as 169b's, the
+  control the healer's Heal made an area's. Predicts: as 169b.
+- **169d — the aura's reach** (`none`). `radius` takes `'board'`; the pass, the
+  card, the editor; no ring and no wave, with a landing note for Round 14.
+  Exit: a test per rule with its plant, the corpus unchanged. Commit:
+  `src/sim`, `src/render`, `src/ui`, `tools`, their tests, the docs. Predicts:
+  as 169b.
+- **169e — the shaman's heal** (`batch`). The ability on his kit, its line and
+  locale, its `fx` reason, DESIGN. Exit: the shipped shaman replays the
+  prototype event for event on the study's fights, his own and the enemy's.
+  Commit: the configs, the locale, the registry, the tests, DESIGN, TODO's
+  watches. Predicts: no snapshot; no stream; the corpus moves where a journal
+  fields or meets a shaman (two of the 34 recruit one in their commands) and is re-recorded; the
+  smoke fires. Read at 169f:
+  `?encounter=brigands&roster=shaman:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`:
+  from the first wound, about every 12 s, a short chant, then a "+N" on every
+  hurt ally wherever it stands, the ghouls among them; wrong is a "+N" on a foe
+  or on scenery, or a chant with nobody hurt.
+- **169f — the look, and the play** (`stop`). Both arms of each behind a dev
+  dial: the cast's sound, one cue of its own with the mended bodies silent, or
+  each body's tick; the cast's look, a cyan ring running out from the shaman
+  over the board (off under reduced motion), or the numbers and the twinkles
+  alone. Leans: the one cue, the ring. With it the Posse's play
+  (`?act=3&firstNode=elite&encounter=darkMagicPosse&roster=mercenary:10,mercenary:10,reaver:10,archer:10,archer:10,healer:10&character=soldier`),
+  the name, the line and the numbers. The losing arms go in a `-post`. Commit:
+  `src/render`, the audio, the config's `fx`, the locale. Predicts: no
+  snapshot; the smoke fires and replays unchanged.
+
+**The calls, with leans.**
+
+1. *The numbers.* Might 6 and his magic (about 9 to 10 at level 3), every 12 s
+   flat, a 0.5 s wind-up and the specials' 0.3 s recovery, before a raise when
+   both are ready. Arms: might 4 every 10 s (−2.18 ± 0.42), more often and
+   smaller; might 4 every 12 s (−1.77 ± 0.40), the same at less.
+2. *When it fires.* (a) As soon as one ally is hurt, by your call at §133 to drop
+   the gate; (b) two hurt at least, a number on the selector: −1.99 ± 0.42 for
+   −2.14 ± 0.39, 1.8 casts a life for 2.5, 6 % of them on one body for 44 %.
+   Lean: (a), since one body mended is suboptimal and not broken; (b) reads
+   more like a global heal and costs a field.
+3. *The name and the line.* **Mending Rite**, "Mends every ally on the board,
+   itself included." Arms: "Spirit Rain", "Mass Mend".
+4. *The enemy's.* (a) Both elites left to rise, toward their target, and named
+   beside the watches for §171; (b) held, levels ×0.85 in the Posse's waves and
+   the Spreaders' last stage. Lean: (a).
+5. *Two places the cut differs from 165a:* the refusal widened to a heal's
+   selector, and "has a victim" read as a hurt body, scenery left out. Lean: as
+   written.
+6. *The aura's reach* is as signed, and has no carrier until Round 14. Arms: (a)
+   built now, headless, its look left to the totems; (b) carried to Round 14
+   with them, as the self arm was. Lean: (a): it is a compare, and §170's officer
+   could take it.
+
+Smaller, built on their leans unless the user says otherwise: a confused
+shaman mends both sides; a camp's shaman mends every camp on the board; the
+stat sheet lists the heal as one body's; a heal that reaches a full body emits
+its 0.
+
+**The stretch the sign opens:** 169a to 169e, then 169f's stop. **The phase's
+exit:** the refusals, the selector, the area heal and the aura's reach pinned
+and planted; the corpus unchanged through 169d; the shaman's heal in play; its
+look and numbers signed. **Predicted over the phase:** no bump. **To §171:** the
+Posse and the Spreaders beside the watches; the shaman's row with the prior
+table.
+
+**Not read:** a run, a daemon, the Frost Coven's fight; the Posse and the
+Spreaders at one roster and level each.

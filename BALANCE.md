@@ -7156,3 +7156,75 @@ deltas. The pre-X H7c→O log lives at
 
   Single fights from a full pool with a level roster and no daemon, so the
   sizes are not a run's; the board at §171 reads those.
+
+- **2026-12-01 — what a global heal does, a desk read** (§169's kickoff).
+  At `eee2d9c1`, nothing built: an instant heal of every living ally but
+  scenery, patched over the shipped game in its own process as the shaman's
+  second ability (`scratch/169/gheal.ts`, `gheal2.ts`; arms and outputs beside
+  them, the cells below printed by `tables.mjs`). §168's shape: three
+  mercenaries, two archers and the unit under study, no daemon, seeds 1 to 40,
+  the five fights (brigands and the wolfpack at level 3, deserters and the
+  Elemental Trio at 6, the Miscreants at 9; 200 runs a row). The heal is might
+  and his magic, on a flat cooldown, a 0.5 s wind-up, ahead of a raise, cast
+  when an ally is hurt unless a row says otherwise. Its checks: a heal that
+  never proposes replays the unpatched game event for event (200 runs of his,
+  120 and then 40 of the enemy's); a heal of one more HP parts from a heal (its pool lost 7.30 for 7.41); the
+  HP healed equals the `unit:healed` seen on the bus. The first arm that
+  started the heal on its cooldown read identical to its twin, so it had not
+  reached the code (the spawn's event comes before the kit); it is re-read
+  below. The numbers are the player's pool lost a fight against a mercenary
+  in the sixth place (9.55), ± one standard error.
+
+  *The place:* the shaman as shipped +0.70 ± 0.41, the healer −2.42 ± 0.43, the
+  stormcaller −2.12 ± 0.49 (§168's cells, replayed).
+
+  | cooldown | might 0 | 2 | 4 | 6 |
+  |---|---|---|---|---|
+  | 8 s | −1.14 ± 0.45 | −1.90 ± 0.43 | −2.79 ± 0.42 | −3.13 ± 0.42 |
+  | 12 s | −0.88 ± 0.44 | −1.33 ± 0.44 | −1.77 ± 0.40 | −2.14 ± 0.39 |
+  | 16 s | −0.52 ± 0.44 | −1.03 ± 0.43 | −1.41 ± 0.39 | −1.65 ± 0.39 |
+
+  Beside them: 10 s at 4, 6 and 10, −2.18 ± 0.42, −2.56 ± 0.41 and −3.19 ± 0.44;
+  12 s at 8, −2.46 ± 0.39; 20 s at 4 and 8, −1.14 ± 0.40 and −1.43 ± 0.42; 10 s
+  at 4 scaled by his speed, −3.23 ± 0.42. At might 4 he casts 3.3, 2.9, 2.5, 2.1
+  and 1.7 times a life at 8, 10, 12, 16 and 20 s, and a cast puts back 12.1,
+  12.0, 11.4, 10.4 and 9.7 HP.
+
+  | might 4, 12 s, cast when | the change | casts a life | HP a cast | bodies a cast |
+  |---|---|---|---|---|
+  | an ally is hurt | −1.77 ± 0.40 | 2.5 | 11.4 | 2 |
+  | two are | −1.61 ± 0.42 | 1.83 | 14.9 | 2.7 |
+  | three are | −1.58 ± 0.42 | 1.15 | 19.5 | 3.6 |
+  | it would put back a quarter of its whole | −1.70 ± 0.41 | 1.37 | 19.4 | 3.2 |
+  | a half | −0.34 ± 0.43 | 0.53 | 28.2 | 4.2 |
+  | an ally is hurt, and it starts on its cooldown | −1.53 ± 0.40 | 1.94 | 14 | 2.3 |
+
+  A raise ahead of it reads −1.68 ± 0.43, a 1 s wind-up −1.60 ± 0.42. At might 6
+  and 12 s, a hurt ally: −2.14 ± 0.39, the bodies a cast mends 0 (4 % of casts),
+  1 (44 %), 2 (24 %), 3 or more (28 %; 9 at most), 83 % of the heal over the
+  cap, 26 % of it on ghouls, the first cast at 8 s for 8.4 HP; two hurt: −1.99 ±
+  0.42, one body in 6 % of casts, two in 50 %, the rest more. His XP a
+  battle, his hand's mean beside it: 70 to 136 as shipped, 159 to 142 so; the
+  healer's 168 to 143. Turns that run to the cap, of about 630: 17 as shipped,
+  9 so, the mercenary's 1.
+
+  *The enemy's shaman* (act 3, level 10; a mercenary, a ronin, two archers, a
+  mage and a gunslinger; seeds 1 to 120; might 6, 12 s):
+
+  | | the Dark Magic Posse | the Plague Spreaders |
+  |---|---|---|
+  | as shipped | 9.20 | 18.04 |
+  | a hurt ally | 12.74 (+3.54 ± 0.62) | 19.42 (+1.38 ± 0.69) |
+  | two hurt | 12.57 (+3.38 ± 0.56) | 19.70 (+1.66 ± 0.66) |
+  | a hurt ally, levels ×0.9 | 10.07 (+0.88 ± 0.56) | 18.70 (+0.66 ± 0.52) |
+  | a hurt ally, levels ×0.85 | 9.32 (+0.13 ± 0.69) | 17.82 (−0.23 ± 0.57) |
+
+  The levels are the Posse's two waves' and the Spreaders' last stage's. On 60
+  seeds (8.23 as shipped) and at might 4 the Posse with its pool back at 18 read
+  10.17 (+1.93 ± 0.88). A fight's turns go 2.89 × 37.0 s → 3.20 × 40.8 s in the
+  Posse and 3.62 × 41.1 s → 3.78 × 43.5 s in the Spreaders. On §162's board the
+  two cost 6.94 an instance (32 of them, before the Posse's vampire) and 10.22
+  (37).
+
+  Single fights from a full pool with a level roster and no daemon, so the sizes
+  are not a run's; the board at §171 reads those.

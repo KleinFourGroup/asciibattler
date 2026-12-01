@@ -406,6 +406,17 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   beside Venom (−2.87 ± 0.35). The last three are PENDING in the prior
   table until it is rebuilt, and the bots price an unmeasured item at 0.
 
+- [ ] **The Mending Rite, named watches at the next board** (§169's cut,
+  signed 2026-12-01; numbers, BALANCE 2026-12-01, single fights with no
+  daemon). *The Dark Magic Posse,* its shaman with the rite: 9.20 → 12.74 a
+  fight. *The Plague Spreaders,* three shamans in their last stage: 18.04 →
+  19.42. Both were left to rise toward an elite's target of 12; on §162's
+  board they cost 6.94 (before the vampire) and 10.22 an instance, and
+  their levels ×0.85 hold each, the lever if the board reads them high.
+  *The shaman,* legendary: −1.98 against a sixth mercenary, a confused
+  shaman's rite counted. His prior row (−47.4 ± 12) is the one without the
+  rite, so the ARM prices him by it until the table is rebuilt.
+
 - [ ] **The priest's and the gambler's parity against the soldier**
   (C16; carried from Round 11 at 156d, 2026-11-13). At §155's closing
   board (n=120; BALANCE 2026-11-12): the priest −18.3 regen and −9.2

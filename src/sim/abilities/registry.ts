@@ -40,6 +40,7 @@ const DEMO_ABILITY_IDS = [
   'wail',
   'chain_lightning',
   'raise_dead',
+  'mending_rite',
   'ghoul_claw',
   'molotov',
   'pistol',

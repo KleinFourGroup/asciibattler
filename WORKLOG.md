@@ -315,3 +315,32 @@ of 34. The renderer has no headless test; with its skip taken out the typecheck
 fails (`BattleRenderer.ts`, a string added to a number).
 
 **Not covered:** the attack editor's form typechecks and was not opened.
+
+### 169e — the shaman's heal (2026-12-01)
+
+Built as signed: the Mending Rite (`mending_rite`), might 6 and his magic every
+12 s flat, a 0.5 s wind-up and a 0.3 s recovery, before a raise. His reach stays
+6. The archetype editor's formatter writes the kit with no space after its
+comma, and the file holds it so.
+
+**The exit.** `scratch/169e/replay.ts`: the shipped shaman, unpatched, against
+the prototype (the bear's `maul` id in the rite's place, its own op never fired,
+since a heal on an area mends now), every battle event folded with the
+ability's id and the `area` mark mapped away. The enemy's: 0 of 240 runs differ
+(the Posse and the Spreaders, seeds 1 to 120). His: **10 of 200 differ,** all in
+the Miscreants, whose warlock confuses him: by the signed smaller call a
+confused shaman's rite mends both sides, and the prototype knew nothing of
+confusion. With that rule given to the prototype, read off the status's key, 0
+of 200 (15 casts were confused). The prototype reads the kickoff's 7.41 pool
+lost; the shipped rite reads 7.57 (BALANCE 2026-12-01). Its controls: the
+prototype at might 7 parts on 48 of 50 and, the enemy's, 13 of 20; with no gate,
+25 of 25. A prototype that mends rubble reads the same 10 of 200 as one that
+does not, so these runs never reach a camp's shaman beside hurt rubble; the
+scenery rule rests on `areaHeal.test.ts`.
+
+**Checks.** `mendingRite.test.ts`, 8 tests; 9 plants, 9 caught, the clean trees
+last and passing. The corpus: 3 of 34 journals differ as built (chaos-1, -5 and
+-16 of their tables, two of which name a shaman), 0 of 34 with the rite out of
+his kit, so the 3 are the rite's. Re-recorded, and 0 of 34 after.
+
+**Not verified:** the read is 169f's. Nothing was seen in the pane yet.

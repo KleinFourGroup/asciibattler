@@ -132,6 +132,7 @@ describe('abilityDetailParts (every op kind renders a non-blank detail)', () => 
       ['banshee', 'wail'],
       ['stormcaller', 'chain_lightning'],
       ['shaman', 'raise_dead'],
+      ['shaman', 'mending_rite'],
     ];
     for (const [archetype, id] of cases) {
       expect(partsFor(archetype, id).length, `${id} detail must not be blank`).toBeGreaterThan(0);

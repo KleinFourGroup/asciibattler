@@ -99,6 +99,7 @@ describe('fxRegistry — 28 behavior-status overlays', () => {
  */
 const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['heal_ally', 'its heal is drawn and heard off unit:healed (the number, the healtick)'],
+  ['mending_rite', 'a heal, as above, one unit:healed a body'],
   ['dash', 'the leap is the move slide with its trail and the unit:dashed whoosh (moveLooks.ts)'],
   ['blink', 'the teleport is drawn and heard off unit:dashed by BattleRenderer (moveLooks.ts)'],
   ['chain_lightning', 'its arcs fire off the chain event, as chain_arc'],

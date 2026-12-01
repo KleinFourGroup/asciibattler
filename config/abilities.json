@@ -914,6 +914,28 @@
     ],
     "fx": { "impact": "summon_raise" }
   },
+  "mending_rite": {
+    "id": "mending_rite",
+    "name": "Mending Rite",
+    "description": "Mends every ally on the board, itself included.",
+    "cooldownSeconds": 12,
+    "speedScaled": false,
+    "rangeCells": 0,
+    "target": { "kind": "board", "affects": "allies" },
+    "timeline": [
+      { "phase": "windup", "seconds": 0.5 },
+      { "phase": "impact", "seconds": 0 },
+      { "phase": "recovery", "seconds": 0.3 }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 11,
+    "effects": [
+      {
+        "phase": "impact",
+        "op": { "kind": "heal", "scaling": "magic", "might": 6 }
+      }
+    ]
+  },
   "ghoul_claw": {
     "id": "ghoul_claw",
     "name": "Claw",

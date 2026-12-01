@@ -7226,5 +7226,11 @@ deltas. The pre-X H7c→O log lives at
   two cost 6.94 an instance (32 of them, before the Posse's vampire) and 10.22
   (37).
 
+  *The shipped rite (169e),* replayed beside the prototype on his 200 runs: 190
+  event for event, and 10 in the Miscreants, whose warlock confuses him, where
+  the shipped rite mends both sides and the prototype's did not (15 of his casts
+  were confused). It reads 7.57 a fight, −1.98 on the mercenary's 9.55, for the
+  prototype's 7.41 and −2.14. The enemy's 240 are event for event.
+
   Single fights from a full pool with a level roster and no daemon, so the sizes
   are not a run's; the board at §171 reads those.

@@ -477,7 +477,7 @@
   "shaman": {
     "name": "Shaman",
     "glyph": "s",
-    "abilities": ["raise_dead"],
+    "abilities": ["raise_dead","mending_rite"],
     "targeting": "nearest",
     "rarity": "legendary",
     "baseStats": {

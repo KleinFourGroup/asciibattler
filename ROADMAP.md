@@ -104,7 +104,7 @@ bump.
   2 of 34; 11 plants caught.
 - ◐ **169e — the shaman's heal** (`batch`) — the Mending Rite; the prototype
   event for event but for a confused shaman's casts; its read at 169f.
-- ☐ **169f — the look, and the play** (`stop`).
+- ◐ **169f — the look, and the play** (`stop`) — the arms built, the stop put.
 
 ## Phase 170 — the kits by taste
 

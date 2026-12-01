@@ -365,3 +365,37 @@ selector and its "Whole board" aura box were opened and work; nothing saved.
 
 **Not verified:** how either arm sounds or feels in motion, Firefox, and reduced
 motion by eye (the strip is pinned headless).
+
+### The stop at 169f (2026-12-01)
+
+Put to the user, with 169e's read in the same play. The session (`d4a610a9`)
+built 169c to 169f at `35a3fbed`, `4fecad31`, `4f65b4b2` and `fb4dd90b`; not
+pushed. If the stop is put again by a fresh session, the choices are:
+
+1. *The sound:* `mendSound-cue` (the default and the lean) or `mendSound-ticks`.
+2. *The look:* `mendLook-ring` (the default and the lean) or `mendLook-plain`.
+3. *The name and the line:* the Mending Rite, "Mends every ally on the board,
+   itself included."
+4. *The numbers:* might 6 and his magic every 12 s.
+5. *A confused shaman,* found at 169e and not read at the kickoff: his rite
+   mends both sides, as the smaller call has it. Over his 200 runs it happened
+   in 15 casts and cost the pool 0.15 a fight (7.41 → 7.57; −2.14 → −1.98). Arms:
+   (a) as signed; (b) a heal reads the def's own side whatever the confusion.
+   Lean: (a), since a confused caster's blast takes both sides already.
+
+**The plays.** A dial is set in the URL by adding `&bp=mendSound-ticks`,
+`&bp=mendLook-plain`, or both as `&bp=mendSound-ticks_mendLook-plain`; or live in
+the board panel (its `mend sound` and `mend look` rows).
+
+- *His:* `?encounter=brigands&roster=shaman:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`.
+  From the first wound, about every 12 s, a short chant, then a "+N" on every
+  hurt ally wherever it stands, the ghouls among them. Wrong: a "+N" on a foe or
+  on scenery, or a chant with nobody hurt.
+- *The enemy's, in the Posse:* `?act=3&firstNode=elite&encounter=darkMagicPosse&roster=mercenary:10,mercenary:10,reaver:10,archer:10,archer:10,healer:10&character=soldier`.
+
+**For the next session.** The losing arms go in a `-post`: `MendArms` and its
+reader in BattleRenderer, the two dials, and the loser's parts (the cue's `mend`
+key and wav, or the ring's `ring` channel and `healRing.ts`); the registry's
+`audibleHeal` goes back to every heal if the ticks win. `f9db77dd` is 168e's. The
+plants worktree `output/wt169` still stands, with its `node_modules` junction,
+because the session's shell was in it: unlink the junction first.

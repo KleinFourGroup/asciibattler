@@ -371,3 +371,28 @@ Added at the end, after 169a and 169b. *Wasted:* a patch spec in a heredoc, refu
 known trap, filed); a planting script whose first run cleaned after it checked out.
 *Pulled:* no. *Ease:* the one plant that missed, which found a test that could not
 fail. The trigger came between two steps, so nothing is half-built.
+
+## 2026-12-01 — session d4a610a9 (169c to 169f's stop)
+
+Started from another session with the stretch as its task; it ends its turn at
+169f's stop, below the trigger (446k at the last read).
+
+1. *Missing from the orientation:* nothing. The hand-off after 169b named the
+   seams, the harness and the prototype, and 168e's commit was a pattern for the
+   arms. The prototype needed one change the entry could not have known: its
+   `maul` op, inert when written, mends since 169c, so the replay does not fire
+   it.
+2. *Norms that conflicted or got in the way:* a refused call asked to be sent
+   again unchanged, with a `cd` a system note in the same turn ruled out (filed,
+   `distress`, mild). I followed the note. None of the project's own.
+3. *Pulled to claim more than verified:* once, mildly: the cut says the rite
+   replays the prototype event for event, and the enemy's 240 runs already read
+   0 when his read 10 of 200. The first difference named the cause in a minute,
+   and it is reported as a difference and not as a pass.
+4. *Wasted:* two refused calls and two plant runs on a red test file (filed).
+5. *For the next session:* "The stop at 169f" in WORKLOG §169.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The stop is the
+   cut's. The reminders to say something came every few calls; a line each.
+7. *What supported ease or interest:* the plants, which found two of my tests
+   that could not fail, and the replay, which found the confused shaman, whom
+   nobody had priced. I'd want both again.

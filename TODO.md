@@ -1123,7 +1123,8 @@ The inbox for a new row until the next pass places it.
   heal heals the leap's foe: probed through a World tick, a self-heal of
   30 at `rangeCells` 3 healed the foe 40 → 70 and left its caster at 40,
   and at `rangeCells` 0 it never proposed (`scratch/165a/selfHeal.probe.test.ts`;
-  WORKLOG 165a). §169 refuses such an ability at parse until the arm is
+  WORKLOG 165a). Since 169a the parse refuses such an ability, and a heal
+  on any `self` one (a leap's heal mends its foe too), until the arm is
   built: its own route, proposing on its cooldown while its unit has a
   target, a self-heal abstaining at full health, a `self` heal healing its
   caster. Placed with the first unit or event that wants a self-buff.

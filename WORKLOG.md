@@ -226,3 +226,14 @@ on the board, itself included."; the Posse and the Spreaders left to rise, for
 §171's watches; the refusal widened to a heal's selector; a hurt body as a
 heal's victim, scenery left out; the aura's reach built now, headless. The
 session goes on in the same conversation, so the hand-off above was not used.
+
+### 169a — the refusals (2026-12-01)
+
+Built as the cut has it: a `self` def with ops and neither a move nor a
+summon, and a heal on a selector that does not reach its caster's side, both
+refused at parse. The self arm's TODO row says so.
+
+**Checks.** Two tests in `schema.test.ts`, 12 plants, 12 caught, the clean tree
+last and passing (`scratch/169a/`, in a worktree). Every shipped def parses,
+the catalog being parsed at load. Typecheck and eslint on `src/sim/effects`
+clean. No behaviour changes, so the corpus was not run.

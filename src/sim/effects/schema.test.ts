@@ -291,6 +291,54 @@ describe('AbilityDef schema — rejects malformed shapes', () => {
     expect(() => EffectOpSchema.parse({ kind: 'summon', summon: { archetype: 'ghoul' } })).toThrow();
   });
 
+  /** A def on `target` whose ops are `ops`, on the impact. */
+  const withOps = (target: unknown, ops: unknown[]): unknown => ({
+    ...(validStrikeDef() as Record<string, unknown>),
+    target,
+    effects: ops.map((op) => ({ phase: 'impact', op })),
+  });
+  const HEAL = { kind: 'heal', scaling: 'magic', might: 2 };
+  const STATUS = { kind: 'applyStatus', statusId: 'rejuvenate' };
+  const DAMAGE = { kind: 'damage', scaling: 'none', might: 1, critBase: 0, critable: false, evadable: false, bypassDefense: false };
+  const PUSH = { kind: 'push', cells: 1, direction: 'away' };
+  const LEAP = { kind: 'move', mode: 'advance' };
+  const SUMMON = { kind: 'summon', summon: { archetype: 'ghoul', maxLive: 1 } };
+
+  it("rejects a 'self' ability whose ops neither move nor summon", () => {
+    for (const op of [STATUS, DAMAGE, PUSH]) {
+      expect(() => parseAbilityDef(withOps({ kind: 'self' }, [op])), op.kind).toThrow(/must move its caster or summon/);
+    }
+    // A move or a summon beside it is what a self ability is for, and a
+    // passive (no ops) has nothing to propose.
+    for (const ops of [[LEAP], [LEAP, STATUS], [LEAP, DAMAGE], [SUMMON], [SUMMON, STATUS], []]) {
+      expect(() => parseAbilityDef(withOps({ kind: 'self' }, ops)), JSON.stringify(ops)).not.toThrow();
+    }
+    // The rule is the self selector's alone.
+    expect(() => parseAbilityDef(withOps({ kind: 'enemyInRange' }, [STATUS]))).not.toThrow();
+  });
+
+  it("rejects a heal on a selector that does not reach the caster's side", () => {
+    const area = (affects: string) => ({ kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects });
+    // A leap carries its foe as the action's target, so its heal would mend
+    // the foe: a move beside the heal is not enough, nor is a summon.
+    const wrong: [unknown, unknown[]][] = [
+      [{ kind: 'self' }, [HEAL]],
+      [{ kind: 'self' }, [LEAP, HEAL]],
+      [{ kind: 'self' }, [SUMMON, HEAL]],
+      [{ kind: 'enemyInRange' }, [HEAL]],
+      [{ kind: 'enemyInRange' }, [DAMAGE, HEAL]],
+      [area('enemies'), [HEAL]],
+    ];
+    for (const [target, ops] of wrong) {
+      expect(() => parseAbilityDef(withOps(target, ops)), JSON.stringify([target, ops])).toThrow(/a heal needs a selector/);
+    }
+    for (const target of [{ kind: 'lowestHpAlly', rangeCells: 3 }, area('allies'), area('all')]) {
+      expect(() => parseAbilityDef(withOps(target, [HEAL])), JSON.stringify(target)).not.toThrow();
+    }
+    // The rule is the heal's alone.
+    expect(() => parseAbilityDef(withOps(area('enemies'), [DAMAGE]))).not.toThrow();
+  });
+
   it('rejects a summon as a chain-inner op (top-level op only)', () => {
     // ChainInnerOp = damage | applyStatus; a summon-per-hop is excluded by construction.
     expect(() =>

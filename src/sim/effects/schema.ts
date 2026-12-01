@@ -117,6 +117,9 @@ const DamageOpSchema = z.object({
 /**
  * `heal` adds HP to the resolved ally, clamped at max HP: the flat `might` and
  * the `scaling` stat (`magic` or `none`). It never rolls to hit or to crit.
+ * Its def's selector must reach the caster's side (`reachesOwnSide`, refined
+ * below): a `self` leap and a strike both carry their foe as the action's
+ * target, so a heal on one would mend the foe.
  */
 const HealOpSchema = z.object({
   kind: z.literal('heal'),
@@ -232,6 +235,11 @@ export const PeriodicOpSchema = z.discriminatedUnion('kind', [DamageOpSchema, He
  */
 const AffectsSchema = z.enum(['enemies', 'allies', 'all']);
 
+/**
+ * The caster, for a move, a summon or a passive. A `self` def with ops must
+ * carry a `move` or a `summon` (refined below): with neither it would propose
+ * as a leap does (`proposeSelfAbility`), only when a leap could.
+ */
 const SelfSelectorSchema = z.object({ kind: z.literal('self') });
 
 /** One enemy, the unit's committed `currentTarget`. */
@@ -443,6 +451,20 @@ const DodgeSchema = z
     path: ['dodges'],
   });
 
+/** Whether a heal under this selector can mend its caster's side, and not a
+ *  strike's or a leap's foe. */
+function reachesOwnSide(sel: z.infer<typeof TargetSelectorSchema>): boolean {
+  switch (sel.kind) {
+    case 'lowestHpAlly':
+      return true;
+    case 'aoe':
+      return sel.affects !== 'enemies';
+    case 'self':
+    case 'enemyInRange':
+      return false;
+  }
+}
+
 export const AbilityDefSchema = z
   .object({
     id: z.string().min(1),
@@ -526,6 +548,20 @@ export const AbilityDefSchema = z
   .refine((def) => !def.dodge || (def.effects.length === 0 && !def.aura && def.target.kind === 'self'), {
     message: "a dodge is the whole of its ability: no effect ops, no aura, and the 'self' selector",
     path: ['dodge'],
+  })
+  .refine(
+    (def) =>
+      def.target.kind !== 'self' ||
+      def.effects.length === 0 ||
+      def.effects.some((e) => e.op.kind === 'move' || e.op.kind === 'summon'),
+    {
+      message: "a 'self' ability with ops must move its caster or summon: with neither it proposes as a leap would",
+      path: ['effects'],
+    },
+  )
+  .refine((def) => reachesOwnSide(def.target) || def.effects.every((e) => e.op.kind !== 'heal'), {
+    message: "a heal needs a selector that reaches its caster's side: 'lowestHpAlly', or an area affecting allies or all",
+    path: ['effects'],
   })
   .refine((def) => !def.releaseGate || def.timeline.some((p) => p.phase === 'release'), {
     message: "releaseGate requires a 'release' phase in the timeline (nothing else fires it)",

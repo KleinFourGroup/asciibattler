@@ -434,7 +434,8 @@ const FxSchema = z
  * `applyTileStatuses` is), not by the ability pipeline, so the carrier radiates
  * every tick while doing whatever else it does. Each tick the pass sustains
  * `statusId` on every live unit within `radius` (Chebyshev to the footprint,
- * the carrier included when `affects` admits its team), so the effect lingers
+ * the carrier included when `affects` admits its team), or with `'board'` on
+ * every one wherever it stands, so the effect lingers
  * after a unit leaves for the status's own `durationSeconds`, and the same
  * status never stacks from the aura, whatever its `merge` (`aura.test.ts`).
  *
@@ -445,7 +446,7 @@ const FxSchema = z
  * (`proposeEffectAbility`).
  */
 const AuraSchema = z.object({
-  radius: z.number().int().positive(),
+  radius: z.union([z.number().int().positive(), z.literal('board')]),
   statusId: z.string().min(1),
   affects: AffectsSchema,
 });

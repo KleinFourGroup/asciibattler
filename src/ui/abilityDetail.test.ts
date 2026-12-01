@@ -169,6 +169,11 @@ describe('abilityDetailPartsForDef (the aura branch)', () => {
     expect(text).not.toContain('dash'); // a self-target with no ops would reach the dash branch
   });
 
+  it('a pure aura over the board reads as the whole board, not as a reach', () => {
+    const everywhere = parseAbilityDef({ ...PURE_AURA, aura: { ...PURE_AURA.aura!, radius: 'board' } });
+    expect(abilityDetailPartsForDef(everywhere, stats)).toEqual(['aura emboldened', 'whole board']);
+  });
+
   it('a weapon that also radiates keeps its profile and gains the aura rider', () => {
     const radiantSword = parseAbilityDef({
       ...ABILITY_DEFS.sword!,

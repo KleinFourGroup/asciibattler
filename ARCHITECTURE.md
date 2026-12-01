@@ -148,7 +148,7 @@ src/
                              # v36→v37→v38: the damage trial's `strike` arm, added and removed again with the trial; a v37 snapshot is rejected
                              # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
                              # 75e: aggro + kill credit ride dealDamage (damage is hostility's SINGLE source — the whole camp marks hostile to the striking faction; the drip-aware killedBy stamp waits for pending+living empty); 75g: hasUnclearedHostileCamp holds checkBattleEnd's decisive path (the 75j verdict); runCampDripScan (75c: per-tick portal drip onto the anchor) + primeCampSpawns (75h2: the setup-time first-member prime)
-                             # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
+                             # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, or on all of them where the radius is 'board', via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed
@@ -363,7 +363,7 @@ src/
                              # tileGroundPos(coord) for per-tile sprite Y (C1c). E6/E7: melee shove,
                              # ranged/lobbed projectiles, explosion/dud/heal-sparkle VFX + hitsplats
                              # §Z: the FX driver (holds Renderer + AudioPlayer) — onActionPhase resolves def.fx via fxRegistry → projectile/burst/sound/shake/shove/tracer
-                             # §76g2–g4: the aura-range FX (boundary-mote ring + radiating square wavefront, statusColor-tinted, sprite-anchored; carriers derived per shed from unit.abilities[].aura); 116b: the mode (`track` | `fill`) is the `aura` setting, read each frame from auraFx.ts (THREE-free module state: `auraFxMode` / `setAuraFxMode`) — `fixed` and the `__auraFx` console switch deleted
+                             # §76g2–g4: the aura-range FX (boundary-mote ring + radiating square wavefront, statusColor-tinted, sprite-anchored; carriers derived per shed from unit.abilities[].aura; an aura over the whole board draws none); 116b: the mode (`track` | `fill`) is the `aura` setting, read each frame from auraFx.ts (THREE-free module state: `auraFxMode` / `setAuraFxMode`) — `fixed` and the `__auraFx` console switch deleted
                              # Z3: the melee shove + bow tracer + their whoosh ride action:phase (fire on hit AND miss); unit:attacked/missed keep only the hitsplat+HP
                              # 27e/28: status-fx driver — status:ticked → tick cue; 28: status:applied/expired hold the `active` body-tint overlay (statusOverlays, restore team color on expiry)
                              # J3: objective X marker (objective:set/cleared; camera-up lift) + enemyBillboards (pick candidates)

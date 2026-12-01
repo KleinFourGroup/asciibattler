@@ -467,7 +467,9 @@ export class BattleRenderer {
    *   true wavefront of the aura's Chebyshev distance, not an approximate
    *   circle, and the lane's ease-out is a wave losing energy at its edge.
    *
-   * In `fill` mode the ring samples the whole area and there is no pulse.
+   * In `fill` mode the ring samples the whole area and there is no pulse. An
+   * aura over the whole board has no edge, so it draws neither: its look is
+   * the totems' to settle, the first to carry one (META-ROADMAP, Round 14).
    * Y hugs the carrier's own ground plane, with no terrain sampling per
    * mote, so on a slope the far edge floats or sinks a touch. Both clocks
    * advance by the speed-scaled `dt`: faster at fast-forward, frozen at
@@ -495,7 +497,7 @@ export class BattleRenderer {
       if (carrier.currentHp <= 0) continue;
       for (const ability of carrier.abilities) {
         const aura = ability.aura;
-        if (!aura) continue;
+        if (!aura || aura.radius === 'board') continue;
         const handle = this.handles.get(carrier.id);
         if (!handle) continue;
         const center = this.sprites.getPosition(handle, this.scratchPos);

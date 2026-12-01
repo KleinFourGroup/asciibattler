@@ -298,3 +298,20 @@ aimed at a foe that only heals is gated too, on the blast where it would land.
 last and passing. The corpus, in the worktree: 0 of 34 journals differ; with
 the healer's Heal made an area's, 16 of 34. Typecheck and eslint on the touched
 `src` clean.
+
+### 169d — the aura's reach (2026-12-01)
+
+Built as the cut has it: an aura's `radius` is a whole number of cells or
+`'board'`. The renderer draws no ring and no wave for it, and the note for the
+totems' look is in META-ROADMAP, Round 14's totems. In the attack editor a
+"Whole board" box stands in for the radius.
+
+**Checks.** Two tests in `aura.test.ts`, one for the card, one row in the attack
+editor's formatter test; 11 plants, 11 caught, the clean trees last and passing.
+Two assertions of mine could not fail and were taken out: a body at 0 HP, which
+the tick reaps before the aura pass, and a dead carrier. The corpus, in the
+worktree: 0 of 34 journals differ; with the officer's Inspire over the board, 2
+of 34. The renderer has no headless test; with its skip taken out the typecheck
+fails (`BattleRenderer.ts`, a string added to a number).
+
+**Not covered:** the attack editor's form typechecks and was not opened.

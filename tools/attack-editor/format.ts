@@ -214,8 +214,9 @@ export function formatAbilitiesJson(config: Record<string, AbilityDef>): string 
     // matching the schema's field order: effects, fx, aura).
     if (def.aura !== undefined) {
       const a = def.aura;
+      const radius = a.radius === 'board' ? s(a.radius) : n(a.radius);
       lines.push(
-        `${F}"aura": { "radius": ${n(a.radius)}, "statusId": ${s(a.statusId)}, "affects": ${s(a.affects)} }`,
+        `${F}"aura": { "radius": ${radius}, "statusId": ${s(a.statusId)}, "affects": ${s(a.affects)} }`,
       );
     }
     // The dodge (true-optional, inline, after the aura as in the schema).

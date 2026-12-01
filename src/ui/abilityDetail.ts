@@ -84,7 +84,8 @@ export function abilityDetailPartsForDef(def: AbilityDef, stats: UnitStats): str
     // it radiates and the aura's own radius, not `rangeCells`, which is the
     // engagement reach. It must come before the dash branch, which would
     // otherwise label it a dash.
-    parts.push(`aura ${def.aura.statusId}`, `reach ${def.aura.radius}`);
+    const { statusId, radius } = def.aura;
+    parts.push(`aura ${statusId}`, radius === 'board' ? t('card.ability.board') : `reach ${radius}`);
   } else if (def.dodge) {
     // A dodge (no ops; the schema makes it target `self`): its share, as the
     // fraction it is written in. It must come before the dash branch too.

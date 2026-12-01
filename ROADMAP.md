@@ -100,7 +100,8 @@ bump.
   control 13 of 34; 23 plants caught.
 - ☑ **169c — a heal on an area** (`none`) — the corpus 0 of 34, its
   control 16 of 34; 23 plants caught.
-- ☐ **169d — the aura's reach** (`none`).
+- ☑ **169d — the aura's reach** (`none`) — the corpus 0 of 34, its control
+  2 of 34; 11 plants caught.
 - ☐ **169e — the shaman's heal** (`batch`) — the Mending Rite.
 - ☐ **169f — the look, and the play** (`stop`).
 

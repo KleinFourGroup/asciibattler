@@ -1239,7 +1239,9 @@ healer that use them.
   editor, immobile, destructible, not counted toward a battle's end, its
   side set where it is placed; first, whether a unit's own target scan
   picks one or only an order does. A healing totem, and a global one that
-  heals its side alone (round 13's global aura).
+  heals its side alone (round 13's global aura, an aura's `radius` of
+  `'board'`: no ring and no wave is drawn for it, so its look is settled
+  here).
 - **The aura healer** (N6): a second healer whose aura sustains
   `rejuvenate` on allies and neutrals; a sustained status keeps its tick
   cadence (`sustainStatus`).

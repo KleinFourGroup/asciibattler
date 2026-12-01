@@ -37,7 +37,7 @@ const EMBOLDENED_TICKS = Math.max(1, secondsToTicks(EMBOLDENED.durationSeconds))
 
 /** A minimal PURE-aura def (no ops → target 'self', per the schema refine). */
 function auraDef(
-  over: Partial<{ radius: number; affects: 'enemies' | 'allies' | 'all'; statusId: string }> = {},
+  over: Partial<{ radius: number | 'board'; affects: 'enemies' | 'allies' | 'all'; statusId: string }> = {},
 ): AbilityDef {
   return AbilityDefSchema.parse({
     id: 'test_aura',
@@ -94,6 +94,25 @@ describe('the aura pass', () => {
     // The fold is live: the buff reads out of effectiveStats (config-derived).
     const add = EMBOLDENED.statMods!.strength!.add!;
     expect(near.effectiveStats.strength).toBe(near.stats.strength + add);
+  });
+
+  it('a radius of the board reaches every unit it affects, both corners and the carrier, but no scenery', () => {
+    const bus = new EventBus<GameEvents>();
+    const world = freshWorld(bus);
+    const wall = spawnWall(world, { x: 6, y: 6 }); // its id is the world's own
+    const carrier = makeUnit(world, 101, 'player', { x: 0, y: 0 });
+    const far = makeUnit(world, 102, 'player', { x: 23, y: 23 });
+    const foe = makeUnit(world, 103, 'enemy', { x: 23, y: 22 });
+    const reached: number[] = [];
+    bus.on('status:applied', (e) => reached.push(e.unitId));
+    carrier.abilities.push(new EffectAbility(auraDef({ radius: 'board' })));
+    // A burn aura on everyone: a wall's def accepts burn, so only the pass's skip keeps it off.
+    carrier.abilities.push(new EffectAbility(auraDef({ radius: 'board', affects: 'all', statusId: 'burn' })));
+    world.tick();
+    expect(reached).toEqual([carrier.id, far.id, carrier.id, far.id, foe.id]);
+    expect([carrier, far, foe].map((u) => hasStatus(u, 'emboldened'))).toEqual([true, true, false]);
+    expect([carrier, far, foe].map((u) => hasStatus(u, 'burn'))).toEqual([true, true, true]);
+    expect(wall.effects).toEqual([]);
   });
 
   it('status:applied fires once on entry; the sustain tops up without re-emitting or stacking (the no-stack pin)', () => {
@@ -213,6 +232,14 @@ describe('schema + boot guards', () => {
         target: { kind: 'aoe', shape: 'square', radius: 3, anchor: 'caster', affects: 'allies' },
       }),
     ).toThrow(/pure aura/);
+  });
+
+  it('takes a whole radius of at least 1 or the board, and nothing else', () => {
+    expect(auraDef({ radius: 'board' }).aura!.radius).toBe('board');
+    expect(auraDef({ radius: 1 }).aura!.radius).toBe(1);
+    for (const radius of [0, -1, 1.5, 'all', '']) {
+      expect(() => auraDef({ radius: radius as number }), String(radius)).toThrow();
+    }
   });
 
   it('accepts an aura riding a real weapon def (ops present, any selector)', () => {

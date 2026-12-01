@@ -298,7 +298,11 @@ function renderAura(): void {
   const aura = def().aura;
   auraEnabledEl.checked = aura !== undefined;
   if (!aura) return;
-  numberField(auraHostEl, 'Radius', aura.radius, 1, (v) => (def().aura!.radius = v));
+  checkboxField(auraHostEl, 'Whole board', aura.radius === 'board', (v) => {
+    def().aura!.radius = v ? 'board' : 3;
+    renderAura();
+  });
+  if (aura.radius !== 'board') numberField(auraHostEl, 'Radius', aura.radius, 1, (v) => (def().aura!.radius = v));
   const statusSel = selectEl(STATUS_IDS, aura.statusId);
   statusSel.addEventListener('change', () => {
     def().aura!.statusId = statusSel.value;
@@ -721,7 +725,8 @@ function refreshPreview(): void {
   // live registry, mirroring `outlineApplyStatus`).
   if (d.aura) {
     const sd = STATUS_DEFS[d.aura.statusId as keyof typeof STATUS_DEFS];
-    addPreview('Aura', `sustains ${sd?.name ?? d.aura.statusId} · r${d.aura.radius} → ${d.aura.affects}`);
+    const reach = d.aura.radius === 'board' ? 'whole board' : `r${d.aura.radius}`;
+    addPreview('Aura', `sustains ${sd?.name ?? d.aura.statusId} · ${reach} → ${d.aura.affects}`);
   }
 
   if (d.dodge) addPreview('Dodge', `${d.dodge.dodges} of every ${d.dodge.strikes} evadable strikes`);

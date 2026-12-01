@@ -1335,12 +1335,12 @@ export class World {
 
   /**
    * The auras: every live carrier (`Ability.aura`) sustains its aura's status
-   * on every live unit within `aura.radius` by `unitDistance`, filtered by
-   * `affects` relative to the carrier's team; scenery is skipped. The carrier
-   * itself is in range when `affects` admits its team. A unit that leaves
-   * keeps the status until its own `durationSeconds` runs out, and two auras
-   * of one status don't stack, since a sustain only tops up
-   * (`sustainStatus`; `aura.test.ts` pins it).
+   * on every live unit within `aura.radius` by `unitDistance`, or on every
+   * live one where the radius is `'board'`, filtered by `affects` relative to
+   * the carrier's team; scenery is skipped. The carrier itself is in range when
+   * `affects` admits its team. A unit that leaves keeps the status until its
+   * own `durationSeconds` runs out, and two auras of one status don't stack,
+   * since a sustain only tops up (`sustainStatus`; `aura.test.ts` pins it).
    *
    * In `units` order for both loops. Overlapping auras of one status top up
    * to the same `expiresAtTick`, so the carriers' order changes nothing.
@@ -1359,7 +1359,7 @@ export class World {
           if (unit.currentHp <= 0) continue;
           if (isInertNeutral(unit)) continue;
           if (!affectsMatch(aura.affects, unit.team, carrier.team)) continue;
-          if (unitDistance(carrier, unit) > aura.radius) continue;
+          if (aura.radius !== 'board' && unitDistance(carrier, unit) > aura.radius) continue;
           this.sustainStatus(unit, def, carrier.id);
         }
       }

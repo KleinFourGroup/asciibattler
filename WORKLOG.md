@@ -324,3 +324,26 @@ Posse. Re-recorded, and 0 of 34 after.
 
 **Not verified:** the read is 168e's. He was not seen in the pane; its URL is
 booted there.
+
+### 168d — the Leech Jar and Leech (2026-11-30)
+
+Built as signed, the idol under the user's name: the **Leech Jar**
+(`leech-jar`), 0.15 on every blow, 40 bits, weight 1 in the daemons' table; the
+packet **Leech** (`leech`), a quarter for the encounter, 15 bits, weight 1
+beside Venom in the elites' packets. PENDING in the prior table. Both lines are
+on the cut's words; the player's eye reads them at 168e. The idol and the
+packet share a word, which the user chose with both names in front of them.
+
+**The exit.** `scratch/168d/team.ts`: the shipped idol (a dial) and the shipped
+packet (fired before the first turn) against the study's team arm patched over
+`World.applyDamage`, on the study's five fights and seeds 1 to 40: 0 of 200 runs
+differ, each, at the kickoff's numbers (9.55 with neither, 7.34 and 6.50: −2.21
+and −3.05). Controls a tenth off: 50 of 50 runs differ, each. A patched heal
+fires in `dealHit`'s place, so the order within a blow is the shipped one's too.
+
+**The corpus.** 10 of 34 journals differ as built; 1 with the reward tables as
+they were (a port's stock); 0 with the four config files as they were.
+Re-recorded, and 0 of 34 after.
+
+**Not verified:** the read is 168e's; neither was seen in the pane, and the
+packet's line and price were not read in a port.

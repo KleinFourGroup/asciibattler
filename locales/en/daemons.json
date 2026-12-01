@@ -12,6 +12,7 @@
   "daemons.portunus.name": "Key of Portunus",
   "daemons.fortuna.name": "Wheel of Fortuna",
   "daemons.dis-pater.name": "Pact of Dis Pater",
+  "daemons.leech-jar.name": "Leech Jar",
   "daemons.mars.description": "Once per turn, empower a unit: +4 STR for the encounter.",
   "daemons.diana.description": "Once per turn, empower a unit: +4 RNG for the encounter.",
   "daemons.hecate.description": "Once per turn, empower a unit: +4 MAG for the encounter.",
@@ -24,5 +25,6 @@
   "daemons.patricians-seal.description": "Common units no longer appear in draft pools.",
   "daemons.portunus.description": "Ports always stock a legendary unit.",
   "daemons.fortuna.description": "A critical strike emboldens the striker: +1 STR / RNG / MAG for 5s.",
-  "daemons.dis-pater.description": "Kills tithe bits from below: 2 apiece, paid as one sum at the turn's end."
+  "daemons.dis-pater.description": "Kills tithe bits from below: 2 apiece, paid as one sum at the turn's end.",
+  "daemons.leech-jar.description": "Your units heal by 15% of the health their blows take."
 }

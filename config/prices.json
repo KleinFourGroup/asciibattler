@@ -37,6 +37,7 @@
     "byId": {
       "shield": 6,
       "venom": 15,
+      "leech": 15,
       "surge": 12,
       "discard-one": 5
     }
@@ -53,7 +54,8 @@
       "fortuna": 25,
       "cornucopia": 25,
       "patricians-seal": 35,
-      "portunus": 20
+      "portunus": 20,
+      "leech-jar": 40
     }
   },
   "sellFraction": 0.5,

@@ -219,6 +219,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "leech-jar",
+      "name": "Leech Jar",
+      "description": "Your units heal by 15% of the health their blows take.",
+      "rules": [
+        {
+          "kind": "hook",
+          "on": "dealHit",
+          "effect": {
+            "op": "healActor",
+            "fraction": 0.15
+          }
+        }
+      ]
     }
   ]
 }

@@ -70,6 +70,21 @@
       }
     },
     {
+      "id": "leech",
+      "name": "Leech",
+      "description": "Leech every wound: this encounter, your units' hits heal them by a quarter of the health they take.",
+      "usableIn": ["preTurn"],
+      "target": "none",
+      "effect": {
+        "op": "injectRule",
+        "rule": {
+          "on": "dealHit",
+          "effect": { "op": "healActor", "fraction": 0.25 }
+        },
+        "duration": "encounter"
+      }
+    },
+    {
       "id": "overclock",
       "name": "Overclock",
       "description": "Overclock a roster unit: +4 STR / RNG, +8 MAG for the next encounter.",

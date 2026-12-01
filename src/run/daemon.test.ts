@@ -417,19 +417,17 @@ describe('battleRulesFor (the battle-domain compile)', () => {
     expect(battleRulesFor([SURE_BOTH, COIN_REDRAW])).toEqual([]);
   });
 
-  it('the shipped catalog compiles clean: laverna + fortuna + dis-pater are the only battle-hook idols', () => {
+  it('the shipped catalog compiles clean: laverna, fortuna, dis-pater and the leech jar are the only battle-hook idols', () => {
     // dis-pater is the daemonized miner — an on-kill bits tithe.
+    const battle = ['laverna', 'fortuna', 'dis-pater', 'leech-jar'];
     for (const d of DAEMONS) {
-      const compiled = battleRulesFor([d]);
-      if (d.id === 'laverna' || d.id === 'fortuna' || d.id === 'dis-pater')
-        expect(compiled).toHaveLength(1);
-      else expect(compiled).toEqual([]);
+      expect(battleRulesFor([d]), d.id).toHaveLength(battle.includes(d.id) ? 1 : 0);
     }
   });
 });
 
 describe('the shipped catalog (config/daemons.json) — design-shape pins', () => {
-  it('ships the thirteen daemons', () => {
+  it('ships the fourteen daemons', () => {
     expect(DAEMONS.map((d) => d.id).sort()).toEqual([
       'cornucopia',
       'diana',
@@ -438,6 +436,7 @@ describe('the shipped catalog (config/daemons.json) — design-shape pins', () =
       'hecate',
       'janus',
       'laverna',
+      'leech-jar',
       'mars',
       'mercury',
       'minerva',
@@ -445,6 +444,11 @@ describe('the shipped catalog (config/daemons.json) — design-shape pins', () =
       'patricians-seal',
       'portunus',
     ]);
+  });
+
+  it('the leech jar heals the striker by a fraction of every blow, whoever it is', () => {
+    const [rule] = battleRulesFor([daemonById('leech-jar')!]);
+    expect(rule).toEqual({ on: 'dealHit', effect: { op: 'healActor', fraction: 0.15 } });
   });
 
   it('laverna pays a bit per rogue blow (example daemon #1 — battle→run tally)', () => {

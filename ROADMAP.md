@@ -81,7 +81,8 @@ World v43 → v44 at 168b; no bump for the op.
   34 at the old version; 32 plants caught.
 - ◐ **168c — the vampire** (`batch`) — the prototype event for event over 260
   runs; to be read at 168e.
-- ☐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech.
+- ◐ **168d — the idol and the packet** (`batch`) — the Leech Jar and Leech, the
+  prototype event for event over 200 runs each; to be read at 168e.
 - ☐ **168e — the look, and the play** (`stop`).
 
 ## Phase 169 — the specials and global reach

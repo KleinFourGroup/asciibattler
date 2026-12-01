@@ -91,9 +91,16 @@ The parse refusal of a `self` ability with ops but no move and no summon
 (the self arm carried, 165a); the `board` selector and an aura's
 board-wide reach; the global heal on the shaman, the heal op taught an
 area's victims. Before the kits, so the officer's redesign has every
-mechanism the round builds.
-**Risk:** medium. **Reads, foreseen:** the seams `none`; the special
-`batch`; the play a `stop`.
+mechanism the round builds. The cut signed 2026-12-01, with the numbers,
+the name and the line (WORKLOG §169). **Risk:** medium. **Predicted:** no
+bump.
+
+- ☐ **169a — the refusals** (`none`).
+- ☐ **169b — the `board` selector** (`none`).
+- ☐ **169c — a heal on an area** (`none`).
+- ☐ **169d — the aura's reach** (`none`).
+- ☐ **169e — the shaman's heal** (`batch`) — the Mending Rite.
+- ☐ **169f — the look, and the play** (`stop`).
 
 ## Phase 170 — the kits by taste
 

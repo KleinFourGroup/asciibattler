@@ -216,3 +216,13 @@ then 169a to 169e and 169f's stop.
   `tables.mjs` print the outputs.
 - *The read URLs:* the Posse's was booted at 168e; the shaman's was not, and
   no heal exists yet. Boot both before 169f.
+
+### The cut signed (2026-12-01)
+
+"Signing the cut and those leans, Claude! 😁" So the cut, its reads, the six
+calls and the smaller ones as leaned: might 6 and his magic every 12 s, cast
+when an ally is hurt; the **Mending Rite** (`mending_rite`), "Mends every ally
+on the board, itself included."; the Posse and the Spreaders left to rise, for
+§171's watches; the refusal widened to a heal's selector; a hurt body as a
+heal's victim, scenery left out; the aura's reach built now, headless. The
+session goes on in the same conversation, so the hand-off above was not used.

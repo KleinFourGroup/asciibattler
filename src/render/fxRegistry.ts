@@ -133,6 +133,14 @@ interface FxSparkle {
 }
 
 /**
+ * A ring of motes run out from the caster over the whole board, for a cast that
+ * reaches all of it (healRing.ts has its path). `color` is a palette hex.
+ */
+interface FxRing {
+  color: string;
+}
+
+/**
  * A held body tint, for a behavior status's `active` moment. Unlike the
  * fire-once channels above it lasts the status's lifetime: the driver
  * recolors the unit's glyph to `tint` on `status:applied` and, on
@@ -167,6 +175,8 @@ export interface FxDescriptor {
   hitsplat?: FxHitsplat;
   /** Puff recolored motes on the unit. */
   sparkle?: FxSparkle;
+  /** Run a ring out from the caster over the board. */
+  ring?: FxRing;
   /** Hold a body tint while a status is active. */
   overlay?: FxOverlay;
 }
@@ -245,6 +255,11 @@ export const FX_REGISTRY = {
   // the minion's spawn fade is the visual.
   summon_raise: { sound: 'summon' },
 
+  // The shaman's Mending Rite: one cue a cast and a ring run out over the board,
+  // in arms the user chooses (healRing.ts); the number and the twinkle on each
+  // mended body ride `unit:healed`.
+  mending_rite: { sound: 'mend', ring: { color: COLORS.FLOURESCENT_BLUE } },
+
   // The periodic statuses: each authors a `_tick` key, fired on every tick of
   // its periodic op as a recolored mote puff, the amount's number and a sound.
   // Each DoT's number is its own kind, drawn in its status's hue with its own
@@ -271,14 +286,14 @@ export const FX_REGISTRY = {
 
 /**
  * The channels a reduced-motion player doesn't get: the camera `shake` (the
- * registry's one vestibular trigger), the impact `burst` and the status
- * `sparkle` (particle motion that carries nothing the sound, the number or
- * the tint don't). Kept: `sound` (not motion), `hitsplat` and `overlay`
+ * registry's one vestibular trigger), the impact `burst`, the status `sparkle`
+ * and the board's `ring` (particle motion that carries nothing the sound, the
+ * number or the tint don't). Kept: `sound` (not motion), `hitsplat` and `overlay`
  * (static information), and `projectile`, `tracer` and `shove`, which show
  * who hits whom, the essential-motion exemption. `satisfies` holds the list
  * to the descriptor's channel names.
  */
-export const REDUCED_MOTION_STRIPS = ['shake', 'burst', 'sparkle'] as const satisfies readonly (keyof FxDescriptor)[];
+export const REDUCED_MOTION_STRIPS = ['shake', 'burst', 'sparkle', 'ring'] as const satisfies readonly (keyof FxDescriptor)[];
 
 /** A copy of a descriptor without the REDUCED_MOTION_STRIPS channels; the registry's entry is never changed. */
 export function stripMotion(fx: FxDescriptor): FxDescriptor {

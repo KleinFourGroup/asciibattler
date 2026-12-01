@@ -357,6 +357,21 @@ const SOUNDS = {
     return finish(b, 0.6);
   },
 
+  // The shaman's Mending Rite (the `mending_rite` fx key): a soft voice on an open
+  // fifth that swells and sinks, then three bells climbing over it, the mending.
+  mend: () => {
+    const b = buffer(0.9);
+    const voice = (t) => Math.sin(Math.PI * Math.min(1, t / 0.75)) ** 1.5;
+    for (const [freq, gain] of [[261.6, 0.5], [392, 0.4], [523.3, 0.16]]) {
+      addOsc(b, { type: 'triangle', freq, amp: (t) => gain * voice(t), vibHz: 5, vibDepth: freq * 0.006 });
+    }
+    for (const [i, freq] of [1046.5, 1318.5, 1568].entries()) {
+      const at = 0.14 + i * 0.11;
+      addOsc(b, { type: 'sine', freq, amp: (t) => (t < at ? 0 : 0.28 * attack(0.006)(t - at) * expDecay(0.16)(t - at)) });
+    }
+    return finish(b, 0.6);
+  },
+
   // A fall into a chasm (`unit:fell`, played with its look by BattleRenderer):
   // a whistle that drops in pitch as it fades, the cartoon fall, over a thin
   // rush of air, gone before it lands, since nothing is heard landing.

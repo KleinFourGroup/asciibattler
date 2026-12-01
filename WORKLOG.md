@@ -344,3 +344,24 @@ last and passing. The corpus: 3 of 34 journals differ as built (chaos-1, -5 and
 his kit, so the 3 are the rite's. Re-recorded, and 0 of 34 after.
 
 **Not verified:** the read is 169f's. Nothing was seen in the pane yet.
+
+### 169f — the look's arms (2026-12-01)
+
+Both arms of each behind a board-panel dial, the defaults the cut's leans:
+`mendSound` (`cue`, one sound a cast with the mended bodies silent; `ticks`, the
+heal's tick a body) and `mendLook` (`ring`, 64 cyan motes out over the board at
+one speed, 0.8 s to the far corner, off under reduced motion; `plain`). The cue
+(`mend.wav`) is generated: a soft open fifth, then three rising bells. The cast
+carries an `fx` key now, so its reason in the list without one is out again. The
+ring's mote was 0.42 and read faint in the pane; it is 0.6.
+
+**Checks.** `healRing.test.ts`, 6 tests; 11 plants, 11 caught, the clean trees
+last and passing. In the pane (Chromium, hidden, driven by hand): the shaman's
+read URL at seed 3, two casts 12 s apart, one `mend` a cast and no tick, every
+heal on his own side, all the ring's motes at one radius, 176 of 1024 sprites
+at its height; the Posse's URL at seed 2 under the other arms, no ring, no cue,
+one tick a mended body, no foe and no scenery mended. The attack editor's board
+selector and its "Whole board" aura box were opened and work; nothing saved.
+
+**Not verified:** how either arm sounds or feels in motion, Firefox, and reduced
+motion by eye (the strip is pinned headless).

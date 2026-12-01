@@ -63,9 +63,10 @@ export function notBlink({ blink }: GameEvents['unit:dashed']): boolean {
 }
 
 /** A heal onto a full unit emits a no-op `amount: 0` (gotcha #80); a sound
- *  on a zero-effect event would feel buggy. */
-export function positiveAmount({ amount }: GameEvents['unit:healed']): boolean {
-  return amount > 0;
+ *  on a zero-effect event would feel buggy. An area's heal sounds once a cast,
+ *  with its look (BattleRenderer, off the ability's `fx`). */
+export function audibleHeal({ amount, area }: GameEvents['unit:healed']): boolean {
+  return amount > 0 && !area;
 }
 
 export const EVENT_SOUNDS = {
@@ -75,9 +76,9 @@ export const EVENT_SOUNDS = {
   // A victory moment, just not the last one: its own short sting.
   'sector:cleared': { sound: 'sectorwin' },
   'unit:died': { sound: 'death', when: audibleDeath },
-  // The cue of an ability's heal and of a steal, on the event both emit. A
+  // The cue of a single target's heal and of a steal, on the event both emit. A
   // healing tile's heal sounds through the `rejuvenate` tick's fx key instead.
-  'unit:healed': { sound: 'healtick', when: positiveAmount },
+  'unit:healed': { sound: 'healtick', when: audibleHeal },
   // Keyed off the leap itself, not an inferred move distance, so a one-cell
   // dash still whooshes. Either team's.
   'unit:dashed': { sound: 'dash', when: notBlink },

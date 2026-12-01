@@ -24,6 +24,7 @@ import { BoardPanelView } from './panel';
 import { PosedSet } from './posed';
 import { mountSamplerText, setSamplerPose, type SamplerLoad } from './sampler';
 import { DEFAULT_MARK_STYLE, isDashedPlate, markExtent, markShapeOf } from '../../render/groundMarks';
+import { setMendArms } from '../../render/healRing';
 import { spriteColorForUnit } from '../../render/spriteColor';
 import {
   applyCameraView,
@@ -159,6 +160,10 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
   };
   if (dials.marks !== DIALS.marks.def || dials.plateCorner !== DIALS.plateCorner.def) applyMarks();
 
+  // The board heal's arms: a module setting the renderer reads at each cast.
+  const applyMend = (): void => setMendArms({ sound: dials.mendSound, look: dials.mendLook });
+  applyMend();
+
   const bookmarkedSearch = (): string => spliceBookmark(location.search, encodeDials(dials));
 
   const writeUrl = (): void => {
@@ -183,6 +188,7 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
   const apply = (key: DialKey): void => {
     if (VIEW_DIALS.includes(key)) applyCameraView(game, cameraViewOf(dials));
     if (key === 'marks' || key === 'plateCorner') applyMarks();
+    if (key === 'mendSound' || key === 'mendLook') applyMend();
     // The slab rule reads the camera, so a view change re-stands it.
     if (VIEW_DIALS.includes(key)) {
       const battle = liveBattleOf(game);

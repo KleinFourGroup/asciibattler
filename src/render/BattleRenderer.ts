@@ -7,6 +7,7 @@ import { FALL_SECONDS, fallPose, type FallInto } from './fallMotion';
 import { BLINK_SECONDS, blinkPose, CHARGE_HIT_SHAKE, chargeRush, DASH_TRAIL, trailFractions, type TrailSpec } from './moveLooks';
 import { SIDESTEP_SECONDS, SIDESTEP_TILES, sidestepAt, sidestepDirection } from './dodgeLooks';
 import { MOTES_A_FOE, MOTE_BLOOM, MOTE_SIZE_FROM, MOTE_SIZE_TO, stealMote } from './stealLooks';
+import { RING_LIFT, RING_MOTES, RING_MOTE_BLOOM, RING_MOTE_SIZE, mendArms, ringMote } from './healRing';
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
 import type { ObjectiveTarget } from '../sim/objective';
@@ -110,6 +111,8 @@ interface ExplosionParticle {
   /** A spin's spark: it circles `from` at `radius` (`spinSparkOffset`)
    *  instead of easing to `to`. */
   readonly orbit?: { readonly index: number; readonly radius: number };
+  /** Moves at one speed to `to`, where a burst eases out. */
+  readonly linear?: true;
 }
 
 /**
@@ -349,10 +352,13 @@ export class BattleRenderer {
     // `+N`. A heal onto a full unit emits `amount: 0` (gotcha #80), so skip
     // amount <= 0.
     this.subscriptions.push(
-      bus.on('unit:healed', ({ unitId, amount, healerId, stolenFrom }) => {
+      bus.on('unit:healed', ({ unitId, amount, healerId, stolenFrom, area }) => {
         this.refreshHpBar(unitId);
         if (amount > 0) {
           this.spawnHitsplat(unitId, `+${amount}`, 'heal');
+          // An area's heal is silent on its bodies where its cast has a cue
+          // (the event-sound registry leaves it out); one arm ticks instead.
+          if (area && mendArms().sound === 'ticks') this.audio.play('healtick');
           // A steal draws its motes from the foes it struck, where an ability's
           // heal twinkles cyan, which needs a healer. A status's heal never
           // reaches this event: it ticks on `status:ticked`, with its own
@@ -438,7 +444,7 @@ export class BattleRenderer {
         pos.x += dx;
         pos.z += dz;
       } else {
-        pos.lerp(p.to, eased);
+        pos.lerp(p.to, p.linear ? t : eased);
       }
       const size = p.sizeFrom + (p.sizeTo - p.sizeFrom) * t;
       this.sprites.updateSprite(p.handle, { position: pos, size, alpha: (1 - t) * p.alphaScale });
@@ -1652,8 +1658,10 @@ export class BattleRenderer {
     const fx = fxDescriptor(key, reducedMotion());
     if (!fx || !this.world) return;
 
-    // One key: the sound plays with the visual.
-    if (fx.sound) this.audio.play(fx.sound);
+    // One key: the sound plays with the visual. A board heal's cue and ring
+    // each have an arm without it (healRing.ts).
+    if (fx.sound && !(fx.sound === 'mend' && mendArms().sound === 'ticks')) this.audio.play(fx.sound);
+    if (fx.ring && mendArms().look === 'ring') this.spawnRing(unitId, fx.ring.color);
     if (fx.projectile) this.launchProjectileFx(fx.projectile, unitId, targetId, targetCell);
     if (fx.burst) this.spawnBurstFx(fx.burst, unitId, targetId, targetCell, def?.target);
     // The Renderer owns the camera and the render loop, so the driver only
@@ -1989,6 +1997,32 @@ export class BattleRenderer {
     }
   }
 
+  /**
+   * A ring of motes from the unit's cell out over the board to its edges, each
+   * on its own straight line at one speed (`ringMote`), over the ground it ends
+   * on, fading as it goes. On the burst lane, swept by `detach`.
+   */
+  private spawnRing(unitId: number, color: string): void {
+    const world = this.world;
+    const unit = world?.findUnit(unitId);
+    if (!world || !unit) return;
+    const from = this.tileGroundPos(unit.position);
+    from.y += RING_LIFT;
+    const half = { x: world.gridW / 2, z: world.gridH / 2 };
+    for (let i = 0; i < RING_MOTES; i++) {
+      const { dx, dz, seconds } = ringMote(i, from, half);
+      const to = from.clone();
+      to.x += dx;
+      to.z += dz;
+      const cell = {
+        x: Math.min(world.gridW - 1, Math.max(0, Math.floor(to.x + half.x))),
+        y: Math.min(world.gridH - 1, Math.max(0, Math.floor(half.z - to.z))),
+      };
+      to.y = this.tileGroundPos(cell).y + RING_LIFT;
+      this.addExplosionParticle(from, to, SPARKLE_GLYPH, color, RING_MOTE_SIZE, RING_MOTE_SIZE, seconds, RING_MOTE_BLOOM, 1, undefined, true);
+    }
+  }
+
   private addExplosionParticle(
     from: THREE.Vector3,
     to: THREE.Vector3,
@@ -2000,6 +2034,7 @@ export class BattleRenderer {
     bloom: number = EXPLOSION_BLOOM,
     alphaScale = 1,
     orbit?: { index: number; radius: number },
+    linear = false,
   ): void {
     const start = orbit ? from.clone() : from;
     if (orbit) {
@@ -2023,6 +2058,7 @@ export class BattleRenderer {
       sizeTo,
       alphaScale,
       ...(orbit ? { orbit } : {}),
+      ...(linear ? { linear } : {}),
     });
   }
 

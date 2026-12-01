@@ -99,7 +99,6 @@ describe('fxRegistry — 28 behavior-status overlays', () => {
  */
 const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['heal_ally', 'its heal is drawn and heard off unit:healed (the number, the healtick)'],
-  ['mending_rite', 'a heal, as above, one unit:healed a body'],
   ['dash', 'the leap is the move slide with its trail and the unit:dashed whoosh (moveLooks.ts)'],
   ['blink', 'the teleport is drawn and heard off unit:dashed by BattleRenderer (moveLooks.ts)'],
   ['chain_lightning', 'its arcs fire off the chain event, as chain_arc'],
@@ -345,7 +344,7 @@ describe('fxDescriptor under reduced motion', () => {
   const stripped = new Set<keyof FxDescriptor>(REDUCED_MOTION_STRIPS);
 
   it('strips exactly shake, burst and sparkle', () => {
-    expect([...REDUCED_MOTION_STRIPS].sort()).toEqual(['burst', 'shake', 'sparkle']);
+    expect([...REDUCED_MOTION_STRIPS].sort()).toEqual(['burst', 'ring', 'shake', 'sparkle']);
   });
 
   it('the registry exercises every stripped channel (the pin is not vacuous)', () => {

@@ -27,6 +27,7 @@ export type SoundKey =
   | 'death'
   | 'freeze'
   | 'healtick'
+  | 'mend'
   | 'hex'
   | 'lightray'
   | 'lose'
@@ -67,6 +68,9 @@ export const SOUND_SOURCES: Record<SoundKey, string> = {
   dash: 'audio/dash.wav',
   death: 'audio/death.wav',
   healtick: 'audio/healtick.wav',
+  // The shaman's Mending Rite, once a cast (the `mending_rite` fx key on the
+  // impact phase; generated, `scripts/gen-sfx.mjs`).
+  mend: 'audio/mend.wav',
   lose: 'audio/lose.wav',
   // The mage bolt's detonation, once a cast (the `magic_bolt_burst` fx key on
   // the impact phase).
@@ -133,6 +137,7 @@ const VOLUMES: Record<SoundKey, number> = {
   dash: 0.9,
   death: 1.0,
   healtick: 0.55,
+  mend: 0.6,
   lose: 0.7,
   // The mage's signature impact, under `melee` and `shoot` so a two-mage
   // barrage doesn't dominate the mix.
@@ -196,6 +201,7 @@ const PITCH_VARIANCE: Record<SoundKey, number> = {
   // A healing tile holds a unit for many ticks; light jitter keeps the cue
   // organic without losing it.
   healtick: 0.08,
+  mend: 0.04,
   // Can fire in a burst, one a loss; light jitter on top of the rate
   // `lossCue` sets.
   moraleloss: 0.05,

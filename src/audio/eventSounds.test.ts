@@ -9,7 +9,7 @@ import {
   SILENT_EVENTS,
   attachEventSounds,
   audibleDeath,
-  positiveAmount,
+  audibleHeal,
   type GameEventKey,
 } from './eventSounds';
 
@@ -147,11 +147,12 @@ describe('the predicates', () => {
     expect(audibleDeath(death('enemy', null))).toBe(true);
   });
 
-  it('positiveAmount: a zero heal (gotcha #80) is silent, and a steal sounds as a heal does', () => {
+  it('audibleHeal: a zero heal (gotcha #80) and an area’s are silent, and a steal sounds as a heal does', () => {
     const heal = (amount: number) => ({ amount }) as GameEvents['unit:healed'];
-    expect(positiveAmount(heal(0))).toBe(false);
-    expect(positiveAmount(heal(1))).toBe(true);
-    expect(positiveAmount({ ...heal(1), stolenFrom: [2] })).toBe(true);
+    expect(audibleHeal(heal(0))).toBe(false);
+    expect(audibleHeal(heal(1))).toBe(true);
+    expect(audibleHeal({ ...heal(1), stolenFrom: [2] })).toBe(true);
+    expect(audibleHeal({ ...heal(1), area: true })).toBe(false);
   });
 });
 

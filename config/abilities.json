@@ -934,7 +934,8 @@
         "phase": "impact",
         "op": { "kind": "heal", "scaling": "magic", "might": 6 }
       }
-    ]
+    ],
+    "fx": { "impact": "mending_rite" }
   },
   "ghoul_claw": {
     "id": "ghoul_claw",

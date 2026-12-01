@@ -226,8 +226,8 @@ export const PeriodicOpSchema = z.discriminatedUnion('kind', [DamageOpSchema, He
 /* -------------------------------------------------------------------------- */
 
 /**
- * Which teams an `aoe` or an aura touches, relative to the caster (as
- * `affectsMatch` reads it):
+ * Which teams an `aoe`, a `board` or an aura touches, relative to the caster
+ * (as `affectsMatch` reads it):
  *
  * - `enemies` — every team but the caster's, neutrals included.
  * - `allies` — the caster's team.
@@ -268,12 +268,28 @@ const LowestHpAllySelectorSchema = z.object({
   rangeCells: z.number().int().positive(),
 });
 
-export const TargetSelectorSchema = z.discriminatedUnion('kind', [
+/**
+ * Every hittable unit on the board that `affects` admits, wherever it stands
+ * (`resolveBoardVictims`): an area with no cells, no centre, no ring and no
+ * range, so its def's `rangeCells` and floor are 0, and it carries no op that
+ * needs a primary or a landing (refined below). It sets no reach
+ * (`engagementReach`) and surfaces no cell and no unit, so no burst is drawn.
+ * `enemies` takes scenery that can be broken and every camp member, as an
+ * `aoe`'s does.
+ */
+const BoardSelectorSchema = z.object({ kind: z.literal('board'), affects: AffectsSchema });
+
+/** The selectors with a place, which a summon may be anchored at. */
+const PLACED_SELECTORS = [
   SelfSelectorSchema,
   EnemyInRangeSelectorSchema,
   AoeSelectorSchema,
   LowestHpAllySelectorSchema,
-]);
+] as const;
+
+const SummonAnchorSchema = z.discriminatedUnion('kind', [...PLACED_SELECTORS]);
+
+export const TargetSelectorSchema = z.discriminatedUnion('kind', [...PLACED_SELECTORS, BoardSelectorSchema]);
 
 /* -------------------------------------------------------------------------- */
 /* Summon: minions placed on the caster's team, around an anchor.             */
@@ -313,7 +329,7 @@ const SummonSpecSchema = z.object({
 const SummonOpSchema = z.object({
   kind: z.literal('summon'),
   summon: SummonSpecSchema,
-  at: TargetSelectorSchema.default({ kind: 'self' }),
+  at: SummonAnchorSchema.default({ kind: 'self' }),
 });
 
 /**
@@ -458,6 +474,7 @@ function reachesOwnSide(sel: z.infer<typeof TargetSelectorSchema>): boolean {
     case 'lowestHpAlly':
       return true;
     case 'aoe':
+    case 'board':
       return sel.affects !== 'enemies';
     case 'self':
     case 'enemyInRange':
@@ -560,7 +577,16 @@ export const AbilityDefSchema = z
     },
   )
   .refine((def) => reachesOwnSide(def.target) || def.effects.every((e) => e.op.kind !== 'heal'), {
-    message: "a heal needs a selector that reaches its caster's side: 'lowestHpAlly', or an area affecting allies or all",
+    message:
+      "a heal needs a selector that reaches its caster's side: 'lowestHpAlly', or an area or the board affecting allies or all",
+    path: ['effects'],
+  })
+  .refine((def) => def.target.kind !== 'board' || (def.rangeCells === 0 && def.minRangeCells === 0), {
+    message: "a 'board' ability reaches everywhere: its rangeCells and its floor must be 0",
+    path: ['rangeCells'],
+  })
+  .refine((def) => def.target.kind !== 'board' || def.effects.every((e) => e.op.kind !== 'chain' && e.op.kind !== 'move'), {
+    message: "a 'board' ability has no primary for a chain and no landing for a move",
     path: ['effects'],
   })
   .refine((def) => !def.releaseGate || def.timeline.some((p) => p.phase === 'release'), {
@@ -624,6 +650,7 @@ export type ChainOp = z.infer<typeof ChainOpSchema>;
 export type ChainInnerOp = z.infer<typeof ChainInnerOpSchema>;
 export type SummonOp = z.infer<typeof SummonOpSchema>;
 export type SummonSpec = z.infer<typeof SummonSpecSchema>;
+export type SummonAnchor = z.infer<typeof SummonAnchorSchema>;
 export type TargetSelector = z.infer<typeof TargetSelectorSchema>;
 export type TimelinePhase = z.infer<typeof TimelinePhaseSchema>;
 export type EffectEntry = z.infer<typeof EffectEntrySchema>;

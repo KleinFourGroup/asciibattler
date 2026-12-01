@@ -70,6 +70,8 @@ function fmtTarget(t: TargetSelector): string {
       if (t.ringMultiplier !== 1) pairs.push(`"ringMultiplier": ${n(t.ringMultiplier)}`);
       return `{ ${pairs.join(', ')} }`;
     }
+    case 'board':
+      return `{ "kind": "board", "affects": ${s(t.affects)} }`;
   }
 }
 

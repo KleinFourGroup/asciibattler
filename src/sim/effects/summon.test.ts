@@ -5,7 +5,7 @@ import { EventBus } from '../../core/EventBus';
 import { RNG } from '../../core/RNG';
 import type { GameEvents } from '../../core/events';
 import type { GridCoord } from '../../core/types';
-import type { AbilityDef, EffectOp, ScaledValue, SummonSpec, TargetSelector } from './schema';
+import type { AbilityDef, EffectOp, ScaledValue, SummonSpec, SummonAnchor, TargetSelector } from './schema';
 import { parseAbilityDef } from './schema';
 import { executeOp, newFireScratch, type OpFireContext } from './interpreter';
 import type { EffectActionData } from './EffectAction';
@@ -63,7 +63,7 @@ function ctx(over: Partial<OpFireContext> & Pick<OpFireContext, 'caster' | 'worl
 /** A summon op over a stable existing archetype; `summon`/`at` overridable. */
 const summonOp = (
   summon: Partial<SummonSpec> = {},
-  at: TargetSelector = { kind: 'self' },
+  at: SummonAnchor = { kind: 'self' },
 ): EffectOp => ({
   kind: 'summon',
   summon: { archetype: 'bandit', level: 1, count: 1, maxLive: 3, radiusCells: 2, ...summon },

@@ -237,3 +237,22 @@ refused at parse. The self arm's TODO row says so.
 last and passing (`scratch/169a/`, in a worktree). Every shipped def parses,
 the catalog being parsed at load. Typecheck and eslint on `src/sim/effects`
 clean. No behaviour changes, so the corpus was not run.
+
+### 169b — the `board` selector (2026-12-01)
+
+Built as the cut has it. The area's and the board's victims come of one
+function (`areaVictims`, `interpreter.ts`), where damage and a status each
+built the area's, with the confused caster's `all` in one place; the blast on
+its caster and the board propose through one (`proposeBurst`). A summon's
+anchor is a type of its own, so a board there fails the typecheck as well as
+the parse. `proposeCasterAnchoredBlast`'s comment is back over it.
+
+**Checks.** `board.test.ts`, 14 tests, with one for the card and one for the
+attack editor's formatter; 23 plants, 22 caught as first run; the twenty-third
+(the wrong side's victims, proposing) was missed because the test left foes on
+the board, rewritten and caught; the clean tree last and passing. The corpus,
+in the worktree: 0 of 34 journals differ; with the whirlwind made a board's, 13
+of 34. Typecheck and eslint on the touched `src` clean.
+
+**Not covered:** the attack editor's form (the selector's option and its
+Affects field) and the archetype editor's line typecheck and were not opened.

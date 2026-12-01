@@ -17,7 +17,7 @@ import type { Unit } from '../Unit';
 import type { World } from '../World';
 import type { ActionProposal } from '../Action';
 import { currentTarget, hostileCandidate, lowestWoundedAlly } from '../Targeting';
-import { resolveAreaVictims } from './targeting';
+import { resolveAreaVictims, resolveBoardVictims, type AreaVictim } from './targeting';
 import { collectLosBlockers, firingBandCell } from '../positioning';
 import { cellUnitDistance, unitDistance } from '../occupancy';
 import { leapLanding } from '../movement';
@@ -59,6 +59,8 @@ export function proposeEffectAbility(
       return proposeSelfAbility(def, unit, world);
     case 'aoe':
       return proposeAreaBlast(def, unit, world);
+    case 'board':
+      return proposeBurst(def, resolveBoardVictims(world, unit, def.target.affects), unit, world);
   }
 }
 
@@ -390,19 +392,6 @@ function proposeAreaBlast(def: AbilityDef, unit: Unit, world: World): ActionProp
 }
 
 /**
- * A blast anchored on the caster (an `aoe` selector with `anchor: 'caster'`).
- * No target, no band and no line of sight; the one gate is whether the blast
- * would touch someone it is for now (`burstIsFor`), among the
- * `resolveAreaVictims` the interpreter runs when it fires. Scenery and a
- * passive camp in the blast take the hit when it fires but never set it off,
- * as an aimed blast takes them only beside its target. An `affects: 'allies'`
- * or `'all'` blast always finds the caster, whose footprint covers the centre,
- * so it fires on every cooldown. Nothing is captured as the centre: the
- * interpreter's `aoeCenter` reads the caster's live cell when it fires, so a
- * push during the wind-up moves the blast with the body. `targetId` −1, and
- * `phaseTarget` surfaces nothing.
- */
-/**
  * Whether a victim of a burst on its caster is reason to cast it: one of the
  * caster's own side (the blast affects allies), a hostile (`hostileCandidate`:
  * a foe, or a camp turned hostile), or the caster's own target
@@ -417,6 +406,16 @@ function burstIsFor(victim: Unit, caster: Unit, world: World): boolean {
   return currentTarget(caster, world)?.id === victim.id;
 }
 
+/**
+ * A blast anchored on the caster (an `aoe` selector with `anchor: 'caster'`).
+ * No target, no band and no line of sight; the one gate is whether the blast
+ * would touch someone it is for now (`proposeBurst`), among the
+ * `resolveAreaVictims` the interpreter runs when it fires. An
+ * `affects: 'allies'` or `'all'` blast always finds the caster, whose footprint
+ * covers the centre, so it fires on every cooldown. Nothing is captured as the
+ * centre: the interpreter's `aoeCenter` reads the caster's live cell when it
+ * fires, so a push during the wind-up moves the blast with the body.
+ */
 function proposeCasterAnchoredBlast(
   def: AbilityDef,
   sel: Extract<AbilityDef['target'], { kind: 'aoe' }>,
@@ -429,6 +428,23 @@ function proposeCasterAnchoredBlast(
     ringMultiplier: sel.ringMultiplier,
     affects: sel.affects,
   });
+  return proposeBurst(def, victims, unit, world);
+}
+
+/**
+ * A burst with no aim, over the victims it would take now: a blast on its
+ * caster, or a `board` ability, whose victims stand anywhere. It proposes when
+ * one of them is someone it is for (`burstIsFor`): scenery and a passive camp
+ * take it when it fires but never set it off, as an aimed blast takes them only
+ * beside its target. `targetId` −1 and no cell, so `phaseTarget` surfaces
+ * nothing.
+ */
+function proposeBurst(
+  def: AbilityDef,
+  victims: readonly AreaVictim[],
+  unit: Unit,
+  world: World,
+): ActionProposal | null {
   if (!victims.some((v) => burstIsFor(v.unit, unit, world))) return null;
 
   const speed = unit.effectiveStats.speed;

@@ -1,8 +1,8 @@
 /**
  * Who an op resolves to, for the effect interpreter. A single-target selector
  * resolves to one unit when the ability proposes; an `aoe` selector resolves to
- * the units in its cells when it fires, whoever is standing there then, and
- * these helpers do that.
+ * the units in its cells when it fires, whoever is standing there then, and a
+ * `board` selector to every unit it admits, and these helpers do that.
  *
  * A unit is in an area when any cell of its footprint is (`cellsOccupiedBy`),
  * so a blast over any body cell of a 2×2 or 3×3 rubble catches it.
@@ -118,8 +118,9 @@ export function nearestChainTarget(
   return best;
 }
 
-/** An area victim and its damage multiplier (1 at the centre, `ringMultiplier` on the ring). */
-interface AreaVictim {
+/** An area victim and its multiplier (1 at the centre and across a board,
+ *  `ringMultiplier` on the ring). */
+export interface AreaVictim {
   unit: Unit;
   mult: number;
 }
@@ -140,4 +141,15 @@ export function resolveAreaVictims(
   return unitsInCells(world, cells)
     .filter((u) => isCombatTargetable(u) && affectsMatch(params.affects, u.team, caster.team))
     .map((u) => ({ unit: u, mult: cellUnitDistance(center, u) === 0 ? 1 : params.ringMultiplier }));
+}
+
+/**
+ * A `board` selector's victims as it fires: every hittable unit that `affects`
+ * admits, wherever it stands, in `world.units` order, each at the whole effect.
+ * It builds no cells, so it costs one pass over the units.
+ */
+export function resolveBoardVictims(world: World, caster: Unit, affects: Affects): AreaVictim[] {
+  return world.units
+    .filter((u) => isCombatTargetable(u) && affectsMatch(affects, u.team, caster.team))
+    .map((unit) => ({ unit, mult: 1 }));
 }

@@ -126,7 +126,8 @@ export class EffectAction implements Action {
     if (sel.kind === 'aoe') {
       return { targetCell: this.ctx.targetCell ? { ...this.ctx.targetCell } : undefined };
     }
-    if (sel.kind === 'self') return {};
+    // Nor does a `board`, aimed at no one and no cell.
+    if (sel.kind === 'self' || sel.kind === 'board') return {};
     // A single-target selector surfaces its unit.
     const targetId = this.ctx.targetId >= 0 ? this.ctx.targetId : undefined;
     if (this.def.orphanPolicy === 'fizzle') {

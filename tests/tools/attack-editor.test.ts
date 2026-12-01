@@ -46,6 +46,19 @@ describe('formatAbilitiesJson', () => {
     expect(reparsed).toEqual(ABILITY_DEFS);
   });
 
+  it('round-trips a board selector, with whom it affects', () => {
+    const def = parseAbilityDef({
+      id: 'board_heal', name: 'Board Heal', cooldownSeconds: 12, speedScaled: false, rangeCells: 0,
+      target: { kind: 'board', affects: 'allies' },
+      timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 0.3 }],
+      orphanPolicy: 'commit-at-cast', priority: 11,
+      effects: [{ phase: 'impact', op: { kind: 'heal', scaling: 'magic', might: 6 } }],
+    });
+    const text = formatAbilitiesJson({ board_heal: def });
+    expect(text).toContain('"target": { "kind": "board", "affects": "allies" }');
+    expect(parseAbilityDef((JSON.parse(text) as Record<string, unknown>).board_heal)).toEqual(def);
+  });
+
   it('§31 — round-trips scaled magnitude / duration / summon level byte-faithfully', () => {
     const catalog: Record<string, AbilityDef> = {
       scaled_afflict: parseAbilityDef({

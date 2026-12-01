@@ -33,6 +33,8 @@ export function glyphForArchetype(archetype: Archetype): string {
  * - a charge (a `move` in `charge` mode) is null: it rushes in from its
  *   range to fight at the unit's other reach, so the unit closes as melee
  *   rather than holding at the charge's range like an archer;
+ * - a `board` is null, whoever it affects: it reaches from anywhere, so it
+ *   sets no distance to fight at;
  * - an aoe anchored on the caster that affects `allies` is null: a buff
  *   shout is support;
  * - an aoe anchored on the caster that hits enemies (a nova) is its
@@ -42,7 +44,7 @@ export function glyphForArchetype(archetype: Archetype): string {
  * Anything else engages at its `rangeCells`.
  */
 export function engagementReach(def: AbilityDef): number | null {
-  if (def.target.kind === 'self') return null;
+  if (def.target.kind === 'self' || def.target.kind === 'board') return null;
   if (def.effects.some((e) => e.op.kind === 'push' && e.op.direction === 'toward')) return null;
   if (def.effects.some((e) => e.op.kind === 'move' && e.op.mode === 'charge')) return null;
   if (def.target.kind === 'aoe' && def.target.anchor === 'caster') {

@@ -39,6 +39,7 @@ import {
   type EffectOp,
   type ChainInnerOp,
   type ScaledValue,
+  type SummonAnchor,
   type TargetSelector,
 } from '../../src/sim/effects/schema';
 import { resolveCadenceTicks, resolvePhases } from '../../src/sim/effects/timeline';
@@ -55,7 +56,10 @@ import { formatAbilitiesJson } from './format';
 // these only populate the <select> choices.
 const PHASE_NAMES = ['windup', 'release', 'travel', 'impact', 'recovery'] as const;
 const ORPHAN_POLICIES = ['commit-at-cast', 'fizzle', 'ground-target'] as const;
-const TARGET_KINDS = ['self', 'enemyInRange', 'aoe', 'lowestHpAlly'] as const;
+const TARGET_KINDS = ['self', 'enemyInRange', 'aoe', 'lowestHpAlly', 'board'] as const;
+/** The selectors a summon may be anchored at: every one but the board, which
+ *  has no place. */
+const ANCHOR_KINDS = ['self', 'enemyInRange', 'aoe', 'lowestHpAlly'] as const;
 const AOE_SHAPES = ['square', 'line', 'cross'] as const;
 const AOE_ANCHORS = ['caster', 'targetCell'] as const;
 const AFFECTS = ['enemies', 'allies', 'all'] as const;
@@ -94,6 +98,8 @@ function defaultTarget(kind: TargetKind): TargetSelector {
       return { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies', ringMultiplier: 1 };
     case 'lowestHpAlly':
       return { kind: 'lowestHpAlly', rangeCells: 3 };
+    case 'board':
+      return { kind: 'board', affects: 'enemies' };
   }
 }
 
@@ -398,14 +404,15 @@ function renderTargetSelector(
   host: HTMLElement,
   get: () => TargetSelector,
   set: (t: TargetSelector) => void,
+  kinds: readonly TargetKind[] = TARGET_KINDS,
 ): void {
   host.innerHTML = '';
   const row = el('div', 'field-row');
   const lbl = el('span', 'field-label', 'Selector');
-  const sel = selectEl(TARGET_KINDS, get().kind);
+  const sel = selectEl(kinds, get().kind);
   sel.addEventListener('change', () => {
     set(defaultTarget(sel.value as TargetKind));
-    renderTargetSelector(host, get, set);
+    renderTargetSelector(host, get, set, kinds);
     refreshDerived();
   });
   row.append(lbl, sel);
@@ -424,6 +431,8 @@ function renderTargetSelector(
     selectField(fields, 'Anchor', AOE_ANCHORS, t.anchor, (v) => (asKind(get(), 'aoe').anchor = v as 'caster' | 'targetCell'));
     selectField(fields, 'Affects', AFFECTS, t.affects, (v) => (asKind(get(), 'aoe').affects = v as 'enemies' | 'allies' | 'all'));
     numberField(fields, 'Ring ×', t.ringMultiplier, 0, (v) => (asKind(get(), 'aoe').ringMultiplier = v), true);
+  } else if (t.kind === 'board') {
+    selectField(fields, 'Affects', AFFECTS, t.affects, (v) => (asKind(get(), 'board').affects = v as 'enemies' | 'allies' | 'all'));
   } else {
     const span = el('span', 'hint', t.kind === 'self' ? 'No parameters (the caster).' : 'No parameters (the committed target).');
     fields.appendChild(span);
@@ -651,7 +660,7 @@ function renderOp(host: HTMLElement, op: EffectOp, ctx: OpCtx): void {
       numberField(body, 'Radius', spec.radiusCells, 1, (v) => (spec.radiusCells = v));
       box.appendChild(el('div', 'inner-label', 'Place at (anchor):'));
       const atHost = el('div', '');
-      renderTargetSelector(atHost, () => op.at, (t) => (op.at = t));
+      renderTargetSelector(atHost, () => op.at, (t) => (op.at = t as SummonAnchor), ANCHOR_KINDS);
       box.appendChild(atHost);
       break;
     }
@@ -707,7 +716,7 @@ function refreshPreview(): void {
   const speed = sample.speed;
 
   addPreview('Target', describeTarget(d.target));
-  addPreview('Range', d.minRangeCells > 0 ? `${d.minRangeCells}–${d.rangeCells} cells` : `${d.rangeCells} cells`);
+  addPreview('Range', d.target.kind === 'board' ? 'everywhere' : d.minRangeCells > 0 ? `${d.minRangeCells}–${d.rangeCells} cells` : `${d.rangeCells} cells`);
   // §76a — the passive aura, when present (the status name resolves from the
   // live registry, mirroring `outlineApplyStatus`).
   if (d.aura) {
@@ -948,6 +957,8 @@ function describeTarget(t: TargetSelector): string {
       return `aoe ${t.shape} r${t.radius} @${t.anchor} → ${t.affects}${t.ringMultiplier !== 1 ? ` (ring ×${t.ringMultiplier})` : ''}`;
     case 'lowestHpAlly':
       return `lowest-HP ally within ${t.rangeCells}`;
+    case 'board':
+      return `the whole board → ${t.affects}`;
   }
 }
 

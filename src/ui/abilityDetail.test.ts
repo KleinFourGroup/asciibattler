@@ -100,6 +100,28 @@ describe('abilityDetailParts (every op kind renders a non-blank detail)', () => 
     }
   });
 
+  it('a board ability reads as the whole board, with no reach in cells', () => {
+    const def = (op: unknown) =>
+      parseAbilityDef({
+        id: 'test_board', name: 'Test', description: 'A test.', cooldownSeconds: 5, rangeCells: 0,
+        target: { kind: 'board', affects: 'all' },
+        timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 'fill' }],
+        orphanPolicy: 'commit-at-cast', priority: 10,
+        effects: [{ phase: 'impact', op }],
+      });
+    const stats = rollUnit('mercenary', new RNG(1)).stats;
+    for (const op of [
+      { kind: 'heal', scaling: 'none', might: 6 },
+      { kind: 'damage', scaling: 'none', might: 6, critBase: 0, critable: false, evadable: false, bypassDefense: false },
+      { kind: 'applyStatus', statusId: 'stunned' },
+    ]) {
+      const text = abilityDetailPartsForDef(def(op), stats).join(' · ');
+      expect(text, op.kind).toContain('whole board');
+      expect(text, op.kind).not.toContain('reach');
+    }
+    expect(abilityDetailPartsForDef(def({ kind: 'heal', scaling: 'none', might: 6 }), stats)).toEqual(['6 heal', 'whole board']);
+  });
+
   it('no archetype ability renders a blank detail', () => {
     const cases: [Archetype, string][] = [
       ['reaver', 'cleaver'],

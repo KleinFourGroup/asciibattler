@@ -841,7 +841,8 @@ function abilityOutputLine(id: string, stats: UnitStats): string {
   }
 
   const statusIds = def.effects.flatMap((e) => (e.op.kind === 'applyStatus' ? [e.op.statusId] : []));
-  const parts = [`${head} · rng ${def.rangeCells} · ${cadence(ticks)}`];
+  const range = def.target.kind === 'board' ? 'whole board' : `rng ${def.rangeCells}`;
+  const parts = [`${head} · ${range} · ${cadence(ticks)}`];
   if (damageOp) {
     if (damageOp.critable) parts.push(`crit ${pct(critChanceFor(damageOp.critBase, stats.luck))} (×${STATS.critMult})`);
   }

@@ -19,8 +19,8 @@ import type { OrphanPolicy } from '../Action';
 import { STATS } from '../../config/stats';
 import { statusDef } from '../../config/statuses';
 import { secondsToTicks } from '../../config';
-import type { ChainInnerOp, ChainOp, EffectOp, TargetSelector } from './schema';
-import { nearestChainTarget, resolveAreaVictims } from './targeting';
+import type { ChainInnerOp, ChainOp, EffectOp, SummonAnchor, TargetSelector } from './schema';
+import { nearestChainTarget, resolveAreaVictims, resolveBoardVictims, type AreaVictim } from './targeting';
 import { nearestFreeCells } from '../actingPosition';
 import { retreatCell } from './reposition';
 import { behaviorFlags } from '../statusBehavior';
@@ -158,31 +158,44 @@ function aoeCenter(
   return sel.anchor === 'caster' ? ctx.caster.position : ctx.targetCell;
 }
 
+/**
+ * The victims of an area (`aoe`) or of the `board` as the op fires, in
+ * `world.units` order, or null when the area has no centre. A confused
+ * caster's takes its own side too: the status's `affects: 'all'` overrides the
+ * def's filter. It is read off the caster's effects as the op fires, as
+ * `affects` itself is, so nothing is captured; the confused random target pick
+ * set an aimed blast's centre.
+ */
+function areaVictims(
+  sel: Extract<TargetSelector, { kind: 'aoe' | 'board' }>,
+  ctx: OpFireContext,
+): AreaVictim[] | null {
+  const affects = behaviorFlags(ctx.caster.effects).affects ?? sel.affects;
+  if (sel.kind === 'board') return resolveBoardVictims(ctx.world, ctx.caster, affects);
+  const center = aoeCenter(sel, ctx);
+  if (center === undefined) return null;
+  return resolveAreaVictims(ctx.world, ctx.caster, center, {
+    shape: sel.shape,
+    radius: sel.radius,
+    ringMultiplier: sel.ringMultiplier,
+    affects,
+  });
+}
+
 function executeDamage(
   op: Extract<EffectOp, { kind: 'damage' }>,
   ctx: OpFireContext,
 ): void {
-  const { world, caster } = ctx;
+  const { world } = ctx;
   const baseDamage = ctx.resolution.baseDamage ?? 0;
   const critChance = ctx.resolution.critChance ?? 0;
 
-  // --- An area: the victims as it fires, one crit roll for all. ---
-  if (ctx.selector.kind === 'aoe') {
-    const center = aoeCenter(ctx.selector, ctx);
-    if (center === undefined) return;
+  // --- An area or the board: the victims as it fires, one crit roll for all. ---
+  if (ctx.selector.kind === 'aoe' || ctx.selector.kind === 'board') {
+    const victims = areaVictims(ctx.selector, ctx);
+    if (victims === null) return;
     const crit = world.combatRng.next() < critChance;
     const critFactor = crit ? STATS.critMult : 1;
-    // A confused caster's blast hits its own side too: the status's
-    // `affects: 'all'` overrides the def's filter. It is read off the caster's
-    // effects as the op fires, as `affects` itself is, so nothing is captured;
-    // the confused random target pick set the centre.
-    const affects = behaviorFlags(caster.effects).affects ?? ctx.selector.affects;
-    const victims = resolveAreaVictims(world, caster, center, {
-      shape: ctx.selector.shape,
-      radius: ctx.selector.radius,
-      ringMultiplier: ctx.selector.ringMultiplier,
-      affects,
-    });
     for (const { unit: victim, mult } of victims) {
       const damage = Math.round(baseDamage * critFactor * mult);
       if (damage <= 0) continue; // a ring cell that rounds to 0
@@ -371,24 +384,13 @@ function executeApplyStatus(
 }
 
 /**
- * The units a status op resolves to under the def's selector as it fires: an
- * `aoe`'s occupants now (with a confused caster's `affects: 'all'`, as
- * `executeDamage` reads it), the caster for `self`, and the live captured target
- * for a single-target selector.
+ * The units a status op or a push resolves to under the def's selector as it
+ * fires: an `aoe`'s occupants or the `board`'s units now (`areaVictims`), the
+ * caster for `self`, and the live captured target for a single-target selector.
  */
 function resolveStatusTargets(ctx: OpFireContext): Unit[] {
   const sel = ctx.selector;
-  if (sel.kind === 'aoe') {
-    const center = aoeCenter(sel, ctx);
-    if (center === undefined) return [];
-    const affects = behaviorFlags(ctx.caster.effects).affects ?? sel.affects;
-    return resolveAreaVictims(ctx.world, ctx.caster, center, {
-      shape: sel.shape,
-      radius: sel.radius,
-      ringMultiplier: sel.ringMultiplier,
-      affects,
-    }).map((v) => v.unit);
-  }
+  if (sel.kind === 'aoe' || sel.kind === 'board') return (areaVictims(sel, ctx) ?? []).map((v) => v.unit);
   if (sel.kind === 'self') return [ctx.caster];
   // `enemyInRange` and `lowestHpAlly`: the captured target, if alive in the world.
   return ctx.target ? [ctx.target] : [];
@@ -460,7 +462,7 @@ function executeSummon(op: Extract<EffectOp, { kind: 'summon' }>, ctx: OpFireCon
  * selector (a flank summon). `undefined`, for a dead or never-captured target,
  * fizzles the cast.
  */
-function resolveSummonAnchor(at: TargetSelector, ctx: OpFireContext): GridCoord | undefined {
+function resolveSummonAnchor(at: SummonAnchor, ctx: OpFireContext): GridCoord | undefined {
   switch (at.kind) {
     case 'self':
       return ctx.caster.position;

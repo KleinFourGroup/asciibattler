@@ -129,14 +129,15 @@ export function abilityCadence(def: AbilityDef, speed: number): string {
   return `${seconds.toFixed(2)}s`;
 }
 
-/** The reach: the farthest cell the ability fires at, and where it has a
- *  floor (`minRangeCells`), the nearest as well, as the band the sim fires in
+/** The reach: a board ability's is the whole board, and any other's is the
+ *  farthest cell the ability fires at, and where it has a floor (`minRangeCells`), the nearest as well, as the band the sim fires in
  *  (`firingBandCell`: at least the floor, at most the reach), so a bow reads
  *  "reach 2–3" and the card never says it can hit a foe it can't. A leap
  *  that strikes (the pounce) lands a cell short of its foe and strikes
  *  from there, so it reaches a cell past its leap: the pounce's leap of 3
  *  from a floor of 3 reads "reach 3–4". */
 function reachPart(def: AbilityDef): string {
+  if (def.target.kind === 'board') return t('card.ability.board');
   const leaps = def.target.kind === 'self' && def.effects.some((e) => e.op.kind === 'move' && e.op.mode === 'advance');
   const far = leaps ? def.rangeCells + 1 : def.rangeCells;
   return def.minRangeCells > 0 ? `reach ${def.minRangeCells}–${far}` : `reach ${far}`;

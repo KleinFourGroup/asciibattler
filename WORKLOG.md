@@ -455,3 +455,14 @@ by having no twinkle. Leech's "a quarter of the health they take" can read as
 the damage your units take; the Leech Jar's "the health their blows take" can't.
 Found for the `-post`: `onSteal` was put between `onUnitMissed` and its doc
 comment (`BattleRenderer.ts`).
+
+### 168e signed, but for Leech's line (2026-12-01)
+
+"Signing all the leans except for the line, Claude! 😁 Surely "damage they deal"
+is clearer, no?" So the look is signed as leaned (the cyan number, the drawn red
+motes, the heal's tick, the idol's and the packet's on every blow), with 168c's
+and 168d's reads, the names and the numbers. The packet's line is open on one
+point: "the damage they deal" is clearer, and takes in a poison's tick, which is
+its source's damage (`dealDamage` books it) and fires no `dealHit`, so it heals
+nothing; Venom is the other packet in Leech's table. Put back as "the damage
+their hits deal", with the Leech Jar's line to match. The `-post` waits on it.

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): 168e's stop** — lifesteal: the look and the play, the arms behind the `steal…` dials, put to the user ([ROADMAP.md](ROADMAP.md) §168; WORKLOG §168, "The hand-off after 168e"); on the sign, the `-post`, then §168's close. 151f, the units' lines, lands when the user writes them. **Open ◐:** 168c, 168d and 168e.
+- **NEXT — ROUND 13 (The unit kit): 168e's `-post`** — lifesteal, signed but for the wording of Leech's line ([ROADMAP.md](ROADMAP.md) §168; WORKLOG §168, "168e signed, but for Leech's line" and "The hand-off after 168e"); then §168's close. 151f, the units' lines, lands when the user writes them. **Open ◐:** 168c, 168d and 168e.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

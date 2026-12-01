@@ -210,7 +210,7 @@ then 169a to 169e and 169f's stop.
   `maul` id, as an ally burst on its caster with no cells, patched over
   `EffectAbility.prototype.propose` and `EffectAction.prototype.fireOpsAt`: so
   169e's "event for event" is up to the ability's id. It heals in `world.units`
-  order and emits a 0 for a full body. An arm of 200 runs takes about 80 s
+  order and emits a 0 for a full body. An arm of 200 runs takes about 90 s
   with seven processes at once.
 - *Adding arms:* `arms*.mjs` beside it write the JSON; `table.mjs` and
   `tables.mjs` print the outputs.

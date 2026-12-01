@@ -1,38 +1,9 @@
 /**
- * The look and the sound of a steal, the heal a blow gives its striker back
- * (a `unit:healed` with `stolenFrom`), each in arms for the user to choose in
- * play: the number's colour, the motes, the cue, and whether an idol's or a
- * packet's steal (`byRule`) shows at all. Pure, so the motes' paths are pinned
- * headless (stealLooks.test.ts) and BattleRenderer only places what it returns.
- * The board panel's `steal…` dials set the arms, a dev seam that goes when the
- * look is signed.
+ * The motes of a steal, the heal a blow gives its striker back (a
+ * `unit:healed` with `stolenFrom`): how many leave a struck foe, where each
+ * starts and how long it flies to the striker. Pure, so it is pinned headless
+ * (stealLooks.test.ts) and BattleRenderer only places what it returns.
  */
-
-export interface StealArms {
-  /** The number over the striker. */
-  readonly number: 'cyan' | 'red';
-  /** `drawn`: red motes from the struck foe to the striker. `twinkle`: the
-   *  ability heal's cyan burst on the striker. */
-  readonly motes: 'drawn' | 'twinkle';
-  /** `tick`: the heal's. `sip`: a soft sip of its own. */
-  readonly sound: 'tick' | 'sip' | 'none';
-  /** Whether a battle rule's steal (an idol's, a packet's) shows: `every`
-   *  blow as the Bite's does, or not at all, its HP bar moving alone. */
-  readonly rule: 'every' | 'none';
-}
-
-/** The arms an untouched game shows. */
-export const STEAL_ARMS: StealArms = { number: 'cyan', motes: 'drawn', sound: 'tick', rule: 'every' };
-
-let arms: StealArms = STEAL_ARMS;
-
-export function stealArms(): StealArms {
-  return arms;
-}
-
-export function setStealArms(next: StealArms): void {
-  arms = next;
-}
 
 /** How many motes a blow draws from one foe. */
 export const MOTES_A_FOE = 3;

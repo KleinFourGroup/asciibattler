@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MOTES_A_FOE, STEAL_ARMS, setStealArms, stealArms, stealMote } from './stealLooks';
+import { MOTES_A_FOE, stealMote } from './stealLooks';
 
 /**
- * The steal's arms and the drawn motes' paths: where each leaves the foe and
- * how long it flies, worked out on the ground.
+ * A steal's motes: where each leaves the foe and how long it flies, worked
+ * out on the ground.
  */
-
-describe('the steal\'s arms', () => {
-  it("are the cut's leans until the panel sets them", () => {
-    expect(stealArms()).toEqual({ number: 'cyan', motes: 'drawn', sound: 'tick', rule: 'every' });
-    expect(stealArms()).toBe(STEAL_ARMS);
-    setStealArms({ number: 'red', motes: 'twinkle', sound: 'none', rule: 'none' });
-    expect(stealArms().number).toBe('red');
-    setStealArms(STEAL_ARMS);
-  });
-});
 
 describe("the motes' way from a foe to its striker", () => {
   const foe = { x: 3, z: 4 };

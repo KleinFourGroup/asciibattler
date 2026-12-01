@@ -92,9 +92,8 @@ interface FxHitsplat {
 }
 
 /** Every hitsplat kind the overlay draws: the three strike kinds (`normal`,
- *  `crit`, `miss`, from the strike events), a steal's red arm (`steal`, off
- *  `unit:healed`), and the four status kinds above. */
-export type HitsplatKind = 'normal' | 'crit' | 'miss' | 'steal' | FxHitsplat['kind'];
+ *  `crit`, `miss`, from the strike events) and the four status kinds above. */
+export type HitsplatKind = 'normal' | 'crit' | 'miss' | FxHitsplat['kind'];
 
 /** Each kind's prefix glyph, the shape beside the hue, so a number reads as
  *  its kind in grey. A DoT wears its status's symbol (statusDisplay.ts), so
@@ -107,7 +106,6 @@ export const HITSPLAT_PREFIX: Record<HitsplatKind, string> = {
   crit: '',
   miss: '',
   heal: '+',
-  steal: '+',
   burn: statusSymbol('burn'),
   bleed: statusSymbol('bleed'),
   poison: statusSymbol('poison'),

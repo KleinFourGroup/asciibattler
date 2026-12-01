@@ -6,7 +6,7 @@ import { explosionPlacement, SPIN_SPARKS, spinSparkOffset } from './burstPlaceme
 import { FALL_SECONDS, fallPose, type FallInto } from './fallMotion';
 import { BLINK_SECONDS, blinkPose, CHARGE_HIT_SHAKE, chargeRush, DASH_TRAIL, trailFractions, type TrailSpec } from './moveLooks';
 import { SIDESTEP_SECONDS, SIDESTEP_TILES, sidestepAt, sidestepDirection } from './dodgeLooks';
-import { MOTES_A_FOE, MOTE_BLOOM, MOTE_SIZE_FROM, MOTE_SIZE_TO, stealArms, stealMote } from './stealLooks';
+import { MOTES_A_FOE, MOTE_BLOOM, MOTE_SIZE_FROM, MOTE_SIZE_TO, stealMote } from './stealLooks';
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
 import type { ObjectiveTarget } from '../sim/objective';
@@ -349,16 +349,16 @@ export class BattleRenderer {
     // `+N`. A heal onto a full unit emits `amount: 0` (gotcha #80), so skip
     // amount <= 0.
     this.subscriptions.push(
-      bus.on('unit:healed', (e) => {
-        const { unitId, amount, healerId } = e;
+      bus.on('unit:healed', ({ unitId, amount, healerId, stolenFrom }) => {
         this.refreshHpBar(unitId);
-        if (amount > 0 && e.stolenFrom !== undefined) {
-          this.onSteal(e);
-        } else if (amount > 0) {
+        if (amount > 0) {
           this.spawnHitsplat(unitId, `+${amount}`, 'heal');
-          // The cyan twinkle needs a healer. A status's heal never reaches this
-          // event: it ticks on `status:ticked`, with its own sparkle.
-          if (healerId !== null) this.spawnSparkle(unitId, COLORS.FLOURESCENT_BLUE);
+          // A steal draws its motes from the foes it struck, where an ability's
+          // heal twinkles cyan, which needs a healer. A status's heal never
+          // reaches this event: it ticks on `status:ticked`, with its own
+          // sparkle.
+          if (stolenFrom !== undefined) this.spawnStolenMotes(stolenFrom, unitId);
+          else if (healerId !== null) this.spawnSparkle(unitId, COLORS.FLOURESCENT_BLUE);
         }
       }),
     );
@@ -1429,47 +1429,6 @@ export class BattleRenderer {
    * which fires on a hit and a dodge alike, so the whoosh is over it. The
    * sidestep is off under reduced motion.
    */
-  /**
-   * A steal healed its striker: the number over it, a cue, and motes from each
-   * foe it struck to it (`stealArms`, stealLooks.ts), the motes off under
-   * reduced motion. A battle rule's steal (`byRule`) shows only where its arm
-   * says so; else the HP bar, refreshed already, moves alone. A foe is drawn
-   * from where it stands, dead or not, since a steal comes before its reap.
-   */
-  private onSteal({ unitId, amount, stolenFrom = [], byRule }: GameEvents['unit:healed']): void {
-    const arms = stealArms();
-    if (byRule && arms.rule === 'none') return;
-    this.spawnHitsplat(unitId, hitsplatText('heal', amount), arms.number === 'red' ? 'steal' : 'heal');
-    if (arms.sound !== 'none') this.audio.play(arms.sound === 'sip' ? 'drink' : 'healtick');
-    if (arms.motes === 'twinkle') {
-      this.spawnSparkle(unitId, COLORS.FLOURESCENT_BLUE);
-    } else if (!reducedMotion()) {
-      for (const foeId of stolenFrom) this.spawnStolenMotes(foeId, unitId);
-    }
-  }
-
-  /**
-   * A few red motes off a struck foe's body to its striker's, each on its own
-   * line from a fan across the way between them (`stealMote`), easing out and
-   * fading as they go, on the burst lane. Nothing when either sprite is gone.
-   */
-  private spawnStolenMotes(foeId: number, strikerId: number): void {
-    const ends = [foeId, strikerId].map((id) => {
-      const handle = this.handles.get(id);
-      const unit = this.world?.findUnit(id);
-      return handle && unit ? this.unitVisualCenter(handle, unit, new THREE.Vector3()) : null;
-    });
-    const [from, to] = ends;
-    if (!from || !to) return;
-    for (let i = 0; i < MOTES_A_FOE; i++) {
-      const { dx, dz, seconds } = stealMote(i, from, to);
-      const start = from.clone();
-      start.x += dx;
-      start.z += dz;
-      this.addExplosionParticle(start, to, SPARKLE_GLYPH, COLORS.BLOOD_CRIMSON, MOTE_SIZE_FROM, MOTE_SIZE_TO, seconds, MOTE_BLOOM);
-    }
-  }
-
   private onUnitMissed = ({ attackerId, targetId }: GameEvents['unit:missed']): void => {
     this.spawnHitsplat(targetId, t('hitsplat.dodge'), 'miss');
     this.audio.play('dodge');
@@ -1480,6 +1439,35 @@ export class BattleRenderer {
     const dir = sidestepDirection(striker ? striker.position : null, target.position);
     this.animator.startSidestep(handle, dir.x, dir.z, SIDESTEP_TILES * footprintOf(target), SIDESTEP_SECONDS, sidestepAt);
   };
+
+  /**
+   * A steal's red motes: a few off each struck foe's body to the striker's,
+   * each on its own line from a fan across the way between them (`stealMote`,
+   * stealLooks.ts), easing out and fading as they go, on the burst lane. A foe
+   * is drawn from where it stands, dead or not, since a steal comes before its
+   * reap. None where either sprite is gone, and none under reduced motion.
+   */
+  private spawnStolenMotes(foeIds: readonly number[], strikerId: number): void {
+    if (reducedMotion()) return;
+    const centre = (id: number): THREE.Vector3 | null => {
+      const handle = this.handles.get(id);
+      const unit = this.world?.findUnit(id);
+      return handle && unit ? this.unitVisualCenter(handle, unit, new THREE.Vector3()) : null;
+    };
+    const to = centre(strikerId);
+    if (!to) return;
+    for (const foeId of foeIds) {
+      const from = centre(foeId);
+      if (!from) continue;
+      for (let i = 0; i < MOTES_A_FOE; i++) {
+        const { dx, dz, seconds } = stealMote(i, from, to);
+        const start = from.clone();
+        start.x += dx;
+        start.z += dz;
+        this.addExplosionParticle(start, to, SPARKLE_GLYPH, COLORS.BLOOD_CRIMSON, MOTE_SIZE_FROM, MOTE_SIZE_TO, seconds, MOTE_BLOOM);
+      }
+    }
+  }
 
   /**
    * Float a number over a unit, anchored at the top of its visible ink so it

@@ -24,7 +24,6 @@ import { BoardPanelView } from './panel';
 import { PosedSet } from './posed';
 import { mountSamplerText, setSamplerPose, type SamplerLoad } from './sampler';
 import { DEFAULT_MARK_STYLE, isDashedPlate, markExtent, markShapeOf } from '../../render/groundMarks';
-import { setStealArms } from '../../render/stealLooks';
 import { spriteColorForUnit } from '../../render/spriteColor';
 import {
   applyCameraView,
@@ -159,10 +158,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
     internals.terrain.setMarkStyle({ ...DEFAULT_MARK_STYLE, plateCorner: dials.plateCorner });
   };
   if (dials.marks !== DIALS.marks.def || dials.plateCorner !== DIALS.plateCorner.def) applyMarks();
-  // The steal's arms: a module setting the renderer reads at each steal.
-  const applySteal = (): void =>
-    setStealArms({ number: dials.stealNumber, motes: dials.stealMotes, sound: dials.stealSound, rule: dials.stealRule });
-  applySteal();
 
   const bookmarkedSearch = (): string => spliceBookmark(location.search, encodeDials(dials));
 
@@ -188,7 +183,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
   const apply = (key: DialKey): void => {
     if (VIEW_DIALS.includes(key)) applyCameraView(game, cameraViewOf(dials));
     if (key === 'marks' || key === 'plateCorner') applyMarks();
-    if (key === 'stealNumber' || key === 'stealMotes' || key === 'stealSound' || key === 'stealRule') applySteal();
     // The slab rule reads the camera, so a view change re-stands it.
     if (VIEW_DIALS.includes(key)) {
       const battle = liveBattleOf(game);

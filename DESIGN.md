@@ -620,7 +620,7 @@ one): an animation something waits on keeps its duration and only fades
 them); pure-motion one-shots and the infinite pulses go to `none`; a
 pulse that means something keeps its colour flash without the movement
 (the pile chips). In the fx registry the resolver strips `shake`,
-`burst` and `sparkle` and keeps sound, the hitsplat, the held tint and
+`burst`, `sparkle` and the board's `ring` and keeps sound, the hitsplat, the held tint and
 the projectile / tracer / shove that show WHO hits WHOM. The view shake
 and the orb flight are lossFx's own checks of the same gate. The shader
 clock HOLDS under the gate (BattleScene's one `advanceShaderTime` site),

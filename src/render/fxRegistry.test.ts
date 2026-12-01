@@ -168,6 +168,22 @@ describe('fxRegistry — coverage', () => {
   });
 });
 
+describe("fxRegistry — an area's heal", () => {
+  // The event-sound registry leaves the bodies of an area's heal silent
+  // (`audibleHeal`), so a cast with no sound of its own would heal in silence.
+  it('sounds its cast', () => {
+    const areaHeals = Object.values(ABILITY_DEFS).filter(
+      (d) =>
+        (d.target.kind === 'aoe' || d.target.kind === 'board') && d.effects.some((e) => e.op.kind === 'heal'),
+    );
+    expect(areaHeals.map((d) => d.id)).toContain('mending_rite');
+    for (const d of areaHeals) {
+      const sounds = Object.values(d.fx ?? {}).flatMap((key) => (key && fxDescriptor(key)?.sound) || []);
+      expect(sounds, `${d.id} has no sound in its fx`).not.toEqual([]);
+    }
+  });
+});
+
 describe('fxRegistry — boot assert', () => {
   it('passes for the shipped ability catalog (every fx key resolves)', () => {
     expect(() => assertFxKeysResolve(ABILITY_DEFS)).not.toThrow();
@@ -343,7 +359,7 @@ describe('fxDescriptor under reduced motion', () => {
   const keys = Object.keys(FX_REGISTRY);
   const stripped = new Set<keyof FxDescriptor>(REDUCED_MOTION_STRIPS);
 
-  it('strips exactly shake, burst and sparkle', () => {
+  it('strips exactly the shake, the burst, the sparkle and the ring', () => {
     expect([...REDUCED_MOTION_STRIPS].sort()).toEqual(['burst', 'ring', 'shake', 'sparkle']);
   });
 

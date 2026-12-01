@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MEND_ARMS, RING_MOTES, mendArms, ringMote, setMendArms } from './healRing';
+import { RING_MOTES, ringMote } from './healRing';
 
 /**
- * The board heal's arms and its ring's motes: where each ends and how long it
- * flies, worked out on a board centred on the origin.
+ * The ring's motes: where each ends and how long it flies, worked out on a
+ * board centred on the origin.
  */
-
-describe("the board heal's arms", () => {
-  it("are the cut's leans until the panel sets them", () => {
-    expect(mendArms()).toEqual({ sound: 'cue', look: 'ring' });
-    expect(mendArms()).toBe(MEND_ARMS);
-    setMendArms({ sound: 'ticks', look: 'plain' });
-    expect(mendArms()).toEqual({ sound: 'ticks', look: 'plain' });
-    setMendArms(MEND_ARMS);
-  });
-});
 
 describe("the ring's motes", () => {
   const half = { x: 8, z: 5 }; // a 16 by 10 board

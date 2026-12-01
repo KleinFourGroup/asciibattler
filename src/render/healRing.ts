@@ -1,33 +1,8 @@
 /**
- * The look and the sound of a heal over the whole board (the Mending Rite), in
- * arms for the user to choose in play: the cast's cue, and the ring that runs
- * out from its caster. The ring's motes are placed by pure functions, so their
- * paths are pinned headless (healRing.test.ts) and BattleRenderer only draws
- * what they return. The board panel's `mend…` dials set the arms, a dev seam
- * that goes when the look is signed.
+ * The ring a cast over the whole board runs out from its caster (the Mending
+ * Rite's). Its motes are placed by pure functions, so their paths are pinned
+ * headless (healRing.test.ts) and BattleRenderer only draws what they return.
  */
-
-export interface MendArms {
-  /** `cue`: one sound a cast, the mended bodies silent. `ticks`: no cue, the
-   *  heal's tick for each mended body. */
-  readonly sound: 'cue' | 'ticks';
-  /** `ring`: a cyan ring run out over the board. `plain`: the numbers and the
-   *  twinkles alone, which both arms draw. */
-  readonly look: 'ring' | 'plain';
-}
-
-/** The arms an untouched game shows. */
-export const MEND_ARMS: MendArms = { sound: 'cue', look: 'ring' };
-
-let arms: MendArms = MEND_ARMS;
-
-export function mendArms(): MendArms {
-  return arms;
-}
-
-export function setMendArms(next: MendArms): void {
-  arms = next;
-}
 
 /** How many motes the ring is drawn with. */
 export const RING_MOTES = 64;

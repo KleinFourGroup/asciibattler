@@ -131,23 +131,6 @@ export const DIALS = {
     def: 0,
     hint: 'the plate corner radius, world units - 0 = square; a large radius drifts toward the player circle',
   },
-  /** A board heal's sound and look, two taste calls the user makes in play
-   *  (src/render/healRing.ts, whose arms the defaults are); they go when the
-   *  look is signed. */
-  mendSound: {
-    kind: 'enum',
-    label: 'mend sound',
-    options: ['cue', 'ticks'],
-    def: 'cue',
-    hint: 'one cue a cast with the mended bodies silent, or the heal\'s tick for each mended body',
-  },
-  mendLook: {
-    kind: 'enum',
-    label: 'mend look',
-    options: ['ring', 'plain'],
-    def: 'ring',
-    hint: 'ring = a cyan ring run out over the board · plain = the numbers and the twinkles alone',
-  },
   /** The posed fixtures (fixtures.ts `placePose`): render-only sprites with
    *  real overlay bars, on whatever board is up. `row` is `g ▄ ╥ M a r`; the
    *  clumps and the flyer are the board geometry tests'

@@ -7,7 +7,7 @@ import { FALL_SECONDS, fallPose, type FallInto } from './fallMotion';
 import { BLINK_SECONDS, blinkPose, CHARGE_HIT_SHAKE, chargeRush, DASH_TRAIL, trailFractions, type TrailSpec } from './moveLooks';
 import { SIDESTEP_SECONDS, SIDESTEP_TILES, sidestepAt, sidestepDirection } from './dodgeLooks';
 import { MOTES_A_FOE, MOTE_BLOOM, MOTE_SIZE_FROM, MOTE_SIZE_TO, stealMote } from './stealLooks';
-import { RING_LIFT, RING_MOTES, RING_MOTE_BLOOM, RING_MOTE_SIZE, mendArms, ringMote } from './healRing';
+import { RING_LIFT, RING_MOTES, RING_MOTE_BLOOM, RING_MOTE_SIZE, ringMote } from './healRing';
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
 import type { ObjectiveTarget } from '../sim/objective';
@@ -352,13 +352,10 @@ export class BattleRenderer {
     // `+N`. A heal onto a full unit emits `amount: 0` (gotcha #80), so skip
     // amount <= 0.
     this.subscriptions.push(
-      bus.on('unit:healed', ({ unitId, amount, healerId, stolenFrom, area }) => {
+      bus.on('unit:healed', ({ unitId, amount, healerId, stolenFrom }) => {
         this.refreshHpBar(unitId);
         if (amount > 0) {
           this.spawnHitsplat(unitId, `+${amount}`, 'heal');
-          // An area's heal is silent on its bodies where its cast has a cue
-          // (the event-sound registry leaves it out); one arm ticks instead.
-          if (area && mendArms().sound === 'ticks') this.audio.play('healtick');
           // A steal draws its motes from the foes it struck, where an ability's
           // heal twinkles cyan, which needs a healer. A status's heal never
           // reaches this event: it ticks on `status:ticked`, with its own
@@ -1654,14 +1651,13 @@ export class BattleRenderer {
     const key = def?.fx?.[phase];
     if (!key) return;
     // The motion gate rides the resolver: under reduced motion the shake, the
-    // burst and the sparkle come back absent (REDUCED_MOTION_STRIPS).
+    // burst, the sparkle and the ring come back absent (REDUCED_MOTION_STRIPS).
     const fx = fxDescriptor(key, reducedMotion());
     if (!fx || !this.world) return;
 
-    // One key: the sound plays with the visual. A board heal's cue and ring
-    // each have an arm without it (healRing.ts).
-    if (fx.sound && !(fx.sound === 'mend' && mendArms().sound === 'ticks')) this.audio.play(fx.sound);
-    if (fx.ring && mendArms().look === 'ring') this.spawnRing(unitId, fx.ring.color);
+    // One key: the sound plays with the visual.
+    if (fx.sound) this.audio.play(fx.sound);
+    if (fx.ring) this.spawnRing(unitId, fx.ring.color);
     if (fx.projectile) this.launchProjectileFx(fx.projectile, unitId, targetId, targetCell);
     if (fx.burst) this.spawnBurstFx(fx.burst, unitId, targetId, targetCell, def?.target);
     // The Renderer owns the camera and the render loop, so the driver only

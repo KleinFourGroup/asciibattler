@@ -255,9 +255,9 @@ export const FX_REGISTRY = {
   // the minion's spawn fade is the visual.
   summon_raise: { sound: 'summon' },
 
-  // The shaman's Mending Rite: one cue a cast and a ring run out over the board,
-  // in arms the user chooses (healRing.ts); the number and the twinkle on each
-  // mended body ride `unit:healed`.
+  // The shaman's Mending Rite: one cue a cast and a ring run out over the board
+  // (healRing.ts); the number and the twinkle on each mended body ride
+  // `unit:healed`, silent there since the cast has its cue.
   mending_rite: { sound: 'mend', ring: { color: COLORS.FLOURESCENT_BLUE } },
 
   // The periodic statuses: each authors a `_tick` key, fired on every tick of

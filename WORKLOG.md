@@ -399,3 +399,27 @@ key and wav, or the ring's `ring` channel and `healRing.ts`); the registry's
 `audibleHeal` goes back to every heal if the ticks win. `f9db77dd` is 168e's. The
 plants worktree `output/wt169` still stands, with its `node_modules` junction,
 because the session's shell was in it: unlink the junction first.
+
+### 169f-post (2026-12-01)
+
+**Signed 2026-12-01,** every lean: one cue a cast, the cyan ring, "Mending Rite"
+and its line, might 6 and his magic every 12 s, and a confused shaman mending
+both sides, as built. 169e's read, put in the same play, is taken with it.
+
+The losing arms are out: `MendArms`, the two dials and the per-body tick. What
+the board panel's files held before 169f they hold again.
+
+**A gap of 169f's, closed.** With the arms gone, one plant passed the whole
+suite (4284 tests): the fx key without its sound. The bodies of an area's heal
+are silent because their cast sounds, so a board heal could have shipped mute.
+`fxRegistry.test.ts` now holds that every ability healing over an area or the
+board has a sound in its `fx`. Two sentences 169f made false are corrected too:
+DESIGN's list of what reduced motion strips, and the renderer's.
+
+**Checks.** 11 plants, 11 caught, the clean trees last and passing; the two
+that missed on the first run were the cue's (no test) and the ring's (caught by
+a test I had not named). No file under `src/sim`, `src/run`, `src/core` or
+`config` is touched, so the corpus was not run. In the pane (Chromium, hidden),
+the shaman's URL at seed 3 over three battles: 5 casts, 5 cues, 5 rings, no tick,
+44 heals on his own side and none off it; with the old dials still in the URL,
+the same one cue and one ring a cast.

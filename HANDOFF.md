@@ -10,7 +10,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4294 main** in 303 files at `7148079f` (170c, its hook), **588 fuzz:smoke** in 60 at `b1b81f12` (170b, its hook), **1 fuzz:jobs-parity** at `b1b81f12` (170b, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170b.
+- **Tests:** **4291 main** in 302 files at `2af8e2f5` (170e, its hook), **588 fuzz:smoke** in 60 at `2af8e2f5` (170e, its hook), **1 fuzz:jobs-parity** at `2af8e2f5` (170e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §169**, the specials and global reach, closed 2026-12-01: an ability, an aura and a heal may reach the whole board; the Mending Rite on the shaman mends every ally on it, 6 and his magic every 12 s, with one cue and a cyan ring; a `self` ability with ops must move or summon; no bump (`archive/worklog-phase-169.md`).
 

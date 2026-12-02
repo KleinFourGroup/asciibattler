@@ -454,3 +454,39 @@ the user and not signed.
 Added after the sign, in a later turn: the user signed the three calls here,
 past the trigger, so the session recorded the sign and the cut and handed off.
 Nothing to add to the answers above.
+
+## 2026-12-02 — session a063d10d (170a to 170e, and 170c's and 170f's stops)
+
+Started from another session with 170a, 170b and 170c's stop as its task;
+the user signed 170c's calls here and the session built 170d and 170e and
+put 170f's stop. One compaction, after 170d: what I say of 170a to 170c
+comes from its summary and the records, not from recollection.
+
+1. *Missing from the orientation:* nothing for the build; "The hand-off
+   after the kickoff" named the harness and the fights. What it did not
+   name, ARCHITECTURE's checklist did not either: a new ability written by
+   hand where the editor's formatter writes it otherwise, a new summon's
+   place in the power table's test, and a new status's mirror in the
+   stylesheet and the palette's name count. Four tests failed on those at
+   170e; the rows are in the checklist now.
+2. *Norms that conflicted or got in the way:* none in conflict. The
+   seed-picked tests at 170d moved with the play, as their comments say
+   they may; each failed on the released config before its seed moved.
+3. *Pulled to claim more than verified:* once that I caught: the ROADMAP
+   line for 170e first gave the control's equal runs (40 of 400) where the
+   phase's lines count the runs that differ (360). Earlier, at 170c, the
+   stop's first draft put the commissar's numbers on the officer's old body
+   (filed); the desk read under it is what the stop carried.
+4. *Wasted:* the pane's driver runs a battle faster than a screenshot can
+   catch it, so two calls went by before I stopped it at the battle's start
+   and let the game play; a refused heredoc with an escaped newline, one
+   resend.
+5. *For the next session:* WORKLOG 170e names the harness copy that maps
+   an archetype id in the digests (`scratch/170e/kits.ts`).
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The stop
+   at 170c was the one place a call was the user's, and it came with leans;
+   the user signed them, and the rest was building. The reminders to say
+   something came through each long run; a status line each.
+7. *What supported ease or interest:* the known answers coming back 400 of
+   400 before any number was read, so each table stood on a checked
+   harness. I'd want that again.

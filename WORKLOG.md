@@ -240,3 +240,54 @@ nothing under `tests/fuzz/`.
 
 **Signed** (the user: "Fully signed! 😁"): the cut as put, its reads,
 and its nine leans, with 171b to 171e unattended to the stop at 171f.
+
+### 171b's step zero (2026-12-02)
+
+The recipe's first line whole at four seeds (1001 to 1004, `--jobs=4`)
+locally at `c00fd459`, after the `--jobs` parity test passed: all four
+runs complete, 19 min, exit 0. Its `decisions.csv` holds 5,323 rows, 835
+at the `run` horizon, and names every newcomer as a candidate there: the
+vampire in 4 recruit rows, the commissar in 2, the Leech Jar in 1 at the
+port and 3 as a reward, Leech in 32 at the port. So the line runs on
+today's catalog and the shadow prices the four. Four seeds' recruit rows
+scale to about 120 and 60 in 120 runs, so the commissar's may come in
+under 80; 171c reads it, and a row under 80 takes the grant pair at 171d
+(lean 5) (`scratch/171/step0/`).
+
+### 171b — the cohort launched (2026-12-02)
+
+*Launched* at `c00fd459`, pushed (origin's tip `033af4ff`, a docs commit
+after it), from a detached worktree at `../asciibattler-171b` with a
+`node_modules` junction: the three lines of `scratch/171/171b.queue`,
+162a's byte for byte, on one `cpx42` from 19:07Z. The driver's `--jobs`
+parity test passed in the worktree, and batch 1 launched at 19:08Z. The
+drive log is `scratch/171/171b-drive.log`.
+
+### 171c — the fire census, and a flaw it carried (2026-12-02)
+
+The census (`scratch/171/fire-census.ts`, 162b's extended) ran before v11
+at `c00fd459`, since it plays the deploy strategy, which reads no prior
+table, so its code is the board's (as at 162b). Each new count has a
+second surface: dodges on the wrap of `applyDamage`, on `unit:missed`,
+and predicted from the spec's meters (floor(k·n/d) per unit per battle,
+the meter empty as the unit is built); steals on the wrap of `stealHp`
+and on `unit:healed`; each spawn against the unit the world added last.
+All agree, and each check has a planted control that fails: the rogue
+read at 1 in 4 predicts 158 dodges for 178; the world taken at `tick`
+alone mismatches 31,113 spawns of 33,365. The numbers go to BALANCE with
+v11's entry.
+
+*The flaw.* The first run reported one draftee whose summoner the world
+did not hold. A probe on that battle showed the census reading the
+previous battle's world: §162's census took the world at `tick`, and a
+battle places its units before its first tick, so every unit placed at
+setup was looked up by id in the battle before. Its casts and falls
+happen in ticks and were right; its "battles that fielded the unit"
+were not. The census now takes the world at `addUnit` too. §162's census
+rerun at `5f277acc`, both ways: every cast and fall the same; without
+the fix, its published counts come back; with it, the player's grenadier
+in 42 battles (22 published), the ninja 35 (7), the cavalier 10 (3), the
+telekinetic 5 (1), and an enemy ice mage the record left out. Corrected
+in its BALANCE entry (`033af4ff`); the rerun is in
+`scratch/171/census-162-recheck/`. 162e's calls read the board's field
+shares, not these counts, so they stand.

@@ -335,16 +335,11 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   and drive the rest on that box (the user agreed, 2026-11-27; the
   friction log, 2026-11-27, phase 162c; WORKLOG 162c).
 
-- [ ] **Ranged attacks that release their caster after 0.3 s, an
-  experiment.** The ranged weapons (the bow, the pistol, the bolt, the
-  catapult's shot, the vial, the molotov, the light ray, the halberd at
-  reach 2) hold their unit until the recharge ends (a `fill` recovery),
-  while the warlock's jinx and the ice mage's icicle free their casters
-  after 0.3 s, so a shot holds a special back by 0.3 s at most and the
-  caster can step away between shots (WORKLOG 161.5a and 161.5b-post, in
-  `archive/worklog-phase-161.5.md` after §161.5's close). The user, at
-  161.5c's sign (2026-11-25): "something to experiment with for other
-  ranged attacks". Placed at Round 13's kickoff.
+- ✅ **Ranged attacks that release their caster after 0.3 s, an
+  experiment** (the user, at 161.5c's sign, 2026-11-25) — tried behind a dev
+  dial at 170c, read in play and kept 2026-12-02 (WORKLOG §170): since 170d
+  the bow, the halberd, the light ray, the vial, the molotov and the chain
+  recover in 0.3 s; the pistol, the bolt and the catapult's shot keep `fill`.
 
 - ✅ **The officer: a study or a redesign** (the user, 2026-11-11) — studied
   again on base mobility 3 at §170's kickoff (BALANCE 2026-12-01, "the ranged

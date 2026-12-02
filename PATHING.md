@@ -1446,3 +1446,50 @@ against 0.5) and the sign gate; the old per-seed bound would have caught
 it too (3.59 on seed 102). A first plant, the sidestep's tie always
 clockwise, moved nothing on River (+0.63 / −0.34) and is no control for
 either gate. Both restored from copies; `git diff src/` empty after.
+
+## 170d — six ranged weapons recover in 0.3 s — 2026-12-02
+
+**What changed.** The bow, the halberd, the light ray, the vial, the
+molotov and the chain recover in 0.3 s in place of `fill` (DESIGN, "A
+shot's recovery"), so their wielders are free between shots, where before
+the action held them to the end of the cadence. Movement code unchanged;
+two comments that argued from `fill` (the ranged yield's score) now name
+both kinds.
+
+**The read** (`npm run pathing`, the shipped tree and the released one).
+The fixtures carry no abilities and read row for row as before. The
+shipped-layout battles (three mercenaries and two archers a side, seeds
+100–102 on five maps), means over the fifteen battles:
+
+| config | ticks | ttfc | \|lat drift\| | osc | zigzag | moves a team | A*/100t |
+|---|---|---|---|---|---|---|---|
+| `fill` | 543 | 189 | 1.26 | 0.043 | 0.116 | 89.6 | 124.6 |
+| released | 522 | 189 | 1.39 | 0.047 | 0.122 | 90.8 | 132.8 |
+
+The decision mix over the thirty team-battles: `wait` 1,532 → 5,781,
+`advance` 2,619 → 2,648, `queue` 972 → 895, `sidestep` 56 → 62,
+`yield_swap` 6 → 6. A released archer polls between shots and mostly holds
+its band (`wait`), where a held one did not poll at all; it moves about as
+often, in battles 4 % shorter. The River gate (twenty-seed means within
+±1.5, `scratch/139/drift.ts`): +0.58 / −0.39 with `fill`, +0.66 / −0.50
+released. The released table, as `npm run pathing` prints it:
+
+
+| map | seed | ticks | ttfc | lat drift P/E | net dx P/E | osc P/E | zigzag P/E | moves P/E | A*/100t |
+|---|---|---|---|---|---|---|---|---|---|
+| river | 100 | 339 | 75 | -1.13 / -0.44 | 1.80 / -1.40 | 0.111 / 0.000 | 0.178 / 0.075 | 45 / 40 | 106 |
+| river | 101 | 197 | 85 | 0.70 / -1.25 | -0.40 / -1.60 | 0.040 / 0.000 | 0.040 / 0.037 | 25 / 27 | 143 |
+| river | 102 | 302 | 71 | 0.55 / -0.41 | -0.80 / 0.00 | 0.049 / 0.047 | 0.098 / 0.023 | 41 / 43 | 97 |
+| isthmus | 100 | 405 | 169 | 0.37 / -0.18 | 0.40 / -1.00 | 0.027 / 0.000 | 0.054 / 0.026 | 37 / 39 | 109 |
+| isthmus | 101 | 445 | 169 | -2.07 / 1.76 | -1.80 / -2.20 | 0.024 / 0.000 | 0.073 / 0.000 | 41 / 41 | 60 |
+| isthmus | 102 | 363 | 169 | -0.21 / 0.14 | -0.60 / 0.20 | 0.000 / 0.027 | 0.000 / 0.054 | 37 / 37 | 70 |
+| labyrinth | 100 | 785 | 491 | 0.14 / -1.56 | -5.40 / 5.80 | 0.027 / 0.038 | 0.129 / 0.141 | 186 / 185 | 336 |
+| labyrinth | 101 | 943 | 491 | -2.39 / 2.49 | 4.20 / -6.20 | 0.063 / 0.042 | 0.164 / 0.168 | 189 / 214 | 228 |
+| labyrinth | 102 | 876 | 226 | 1.56 / -1.14 | 7.40 / -4.60 | 0.042 / 0.050 | 0.137 / 0.122 | 212 / 181 | 262 |
+| endlessCorridors | 100 | 819 | 222 | 3.44 / -3.48 | -4.60 / -1.20 | 0.140 / 0.038 | 0.226 / 0.089 | 164 / 158 | 98 |
+| endlessCorridors | 101 | 714 | 225 | 1.08 / -0.83 | 0.40 / 1.40 | 0.058 / 0.041 | 0.137 / 0.130 | 139 / 123 | 78 |
+| endlessCorridors | 102 | 646 | 222 | 1.52 / 0.42 | 1.80 / -1.20 | 0.082 / 0.009 | 0.090 / 0.124 | 122 / 113 | 78 |
+| procedural | 100 | 303 | 70 | 1.50 / -1.47 | -1.00 / -2.60 | 0.123 / 0.040 | 0.281 / 0.160 | 57 / 50 | 157 |
+| procedural | 101 | 395 | 85 | -0.89 / 1.89 | -0.60 / -2.40 | 0.103 / 0.113 | 0.282 / 0.340 | 39 / 53 | 113 |
+| procedural | 102 | 293 | 69 | -2.57 / 4.11 | -3.00 / -3.80 | 0.029 / 0.039 | 0.086 / 0.196 | 35 / 51 | 57 |
+

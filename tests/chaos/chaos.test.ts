@@ -29,16 +29,21 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 // at a port, recruits and rests, the rest added then since no other slot
 // rests) until the ronin took its whirlwind and the walk stopped buying a
 // packet; seed 11, the one of 80 that did all of that and bought a packet
-// while leaving both census lists as they are (2.1 s alone), still does all
-// but the redraw since the puma's pounce moved the walks. No seed of 120 then
+// while leaving both census lists as they are (2.1 s alone), did all but
+// the redraw since the puma's pounce moved the walks. No seed of 120 then
 // redrew, bought a packet and rested inside a slot's time (two did, in 6 s
 // and 12 s alone), so the redraw went to a second Gambler slot: seed 69, the
 // shortest of 120 that redraws and leaves both lists as they are (0.2 s
-// alone). The two-hop slot was seed 6 until that draw came out and its walk
+// alone). The first Gambler slot was seed 11 until the bow and five other
+// weapons freed their wielders between shots and its walk stopped buying a
+// unit at a port and resting; seed 2 is the shorter of the two of 80 that do
+// both and leave both lists as they are (1.3 s alone, the other 6.8 s). The
+// two-hop slot was seed 6 until that draw came out and its walk
 // stopped clearing a sector, then seed 32 until the grenade's stun moved the
 // walks and none of the four declined a reward, then seed 1 until the
 // puma's pounce moved them and it stopped clearing one; seed 8 is the
-// shortest of 40 that clears one (0.6 s alone), the decline left to seed 11.
+// shortest of 40 that clears one (0.6 s alone), the decline left then to
+// seed 11.
 //
 // A seed takes under 1 s alone and up to about 3 s beside the whole suite,
 // which failed the default 5 s under load with nothing wrong. 15 s leaves
@@ -49,7 +54,7 @@ const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
   [32, 'hops=3&layout=procedural'],
   [18, ''],
   [8, 'sectorHops=2'],
-  [11, 'character=gambler&bits=300'],
+  [2, 'character=gambler&bits=300'],
   [69, 'character=gambler&bits=300'],
 ];
 

@@ -514,8 +514,11 @@ function roleEligibleBlocker(unit: Unit, to: GridCoord, world: World): Unit | nu
  * The ranged yield's selector score. An ability proposes at its
  * `def.priority` (10 at most in the shipped catalog; `rangedYield.test.ts`
  * holds every priority below this): an attacker whose recovery fills its
- * cadence has its next attack ready the moment its action ends, so a yield
- * at a move's score of 1 would never win the selector. An archer strictly
+ * cadence (the pistol, the bolt, the catapult's shot) has its next attack
+ * ready the moment its action ends, so a yield at a move's score of 1 would
+ * never win the selector. One that recovers in 0.3 s (the bow and the rest
+ * of the ranged weapons) is free between shots and would yield only then; at
+ * this score it yields at the first poll either way. An archer strictly
  * blocking a boxed melee teammate skips one attack to let it through. A
  * panicking unit never reaches the yield (the flee branch returns first),
  * so nothing scoring above an ability competes.

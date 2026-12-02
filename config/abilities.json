@@ -455,7 +455,7 @@
     "target": { "kind": "enemyInRange" },
     "timeline": [
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "commit-at-cast",
     "priority": 10,
@@ -711,7 +711,7 @@
       { "phase": "release", "seconds": 0 },
       { "phase": "travel", "seconds": 0.5 },
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "ground-target",
     "priority": 10,
@@ -806,7 +806,7 @@
     "target": { "kind": "enemyInRange" },
     "timeline": [
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "commit-at-cast",
     "priority": 10,
@@ -864,7 +864,7 @@
     "timeline": [
       { "phase": "windup", "seconds": 1, "scalesWithSpeed": true },
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "commit-at-cast",
     "priority": 10,
@@ -978,7 +978,7 @@
       { "phase": "release", "seconds": 0 },
       { "phase": "travel", "seconds": 0.5 },
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "ground-target",
     "priority": 10,
@@ -1041,7 +1041,7 @@
     "target": { "kind": "enemyInRange" },
     "timeline": [
       { "phase": "impact", "seconds": 0 },
-      { "phase": "recovery", "seconds": "fill" }
+      { "phase": "recovery", "seconds": 0.3 }
     ],
     "orphanPolicy": "commit-at-cast",
     "priority": 10,

@@ -538,3 +538,34 @@ refreshed) and a draftee called every 12 s, two alive, at his level; his
 glyph the epauletted `c` (166d's row, U+E042); his status **Driven**,
 orchid `#bb6ebb` in both palettes, `↠`; and he joins the Warband
 Vanguard's wave (170e).
+
+### 170d — the release, kept (2026-12-02)
+
+**Step zero.** Each of the six recovers by a single `fill` and nothing else
+in the catalog names them; two source comments argue from `fill` (the
+ranged yield's score, `movement.ts` and `MovementBehavior.ts`), and the
+yield stays above the attack, since the pistol, the bolt and the
+catapult's shot still fill; DESIGN had no paragraph on a shot's recovery.
+
+**Built.** The six's recoveries at 0.3 s in `config/abilities.json`; the
+two comments; DESIGN's "A shot's recovery"; TODO's row closed; the dial
+gone (its module and test, the dev entry's call, the scan's row,
+ARCHITECTURE's rows). The config hash is now `6ba0c610`, the hash the
+dialed page stamped at 170c, so what shipped is the config that was read
+in play.
+
+**What moved.** PATHING 170d: the fixtures row for row as before; the
+shipped-layout battles 4 % shorter, a released archer polling between
+shots and mostly holding its band (`wait` 1,532 → 5,781), moving about as
+often; the River gate +0.66 / −0.50 against +0.58 / −0.39. The corpus,
+34 of 34 journals moved beyond the hash, re-recorded and replaying.
+Three seed-picked tests moved with the runs:
+the chaos census's first Gambler slot, seed 11, stopped buying a unit at a
+port and resting, and seed 2 is the shorter of the two of 80 that do both
+and keep both census lists as pinned (1.3 s alone; seed 11 had grown to
+2.5 s); the continuation and resume checks' two-hop run, seed 3, stopped
+completing, and seed 8 is the smallest of the four of 80 that do; the
+resume check's full-length run, seed 1, stopped meeting a port, and seed 9
+is the smallest that meets a port and a rest. Each test failed on the
+released config before its seed moved. Scripts: `scratch/170d/twohop.ts`,
+`chaos-sweep.ts`, `time68.ts`; the tables in `before.txt` and `after.txt`.

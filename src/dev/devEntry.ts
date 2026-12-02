@@ -13,8 +13,6 @@
 
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
-import { ABILITY_DEFS } from '../config/abilities';
-import { CONFIG_SOURCES } from '../config/configHash';
 import { statusDef } from '../config/statuses';
 import type { Game } from '../Game';
 import type { Team } from '../sim/Unit';
@@ -24,7 +22,6 @@ import { applyBoardFixtureUrl, attachBoardPanel, type BoardPanel } from './board
 import { loadSampler, type SamplerLoad } from './boardPanel/sampler';
 import { attachDevKeys } from './devKeys';
 import { plantBootFailure, plantRunFailure } from './failPlant';
-import { applyReleaseDial, mountReleaseLabel, parseReleaseDial } from './releaseDial';
 import { installProbe } from './probe';
 import { TraceRecorder, type BattleTrace } from './TraceRecorder';
 import { clearTraces, loadTraces, pushTrace } from './traceStore';
@@ -34,18 +31,11 @@ import { clearTraces, loadTraces, pushTrace } from './traceStore';
  * ./failPlant.ts), before what they make fail, and a board fixture's URL. A
  * fixture bookmark (`?bp=board-…`) stands for a set of run dials, and Game
  * parses the run dials in its constructor, so the fixture's run pairs are
- * written into the URL first (./boardPanel/boot.ts). The release dial
- * (`?release=six`, ./releaseDial.ts) edits the catalog here, before the Game
- * stamps the config hash on its journal recorder.
+ * written into the URL first (./boardPanel/boot.ts).
  */
 export function beforeBoot(search: string): void {
   plantBootFailure(search);
   applyBoardFixtureUrl();
-  const release = parseReleaseDial(search);
-  if (release !== null) {
-    if ('ids' in release) applyReleaseDial(release.ids, ABILITY_DEFS, CONFIG_SOURCES['abilities.json'] as Record<string, unknown>);
-    mountReleaseLabel(release);
-  }
 }
 
 /** The glyph sampler's load, kept from the atlas's build for the panel. */

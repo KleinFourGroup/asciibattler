@@ -114,14 +114,17 @@ function resumed(save: string, config: RunConfig): Emitted[] {
 
 // Step zero (WORKLOG §115a): a `sectorHops=2` run clears its first sector in
 // about fifteen battles; no short run met a port, so one full-length run is
-// here for that gate. The first run must reach the end of the walk for the
+// here for that gate, and for the rest, which neither two-hop run meets:
+// seed 9, the smallest whose run meets both since the bow and five other
+// weapons freed their wielders between shots (seed 1 was). The first run must reach the end of the walk for the
 // `complete` gate: since act 1 went in front that is three bosses. Since
-// the ronin took its whirlwind, seed 3 is the smallest of the nine of 80
-// that clear them (3, 22, 34, 41, 42, 46, 53, 69 and 79).
+// the bow and five other ranged weapons free their wielders between shots,
+// seed 8 is the smallest of the four of 80 that clear them (8, 11, 34 and
+// 51); seed 3 was, of nine, before.
 const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [3, 'sectorHops=2&character=soldier'],
+  [8, 'sectorHops=2&character=soldier'],
   [1, 'sectorHops=2&character=soldier'],
-  [1, 'character=soldier'],
+  [9, 'character=soldier'],
 ];
 
 describe('115a — Run.resume(): a loaded run re-emits its gate', () => {

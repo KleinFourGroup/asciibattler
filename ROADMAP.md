@@ -123,7 +123,9 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
   on its leans 2026-12-02: the release kept; the commissar on the cane,
   every 12 s, two alive; the epauletted `c`; Driven, orchid, `↠`; the
   Vanguard (WORKLOG 170c).
-- ☐ **170d — the release, kept or dropped** (`none`).
+- ☑ **170d — the release, kept or dropped** (`none`) — kept: the six
+  recover in 0.3 s, the config hash the dialed page's; PATHING 170d; the
+  corpus re-recorded, three seed-picked tests moved (WORKLOG 170d).
 - ☐ **170e — the commissar** (`batch`, read at 170f).
 - ☐ **170f — the play** (`stop`).
 

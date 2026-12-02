@@ -85,8 +85,10 @@ export class MovementBehavior implements Behavior {
     // engagement, a ranged unit asks whether it strictly blocks a boxed melee
     // teammate (`blockedAlly`) and, if so, proposes the swap at
     // `YIELD_SWAP_SCORE`, above its own attack, since an attacker whose
-    // recovery fills its cadence attacks again at every poll and a lower
-    // yield would never win. The archer skips one attack to let the
+    // recovery fills its cadence (the pistol, the bolt, the catapult's shot)
+    // attacks again at every poll and a lower yield would never win; one that
+    // recovers in 0.3 s would yield only between shots, and at this score
+    // yields at once. The archer skips one attack to let the
     // swordsman through. This covers the blocker's busy windows; the mover's
     // swap-through (`movement.ts`) takes an idle blocker at once. It comes
     // after the statuses (a panicking archer flees, it doesn't hold doors)

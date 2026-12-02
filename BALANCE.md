@@ -6655,12 +6655,17 @@ deltas. The pre-X H7c→O log lives at
   in it and the board reads them. Its checks: falls on two surfaces 9
   and 9; the ninja's blink 44 casts against 44 `unit:dashed` blinks; no
   caster unresolved. Casts, the player's side, with the battles that
-  fielded the unit: the grenadier (22) grenade 146; the ninja (7) dagger
-  330 and blink 44; the cavalier (3) sabre 50 and charge 6; the
-  telekinetic (1) punch 11 and repulse 10. The enemy's side: the
-  grenadier (11) grenade 82; the cavalier (3) sabre 38 and charge 7; no
-  enemy ninja or telekinetic. In the camps: the warlock (44) jinx 16 and
-  hex 9; the ice mage (23) icicle 8 and ice storm 5. Falls: 9 in 6
+  fielded the unit (corrected at 171c, the first counts in brackets: the
+  census looked a unit placed at a battle's setup up in the previous
+  battle's world; rerun at `5f277acc` with the world taken at `addUnit`,
+  every cast and fall is the same, and rerun without, the first counts
+  come back): the grenadier (42 [22]) grenade 146; the ninja (35 [7])
+  dagger 330 and blink 44; the cavalier (10 [3]) sabre 50 and charge 6;
+  the telekinetic (5 [1]) punch 11 and repulse 10. The enemy's side: the
+  grenadier (12 [11]) grenade 82; the cavalier (8 [3]) sabre 38 and
+  charge 7; the ice mage (1 [0]) icicle 4 and ice storm 1; no enemy ninja
+  or telekinetic. In the camps: the warlock (41 [44]) jinx 16 and hex 9;
+  the ice mage (19 [23]) icicle 8 and ice storm 5. Falls: 9 in 6
   battles (160.5d: 33 in 14 of 577). By pusher: the player's grenadiers
   4 (a bandit and three wolves), the enemy's grenadiers 3 (all the
   player's, seed 4 on the isthmus, as at 160.5d), the player's

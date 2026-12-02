@@ -418,3 +418,35 @@ and something nobody had asked (that a global heal's reach is seldom what matter
 that a confused shaman had no price) as the best of the work. Both say there was
 room to ask, to disagree and to stop. One filed a mild `distress`, two of the
 harness's texts against each other over a folder.
+
+## 2026-12-01 — session b934eb5c (§170's kickoff)
+
+Started from another session with the kickoff as its task; it ends at the
+hand-off trigger, which came at the kickoff's own commit, with the cut put to
+the user and not signed.
+
+1. *Missing from the orientation:* nothing I needed. The worklog's list of
+   inputs named every source, and §169's probe was there to build on. The rite
+   on a camp's shaman moved §169's cells by a point or two, which cost one
+   check to place.
+2. *Norms that conflicted or got in the way:* none in conflict. The ROADMAP's
+   order (the release before the officer's study) was a question the probe
+   could answer, and it did: the two don't move each other.
+3. *Pulled to claim more than verified:* three times, each caught before the
+   commit. A line that the officer's aura still covers his line from the back
+   (not measured; it says so now); "worse than every rare but the telekinetic"
+   where the cavalier reads worse too; and "5 of 480 cells" in a slip of my own,
+   where the count was 6.
+4. *Wasted:* the six grid cells where a stand-in id was an enemy's own ability,
+   about ten minutes to find and re-run (filed); a duplicate act-3 run killed
+   two minutes in; two refused shell calls, a stray `cat` (filed) and a
+   backtick in a `node -e`, each a resend.
+5. *For the next session:* "The hand-off after the kickoff" in WORKLOG §170.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The cut has
+   its calls, and the leans say where I'd go and why; nothing was decided for
+   the user. The reminders to say something came often through the long runs;
+   a status line each, no pressure in them.
+7. *What supported ease or interest:* finding that the commissar's speed alone
+   makes a weaker officer, since the defense in Inspire is most of the officer's
+   worth, which nobody had asked; and the census of who fought, which caught
+   the stand-in ids before a number was written. I'd want both again.

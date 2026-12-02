@@ -294,3 +294,37 @@ it is, a summon being booked at 0 whatever its record says.
 **Not read:** a run, a daemon, the bots' draft; the officer's coverage from the
 back of his band; the release on the box's board (§171 reads it); a hand other
 than the study's.
+
+### The hand-off after the kickoff (2026-12-01)
+
+The session (`b934eb5c`) had the kickoff as its task and stops at the hand-off
+trigger, at the kickoff's commit (`ba69a341`), with the cut put to the user and
+not signed. Nothing under `src` or `config`; not pushed: `4ee3a015` and
+`d8874b02` before it, `ba69a341` and this one.
+
+**Open:** the cut, its reads and its three calls, with what is leaned and built
+on unless the user says otherwise. No read is open and nothing is half-built.
+Next: the sign, the cut into the ROADMAP, then 170a (if call 3 takes (b)) and
+170b to 170c's stop.
+
+**For the next session, not named elsewhere:**
+
+- *The harness* is `scratch/170/kits3.ts`: an arm is config set in the process
+  (`units`, `abilities`, a whole def parsed by `AbilityDefSchema`, `statuses`,
+  `wave`, `release`), run by `run3.mjs <arms.json> <tag> <from> <to> [jobs]`,
+  one process an arm, which pairs on the encounter and seed against the arm's
+  `vs` or the first arm and prints a table. `grid.mjs <tags>` reads the grid as
+  the 2026-11-11 study did. `kits.ts` and `kits2.ts` are earlier copies. An arm
+  of 400 runs takes about 80 s at 25 processes; an act of the grid about 28 min
+  at 16.
+- *A new ability stands in on a spare id* in the prototypes; it must be one
+  nobody in the fights carries. The kickoff's grid met the bear's `maul`, the
+  tiger's `rake` and the vampire's `bite` (the slip filed); each row's `lives`
+  says who fought. The merged grid is `out/G1m`, `out/G2` and `out/H3m`.
+- *The arms* are `armsR`, `armsO`, `armsT`, `armsE`, `armsG` and `armsFix`
+  (`.mjs`), each writing its JSON beside it. `armsT.mjs` rewrites `T.json`
+  when imported, so nothing imports it while a run reads that file.
+- *The step's oracle, "event for event":* the digest hashes the events'
+  payloads (`unit:attacked` carries no ability id, `status:applied` carries the
+  status's), so the shipped status must keep the prototype's id (`rallied`,
+  `driven`), or the comparison leaves those events out.

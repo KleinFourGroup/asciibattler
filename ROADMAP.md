@@ -103,14 +103,11 @@ which mends every ally on it, on the shaman; no bump
 - ☑ **169f — the look, and the play** (`stop`) — signed 2026-12-01: one cue a
   cast, the cyan ring, a confused shaman mending both sides.
 
-## Phase 170 — the kits by taste
+## Phase 170 — the kits by taste ✅ (closed 2026-12-02)
 
-The ranged weapons' release after 0.3 s, an experiment kept or dropped;
-the officer's redesign, a sidearm for his cane; the Generalissimo his own
-record, as shipped; the commissar on the officer, calling the draftee.
-Last of the kits, since the commissar extends the officer. The study ran at
-the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
-§170). **Risk:** low-medium (config). **Predicted:** no bump.
+Six ranged weapons recover in 0.3 s; the officer fires the Sidearm, the
+Generalissimo keeps the cane under his own record, and the commissar calls
+draftees under Drive; no bump (`archive/worklog-phase-170.md`).
 
 - ☑ **170a — the Generalissimo's own record** (`none`) — the officer as
   shipped, an enemy only; his fight event for event over 140 runs, the
@@ -126,11 +123,12 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
 - ☑ **170d — the release, kept or dropped** (`none`) — kept: the six
   recover in 0.3 s, the config hash the dialed page's; PATHING 170d; the
   corpus re-recorded, three seed-picked tests moved (WORKLOG 170d).
-- ◐ **170e — the commissar** (`batch`, read at 170f) — on the officer's
+- ☑ **170e — the commissar** (`batch`, read at 170f) — on the officer's
   body with the cane, Drive and the Call-Up, the epauletted `c`, Driven in
   orchid; one in the Vanguard's wave; the prototype event for event over
-  400 runs, the control 360 of 400 (WORKLOG 170e).
-- ☐ **170f — the play** (`stop`).
+  400 runs, the control 360 of 400; read at 170f.
+- ☑ **170f — the play** (`stop`) — signed 2026-12-02: the commissar, the
+  Vanguard and the release as kept.
 
 ## Phase 171 — the closing board
 

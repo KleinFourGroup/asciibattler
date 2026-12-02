@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §170, 170f's stop** — the cut and its three calls signed 2026-12-01 (WORKLOG §170, "The cut signed"; the cut in ROADMAP §170); 170a to 170e built, tranche 2 signed on its leans 2026-12-02 (WORKLOG 170c, "signed"). 170f puts the play: the officer, the commissar and his draftees, the release as kept, the names and lines, the numbers (WORKLOG 170e). The session's tools: WORKLOG §170, "The hand-off after the kickoff". 151f, the units' lines, lands when the user writes them. **Open ◐:** 170e (read at 170f).
+- **NEXT — ROUND 13 (The unit kit): §171's kickoff** — the closing board: the resume mode for `box-drive.sh` first, then the prior table rebuilt and the board against §162's with the round's named watches ([ROADMAP.md](ROADMAP.md) §171; WORKLOG §171 has its inputs). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4291 main** in 302 files at `2af8e2f5` (170e, its hook), **588 fuzz:smoke** in 60 at `2af8e2f5` (170e, its hook), **1 fuzz:jobs-parity** at `2af8e2f5` (170e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §169**, the specials and global reach, closed 2026-12-01: an ability, an aura and a heal may reach the whole board; the Mending Rite on the shaman mends every ally on it, 6 and his magic every 12 s, with one cue and a cyan ring; a `self` ability with ops must move or summon; no bump (`archive/worklog-phase-169.md`).
+- **Last phase: §170**, the kits by taste, closed 2026-12-02: six ranged weapons recover in 0.3 s; the officer fires the Sidearm from behind his line; the Generalissimo keeps the cane under his own record; the commissar `c` (rare) drives the allies near him and calls draftees, and one stands in the Warband Vanguard; no bump (`archive/worklog-phase-170.md`).
 
 ## Current state
 

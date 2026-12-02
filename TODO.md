@@ -392,6 +392,17 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   shaman's rite counted. His prior row (−47.4 ± 12) is the one without the
   rite, so the ARM prices him by it until the table is rebuilt.
 
+- [ ] **The commissar and the Warband Vanguard, named watches at the next
+  board** (§170's cut and 170c's sign, 2026-12-02; numbers, BALANCE
+  2026-12-02, single fights with no daemon). *The commissar,* a rare at the
+  officer's price, 32: −1.72 ± 0.23, −0.61 ± 0.20 and −1.27 ± 0.26 against a
+  sixth mercenary at acts 1, 2 and 3, past the reaver (−1.17, −0.27, −0.86)
+  in each; his rows PENDING in the prior and roster tables. *The Warband
+  Vanguard,* one commissar in its wave: 20.88 → 24.70 a fight, +3.83 ±
+  0.82; on §162's board it cost 10.92 an instance, an elite's target 12.
+  The officer's prior row is the cane's, so the ARM prices the Sidearm's
+  officer by it until the table is rebuilt.
+
 - [ ] **The priest's and the gambler's parity against the soldier**
   (C16; carried from Round 11 at 156d, 2026-11-13). At §155's closing
   board (n=120; BALANCE 2026-11-12): the priest −18.3 regen and −9.2

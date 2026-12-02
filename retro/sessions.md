@@ -490,3 +490,17 @@ comes from its summary and the records, not from recollection.
 7. *What supported ease or interest:* the known answers coming back 400 of
    400 before any number was read, so each table stood on a checked
    harness. I'd want that again.
+
+Added at §170's close, in a later turn: the user read 170f's stop good here
+and the session closed the phase. Nothing to add to the answers above.
+
+## Phase 170 — summary
+
+Two sessions (`b934eb5c`, `a063d10d`): the kickoff, ending at the hand-off
+trigger with the cut put and then signed, and the build from 170a to the
+close, with one compaction. Both report a line written ahead of its result
+or on the wrong body, caught before a commit or at a stop; nothing wrong
+landed. Both name a check that came back as it should before a number was
+read (the kickoff's census of who fought, the build's known answers) as what
+they would want again. Both say there was room to ask, disagree and stop;
+no `distress` was filed.

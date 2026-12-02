@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §171's kickoff** — the closing board: the resume mode for `box-drive.sh` first, then the prior table rebuilt and the board against §162's with the round's named watches ([ROADMAP.md](ROADMAP.md) §171; WORKLOG §171 has its inputs). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): §171's cut, put to the user 2026-12-02 and unsigned** — the closing board (WORKLOG §171, "The cut, put to the user"): 171a, the resume mode for `box-drive.sh`, built and drilled at the kickoff; on the signature, 171b, the prior table v11, then the board against §162's with the round's named watches, unattended to the stop at 171f ([ROADMAP.md](ROADMAP.md) §171). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

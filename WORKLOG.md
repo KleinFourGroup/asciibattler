@@ -30,3 +30,208 @@ watch the round carried there (the commissar and the Vanguard's added at
 rarity verification protocol (BALANCE) for each draftable the round
 added; [process/measurement.md](process/measurement.md) for the
 box; what §170 hands on (`archive/worklog-phase-170.md`, "§170's close").
+
+### 171a — the resume mode for `box-drive.sh` (2026-12-02)
+
+*Built* at the kickoff, ahead of the cut, since the ROADMAP's §171 puts
+it first (TODO "Round 13"). `scripts/box-drive.sh <queue> --resume=<abox-name>`
+takes the live box a dead driver left, in place of creating one, run
+with the same queue, flags and HEAD from the same folder.
+`scripts/box-batch.sh <box> list`, one short connection, names the box's
+fuzz CLI processes and every batch on it (its id, done or running, exit
+code, carry's sha256, and its args as the launch wrote them);
+`scripts/box-launch.sh address <name>` gives an `abox-*` server's ssh
+address. The driver matches each box batch, in launch order, to the
+first queue line with the same args and no batch yet, so a queue may
+hold a line twice. A line fetched and verified here already is skipped,
+a finished one fetched, a running one waited for before anything
+launches, and the rest launched on that box, which is destroyed when the
+queue drains. Before acting it holds on a box batch at another HEAD (the
+id's suffix), with another carry, failed, or with no exit code on a box
+that runs no batch; a box batch that is no line of the queue is named and
+left alone. With `--plan` it prints each line's part and acts on
+nothing. A resumed batch's elapsed time counts from the launch time in
+its id, so `--est-hours` reads true. `process/measurement.md` says how.
+
+*The harness* (`scratch/171/resume/harness.sh`): the three scripts as
+written, with only ssh, scp, hcloud, pgrep and ssh-keygen faked; the
+box is a folder, and a batch is a node stub that `box-batch.sh`'s own
+launch body runs through `npm run fuzz`. Eleven scenarios, all PASS:
+s1, a driver killed after its third launch with line 2 done but
+unfetched (verified, fetch, wait, launch; 4/4 verified, line 3 waited
+for before line 4 launched, one box created and destroyed); s2 to s5,
+another HEAD, a failed batch, a batch dead on the box and another carry,
+each held with nothing launched or fetched; s6, the plan; s7, a line
+twice; s8, a name that is no `abox-*`, refused before any ssh or hcloud;
+s9, a stray batch left alone; s10, a running batch after an unlaunched
+line, waited for first; s11, the driver without `--resume` and the
+offline `--plan`, as before. *The controls* (`controls.sh`): seven
+mutants, each with one guard off (args, HEAD, carry, failure, a batch
+dead on the box, wait-first, verified-here), each FAILed the scenario
+aimed at it on the check aimed at it; the driver before the change
+FAILed s1 (no `--resume`) and PASSed s11.
+
+*The live drills* (`scratch/171/drill/`), from a detached worktree at
+`b8acdf1a` (origin/main) driven by the working tree's scripts, each on a
+fresh `cpx42`. *The first:* four lines, the driver killed after line 3's
+launch and line 2's fetched folder dropped. The plan read line 1
+verified, line 2 fetch, line 3 fetch (its 24 two-hop seeds had finished
+in about 10 s) and line 4 launch, exit 0; the resume fetched 2 and 3,
+launched 4, verified 4 of 4 and destroyed the box, exit 0, about 4 min
+of box. `box-launch.sh list` then read no box. It met no running batch,
+so the real `pgrep` count the dead-batch hold reads went unproven.
+*The second:* two lines, the first 40 full greedy runs, the driver
+killed once it had launched them. The box's raw `list` read 3 fuzz CLI
+processes and the batch running; the plan read line 1 wait and line 2
+launch, exit 0; the resume polled line 1 to its DONE, fetched and
+verified it, then launched line 2, verified 2 of 2 and destroyed the
+box, exit 0, about 4 min of box. `box-launch.sh list` read no box after
+either drill, and the drill's worktree is removed.
+
+*A slip on the way* (filed): the harness's s4 set its 20 s timeout with
+a prefix on an assignment, which held it for every later scenario, and
+the driver read as hanging in s9 to s11 until a trace showed the
+timeout; fixed with a `local` before the controls ran.
+
+### The kickoff's audit (2026-12-02)
+
+§162's board is the template; its premises against today's code:
+
+- *The prior table.* The catalog holds 45 acquirable items (14 idols,
+  9 packets, 22 draftable units); v10 has rows for 40, and the five
+  without are Mars, the soldier's start idol, structural, and Round
+  13's four newcomers, each PENDING in
+  `tests/prior-table-coverage.test.ts`: the vampire, the commissar, the
+  Leech Jar and Leech (`scratch/171/acquirable.ts`). So v11 predicts 44
+  items. The roster table's two PENDING lines are the vampire and the
+  commissar.
+- *The board's plan* (`balance:board -- --plan`) prints §162's 17 rows
+  unchanged, and `scratch/162/make-queue.mjs`, which refuses any other
+  shape, takes it.
+- *The readers.* The fifteen scratch tools §162 used are on this
+  machine (the merge, the pair, the act readers, the walls, the item
+  worth with its check, the table compare, the moves in their errors,
+  the completion pair, the fire census and the sheet amender); the act
+  readers label fights from the live config, so the soldier's, the
+  commissar's and the vampire's fights need no change. 162c's pooled
+  board is here to pair against (`output/board-runs/162c/`). Node
+  v26.12.1 here and in `box-setup.sh`.
+- *What the round moved,* by config since 162c's HEAD `5f277acc` (16
+  commits): the soldier in the Vanguard and the Generalissimo's ranks
+  and the Generalissimo his own record; the commissar in the Vanguard's
+  wave; the vampire in the Posse's first wave, its pool 18 → 21; the
+  Miscreants' count ×1.5 → ×1.34; the rogue's, the ninja's and the
+  adventurer's dodge; the Mending Rite; the six weapons' release; the
+  officer's Sidearm; the Leech Jar and Leech in the reward pools; the
+  newcomers' prices (the vampire 30, the commissar 32, the Leech Jar 40,
+  Leech 15). So act 1's refs can move through the King's rogues, the
+  release and the player's kits, and 171f reads the sheet.
+- *The census can see the round's mechanics* by taps alone: a dodge is
+  `unit:missed`, a steal `unit:healed` with `stolenFrom`, the rite
+  `unit:healed` with `area`, a draftee `unit:spawned` with its
+  summoner's stamp.
+- *Box time at §162:* the prior table 4 h 34 min; the board 8 h 1 min
+  over two boxes with the restart (5.5 to 6.5 h planned); the derive
+  5 h 21 min.
+
+**The cut, put to the user** (unsigned):
+
+- **171a — the resume mode** (`none`). Built and proven above; ☑ at the
+  signature.
+- **171b — the prior table v11** (`none`). Step zero: the recipe's first
+  line at four seeds locally (1001 to 1004, `--jobs=4`; 27 min at 162a),
+  its `decisions.csv` naming each newcomer as a candidate at the `run`
+  horizon. Then 162a's three lines byte for byte at the cut's HEAD,
+  pushed, on one `cpx42` → `npm run prior:table` → v11, the four
+  PENDING lines out, BALANCE's registry row and run-log entry. Exit: the
+  coverage test green, failing first on the four lines (its control);
+  44 items.
+- **171c — the newcomers, the kits and the census** (`none`;
+  dispositions at 171f). v11's rows by `scratch/154/item-worth.mjs` with
+  its check: the vampire and the commissar against the rares, free and
+  bought; the Leech Jar against the idols and Leech against the packets;
+  the kit watches' rows (the mercenary, the halberdier, the catapult,
+  the shaman, the adventurer, the rogue, the rioter, the ninja, the
+  officer with the Sidearm, the telekinetic, the cavalier) against
+  v10's, each move in its errors. A draftable newcomer's recruit row
+  under 80 is named for the grant pair. The fire census extended to the
+  round's mechanics (dodges by side and archetype, steals by source and
+  HP, the rite's casts and HP, draftees called) at the board's HEAD,
+  locally, a check for each new count. Exit: each row with its n; the
+  census with its checks.
+- **171d — the board on the box** (`none`). At v11's HEAD, pushed. Box
+  1: §162's 27 lines by `make-queue.mjs`. Box 2: the fresh derive. A
+  grant pair (a control and one `--grant` per thin newcomer, n=80 on
+  seeds 8001 to 8080) on a third box only if 171c names one. The anchors
+  locally. Exit: every batch fetched with exit 0 at one HEAD;
+  `--report` integrity PASS.
+- **171e — the roster table v10** (`none`). From the board's eight ARM
+  rows, the vampire's and the commissar's PENDING lines out. Exit: the
+  coverage guard green; a sampled draw loads and plays; at most 55
+  buckets.
+- **171f — the board read** (`stop`, the decision point). The board
+  against 162c's, paired on seeds 1 to 120; act 1 by encounter against
+  its turn targets and cost bands and against the signed sheet; the
+  named watches: the telekinetic and the cavalier; the Artillery
+  Company's cost; the Miscreants, the Guarded Adventurer and the Bandit
+  King; the Dark Magic Posse, the Plague Spreaders and the shaman; the
+  commissar and the Warband Vanguard; the vampire, the Leech Jar and
+  Leech; the kit watches; the priest's and the gambler's parity; the
+  fire channel; the terminal pair; acts 2 and 3 recorded; the derive's
+  ceiling. Put: act 1's sheet held, re-pinned with no content moved, or
+  its misses tuned (171g, 171h); each newcomer's disposition (hold,
+  re-tier, re-price or a named watch); each named watch closed, carried,
+  or acted on by its own lever; the priest's cause read (lean 8).
+- **171g — the sheet amended** (`stop`; `none` if 171f holds the sheet,
+  and the user may make it `none` under a re-pin, as at 162f). The
+  values 171f signs; acts 2 and 3 to BALANCE for Rounds 21 and 22.
+- **171h — the content changes** (`stop`; only if 171f signs any). As
+  signed, the corpus re-recorded.
+- **171i — the verify board** (`none`; only after 171h). 171d's board at
+  171h's HEAD, the roster table rebuilt from it. Exit: VERDICT PASS, and
+  the changed reads in their bands or the miss to the user.
+
+*Predictions.* No snapshot bump (World v44, Run v52) and no RNG stream.
+171b, 171e and 171g stage `tests/fuzz/`, so the fuzz smoke and the
+`--jobs` parity fire, and no smoke pin is predicted to move (none did at
+162a, 162d or 162f); 171a staged `scripts/` and docs; 171c and 171d
+write docs alone, the census in `scratch/`; 171h stages `config/`, so
+the smoke fires. The corpus re-records at 171h only: the game reads
+nothing under `tests/fuzz/`.
+
+*Leans put with it.*
+
+1. The order: the prior table first, the board under it, as at §162.
+2. The box: one `cpx42` for 171b (4.5 to 5 h), then two side by side
+   for 171d, the board (5.5 to 6.5 h) and the derive (5 to 5.5 h): 15
+   to 17 box hours, 2.0 to 2.2 at §162's rate of 0.1314. A grant pair
+   adds about 55 min a line on its own box.
+3. The fresh derive in, since a re-pin may follow. Without it, about
+   0.7 less, and a re-pin's ceiling leg named unmet at 171g.
+4. The ten checked rows and the fire channel's two extended to n=120,
+   as at §162.
+5. The grant pair only for a draftable newcomer's row under 80. The
+   Leech Jar and Leech take none, since the protocol is for draftables;
+   a row of theirs under the floor of 80 is named at 171f.
+6. The fire census extended, local.
+7. 171b to 171e unattended to the stop at 171f, as §162's lean 7, with
+   the resume mode for a dead driver: one resume at the same HEAD; a
+   second failure fetches what finished, destroys the box and stops.
+   Pauses: a newcomer with no row in v11, or a failure the step's intent
+   cannot fix, stops the chain before 171d's launch. The context meter's
+   hand-off at a commit before a launch stops there with hand-off notes.
+   Never unattended: a content change, a sheet amendment, a disposition.
+   Every call the session makes written here for the read.
+8. The priest's cause read (TODO, carried from 156d, "which kit moved
+   it"): the parity gaps read at 171f first. At §162 the priest's regen
+   row had come back 63 → 76 against the soldier's 85 (−7.5, p 0.078),
+   and the kits the question named (§154's) have moved since, at §167 to
+   §170. Lean: closed at 171f if the gap stays inside noise; if it
+   reopens (p under 0.05), the cause read becomes a step of its own after
+   171f, cut then.
+9. Left out: a second prior-table pass under v11; acts 2 and 3 tuned
+   (Rounds 21 and 22), but for a named watch's own lever pulled at 171f
+   (the Miscreants' level budget ×0.95, the Posse's and the Spreaders'
+   levels ×0.85, the enemy grenadier's weight); a pair at Escalation 3.
+
+*The stretch the cut opens:* 171b to 171e, to the stop at 171f.

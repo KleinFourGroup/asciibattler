@@ -325,15 +325,12 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   the next board; over the band's top, its grenadier weight and the
   sectors that draw it go to the user.
 
-- [ ] **A resume mode for `box-drive.sh`, before this round's board**
-  (placed at Round 12's close, 163d). A driver that dies with the PC
-  leaves its box running and its queue part-done, and the script has no
-  way back in: §162's recovery took a fetch by hand, a trimmed queue on
-  a fresh box and a hand-written watcher for the derive, with the
-  board's box idle about 25 min; §155's restart left a box idle 7.5 h.
-  A resume would take the live box and the queue, fetch what finished,
-  and drive the rest on that box (the user agreed, 2026-11-27; the
-  friction log, 2026-11-27, phase 162c; WORKLOG 162c).
+- ✅ **A resume mode for `box-drive.sh`, before this round's board**
+  (placed at Round 12's close, 163d) — built at 171a:
+  `box-drive.sh --resume=<abox-name>` takes the live box and the queue,
+  fetches what finished and drives the rest there; held to a fake-box
+  harness with seven mutant controls and drilled on a real box
+  (`process/measurement.md`; WORKLOG 171a).
 
 - ✅ **Ranged attacks that release their caster after 0.3 s, an
   experiment** (the user, at 161.5c's sign, 2026-11-25) — tried behind a dev

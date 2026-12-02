@@ -62,3 +62,235 @@ there, a fresh session, and where the shell resets to when it was already moved.
 A folder inside the project still keeps the session, as the control shows, but
 with no note against going back. Where a plants worktree goes is a clause in
 `process/oracles.md`, signed 2026-12-01.
+
+### The kickoff's audit, and the cut put to the user (2026-12-01)
+
+Read at `d8874b02`. Nothing under `src` or `config` has changed since 169f-post
+(`441f8f81`). The numbers are BALANCE 2026-12-01, "the ranged release, the
+officer and the commissar"; the probes, their arms and outputs, `scratch/170/`.
+
+**The instrument** is §169's play loop with an arm made of config, set in the
+process before any run: units, abilities, statuses and waves merged over the
+parsed records, and a weapon's recovery made 0.3 s (`kits3.ts`). Five fights at
+80 seeds, as §167 to §169 read; and the officer study's second grid, ten fights
+an act at levels 7, 10 and 12 at 60 seeds. With the rite of the camps' one
+shaman (the Frost Coven's) taken out, it replays §169's kickoff cells to the
+hundredth; with it in, it and §169's own probe agree cell for cell on today's
+tree (the healer −2.44, where §169 read −2.42 before the rite shipped). So the
+rite on a camp's shaman moves three of the five fights by a few points, as 169e
+meant it to.
+
+**The release.**
+
+- *Where it frees a step.* A step takes 0.50 to 0.85 s (the catapult's about 2).
+  Released, the bow frees 1.2 to 1.6 s of its cadence, the halberd 1.1 to 1.3,
+  the light ray 0.9 to 1.2, the vial and the molotov 0.6 to 1.1, the chain 0.65
+  to 0.9 (`holds.ts`, at levels 1, 7 and 12). The pistol frees 0.10 to 0.25,
+  under a step, and the bolt 0 to 0.15, its wind-up being most of its cadence.
+- *The catapult's shot would slow.* Its fixed phases nearly fill its cadence,
+  and a timeline with no `fill` is not clamped to it (`timeline.ts:53`), so a
+  0.3 s recovery holds the catapult 0.1 to 0.2 s past it.
+- *TODO's list of eight leaves out the chain lightning,* the stormcaller's,
+  which recovers by `fill` as well.
+- *It moves no pool:* −0.05 ± 0.14 with the bow released on both sides, −0.06 ±
+  0.15 with all nine; each carrier against itself within ±0.07 but the rioter's
+  −0.27 ± 0.12 and the stormcaller's −0.26 ± 0.15; six archers −0.90 ± 0.25. An
+  archer shoots 5 % more often and steps 10 % more often. The capped turns don't
+  move (2 and 2 in about 1,300). So the call is the look in play, not the
+  balance.
+- *What else reads `fill`:* the ranged yield scores above an attack because a
+  recovery that fills its cadence leaves the archer no idle tick
+  (`movement.ts:514`). Released, the archer is idle between shots, and the
+  mover's swap-through takes an idle blocker at once, so by the code the yield
+  is needed less, and its comment stops being the whole reason. PATHING's
+  shipped-layout battles field two ranged a side, so its tables would move.
+- *A dial's traces:* the config hash reads the raw JSON (`configHash.ts:22`), so
+  a page with the release dialed would record its battle traces under the
+  shipped hash.
+
+**The officer, on base mobility 3.**
+
+- *What he costs:* +1.79 ± 0.28 a fight against a sixth mercenary on the five
+  fights, and +1.50, +1.57 and +1.51 (± 0.22 to 0.28) on the grid's acts 1, 2
+  and 3, where the study read +1.87, +1.27 and +1.59 on 120 seeds before §167 to
+  §169.
+- *His aura is most of his worth, and its defense most of the aura:* off, he
+  costs +5.30 ± 0.28; with the +2 mobility alone +3.81 ± 0.26, with the +1
+  defense alone +2.56 ± 0.22. The mobility is worth 1.5 without the defense and
+  0.8 with it.
+- *Power 2 is the gap:* at power 1 he reads −0.03 ± 0.27, as 2026-11-11 found.
+  Rarity sets power (1/1/2/3, signed at 153b), so a redesign earns the 2.
+- *Where he stands:* he still deals a third of a mercenary's damage (11.3 a turn
+  to 36.2) and dies 0.62 times a turn to 0.52. His XP is 55 a battle to his
+  hand's 141, since an aura is booked nothing, so in a run he falls behind his
+  hand by levels, which no single fight at one level shows.
+- *The rares beside him* on the five fights: the reaver −0.40, the vampire
+  −0.27, the halberdier −0.34, the corrupter −1.02, the catapult +0.96, the
+  cavalier +2.01, the telekinetic +4.13 (each ± 0.15 to 0.29). The officer reads
+  worse than every rare here but the cavalier and the telekinetic, which this
+  harness reads worst of all.
+- *The release leaves his read alone:* each of his arms with all nine released
+  reads within one error of the arm by `fill` (the officer +1.66 for +1.79, the
+  sidearm −0.43 for −0.50, the rally −0.84 for −0.61, the commissar −0.28 for
+  −0.46). So the ROADMAP's order, the release before the study, need not hold.
+- *The Generalissimo is an officer* at power 3 in each of his stages
+  (`config/encounters.json:724`, `:741`, `:756`), so a change to the officer's
+  record is a change to act 2's boss. Each redesign below costs a hand at level
+  10 +2.2 to +2.6 on 34.03 (± 0.5 to 0.7), its runs lost 50 % → 64 to 72 %. On
+  §162's board his fight cost 13.82 an instance against a boss's target of 20,
+  its turns under target (4.31).
+- *What pins his kit:* `units.test.ts:296` (his abilities) and `:302` (Inspire's
+  two axes), `abilities.test.ts:257` (the cane the pistol's melee twin),
+  `promotionDelta.test.ts:87`, and the stat sheet's stand-in for Inspire
+  (`tests/tools/stat-sheet.test.ts:322`). A redesign amends what it touches.
+
+**The redesigns,** each the officer as shipped but for the one change (five
+fights; the grid's acts 1, 2 and 3):
+
+| arm | five fights | act 1 | act 2 | act 3 | dies a turn, acts 1 / 2 / 3 |
+|---|---|---|---|---|---|
+| as shipped | +1.79 | +1.50 | +1.57 | +1.51 | 0.66 / 0.75 / 0.72 |
+| A, the sidearm | −0.50 | −0.31 | −0.03 | −0.27 | 0.41 / 0.58 / 0.54 |
+| B, the rally | −0.61 | −0.80 | −0.22 | −1.01 | 0.53 / 0.67 / 0.64 |
+| C, the body | −0.20 | +0.10 | +0.10 | +0.02 | 0.53 / 0.65 / 0.64 |
+| D, the aura | −0.27 | −0.72 | −0.26 | −1.16 | 0.60 / 0.71 / 0.68 |
+| the reaver, beside them | −0.40 | −0.67 | −0.25 | −1.01 | 0.48 / 0.63 / 0.59 |
+
+Each ± 0.15 to 0.31; BALANCE has the errors, the levers re-read and the arms
+around each (a sidearm every 2 s reads −0.14, a rally every 15 s −0.30).
+
+- *A, the sidearm,* fixes what costs him: he holds two to four cells from his
+  foe, as a shooter does, so he no longer arrives first and dies the most (0.62
+  → 0.29 a turn). How much of his line his aura reaches from there is not read.
+  The cane goes. Config alone: a new ability (the shots' `ranged_shot` fx), his
+  `ranged` 1, and `retargetOnLosLoss`, as the ranged units have it.
+- *B, the rally,* keeps him in the line and gives him a beat: every 12 s, a 0.5
+  s shout and every ally on the board gets +2 to strength, ranged and magic for
+  5 s. §169's `board` selector with `applyStatus`; a new status (or
+  `emboldened`, the daemons' +1 to all three for 5 s: the rally at +1 every 10 s
+  reads +0.02), and its cue and look, like the Mending Rite's.
+- *C, the body,* CON 26 and DEF 3: a rare's body for the price.
+- *D, the aura,* +1 to strength, ranged and magic beside the mobility and the
+  defense.
+
+**The commissar.**
+
+- *Speed for mobility, as the spec has it, is a weaker officer:* +2 SPD alone
+  reads +3.00 ± 0.25 against the officer's +1.79, since the defense goes with
+  the mobility; +2 SPD and +1 DEF +0.86 ± 0.24.
+- *The call is what places him.* With +2 SPD and a draftee called every 12 s,
+  two alive at his level, he reads −0.46 ± 0.25, a rare's place; every 15 s,
+  −0.19; every 8 s, −0.68; with the defense as well, every 15 s, −2.10. The grid
+  reads the 12 s arm −1.61, −0.56 and −1.63 (± 0.21 to 0.27), past the reaver at
+  acts 1 and 3, so his numbers want the grid at 170e.
+- *The line from the raise:* the commissar calls 1.9 draftees a life, each
+  living 17.6 s and dealing 15.7; the shaman raises 6.4 ghouls, each living 13.2
+  s and dealing 2.1. Few and sturdy against many and frail.
+- *No code:* a summon may take its caster's level (`{ base: 0, stat: 'level',
+  perPoint: 1 }`, `schema.ts:64`); a call proposes with no foe in sight
+  (`propose.ts:320`), so the first draftee comes 0.5 s in; a summon is booked at
+  0 (`World.ts:1892`), and 0.75 of a draftee's damage goes to the commissar's XP
+  (109 a battle to his hand's 126). New: his aura's status, its hue and symbol,
+  his glyph, his card's lines.
+- *The status hues are not gated.* The charter puts the commissar's status
+  "under the colourblind gate", but the gate holds the five identity hues and
+  says the status hues are not gated, a status's guarantee being its symbol and
+  its name (`tests/palette-colourblind.test.ts`, its header); 116g's search kept
+  them 0.070 apart in each view as a report. Probed with the gate's own
+  instrument (`hue.ts`), a twelfth hue has room: 667 of a 24-step colour cube
+  clear 0.070 from every status hue in every view of the colourblind palette,
+  mostly violets, magentas and greys, and 1,686 in the default. Its control
+  reads the shipped palettes' closest pairs as 116g did: 0.070 (burn and poison,
+  colourblind) and 0.003 (poison and panic, default).
+- *His glyph:* the epauletted `C` is the cavalier's, the plain `C` the
+  corrupter's and `c` the catapult's (166d's read).
+- *No fight fields him.* Added to the Warband Vanguard's wave (act 2's elite,
+  10.92 an instance on §162's board, an elite's target 12), a commissar costs a
+  hand at level 10 +4.02 ± 0.82 on 20.31; an officer added instead, −1.69 ±
+  0.86.
+
+**The cut.** No batch ran on the box; every probe above was local.
+
+- **170a — the Generalissimo's own record** (`none`), if call 3 takes (b).
+  `generalissimo` extends the officer with today's kit and body, an enemy only,
+  his own name on his card and the officer's glyph; the three stages field him.
+  Exit: his fight event for event before and after on the probe's 120 seeds,
+  with a control that moves it (his cane at might 1); the newcomer's places
+  (ARCHITECTURE "A new archetype"). Commit: the configs, the locale, the fuzz
+  rows, the tests, DESIGN. Predicts: no snapshot, no draw; the corpus unchanged
+  but its config hash; the smoke fires.
+- **170b — the officer** (`batch`, read at 170c). The redesign signed at call 1,
+  on the numbers above; his card's lines, the tests that pin his kit, DESIGN,
+  the TODO row. Exit: the shipped officer replays the prototype event for event
+  on the five fights. Commit: the configs, the locale, the tests, DESIGN, TODO.
+  Predicts: no snapshot; no new stream; the corpus moves where a journal fields
+  an officer, and is re-recorded; the smoke fires. Read at 170c:
+  `?encounter=brigands&roster=officer:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`.
+  For A, the officer stands at the back of the line, two to four cells from his
+  foe, firing, and the green `»` rides the line in front of him; wrong is the
+  officer in melee, or the line without the `»`. For B, about every 12 s a shout
+  and a pip on every ally.
+- **170c — the release's arms, and the stop** (`stop`). A dev dial
+  (`?release=six`, set before the boot; the page names it, and its traces are
+  not for replay) puts the recovery of the bow, the halberd, the light ray, the
+  vial, the molotov and the chain at 0.3 s. Read in play against the shipped
+  `fill`: archers and the rest step back from a foe that closes between shots,
+  and close on one that steps away; wrong is a shooter that walks away from its
+  band or stops shooting. The stop also reads 170b, and puts tranche 2: the
+  release kept or dropped, the commissar's numbers, his glyph, his status's
+  name, hue and symbol drawn in both palettes, and the Vanguard. Commit:
+  `src/dev` and a test of the dial's parse with its plant. Predicts: no sim
+  file, so the smoke does not fire.
+- **170d — the release, kept or dropped** (`none`). Kept: the recoveries as
+  signed, the comments that argue from `fill` (`movement.ts:514` among them),
+  DESIGN, a PATHING entry from `npm run pathing`, the corpus re-recorded, TODO's
+  row closed; dropped: the row closed. The dial goes either way. Predicts: no
+  snapshot; kept, the corpus moves nearly everywhere and the smoke fires.
+- **170e — the commissar** (`batch`, read at 170f). `commissar` extends the
+  officer: his aura and its status, the call of the draftee, as signed at 170c;
+  the status's hue in both palettes and its symbol; his glyph (`npm run
+  gen:font`); his lines; a newcomer's places, a draftable's included (a price, a
+  PENDING row in the prior and roster tables); the Vanguard's wave if signed;
+  DESIGN; his numbers re-read on the grid. Exit: the shipped commissar replays
+  the prototype event for event on the five fights. Predicts: no snapshot; no
+  new stream; a rare joins the draft, so the recruit offers move and the corpus
+  is re-recorded; the smoke fires.
+- **170f — the play** (`stop`). The officer, the commissar and his draftees, the
+  release as kept; the names and lines; the numbers.
+
+**The stretch the sign opens:** 170a (if taken) and 170b, then 170c's stop.
+**The phase's exit:** the release kept or dropped in play; the officer's
+redesign and the commissar built and signed; the corpus re-recorded; no bump.
+**Predicted over the phase:** World v44 and Run v52 stand; no new stream.
+
+**The calls, tranche 1, with leans.** Tranche 2 is put at 170c.
+
+1. *The officer's redesign* (the table above). A, the sidearm; B, the rally; C,
+   the body; D, the aura. A, B and D land beside the reaver; C at a mercenary's.
+   Lean: A, since it changes what costs him (where he stands and how often he
+   dies) rather than paying for it, keeps Inspire as it is, and is config alone;
+   its numbers as read (every 1.5 s, might 1, 2 to 4 cells, ranged 1 growing
+   0.06), the name **Sidearm**, "A service pistol, fired from behind the line."
+   B is the other strong arm: a beat a player hears, on §169's board, at the
+   cost of a status and its look; it leaves him dying a little less often than a
+   mercenary.
+2. *The release's weapons.* The six that free a step (the bow, the halberd, the
+   light ray, the vial, the molotov, the chain), behind the dial against `fill`.
+   The pistol and the bolt free less than a step, and the catapult's shot would
+   slow, so they keep `fill`. Lean: as written.
+3. *The Generalissimo.* (a) He changes with the officer, a named watch at §171
+   (his fight 13.82 an instance against a boss's 20, its turns under target);
+   (b) his own record by `extends`, the officer as shipped, so act 2's boss
+   stays §162's and a later officer change leaves him alone, at the cost of a
+   newcomer's places (170a); (c) his levels cut to hold him. Lean: (b), since a
+   redesign then reads on the player's unit alone, and the boss can take his own
+   toy later (the rally reads well on him: +2.59 ± 0.61).
+
+Leaned and built on unless you say otherwise: the commissar calls the draftee
+(the spec's "preferred"; without the call, speed for mobility reads +3.00, worse
+than the officer); a summon at the caster's level; the draftee's power left as
+it is, a summon being booked at 0 whatever its record says.
+
+**Not read:** a run, a daemon, the bots' draft; the officer's coverage from the
+back of his band; the release on the box's board (§171 reads it); a hand other
+than the study's.

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §170's kickoff** — the kits by taste: the audit and the cut, put to the user ([ROADMAP.md](ROADMAP.md) §170; WORKLOG §170 has its inputs). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): §170, the cut put to the user and not signed** — its six steps, their reads and three calls, with the audit and a desk read under them (WORKLOG §170, "The kickoff's audit"; BALANCE 2026-12-01, "the ranged release, the officer and the commissar"). On the sign: the cut into the ROADMAP, then 170a and 170b to 170c's stop. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

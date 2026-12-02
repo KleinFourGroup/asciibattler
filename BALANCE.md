@@ -7234,3 +7234,142 @@ deltas. The pre-X H7c→O log lives at
 
   Single fights from a full pool with a level roster and no daemon, so the sizes
   are not a run's; the board at §171 reads those.
+
+- **2026-12-01 — the ranged release, the officer and the commissar, a desk
+  read** (§170's kickoff). At `d8874b02`, nothing built: each arm config set in
+  its own process over the shipped game (units, abilities, statuses and waves
+  merged over the parsed records; a weapon's recovery made 0.3 s), on §169's
+  play loop (`scratch/170/kits3.ts`, run by `run3.mjs`; arms and outputs beside
+  them, the grid read by `grid.mjs`). Two shapes: §167's five fights (brigands
+  and the wolfpack at level 3, deserters and the Elemental Trio at 6, the
+  Miscreants at 9), three mercenaries, two archers and the unit under study, no
+  daemon, seeds 1 to 80 (400 runs a row); and the 2026-11-11 study's second
+  grid, ten fights an act at levels 7, 10 and 12 on the same hand, seeds 1 to 60
+  (600 runs an act), pooled over an act's fights weighted equally. An arm whose
+  new ability stood in on a fighter's own id (the bear's Maul, the tiger's Rake,
+  the vampire's Bite) had those fights re-run on ids nobody there carries: six
+  cells of 480, found by a census of the lives each run recorded. Its checks: on
+  seeds 1 to 40 with the camps' shaman's Mending Rite taken out it replays
+  §169's kickoff cells to the hundredth (the mercenary 8.175 / 3.625 / 4.6 /
+  10.4 / 20.95, the healer −2.42 ± 0.43); with the rite in, as shipped, §169's
+  own probe re-run today and this one agree cell for cell (the healer −2.44,
+  three fights a few points apart over their 40 runs, where the Frost Coven's
+  shaman mends since 169e); no arm's rows equal their twin's on every seed. The
+  numbers are the player's pool lost a fight, the arm less the sixth card a
+  mercenary, paired on the seed, ± one standard error.
+
+  *What the release frees* (`holds.ts`, at each unit's speed at levels 1, 7 and
+  12; a step takes 0.50 to 0.85 s, the catapult's 1.90 to 2.05): the bow 1.2 to
+  1.6 s, the halberd 1.1 to 1.3, the light ray 0.9 to 1.2, the vial and the
+  molotov 0.6 to 1.1, the chain 0.65 to 0.9, the pistol 0.10 to 0.25, the bolt 0
+  to 0.15; the catapult's shot would hold 0.1 to 0.2 s longer than its cadence,
+  since its fixed phases nearly fill it and a timeline with no `fill` is not
+  clamped.
+
+  *What it moves* (five fights; a carrier against the same carrier by `fill`):
+
+  | arm | the change | archers' shots / steps a second |
+  |---|---|---|
+  | the bow alone, the hand's archers and the enemy's | −0.05 ± 0.14 | 0.193 → 0.203 / 0.630 → 0.696 |
+  | all nine | −0.06 ± 0.15 | as the bow's |
+  | an archer, his bow | −0.05 ± 0.17 | |
+  | a rioter, his molotov | −0.27 ± 0.12 | |
+  | a stormcaller, his chain | −0.26 ± 0.15 | |
+  | a corrupter, a gunslinger, a halberdier, a mage, a catapult | −0.07 to +0.07, ± 0.08 to 0.12 | |
+  | six archers | −0.90 ± 0.25 (on 14.86) | |
+  | four halberdiers and two archers, the halberd | +0.04 ± 0.18 | |
+
+  Turns that ran to the cap: 2 and 2 of about 1,300 (six archers 0 and 2). With
+  all nine released, the Generalissimo's fight reads −0.60 ± 0.56 on 34.03 and
+  the Warband Vanguard's +0.56 ± 0.43 on 20.31 (120 seeds each, the hand below).
+
+  *The officer at base mobility 3*, against a sixth mercenary: +1.79 ± 0.28 on
+  the five fights; on the grid +1.50 ± 0.25, +1.57 ± 0.22 and +1.51 ± 0.28 at
+  acts 1, 2 and 3. The study read +1.87, +1.27 and +1.59 on 120 seeds of the
+  grid before §167 to §169 (2026-11-11). His aura's parts (five fights): off
+  +5.30 ± 0.28, its +2 mobility alone +3.81 ± 0.26, its +1 defense alone +2.56 ±
+  0.22. He deals 11.3 a turn he is dealt and dies 0.62 times (a mercenary 36.2
+  and 0.52), and earns 55 XP a battle where his hand earns 141.
+
+  The rares on the five fights, beside him: reaver −0.40 ± 0.15, vampire −0.27 ±
+  0.21, halberdier −0.34 ± 0.23, corrupter −1.02 ± 0.27, catapult +0.96 ± 0.29,
+  cavalier +2.01 ± 0.25, telekinetic +4.13 ± 0.25; the healer, a common, −2.39 ±
+  0.28.
+
+  *The officer's arms* (five fights, then the grid's acts 1, 2 and 3):
+
+  | arm | five fights | act 1, L7 | act 2, L10 | act 3, L12 |
+  |---|---|---|---|---|
+  | the officer as shipped | +1.79 ± 0.28 | +1.50 ± 0.25 | +1.57 ± 0.22 | +1.51 ± 0.28 |
+  | A, a sidearm: every 1.5 s, might 1 on ranged 1 (+0.06 a level), 2 to 4 cells, for the cane | −0.50 ± 0.26 | −0.31 ± 0.26 | −0.03 ± 0.25 | −0.27 ± 0.31 |
+  | B, a rally: every 12 s, +2 strength, ranged and magic for 5 s to every ally on the board | −0.61 ± 0.30 | −0.80 ± 0.26 | −0.22 ± 0.26 | −1.01 ± 0.31 |
+  | C, CON 26 and DEF 3 | −0.20 ± 0.27 | +0.10 ± 0.25 | +0.10 ± 0.25 | +0.02 ± 0.29 |
+  | D, the aura +1 strength, ranged and magic | −0.27 ± 0.27 | −0.72 ± 0.26 | −0.26 ± 0.25 | −1.16 ± 0.29 |
+  | CON 30 | +0.17 ± 0.26 | +0.67 ± 0.25 | +0.46 ± 0.24 | +0.70 ± 0.28 |
+  | base mobility 4 | +1.70 ± 0.27 | +2.16 ± 0.25 | +2.01 ± 0.24 | +1.53 ± 0.30 |
+  | power 1 (a bound) | −0.03 ± 0.27 | −0.39 ± 0.25 | −0.42 ± 0.22 | −0.67 ± 0.28 |
+  | the aura +2 SPD | +0.03 ± 0.26 | −0.71 ± 0.25 | −0.44 ± 0.25 | −1.12 ± 0.31 |
+  | the aura +2 STR | −1.15 ± 0.27 | −1.73 ± 0.26 | −0.91 ± 0.25 | −1.79 ± 0.30 |
+  | the aura over the board | +1.37 ± 0.28 | +1.35 ± 0.24 | +1.29 ± 0.22 | +1.05 ± 0.30 |
+  | the reaver, a rare, beside them | −0.40 ± 0.15 | −0.67 ± 0.18 | −0.25 ± 0.17 | −1.01 ± 0.23 |
+  | all nine released, a mercenary sixth | −0.06 ± 0.15 | −0.03 ± 0.15 | −0.28 ± 0.15 | −0.62 ± 0.20 |
+
+  A turn he is dealt, he dies 0.66, 0.75 and 0.72 times as shipped on the grid,
+  0.41, 0.58 and 0.54 with the sidearm, 0.53, 0.67 and 0.64 with the rally (a
+  mercenary 0.62, 0.72 and 0.69). Five fights only: support movement +1.07 ±
+  0.28; the cane at might 2 +0.81 ± 0.27; a sword and STR 3 −0.46 ± 0.25; the
+  gunslinger's pistol at his ranged 2 −2.72 ± 0.27, at 0 −0.75 ± 0.23; the bow
+  −1.61 ± 0.25; the aura +2 to all three −1.84 ± 0.29, DEF 2 −0.01 ± 0.27. The
+  sidearm at 0.8 s, might 0, 4 cells −0.88 ± 0.23; at 1.5 s, might 1, 3 cells
+  −0.24 ± 0.26; at 2 s, 4 cells −0.14 ± 0.25; at 1.5 s, might 2, 3 cells, ranged
+  1 (+0.1) −1.06 ± 0.27; at 1.5 s, might 0, 3 cells, ranged 0 +0.20 ± 0.25. The
+  rally: +1 to all three every 10 s +0.02 ± 0.26, +2 every 8 s −1.21 ± 0.28, 10
+  s −0.89 ± 0.30, 15 s −0.30 ± 0.30, +3 every 12 s −1.73 ± 0.31, +4 every 10 s
+  −3.02 ± 0.32; +4 SPD every 10 s −0.83 ± 0.26; +2 DEF −0.73 ± 0.27; +2 to all
+  three every 10 s over 4 cells, not the board, −0.67 ± 0.29. With all nine
+  released, the officer +1.66 ± 0.27, the sidearm −0.43 ± 0.28, the rally −0.84
+  ± 0.27 (each against a mercenary with all nine released).
+
+  *The commissar's arms*, the officer's body and cane with an aura of its own
+  for Inspire (radius 4) and, where named, a call: a summon of one draftee at
+  the commissar's own level, on a flat clock, a 0.5 s wind-up, up to so many
+  alive (five fights):
+
+  | arm | the change | draftees a life | each lives | each deals |
+  |---|---|---|---|---|
+  | +2 SPD alone | +3.00 ± 0.25 | | | |
+  | +3 SPD alone | +2.35 ± 0.24 | | | |
+  | +2 SPD and +1 DEF | +0.86 ± 0.24 | | | |
+  | no aura, a call every 8 s, two alive | +0.54 ± 0.22 | 2.12 | 18.3 s | 16.5 |
+  | no aura, 15 s, two | +1.31 ± 0.23 | 1.69 | 18.3 s | 16.6 |
+  | +2 SPD, 8 s, two | −0.68 ± 0.24 | 2.11 | 17.7 s | 15.8 |
+  | +2 SPD, 12 s, two | −0.46 ± 0.25 | 1.87 | 17.6 s | 15.7 |
+  | +2 SPD, 15 s, two | −0.19 ± 0.25 | 1.66 | 18.0 s | 16.3 |
+  | +2 SPD, 20 s, two | +0.06 ± 0.24 | 1.44 | 18.5 s | 17.5 |
+  | +2 SPD, 12 s, three | −0.51 ± 0.25 | 2.11 | 17.2 s | 14.5 |
+  | +2 SPD, 12 s, one | +0.15 ± 0.25 | 1.22 | 18.5 s | 19.6 |
+  | +2 SPD, 15 s, two at a time, two alive | −1.56 ± 0.27 | 2.35 | 19.4 s | 18.2 |
+  | +2 SPD and +1 DEF, 15 s, two | −2.10 ± 0.25 | 1.72 | 18.6 s | 17.2 |
+  | +2 SPD and +1 DEF, 20 s, one | −1.72 ± 0.24 | 1.11 | 20.8 s | 21.9 |
+  | +2 SPD, level-1 draftees, 8 s, three | +0.48 ± 0.23 | 2.60 | 16.7 s | 8.4 |
+
+  Beside them, the shaman's ghouls (seeds 1 to 40): 6.44 a life, 13.2 s each,
+  2.1 dealt each. With the 12 s call he earns 109 XP a battle to his hand's 126
+  (a draftee's damage is booked to him at 0.75). On the grid the +2 SPD, 12 s,
+  two arm reads −1.61 ± 0.23, −0.56 ± 0.21 and −1.63 ± 0.27 at acts 1, 2 and 3,
+  and +2 SPD alone +2.95 ± 0.22, +2.42 ± 0.18 and +2.83 ± 0.25.
+
+  *The enemy's side* (act 2 at level 10, a hand of three mercenaries, a ronin
+  and two archers, seeds 1 to 120). The Generalissimo is an officer at power 3
+  in each of his stages: as shipped 34.03, the player's side lost in 50 % of
+  runs; with the sidearm +2.33 ± 0.66 (72 %), the rally +2.59 ± 0.61 (66 %), the
+  aura's +1 to all three +2.27 ± 0.57 (66 %), CON 26 and DEF 3 +2.23 ± 0.49 (64
+  %). The Warband Vanguard as shipped 20.31; with an officer added to its wave
+  −1.69 ± 0.86, with a commissar (+2 SPD, a call every 15 s, two alive) +4.02 ±
+  0.82, every 12 s +4.15 ± 0.81. On §162's board the Generalissimo cost 13.82 an
+  instance (a boss's target 20) and the Vanguard 10.92 (an elite's 12).
+
+  Single fights from a full pool with a level roster and no daemon, so the sizes
+  are not a run's, and an officer who earns less than half his hand's XP falls
+  behind it by levels in a run, which a fight at one level does not show; the
+  board at §171 reads those.

@@ -115,11 +115,14 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
 - ☑ **170a — the Generalissimo's own record** (`none`) — the officer as
   shipped, an enemy only; his fight event for event over 140 runs, the
   control 134 of 140.
-- ◐ **170b — the officer** (`batch`, read at 170c) — the Sidearm; the
-  prototype event for event over 400 runs, the control 392 of 400.
-- ◐ **170c — the release's arms, and the stop** (`stop`) — six weapons
-  behind a dev dial, built, seven plants caught; the stop open: the reads of
-  170b and the release, and tranche 2's five calls, put (WORKLOG 170c).
+- ☑ **170b — the officer** (`batch`, read at 170c) — the Sidearm; the
+  prototype event for event over 400 runs, the control 392 of 400; read
+  good at 170c.
+- ☑ **170c — the release's arms, and the stop** (`stop`) — six weapons
+  behind a dev dial, seven plants caught; read good, and tranche 2 signed
+  on its leans 2026-12-02: the release kept; the commissar on the cane,
+  every 12 s, two alive; the epauletted `c`; Driven, orchid, `↠`; the
+  Vanguard (WORKLOG 170c).
 - ☐ **170d — the release, kept or dropped** (`none`).
 - ☐ **170e — the commissar** (`batch`, read at 170f).
 - ☐ **170f — the play** (`stop`).

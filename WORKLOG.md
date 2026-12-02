@@ -526,3 +526,15 @@ BALANCE.
    board put the Vanguard at 10.92 an instance against an elite's 12. Lean:
    add him, so the player meets the commissar before drafting him, and the
    board at §171 reads the fight against its target.
+
+### 170c — signed (2026-12-02)
+
+**Read and signed** ("Alright, Claude, good morning! 😁 I did the reads,
+and they look good. Signing your leans for tranche two!"): 170b's officer
+and the release read good in play, and the five leans of tranche 2 are
+signed. The release is kept, on the six (170d). The commissar takes the
+cane in his own record, with Drive (+2 SPD to allies within 4, for 5 s,
+refreshed) and a draftee called every 12 s, two alive, at his level; his
+glyph the epauletted `c` (166d's row, U+E042); his status **Driven**,
+orchid `#bb6ebb` in both palettes, `↠`; and he joins the Warband
+Vanguard's wave (170e).

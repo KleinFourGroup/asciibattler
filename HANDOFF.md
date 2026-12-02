@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §170, 170c's stop** — the cut and its three calls signed 2026-12-01 (WORKLOG §170, "The cut signed"; the cut in ROADMAP §170): 170a, 170b and 170c's dial built; the stop waits on the user's reads of 170b and of the release in play, and on tranche 2's five calls, put with leans (WORKLOG 170c, "The calls, tranche 2"; the commissar's kit is among them, since by `extends` he takes the Sidearm, which places him far past a rare). The session's tools: WORKLOG §170, "The hand-off after the kickoff". 151f, the units' lines, lands when the user writes them. **Open ◐:** 170b and 170c, both read at 170c's stop.
+- **NEXT — ROUND 13 (The unit kit): §170, 170d** — the cut and its three calls signed 2026-12-01 (WORKLOG §170, "The cut signed"; the cut in ROADMAP §170); 170a to 170c built, 170c's stop read good and tranche 2 signed on its leans 2026-12-02 (WORKLOG 170c, "signed"). The stretch: 170d (the release kept), 170e (the commissar), then 170f's stop. The session's tools: WORKLOG §170, "The hand-off after the kickoff". 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

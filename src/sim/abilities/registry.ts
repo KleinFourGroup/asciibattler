@@ -48,6 +48,8 @@ const DEMO_ABILITY_IDS = [
   'cane',
   'sidearm',
   'inspire',
+  'drive',
+  'call_up',
 ] as const;
 
 const BEAST_ABILITY_IDS = ['gnaw', 'harry', 'swipe', 'pounce', 'rake', 'maul'] as const;

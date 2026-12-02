@@ -569,3 +569,75 @@ resume check's full-length run, seed 1, stopped meeting a port, and seed 9
 is the smallest that meets a port and a rest. Each test failed on the
 released config before its seed moved. Scripts: `scratch/170d/twohop.ts`,
 `chaos-sweep.ts`, `time68.ts`; the tables in `before.txt` and `after.txt`.
+
+
+### 170e — the commissar (2026-12-02)
+
+**Step zero.** The draftee's record stands (the mercenary's body, less
+constitution, strength and defense; `d`); a summon may take its caster's
+level, and a summon's damage feeds its caster's XP at the one shared 0.75
+(`summonDamageXpShare`); the subset face already carries `↠` (the arrows
+block), and the epauletted `c` was 166d's trial row. Three places fail a
+newcomer that ARCHITECTURE's checklist did not name: a hand-written ability
+the editor's formatter would write otherwise, a new summon's place in the
+power table's test, and a new status hue's mirror in the stylesheet and the
+palette's name count. Rows for them added.
+
+**Built,** as signed at 170c. `commissar` extends the officer: the cane,
+**Drive** (an aura, allies within 4 get **Driven**, +2 speed for 5 s,
+refreshed) and the **Call-Up** (a draftee at his own level every 12 s, on
+a flat recharge, two alive at most, `summon_raise`'s sound), ranged 0 and
+no retarget, as the prototype read him; the epauletted `c` (U+E024, `npm
+run gen:font`); Driven's orchid `#BB6EBB` in both palettes
+(`DRIVE_ORCHID`, ui.css's token) and `↠`; his lines (Commissar; Drive,
+"Nearby allies act faster."; Call-Up, "Calls up draftees at his own level,
+two at most."; Driven); a rare's price, the officer's 32; PENDING rows in
+the prior and roster tables; the fuzz rows and vectors; one commissar in
+the Warband Vanguard's wave at a fixed count of 1, as the kickoff added
+him; DESIGN (the reskins, the auras, the symbols).
+
+**The exit.** The prototype, recorded on 170d's tree before he existed
+(the officer's record carrying his kit on spare ids, `scratch/170e/armsP.mjs`),
+against the shipped commissar on the five fights, 80 seeds each, his id
+mapped to the officer's in the digest and the rows: 400 of 400 runs equal,
+digests and rows. The control, the prototype calling every 15 s, differs in
+360 of 400; the mercenary arm reads the same on both trees, so the draft and
+the Vanguard leave the five fights alone. He reads −0.31 ± 0.23 there, the
+release in (the kickoff's −0.46 was before it).
+
+**The corpus.** Before the record, 12 of 34 journals differed: 8 in the
+events outside battles only, their battles as before, and 4 whose play
+moved (chaos-3, chaos-13, chaos-3-hops-3-layout-procedural, player-1);
+re-recorded, 0 of 34, the config hash `5715a04d`.
+
+**In the pane** (`dev-preview`, this tree). Seed 1's brigands with the
+commissar at level 3 in the hand, driven to the reward: he called 7
+draftees, each `summonedBy` his id, and Driven landed 29 times on 9
+units. Mid-fight the HUD's cards carry `↠ Driven` with the swatch in
+rgb(187, 110, 187), his card the U+E024 glyph (a rare's frame), the
+draftee's `d`. The Vanguard's link below, seed 1: the enemy's commissar
+at level 12, and two draftees at 12 called by him.
+
+**The grid** (BALANCE 2026-12-02, "the commissar as shipped"): against a
+sixth mercenary, −1.72 ± 0.23, −0.61 ± 0.20 and −1.27 ± 0.26 at acts 1, 2
+and 3; the reaver beside him −1.17, −0.27 and −0.86, the officer with the
+Sidearm −0.82, −0.05 and −0.18. He dies a little less than a mercenary a
+turn and deals a fifth of a mercenary's damage himself, and with his
+draftees' share earns about his hand's XP, where the officer earns about
+half. The kickoff read the same arm at −1.61, −0.56 and −1.63 before
+the release.
+
+**The Vanguard:** with him in the wave as shipped, the player's side
+loses 24.70 of its pool against 20.88 without him, +3.83 ± 0.82, and its
+pool runs out in 8 % of runs against 3 % (the kickoff: +4.15 ± 0.81). An elite's
+target on §162's board is 12 an instance; §171's board reads his cost.
+
+**The read at 170f** (`batch`): the commissar in play, at
+`?encounter=brigands&roster=commissar:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`,
+and on the enemy's side at
+`?act=2&firstNode=elite&encounter=warband-vanguard&roster=mercenary:10,mercenary:10,mercenary:10,ronin:10,archer:10,archer:10&character=soldier`.
+What changed: a rare `c` with the epaulettes, in the press with the cane,
+an orchid `↠` over the allies within four cells, a draftee `d` half a
+second in and one every 12 s after, two alive at most. Wrong looks like:
+the glyph a plain `c` or a box; the orchid lost among the other pips;
+the draftees piling past two, or arriving at level 1.

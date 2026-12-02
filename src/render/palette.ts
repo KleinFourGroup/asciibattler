@@ -74,6 +74,7 @@ const DEFAULT = {
   REGEN_GREEN: '#2BE57A', // rejuvenate
   BUFF_GOLD: '#FFD700', // emboldened
   MARCH_GREEN: '#B4FF6E', // inspired — a pale spring-green
+  DRIVE_ORCHID: '#BB6EBB', // driven — the one hex in both palettes
   AEGIS_LAVENDER: '#C9D1FF', // warded
   PARTY_PINK: '#FF7AD9', // hyped
   SHIELD_STEEL: '#6FA8FF', // shielded

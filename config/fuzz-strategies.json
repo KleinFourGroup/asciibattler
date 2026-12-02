@@ -37,6 +37,7 @@
     "soldier": 0,
     "draftee": 0,
     "generalissimo": 0,
+    "commissar": 0,
     "vampire": 0
   },
   "composition": {
@@ -76,6 +77,7 @@
     "soldier": 0,
     "draftee": 0,
     "generalissimo": 0,
+    "commissar": 0,
     "vampire": 0
   },
   "compWeight": 0,

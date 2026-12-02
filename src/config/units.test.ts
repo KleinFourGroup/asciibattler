@@ -334,7 +334,7 @@ describe('the stat-identity roster', () => {
  * rate. Config-derived: the tier comes from `rarity`, so a unit whose weight
  * is off its tier fails here until the table or its rarity moves on purpose. Summons are NOT a table row: a conjured
  * unit is zeroed in the fallen LEDGER by its `summonedBy` stamp
- * (`World.recordFallen`), so the summoned archetype (the ghoul) prices like
+ * (`World.recordFallen`), so a summoned archetype (the ghoul, the draftee) prices like
  * any body when an encounter FIELDS it.
  */
 describe('the power table (headcount weights)', () => {
@@ -346,7 +346,7 @@ describe('the power table (headcount weights)', () => {
 
   it('the catalog has at least one legendary; the summoned archetype is a table row like any other', () => {
     expect(COMBATANT_ENTRIES.some(([, d]) => d.rarity === 'legendary')).toBe(true);
-    expect([...summoned]).toEqual(['ghoul']);
+    expect([...summoned]).toEqual(['ghoul', 'draftee']);
     // The ledger, not the table, zeroes summons — a fielded ghoul is a body.
     expect(UNIT_DEFS.ghoul!.baseStats.power).toBe(1);
   });

@@ -126,7 +126,10 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
 - ☑ **170d — the release, kept or dropped** (`none`) — kept: the six
   recover in 0.3 s, the config hash the dialed page's; PATHING 170d; the
   corpus re-recorded, three seed-picked tests moved (WORKLOG 170d).
-- ☐ **170e — the commissar** (`batch`, read at 170f).
+- ◐ **170e — the commissar** (`batch`, read at 170f) — on the officer's
+  body with the cane, Drive and the Call-Up, the epauletted `c`, Driven in
+  orchid; one in the Vanguard's wave; the prototype event for event over
+  400 runs, the control 360 of 400 (WORKLOG 170e).
 - ☐ **170f — the play** (`stop`).
 
 ## Phase 171 — the closing board

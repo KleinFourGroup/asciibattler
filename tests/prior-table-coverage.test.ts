@@ -73,6 +73,10 @@ function pendingAcknowledgments(): ReadonlyMap<string, string> {
       'unit:vampire',
       "Round 13's newcomer, drafted from 168c; its row comes with the prior table's rebuild at §171's board",
     ],
+    [
+      'unit:commissar',
+      "Round 13's newcomer, drafted from 170e; its row comes with the prior table's rebuild at §171's board",
+    ],
   ]);
 }
 

@@ -1135,6 +1135,45 @@
     "effects": [],
     "aura": { "radius": 4, "statusId": "inspired", "affects": "allies" }
   },
+  "drive": {
+    "id": "drive",
+    "name": "Drive",
+    "description": "Nearby allies act faster.",
+    "cooldownSeconds": 1,
+    "rangeCells": 0,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "aura": { "radius": 4, "statusId": "driven", "affects": "allies" }
+  },
+  "call_up": {
+    "id": "call_up",
+    "name": "Call-Up",
+    "description": "Calls up draftees at his own level, two at most.",
+    "cooldownSeconds": 12,
+    "speedScaled": false,
+    "rangeCells": 6,
+    "ignoresLineOfSight": true,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "windup", "seconds": 0.5 },
+      { "phase": "impact", "seconds": 0 },
+      { "phase": "recovery", "seconds": 0.3 }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 11,
+    "effects": [
+      {
+        "phase": "impact",
+        "op": { "kind": "summon", "summon": { "archetype": "draftee", "level": { "base": 0, "stat": "level", "perPoint": 1 }, "maxLive": 2 } }
+      }
+    ],
+    "fx": { "impact": "summon_raise" }
+  },
   "dodge": {
     "id": "dodge",
     "name": "Dodge",

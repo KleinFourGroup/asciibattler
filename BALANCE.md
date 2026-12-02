@@ -7426,3 +7426,40 @@ deltas. The pre-X H7c→O log lives at
   Not read: the Sidearm commissar on the grid or in the Warband Vanguard (the
   kickoff's +4.02 ± 0.82 on 20.31 is the cane's body, a call every 15 s, two
   alive); a draftee below his level on the cane.
+
+- **2026-12-02 — the commissar as shipped, the grid and the Vanguard**
+  (170e). On 170e's tree (the config hash `5715a04d`, the six ranged weapons
+  released at 170d): the kickoff's grid, ten fights an act at levels 7, 10
+  and 12 on its hand, seeds 1 to 60, the sixth against a sixth mercenary
+  (`scratch/170e/kits.ts`, `run.mjs`, read by `grid.mjs`; arms in
+  `G1.json` to `G3.json`). Known answer first: the shipped commissar against
+  his prototype on the five fights, 400 of 400 runs equal, digests and rows,
+  with his id mapped; the control, the prototype calling every 15 s, 360 of
+  400 differ. On the five fights he reads −0.31 ± 0.23.
+
+  | the sixth | act 1, L7 | act 2, L10 | act 3, L12 |
+  |---|---|---|---|
+  | the commissar | −1.72 ± 0.23 | −0.61 ± 0.20 | −1.27 ± 0.26 |
+  | the reaver, a rare | −1.17 ± 0.19 | −0.27 ± 0.15 | −0.86 ± 0.21 |
+  | the officer, the Sidearm | −0.82 ± 0.27 | −0.05 ± 0.27 | −0.18 ± 0.31 |
+
+  A turn he is dealt, the commissar dies 0.47, 0.66 and 0.61 times (a
+  mercenary 0.61, 0.73 and 0.69; the officer 0.39, 0.59 and 0.53), deals
+  7.5, 5.6 and 7.2 himself, and earns 136, 99 and 141 XP a battle to his
+  hand's 130, 113 and 146, his draftees' damage booked to him at 0.75; the
+  officer earns 72, 64 and 87 to 142, 120 and 165. The kickoff read the
+  commissar's +2 SPD, 12 s, two-alive arm at −1.61 ± 0.23, −0.56 ± 0.21 and
+  −1.63 ± 0.27 before the release, and the reaver at −0.67 ± 0.18, −0.25 ±
+  0.17 and −1.01 ± 0.23.
+
+  *The Warband Vanguard* (act 2 at level 10, a hand of three mercenaries, a
+  ronin and two archers, seeds 1 to 120, `V.json`): without the commissar
+  the player's side loses 20.88 of its pool (it wins 94 % of runs, and its
+  pool runs out in 3 %); with one in the wave, as shipped, 24.70, +3.83 ±
+  0.82 (92 % and 8 %). The
+  kickoff read 20.31 shipped, and +4.15 ± 0.81 with the commissar at 12 s
+  on the cane, before the release. On §162's board an elite's target is 12
+  an instance; §171's board reads the Vanguard's cost with him.
+
+  Not read: the commissar in a run (the levels he keeps with his hand),
+  which §171's board reads.

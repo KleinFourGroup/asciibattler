@@ -124,5 +124,12 @@
     "durationSeconds": 5,
     "merge": "refresh",
     "statMods": { "mobility": { "add": 2 }, "defense": { "add": 1 } }
+  },
+  "driven": {
+    "id": "driven",
+    "name": "Driven",
+    "durationSeconds": 5,
+    "merge": "refresh",
+    "statMods": { "speed": { "add": 2 } }
   }
 }

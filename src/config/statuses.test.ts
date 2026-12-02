@@ -11,12 +11,13 @@ import { parseStatusDef, type StatusDef } from '../sim/effects/statusSchema';
  */
 
 describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () => {
-  it('ships the four periodic + five behavior statuses + the statMods buffs (emboldened, inspired)', () => {
+  it('ships the four periodic + five behavior statuses + the statMods buffs (emboldened, inspired, driven)', () => {
     expect(Object.keys(STATUS_DEFS).sort()).toEqual([
       'bleed',
       'blind',
       'burn',
       'confusion',
+      'driven',
       'emboldened',
       'frozen',
       'inspired',

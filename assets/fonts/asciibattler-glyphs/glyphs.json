@@ -11,6 +11,7 @@
     { "codePoint": "U+E020", "name": "g.epaulettes", "letter": "g", "radicals": ["epaulettes"], "width": 900 },
     { "codePoint": "U+E021", "name": "O.epaulettes", "letter": "O", "radicals": ["epaulettes"], "width": 900 },
     { "codePoint": "U+E022", "name": "C.epaulettes", "letter": "C", "radicals": ["epaulettes"], "width": 900 },
-    { "codePoint": "U+E023", "name": "S.epaulettes", "letter": "S", "radicals": ["epaulettes"], "width": 900 }
+    { "codePoint": "U+E023", "name": "S.epaulettes", "letter": "S", "radicals": ["epaulettes"], "width": 900 },
+    { "codePoint": "U+E024", "name": "c.epaulettes", "letter": "c", "radicals": ["epaulettes"], "width": 900 }
   ]
 }

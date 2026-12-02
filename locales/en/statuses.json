@@ -9,5 +9,6 @@
   "statuses.confusion.name": "Confusion",
   "statuses.stunned.name": "Stunned",
   "statuses.emboldened.name": "Emboldened",
-  "statuses.inspired.name": "Inspired"
+  "statuses.inspired.name": "Inspired",
+  "statuses.driven.name": "Driven"
 }

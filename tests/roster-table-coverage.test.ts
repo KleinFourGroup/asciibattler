@@ -60,6 +60,7 @@ interface Catalog {
  */
 const PENDING: ReadonlyMap<string, string> = new Map<string, string>([
   ['unit:vampire', "Round 13's newcomer, drafted from 168c; the roster table is rebuilt from §171's board cohort"],
+  ['unit:commissar', "Round 13's newcomer, drafted from 170e; the roster table is rebuilt from §171's board cohort"],
 ]);
 
 function readJson<T>(rel: string): T {

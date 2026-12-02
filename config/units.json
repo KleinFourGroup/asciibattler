@@ -842,6 +842,19 @@
       "mobility": 0.26
     }
   },
+  "commissar": {
+    "extends": "officer",
+    "name": "Commissar",
+    "glyph": "",
+    "abilities": ["cane","drive","call_up"],
+    "retargetOnLosLoss": false,
+    "baseStats": {
+      "ranged": 0
+    },
+    "growthRates": {
+      "ranged": 0
+    }
+  },
   "vampire": {
     "name": "Vampire",
     "glyph": "v",

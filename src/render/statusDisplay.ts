@@ -68,6 +68,10 @@ export const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   // The Officer's Inspire aura (+mobility): a pale green, brighter and lighter
   // than poison's.
   inspired: { color: COLORS.MARCH_GREEN, symbol: '»' },
+  // The Commissar's Drive aura (+speed): an orchid, 0.116 or more from every
+  // other status hue in each colour-vision view of both palettes; the doubled
+  // head is haste, apart from the inspired `»` and the emboldened `↑`.
+  driven: { color: COLORS.DRIVE_ORCHID, symbol: '↠' },
 };
 
 /** Fallback color for a status with no display entry. No shipped status

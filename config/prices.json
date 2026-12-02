@@ -21,7 +21,8 @@
       "telekinetic": 30,
       "ninja": 28,
       "cavalier": 30,
-      "vampire": 30
+      "vampire": 30,
+      "commissar": 32
     },
     "levelGrowth": 1.05,
     "jitter": 0.15,

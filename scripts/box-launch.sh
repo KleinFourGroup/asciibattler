@@ -19,6 +19,7 @@
 #   scripts/box-launch.sh create [name] [--type=cx43] [--location=<pin>] [--image=ubuntu-26.04]
 #   scripts/box-launch.sh destroy [name]    # default: the single abox-* server
 #   scripts/box-launch.sh list              # thin `hcloud server list`
+#   scripts/box-launch.sh address <name>    # → "root@<ip>" of a running abox-* server
 #
 #   scripts/box-launch.sh create            # → "box ready: root@<ip>"
 #   scripts/box-batch.sh root@<ip> run -- --count=20 --scripts --jobs=8
@@ -125,6 +126,25 @@ destroy() {
   echo "destroyed $name"
 }
 
+# A live box's ssh address, for a driver that resumes on it
+# (box-drive.sh --resume). Only an abox-* name, since that driver destroys
+# the box it resumed on once its queue drains.
+address() {
+  local name=${1:-} ip
+  case "$name" in
+    abox-*) ;;
+    *)
+      echo "address takes an abox-* server name, not '${name}'" >&2
+      exit 1
+      ;;
+  esac
+  ip=$(hcloud server ip "$name") || {
+    echo "no server named $name (scripts/box-launch.sh list)" >&2
+    exit 1
+  }
+  echo "root@$ip"
+}
+
 [ $# -ge 1 ] || usage
 CMD=$1
 shift
@@ -145,5 +165,6 @@ case "$CMD" in
     ;;
   destroy) destroy "${1:-}" ;;
   list) hcloud server list ;;
+  address) address "${1:-}" ;;
   *) usage ;;
 esac

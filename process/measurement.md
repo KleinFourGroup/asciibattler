@@ -41,6 +41,15 @@ Boxes are created on demand and destroyed after use.
   Extend the script rather than writing a new driver. Scale
   `--poll` to the batch: `--poll=60` for a cohort of two-minute arms; the
   900 s default is for hour-long batches.
+- A driver that dies (the PC restarts, the session crashes) leaves its box
+  and its batches running there. `--resume=<abox-name>`, with the same
+  queue and flags, from the same folder at the same HEAD, takes that box
+  back: it skips what was fetched here, fetches what finished, waits for
+  what runs, launches the rest there, and destroys the box when the queue
+  drains. Run it with `--plan` first, which prints each line's part and
+  touches nothing. It holds, before acting, on a batch the queue can't
+  take as it stands (another HEAD or carry, a failure, a batch dead on the
+  box). `scripts/box-launch.sh list` names the box.
 - Box addresses and the API token stay out of this public repo. The token
   lives in the user's `hcloud` context; agents never handle it.
 - On Windows the scripts run under Git Bash (`bash` isn't on the PowerShell
@@ -98,7 +107,8 @@ Boxes are created on demand and destroyed after use.
   After a crash, run `git status` first (edits live on disk, not in the
   session), then look for orphaned `node` processes (CPU time close to wall
   time since launch means still running) before relaunching anything. A
-  fresh watcher polling for the output artifact can re-attach.
+  fresh watcher polling for the output artifact can re-attach. A box
+  driver's batches run on the box: resume the driver (above).
 - After killing a driver, confirm its whole process tree is gone before
   starting a successor; the npm → tsx → worker tree keeps running and will
   write to the log path the relaunch reuses.

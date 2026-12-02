@@ -15,6 +15,7 @@
 #   scripts/box-batch.sh <user@host> status [batch-id]        # one short poll (default: latest batch)
 #   scripts/box-batch.sh <user@host> fetch  [batch-id]        # pull a FINISHED batch → output/box-batches/<id>/
 #   scripts/box-batch.sh <user@host> kill                     # abort the running batch (sentinel still lands)
+#   scripts/box-batch.sh <user@host> list                     # every batch on the box, one tab-separated line each
 #   scripts/box-batch.sh <user@host> run    [--carry=<file>] -- <fuzz args…>   # launch + poll loop + fetch (in-session batches)
 #
 #   scripts/box-batch.sh root@<ip> run -- --count=120 --scripts --jobs=8
@@ -24,6 +25,12 @@
 # beside the checkout so the box's tree stays clean; the fuzz args name it
 # there. Its bytes go into the batch's carry/ folder, which the fetch brings
 # back, and a launch without --carry leaves no earlier file behind.
+#
+# `list` is what box-drive.sh --resume reads: a first line `procs<TAB><n>`
+# (the box's running fuzz CLI processes), then per batch, in launch order,
+# `batch<TAB><id><TAB><done|running><TAB><exit code|-><TAB><carry sha256|->
+# <TAB><args>`, the args as the launch wrote them (each %q-quoted, from
+# this side's printf).
 #
 # Parity is wrapper-to-wrapper: `fetch` prints sha256(summary.csv) (first 8
 # chars as the short form) — compare that against another wrapper fetch or a
@@ -67,7 +74,7 @@ case "$CMD" in
   status | fetch)
     BATCH_ID=${1:-}
     ;;
-  kill) ;;
+  kill | list) ;;
   *) usage ;;
 esac
 
@@ -237,6 +244,35 @@ fi
 REMOTE
 }
 
+list_batches() {
+  box "$REPO_DIR" <<'REMOTE'
+set -euo pipefail
+cd "$1"
+printf 'procs\t%s\n' "$(pgrep -cf 'tests/fuzz/cli[.]ts' || true)"
+[ -d output/batches ] || exit 0
+# The glob sorts by name, and an id starts with its launch time.
+for d in output/batches/*/; do
+  d=${d%/}
+  [ -f "$d/args" ] || continue
+  if [ -f "$d/exit-code" ]; then
+    state=done
+    code=$(cat "$d/exit-code")
+    # No empty field: read with a tab IFS folds two tabs into one.
+    [ -n "$code" ] || code=empty
+  else
+    state=running
+    code=-
+  fi
+  carry=-
+  if [ -d "$d/carry" ]; then
+    f=$(ls -1 "$d/carry" | head -1)
+    [ -z "$f" ] || carry=$(sha256sum "$d/carry/$f" | cut -d' ' -f1)
+  fi
+  printf 'batch\t%s\t%s\t%s\t%s\t%s\n' "${d##*/}" "$state" "$code" "$carry" "$(head -1 "$d/args")"
+done
+REMOTE
+}
+
 run() {
   local out id state
   out=$(launch)
@@ -264,5 +300,6 @@ case "$CMD" in
   status) status ;;
   fetch) fetch ;;
   kill) kill_batch ;;
+  list) list_batches ;;
   run) run ;;
 esac

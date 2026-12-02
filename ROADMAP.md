@@ -139,6 +139,23 @@ watches, the kit watches and the priest's and the gambler's parity.
 **Risk:** medium (about a day of box time, sized at its kickoff).
 **Exit:** the board read and signed.
 
+The cut, signed 2026-12-02 with its nine leans; 171b to 171e run
+unattended to the stop at 171f (WORKLOG §171).
+
+- ☑ **171a — the resume mode** (`none`) — `box-drive.sh --resume`; 11
+  scenarios on a fake box, seven mutants caught, two live drills.
+- ☐ **171b — the prior table v11** (`none`) — step zero at four seeds,
+  then the recipe's three lines on one `cpx42`; 44 items.
+- ☐ **171c — the newcomers, the kits and the census** (`none`) — v11's
+  rows by item worth; the fire census extended; dispositions at 171f.
+- ☐ **171d — the board on the box** (`none`) — §162's 27 lines and the
+  fresh derive at v11's HEAD; integrity PASS.
+- ☐ **171e — the roster table v10** (`none`) — off the eight ARM rows.
+- ☐ **171f — the board read** (`stop`, the decision point).
+- ☐ **171g — the sheet amended** (`stop`; `none` if 171f holds it).
+- ☐ **171h — the content changes** (`stop`; only if 171f signs any).
+- ☐ **171i — the verify board** (`none`; only after 171h).
+
 ## Phase 172 — the close
 
 `0.6.0` and its upload, the round's exit by clause, Round 14's charter

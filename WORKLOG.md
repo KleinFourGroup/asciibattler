@@ -235,3 +235,8 @@ nothing under `tests/fuzz/`.
    levels ×0.85, the enemy grenadier's weight); a pair at Escalation 3.
 
 *The stretch the cut opens:* 171b to 171e, to the stop at 171f.
+
+### The cut signed (2026-12-02)
+
+**Signed** (the user: "Fully signed! 😁"): the cut as put, its reads,
+and its nine leans, with 171b to 171e unattended to the stop at 171f.

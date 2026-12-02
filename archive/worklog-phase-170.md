@@ -706,7 +706,7 @@ name, now rows in it.
   user as a candidate. Lean: no rule. The kickoff's census and §169's
   identical rows caught theirs before anything rested on them, and 510 was
   the cut reading the wrong body, which the stop caught, as stops are
-  for.
+  for. The user agreed, 2026-12-02: "agreed with no rule!" Listed and left.
 - *The shell's quoting and the stdin guard* (508, and this session's
   refused heredoc): a resend each, as at §164 and §166 to §169. Listed and
   left.

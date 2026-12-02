@@ -31,6 +31,7 @@ export const DEV_MARKERS = [
   { source: 'src/dev/devKeys.ts', markers: ['[dev-keys]'] },
   { source: 'src/dev/replayTrace.ts', markers: ['replayTrace: '] },
   { source: 'src/dev/failPlant.ts', markers: ['planted by ?fail='] },
+  { source: 'src/dev/releaseDial.ts', markers: ['release-dial', '?release: '] },
   { source: 'src/dev/boardPanel', markers: ['board-panel', 'bp-changed'] },
   { source: 'src/dev/probe', markers: ['__probe.', '__probe = '] },
   { source: 'src/dev/diag', markers: ['diag-panel', 'diag-buttons'], diag: true },

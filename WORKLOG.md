@@ -423,3 +423,37 @@ baseline unmoved.
 The officer stands at the back of his line, two to four cells from his
 foe, firing a tracer, and the green `»` rides the line in front of him;
 wrong is the officer in melee, or the line without the `»`.
+
+### 170c — the release's arms, and the stop (2026-12-01)
+
+**Step zero.** Each of the six (the bow, the halberd, the light ray, the vial,
+the molotov, the chain) recovers by a single `fill`; the sim resolves a
+def's timeline at each proposal (`resolvePhases`), so an edit to the parsed
+catalog before the first battle reaches every shot, as the kickoff's
+harness found; the Game stamps the config hash on its journal recorder at
+construction, after the dev entry's `beforeBoot`, and nothing reads the
+hash before; `release` is no run dial.
+
+**Built.** `src/dev/releaseDial.ts`, called from `beforeBoot`: `?release=six`
+puts the six's recovery at 0.3 s in the parsed catalog, each def edited in
+place, and in the raw file the config hash reads, so the page's battle
+traces and run journals carry a hash no shipped tree has and their replay
+refuses them; a corner of the page names the dial, or says that a set it
+lacks released nothing. The pistol, the bolt and the catapult's shot keep
+`fill`. The dev scan's row (its class name and its errors' prefix);
+ARCHITECTURE's rows. `releaseDial.test.ts`: the parse, alone and beside run
+dials, a name off the object's prototype refused; the edit read back from
+the file on disk, through the sim's own timeline at three speeds and the
+config hash, in fresh module instances so the shipped catalog stays as it
+is; the refusals, which change nothing. Seven plants caught, the clean
+tree passing (`scratch/170c/plants.json`): a prototype name read as a set,
+the pistol in the set, the raw file left alone, the def swapped rather
+than edited, no refusal, a release of 0.5 s, every recovery released.
+
+**In the pane** (wiring only; Chromium, hidden): a plain page has no corner.
+The read's fight, seed 1, to the first reward: undialed, the journal
+stamped `27bf785e` (the tree's hash), the officer's ten strikes at two and
+four cells; with `release=six`, the corner up, the journal stamped
+`6ba0c610`, and the run plays otherwise: the player's archers 38 shots with
+113 moves between their first and last, where undialed they took 47 with
+87; the officer's 21 strikes at two to four cells.

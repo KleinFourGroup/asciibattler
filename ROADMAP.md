@@ -117,8 +117,9 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
   control 134 of 140.
 - ◐ **170b — the officer** (`batch`, read at 170c) — the Sidearm; the
   prototype event for event over 400 runs, the control 392 of 400.
-- ☐ **170c — the release's arms, and the stop** (`stop`) — six weapons
-  behind a dev dial; tranche 2, the commissar's.
+- ◐ **170c — the release's arms, and the stop** (`stop`) — six weapons
+  behind a dev dial, built, seven plants caught; the stop open: the reads of
+  170b and the release, tranche 2, the commissar's.
 - ☐ **170d — the release, kept or dropped** (`none`).
 - ☐ **170e — the commissar** (`batch`, read at 170f).
 - ☐ **170f — the play** (`stop`).

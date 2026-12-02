@@ -42,6 +42,7 @@
     "cavalier": 0,
     "soldier": 0,
     "draftee": 0,
+    "generalissimo": 0,
     "vampire": 0
   },
   "composition": {
@@ -80,6 +81,7 @@
     "cavalier": 0,
     "soldier": 0,
     "draftee": 0,
+    "generalissimo": 0,
     "vampire": 0
   },
   "compWeight": 0.18953311257064342,

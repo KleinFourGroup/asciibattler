@@ -721,7 +721,7 @@
                   "units": [
                     { "archetype": "soldier", "count": { "kind": "weight", "weight": 2 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "archer", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
-                    { "archetype": "officer", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3, "boss": true }
+                    { "archetype": "generalissimo", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3, "boss": true }
                   ]
                 }
               }
@@ -738,7 +738,7 @@
                   "units": [
                     { "archetype": "halberdier", "count": { "kind": "weight", "weight": 2 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "catapult", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
-                    { "archetype": "officer", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3, "boss": true }
+                    { "archetype": "generalissimo", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 1 }, "power": 3, "boss": true }
                   ]
                 }
               }
@@ -753,7 +753,7 @@
                   "count": { "kind": "hand", "factor": 1 },
                   "levelCap": { "kind": "roster", "delta": 2 },
                   "units": [
-                    { "archetype": "officer", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 2 }, "power": 3, "boss": true },
+                    { "archetype": "generalissimo", "count": { "kind": "fixed", "value": 1 }, "level": { "kind": "weight", "weight": 2 }, "power": 3, "boss": true },
                     { "archetype": "soldier", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "halberdier", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } },
                     { "archetype": "gunslinger", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } }

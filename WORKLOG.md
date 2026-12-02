@@ -344,3 +344,37 @@ ROADMAP. No read is open and nothing is half-built. Next: 170a, then 170b and
   payloads (`unit:attacked` carries no ability id, `status:applied` carries the
   status's), so the shipped status must keep the prototype's id (`rallied`,
   `driven`), or the comparison leaves those events out.
+
+### 170a — the Generalissimo's own record (2026-12-01)
+
+**Built.** `generalissimo` in `config/units.json`, after the draftee:
+`extends: "officer"`, Generalissimo, out of the draft, and the officer's kit
+and body given in his own record (the cane and Inspire, `nearest`, every
+stat of both blocks), so only the glyph and the rarity come from the
+officer. He leads each of the fight's three stages where the officer did,
+at power 3. The places by the checklist: both fuzz records and the five
+vectors, the locale line, EXCLUDED, DESIGN (the reskins, and the stat
+identity line, which said the officer fights in the Generalissimo's
+waves). No new ability, no glyph, no price. `src/config/reskins.test.ts`
+pins him: the parsed record the officer's but for name and draft; the raw
+record giving every key the officer's gives but the glyph and the rarity,
+so a key the officer gains later fails it until the boss gives it too;
+three boss entries, each his at power 3, and no officer in the fight.
+
+**The oracle** (`scratch/170a/fights.ts`). 140 runs recorded at `a362cd18`:
+the kickoff's probe of his fight (act 2, the mixed hand at level 10, no
+daemon), 120 seeds, and 166e's strong hand with the held orders, parks and
+discards, 20 seeds. Replayed on the new tree with `archetype:
+generalissimo` taken back to `officer` and his name to the officer's: every
+event of 862 battles equal (1,834,646 events) and every end snapshot; the
+recording matches itself on the old tree. Fielded, by the encounters
+themselves: 756 and 106 officers before, as many Generalissimos after,
+every other archetype's count the same. The control, the cane at might 1
+in the checking process: 134 of 140 differ.
+
+**The corpus.** Two of 34 meet him (10 bodies) and differ unmapped; mapped,
+0 of 34 in events and in end hashes (`scratch/170a/corpus-mapped.ts`; the
+cane at might 1 diverges the first journal that meets him). Re-recorded:
+33 journals move by the config hash alone and the priest's sector run by
+its stored end hash too, the end state naming him by id; the baseline
+moves in the two that meet him.

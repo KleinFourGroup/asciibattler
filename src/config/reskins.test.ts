@@ -54,3 +54,36 @@ describe('the soldier', () => {
     expect(entriesOf('artillery', 'mercenary')).toBe(1);
   });
 });
+
+describe('the Generalissimo', () => {
+  type RawRecord = Record<string, unknown> & { baseStats?: object; growthRates?: object };
+  const RAW = RAW_UNITS as unknown as Record<string, RawRecord>;
+
+  it('is the officer under his own name, out of the draft', () => {
+    const { name, draftable, ...body } = UNIT_DEFS.generalissimo!;
+    const { name: parentName, draftable: parentDraftable, ...parentBody } = UNIT_DEFS.officer!;
+    expect(body).toEqual(parentBody);
+    expect([name, draftable]).toEqual(['Generalissimo', false]);
+    expect([parentName, parentDraftable]).toEqual(['Officer', true]);
+  });
+
+  it('gives his kit and body in his own record, so a change to the officer leaves him alone', () => {
+    const own = RAW.generalissimo!;
+    const parent = RAW.officer!;
+    expect(own.extends).toBe('officer');
+    // Only the glyph and the rarity come from the officer: every other key
+    // the officer's record gives, his gives too, and each stat block whole.
+    const inherited = Object.keys(parent).filter((k) => !(k in own));
+    expect(inherited.sort()).toEqual(['glyph', 'rarity']);
+    expect(Object.keys(own.baseStats!).sort()).toEqual(Object.keys(parent.baseStats!).sort());
+    expect(Object.keys(own.growthRates!).sort()).toEqual(Object.keys(parent.growthRates!).sort());
+  });
+
+  it("leads each of his fight's three stages, at power 3, where the officer led", () => {
+    const encounter = ENCOUNTERS.find((e) => e.id === 'generalissimo')!;
+    const bosses = JSON.stringify(encounter.waves).match(/\{"archetype":"[a-z_]+"[^{}]*(\{[^{}]*\}[^{}]*)*"boss":true\}/g) ?? [];
+    expect(bosses).toHaveLength(3);
+    for (const b of bosses) expect(JSON.parse(b)).toMatchObject({ archetype: 'generalissimo', power: 3 });
+    expect(entriesOf('generalissimo', 'officer')).toBe(0);
+  });
+});

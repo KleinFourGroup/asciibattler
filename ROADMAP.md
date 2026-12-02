@@ -106,11 +106,20 @@ which mends every ally on it, on the shaman; no bump
 ## Phase 170 — the kits by taste
 
 The ranged weapons' release after 0.3 s, an experiment kept or dropped;
-the officer's study re-read on base mobility 3, then his redesign; the
-commissar on him, and whether he calls the draftee (preferred at 166g).
-Last of the kits, since the commissar extends the officer. **Risk:** low-medium (config, and a local study sized at its
-kickoff by `process/measurement.md`). **Reads, foreseen:** the release a
-`stop`; the redesign a `stop`; the commissar `batch`; the play a `stop`.
+the officer's redesign, a sidearm for his cane; the Generalissimo his own
+record, as shipped; the commissar on the officer, calling the draftee.
+Last of the kits, since the commissar extends the officer. The study ran at
+the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
+§170). **Risk:** low-medium (config). **Predicted:** no bump.
+
+- ☐ **170a — the Generalissimo's own record** (`none`) — the officer as
+  shipped, an enemy only.
+- ☐ **170b — the officer** (`batch`, read at 170c) — the Sidearm.
+- ☐ **170c — the release's arms, and the stop** (`stop`) — six weapons
+  behind a dev dial; tranche 2, the commissar's.
+- ☐ **170d — the release, kept or dropped** (`none`).
+- ☐ **170e — the commissar** (`batch`, read at 170f).
+- ☐ **170f — the play** (`stop`).
 
 ## Phase 171 — the closing board
 

@@ -295,6 +295,23 @@ it is, a summon being booked at 0 whatever its record says.
 back of his band; the release on the box's board (§171 reads it); a hand other
 than the study's.
 
+### The cut signed (2026-12-01)
+
+"I'm actually going to sign those calls here, Claude! 😁 I'm on-board!", in a
+later turn of the kickoff's session. So the three calls on their leans: the
+officer's redesign is A, the **Sidearm** for the cane (every 1.5 s speed-scaled,
+might 1 on `ranged`, two to four cells, his `ranged` 1 growing 0.06, and
+`retargetOnLosLoss`), "A service pistol, fired from behind the line."; the
+release tried on the six weapons that free a step, behind the dial against
+`fill`; the Generalissimo his own record by `extends`, the officer as shipped,
+so 170a is in. With them what was leaned: the commissar calls the draftee, at
+his own level, and the draftee's power stays as it is. "On-board" is read as
+the cut and its reads too, said once in the reply.
+
+The session was past the hand-off trigger when the sign came, so it records the
+sign and hands off: the next session starts at 170a, and the hand-off entry
+below names its tools.
+
 ### The hand-off after the kickoff (2026-12-01)
 
 The session (`b934eb5c`) had the kickoff as its task and stops at the hand-off
@@ -302,10 +319,9 @@ trigger, at the kickoff's commit (`ba69a341`), with the cut put to the user and
 not signed. Nothing under `src` or `config`; not pushed: `4ee3a015` and
 `d8874b02` before it, `ba69a341` and this one.
 
-**Open:** the cut, its reads and its three calls, with what is leaned and built
-on unless the user says otherwise. No read is open and nothing is half-built.
-Next: the sign, the cut into the ROADMAP, then 170a (if call 3 takes (b)) and
-170b to 170c's stop.
+**Open:** nothing: the cut was signed in a later turn (above) and is in the
+ROADMAP. No read is open and nothing is half-built. Next: 170a, then 170b and
+170c's stop.
 
 **For the next session, not named elsewhere:**
 

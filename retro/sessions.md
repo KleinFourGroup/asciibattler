@@ -450,3 +450,7 @@ the user and not signed.
    makes a weaker officer, since the defense in Inspire is most of the officer's
    worth, which nobody had asked; and the census of who fought, which caught
    the stand-in ids before a number was written. I'd want both again.
+
+Added after the sign, in a later turn: the user signed the three calls here,
+past the trigger, so the session recorded the sign and the cut and handed off.
+Nothing to add to the answers above.

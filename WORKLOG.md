@@ -378,3 +378,48 @@ cane at might 1 diverges the first journal that meets him). Re-recorded:
 33 journals move by the config hash alone and the priest's sector run by
 its stored end hash too, the end state naming him by id; the baseline
 moves in the two that meet him.
+
+### 170b — the officer's Sidearm (2026-12-01)
+
+**Built.** The **Sidearm** in `config/abilities.json`, after the cane: every
+1.5 s speed-scaled, two to four cells, might 1 on `ranged`, evadable, the
+shots' `ranged_shot` tracer, "A service pistol, fired from behind the
+line."; in the registry and the locale. The officer carries it for the
+cane, with `ranged` 1 growing 0.06 and `retargetOnLosLoss`. The cane stays
+in the catalog as the Generalissimo's, and his record gives
+`retargetOnLosLoss: false`, which 170a's pin asked for as soon as the
+officer gave the key. The tests that pin the kit: his abilities
+(`units.test.ts`), a speed gain's line naming the Sidearm
+(`promotionDelta.test.ts`), the floored abilities 16 → 17
+(`abilityDetail.test.ts`), the evadable damage ops 28 → 29, and a new pin,
+the Sidearm the pistol's slower twin: the same band, on `ranged`, a longer
+cadence, no more might (`abilities.test.ts`). The Generalissimo's pin now
+says what differs: the cane, no `ranged`, no retarget, the rest the
+officer's (`reskins.test.ts`). DESIGN: the officer's line, the
+Generalissimo's, and the mobility examples, which still gave the officer
+6 (he has been 3 since 2026-11-11). TODO's officer row closed.
+
+**Plants** (`scratch/170b/plants.json`, in the worktree outside the repo):
+six caught, the clean tree passing: the Generalissimo without his `false`,
+or with the officer's `ranged`; the officer keeping the cane; the Sidearm
+as quick as the pistol, on `strength`, or without its floor.
+
+**The oracle.** The kickoff's arm (the Sidearm on a spare id) recorded on
+the five fights at 80 seeds at `3733e5b4`, and the shipped officer run on
+the new tree (`scratch/170/kits3.ts`, the digest of every attack, move,
+death, spawn, status and heal): 400 of 400 runs equal, 1,286 officers and
+14,561 of their strikes on each side. The control, the shipped Sidearm at
+might 2: 392 of 400 differ. The Generalissimo's fight replayed against
+170a's recording on this tree: 862 battles, 0 differing.
+
+**The corpus** is blind to him: no journal fields or offers an officer (a
+reader that counts 1,545 mercenaries and 10 cavaliers in its battles counts
+0 officers), and the Generalissimo is no longer one, so 0 of 34 differ.
+Re-recorded for the config hash; every journal equal but for it, the
+baseline unmoved.
+
+**The read** (`batch`, at 170c):
+`?encounter=brigands&roster=officer:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`.
+The officer stands at the back of his line, two to four cells from his
+foe, firing a tracer, and the green `»` rides the line in front of him;
+wrong is the officer in melee, or the line without the `»`.

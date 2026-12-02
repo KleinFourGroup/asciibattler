@@ -46,6 +46,7 @@ const DEMO_ABILITY_IDS = [
   'pistol',
   'halberd',
   'cane',
+  'sidearm',
   'inspire',
 ] as const;
 

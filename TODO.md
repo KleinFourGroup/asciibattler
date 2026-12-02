@@ -346,31 +346,11 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   161.5c's sign (2026-11-25): "something to experiment with for other
   ranged attacks". Placed at Round 13's kickoff.
 
-- [ ] **The officer: a study or a redesign** (the user, 2026-11-11, at
-  154g's sign: "it needs a more detailed study and / or a total
-  redesign"). The lowest unit on the prior table v9, −36.0 ± 14 pooled,
-  and the lowest or near it on every table since v4, when a rare's power
-  was 1. The table cannot resolve a change the size of 154c's +1 DEF
-  (BALANCE 2026-11-10). Studied fight by fight the next morning
-  (BALANCE 2026-11-11, the officer study; WORKLOG §154): against a sixth
-  mercenary he costs the pool 2.2–3.3 more an encounter at every act.
-  Power 2 is the largest part (he dies the most of the six, at 2 a
-  death), then his fast, frail body, then his damage (a third of a
-  mercenary's). The aura works (1.7–2.5, mostly 154c's +1 DEF) and its
-  reach is not the problem. The levers read: power 1, +2 STR or +2 SPD
-  on the aura, the mercenary's mobility, ten more constitution; the
-  kickoff had dismissed a speed aura on a false premise. His aura covers
-  him too (+2 MOB on himself; `aura.test.ts` pins a carrier's
-  inclusion), so an aura that skips its carrier would leave him the
-  mercenary's-mobility arm's speed of foot, less his own +1 DEF. The
-  study's driver is machine-local, `scratch/154/officer-study.ts`.
-  Then the user cut his base mobility from 6 to 3, committed the same
-  day ("we'll refine it more in round 13"; BALANCE 2026-11-11, the
-  officer at base mobility 3). He now costs 1.3–1.9 more an encounter,
-  mostly because he dies less. The other levers were read at base 6, so
-  Round 13 reads them again on base 3. The cut slows the generalissimo's
-  officer too. A desk read of an officer who calls draftees, beside the
-  shipped one: BALANCE 2026-11-29.
+- ✅ **The officer: a study or a redesign** (the user, 2026-11-11) — studied
+  again on base mobility 3 at §170's kickoff (BALANCE 2026-12-01, "the ranged
+  release, the officer and the commissar") and redesigned at 170b: the
+  Sidearm for the cane, signed 2026-12-01 (WORKLOG §170), read in play at
+  170c; the Generalissimo keeps the cane under his own record (170a).
 
 - [ ] **The kit watches carried from §154** (signed 2026-11-11; read next at
   §171, on the table it builds, against v10's pooled rows, BALANCE

@@ -102,7 +102,7 @@ describe('abilities catalog — combat profile + verb shapes', () => {
     expect(damageOps.filter((o) => o.evadable !== true).map((o) => o.id).sort()).toEqual([
       'catapult_shot', 'chain_lightning', 'grenade', 'ice_storm', 'magic_bolt', 'molotov', 'repulse', 'vial',
     ]);
-    expect(damageOps.filter((o) => o.evadable === true)).toHaveLength(28);
+    expect(damageOps.filter((o) => o.evadable === true)).toHaveLength(29);
   });
 
   it('critable is UNIVERSAL on ability damage ops (luck speaks everywhere)', () => {
@@ -265,6 +265,16 @@ describe('the stat-identity weapons', () => {
     // The mights differ since each was scaled by its wielder's hit rate when
     // the roll went (officer 24 %, gunslinger 29 %).
     expect(c.might).toBeLessThanOrEqual(p.might);
+  });
+
+  it("sidearm is the pistol's slower twin (the same band on ranged, a longer cadence)", () => {
+    const sidearm = abilityDef('sidearm');
+    const pistol = abilityDef('pistol');
+    expect([sidearm.minRangeCells, sidearm.rangeCells]).toEqual([pistol.minRangeCells, pistol.rangeCells]);
+    expect(sidearm.cooldownSeconds).toBeGreaterThan(pistol.cooldownSeconds);
+    const s = damageOpOf('sidearm')!;
+    expect(s.scaling).toBe('ranged');
+    expect(s.might).toBeLessThanOrEqual(damageOpOf('pistol')!.might);
   });
 });
 

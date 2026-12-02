@@ -330,11 +330,12 @@ describe("the card's reach is the band the sim fires in", () => {
       if (min > 0) floored++;
       if (shown !== expected) wrong.push(`${id}: shows ${shown}, the sim fires at ${expected}`);
     }
-    // Sixteen shipped abilities have a floor (the bow, the catapult's four,
+    // Seventeen shipped abilities have a floor (the bow, the catapult's four,
     // the casters', the warlock's jinx and the ice mage's icicle among them,
     // the adventurer's snag, the grenadier's grenade, the puma's pounce, the
-    // cavalier's charge); none checked would make the pass vacuous.
-    expect(floored).toBe(16);
+    // cavalier's charge, the officer's sidearm); none checked would make the
+    // pass vacuous.
+    expect(floored).toBe(17);
     expect(wrong).toEqual([]);
   });
 

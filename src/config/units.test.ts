@@ -293,7 +293,7 @@ describe('the stat-identity roster', () => {
     expect(UNIT_DEFS.rioter?.abilities).toEqual(['molotov']);
     expect(UNIT_DEFS.gunslinger?.abilities).toEqual(['pistol']);
     expect(UNIT_DEFS.halberdier?.abilities).toEqual(['halberd']);
-    expect(UNIT_DEFS.officer?.abilities).toEqual(['cane', 'inspire']);
+    expect(UNIT_DEFS.officer?.abilities).toEqual(['sidearm', 'inspire']);
     for (const id of ['rioter', 'gunslinger', 'halberdier', 'officer']) {
       expect(UNIT_DEFS[id]?.draftable, `${id} draftable`).toBe(true);
     }

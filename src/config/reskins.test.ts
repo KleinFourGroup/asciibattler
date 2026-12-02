@@ -59,12 +59,22 @@ describe('the Generalissimo', () => {
   type RawRecord = Record<string, unknown> & { baseStats?: object; growthRates?: object };
   const RAW = RAW_UNITS as unknown as Record<string, RawRecord>;
 
-  it('is the officer under his own name, out of the draft', () => {
-    const { name, draftable, ...body } = UNIT_DEFS.generalissimo!;
-    const { name: parentName, draftable: parentDraftable, ...parentBody } = UNIT_DEFS.officer!;
-    expect(body).toEqual(parentBody);
-    expect([name, draftable]).toEqual(['Generalissimo', false]);
-    expect([parentName, parentDraftable]).toEqual(['Officer', true]);
+  it('is the officer as he was before the Sidearm, under his own name, out of the draft', () => {
+    const boss = UNIT_DEFS.generalissimo!;
+    const officer = UNIT_DEFS.officer!;
+    expect([boss.name, boss.draftable]).toEqual(['Generalissimo', false]);
+    expect([officer.name, officer.draftable]).toEqual(['Officer', true]);
+    // The cane for the Sidearm, no `ranged` to fire it with, and no retarget
+    // when a target is lost from sight: the rest is the officer's.
+    expect(boss.abilities).toEqual(['cane', 'inspire']);
+    expect([boss.baseStats.ranged, boss.growthRates.ranged, boss.retargetOnLosLoss]).toEqual([0, 0, false]);
+    const strip = (u: typeof boss) => {
+      const { name: _n, draftable: _d, abilities: _a, retargetOnLosLoss: _r, baseStats, growthRates, ...rest } = u;
+      const { ranged: _b, ...stats } = baseStats;
+      const { ranged: _g, ...growth } = growthRates;
+      return { ...rest, stats, growth };
+    };
+    expect(strip(boss)).toEqual(strip(officer));
   });
 
   it('gives his kit and body in his own record, so a change to the officer leaves him alone', () => {

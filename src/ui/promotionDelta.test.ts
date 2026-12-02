@@ -84,10 +84,10 @@ describe('promotionDeltaParts (derived deltas, only-if-changed)', () => {
     expect(line).toContain(`cadence ${cad(base)}s → ${cad(grown)}s`);
   });
 
-  it("a speed gain moves an officer's cane and says nothing of Inspire, which never casts", () => {
+  it("a speed gain moves an officer's sidearm and says nothing of Inspire, which never casts", () => {
     const officer = rollUnit('officer', new RNG(1)).stats;
     const lines = promotionDeltaParts(officer, { ...officer, speed: officer.speed + 3 }, 'officer');
-    expect(lines.find((l) => l.startsWith(`${abilityDef('cane').name}:`))).toContain('cadence ');
+    expect(lines.find((l) => l.startsWith(`${abilityDef('sidearm').name}:`))).toContain('cadence ');
     expect(lines.filter((l) => l.startsWith(`${abilityDef('inspire').name}:`))).toEqual([]);
   });
 

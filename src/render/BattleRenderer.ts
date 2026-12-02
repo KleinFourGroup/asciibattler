@@ -1535,7 +1535,7 @@ export class BattleRenderer {
   /**
    * The ranged tracer: fly a `*` in a straight line from the caster's sprite
    * to the target's and remove it on arrival. Driven off `action:phase` by
-   * the `ranged_shot` fx key (the bow and the pistol, on `impact`), so it
+   * the `ranged_shot` fx key (the bow, the pistol and the sidearm, on `impact`), so it
    * fires on a miss too. Damage already landed this tick (the sim is
    * instantaneous); the bolt is a cosmetic. Spawn from the live sprite positions
    * so it emanates from / lands on what the player sees, falling back to cell

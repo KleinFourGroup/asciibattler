@@ -685,13 +685,14 @@
   "officer": {
     "name": "Officer",
     "glyph": "",
-    "abilities": ["cane","inspire"],
+    "abilities": ["sidearm","inspire"],
     "targeting": "nearest",
     "rarity": "rare",
+    "retargetOnLosLoss": true,
     "baseStats": {
       "constitution": 20,
       "strength": 1,
-      "ranged": 0,
+      "ranged": 1,
       "magic": 0,
       "luck": 5,
       "defense": 1,
@@ -702,7 +703,7 @@
     "growthRates": {
       "constitution": 0.6,
       "strength": 0.06,
-      "ranged": 0,
+      "ranged": 0.06,
       "magic": 0,
       "luck": 0.4,
       "defense": 0.1,
@@ -818,6 +819,7 @@
     "abilities": ["cane","inspire"],
     "targeting": "nearest",
     "draftable": false,
+    "retargetOnLosLoss": false,
     "baseStats": {
       "constitution": 20,
       "strength": 1,

@@ -119,7 +119,7 @@ the kickoff, and the cut signed 2026-12-01 with its three calls (WORKLOG
   prototype event for event over 400 runs, the control 392 of 400.
 - ◐ **170c — the release's arms, and the stop** (`stop`) — six weapons
   behind a dev dial, built, seven plants caught; the stop open: the reads of
-  170b and the release, tranche 2, the commissar's.
+  170b and the release, and tranche 2's five calls, put (WORKLOG 170c).
 - ☐ **170d — the release, kept or dropped** (`none`).
 - ☐ **170e — the commissar** (`batch`, read at 170f).
 - ☐ **170f — the play** (`stop`).

@@ -457,3 +457,72 @@ four cells; with `release=six`, the corner up, the journal stamped
 `6ba0c610`, and the run plays otherwise: the player's archers 38 shots with
 113 moves between their first and last, where undialed they took 47 with
 87; the officer's 21 strikes at two to four cells.
+
+**The reads.** *170b*, the officer:
+`?encounter=brigands&roster=officer:3,mercenary:3,mercenary:3,mercenary:3,archer:3,archer:3&character=soldier`.
+He stands at the back of the line, two to four cells from his foe, firing,
+and the green `»` rides the line in front of him; wrong is the officer in
+melee, or the line without the `»`. *The release*: the same with
+`release=six&` before `encounter`, the corner naming the dial. The archers
+and the rest step back from a foe that closes between shots and close on one
+that steps away; wrong is a shooter that walks away from its band or stops
+shooting. Over the kickoff's 400 runs a released archer attacks at the
+rate it did and steps 10 % more (BALANCE 2026-12-01, "the commissar on the
+Sidearm's body").
+
+**The finding the stop carries.** The kickoff read the commissar on the
+officer's body as it was, the cane's. By `extends` he now takes the
+Sidearm, unless his record names another weapon, and on the Sidearm the call
+places him past every rare at any clock read: −1.36 at its gentlest (a
+draftee every 30 s, one alive), −0.84 with that draftee four levels below
+his own, against the reaver's −0.40. He dies half as often as on the cane
+and deals more, and his first draftee comes 0.5 s in, so the clock barely
+counts past a fight's 26 s. The numbers, with their known answers, are in
+BALANCE.
+
+**The calls, tranche 2, with leans.**
+
+1. *The release, kept or dropped*, on your read in play. Lean: kept, if the
+   read finds no shooter leaving its band or going quiet: it is the look it
+   was cut for, shooters that give ground between shots as the warlock and
+   the ice mage already do, and it moves no number past its error (the five
+   fights −0.06 ± 0.15 with all nine released).
+2. *The commissar's kit and numbers.* (a) The cane: his record names the
+   cane, as the Generalissimo's does, with Drive (+2 SPD to allies within 4)
+   and a draftee every 12 s, two alive, at his level: −0.46 ± 0.25 on the
+   five fights, the reaver's place; the kickoff's grid read −1.61, −0.56,
+   −1.63 at acts 1 to 3, past the reaver at 1 and 3, re-read at 170e. (b)
+   The Sidearm, his weapon by `extends`, with a weaker call; no arm read yet
+   lands him, so (b) needs another lever (a later first call, a draftee
+   record of his own, his body) and another read before 170e. Lean: (a),
+   since it is read at a rare's place, and the commissar in the press with
+   his conscripts plays apart from the officer behind his line; the cane's
+   cost on the officer does not come back, as he dies 0.46 a turn against a
+   mercenary's 0.52, his draftees taking the front.
+3. *His glyph.* The epauletted `c` (U+E042, drawn at 166d): his initial, by
+   the signed rule that a drawn glyph keeps the unit's initial, the
+   epaulettes an officer's mark; told from the catapult's `c` by the radical
+   alone, as the cavalier's `C` is from the corrupter's, and from the
+   cavalier's by its case. The other is the epauletted `K`, his title's other
+   spelling, which the rule refuses as it refused the cavalier's `K` at 161a.
+   Lean: the `c`. Drawn in the pane with 166d's trial face, beside the
+   catapult's, the cavalier's, the corrupter's, the officer's, the
+   grenadier's and the draftee's:
+   `?bp=board-open15_pose-sampler&glyphFace=/scratch/166d/trial.otf&glyphs=U+E042,c,U+E022,C,U+E021,U+E020,d`.
+4. *His status:* the name **Driven**, the stand-in's id; a hue and a symbol.
+   Three hues clear 0.070 from every status hue in every simulated view of
+   both palettes (the shipped closest pairs read 0.003 and 0.070): orchid
+   `#bb6ebb` (worst 0.119 in the default palette, 0.116 in the
+   colourblind), violet `#a579f2` (0.119, 0.106), rose `#bb79a5` (0.102,
+   0.121). Three symbols JetBrains Mono draws: `↠`, `⇉`, `⇒` (`≫` sits too
+   near the inspired `»`). Lean: orchid, one hex in both palettes, the best
+   worst case of the three; and `↠`, a doubled head for haste, apart from the
+   inspired `»`, which has no shaft, and the emboldened `↑`. Drawn in both
+   palettes as the pip draws them, beside the eleven shipped:
+   `/scratch/170c/status.html` on the dev server.
+5. *The Vanguard.* A commissar added to the Warband Vanguard's wave
+   (soldiers, archers, the cavalier, the mage) reads +4.02 ± 0.82 on 20.31
+   (act 2 at level 10, the cane's body, a call every 15 s, two alive); §162's
+   board put the Vanguard at 10.92 an instance against an elite's 12. Lean:
+   add him, so the player meets the commissar before drafting him, and the
+   board at §171 reads the fight against its target.

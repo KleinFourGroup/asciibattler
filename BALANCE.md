@@ -7373,3 +7373,56 @@ deltas. The pre-X H7c→O log lives at
   are not a run's, and an officer who earns less than half his hand's XP falls
   behind it by levels in a run, which a fight at one level does not show; the
   board at §171 reads those.
+
+- **2026-12-01 — the commissar on the Sidearm's body, a desk read** (170c's
+  stop). At `7148079f`, the officer shipped with the Sidearm (170b): the
+  kickoff's harness and five fights (`scratch/170/kits3.ts`, `run3.mjs`, 80
+  seeds a fight; arms in `scratch/170c/armsK.mjs` and `armsK2.mjs`), the sixth
+  of the hand against a sixth mercenary. The commissar is an arm over the
+  officer's record: Drive, +2 SPD to allies within 4 for 5 s refreshed, on the
+  spare id `bite`; the call on `rake`, a draftee every N s with at most M alive,
+  `{ base: −k, stat: 'level', perPoint: 1 }`; no Inspire. Known answers, each
+  first in its batch: the kickoff's "sidearm, +2 SPD, calls 15 s, 2 live"
+  again, 400 of 400 digests equal; and the cane body as the kickoff read it,
+  now the Generalissimo's record with Drive and the call, 400 of 400 rows equal
+  with his id mapped to the officer's at 15 s and at 12 s (the digests equal
+  in the 114 and 121 runs where the sixth never died, the death's payload
+  naming his archetype).
+
+  | the commissar | five fights | dies a turn | calls a life | a draftee deals |
+  |---|---|---|---|---|
+  | the Sidearm, no call | +0.79 ± 0.26 | 0.35 | | |
+  | the Sidearm, 15 s, 2 alive, his level | −1.90 ± 0.25 | 0.21 | 1.84 | 25.9 |
+  | the Sidearm, 20 s, 2 alive | −1.61 ± 0.25 | 0.23 | 1.54 | 24.4 |
+  | the Sidearm, 25 s, 2 alive | −1.47 ± 0.25 | 0.23 | 1.34 | 23.0 |
+  | the Sidearm, 30 s, 2 alive | −1.42 ± 0.25 | 0.24 | 1.22 | 22.3 |
+  | the Sidearm, 20 s, 1 alive | −1.46 ± 0.26 | 0.23 | 1.23 | 23.4 |
+  | the Sidearm, 30 s, 1 alive | −1.36 ± 0.25 | 0.24 | 1.09 | 22.3 |
+  | the Sidearm, 15 s, 2 alive, level −2 | −1.45 ± 0.24 | 0.22 | 1.88 | 20.3 |
+  | the Sidearm, 20 s, 1 alive, level −2 | −1.18 ± 0.24 | 0.24 | 1.29 | 17.5 |
+  | the Sidearm, 15 s, 2 alive, level −3 | −1.32 ± 0.24 | 0.23 | 1.90 | 18.1 |
+  | the Sidearm, 20 s, 2 alive, level −3 | −1.07 ± 0.24 | 0.25 | 1.57 | 16.4 |
+  | the Sidearm, 20 s, 1 alive, level −4 | −0.84 ± 0.25 | 0.25 | 1.29 | 14.3 |
+  | the cane, 15 s, 2 alive, his level | −0.19 ± 0.25 | 0.47 | 1.66 | 27.1 |
+  | the cane, 12 s, 2 alive, his level | −0.46 ± 0.25 | 0.46 | 1.87 | 29.4 |
+
+  The reaver beside them −0.40 ± 0.15, the vampire −0.27. On the Sidearm the
+  call places him past every rare at any clock read: his first draftee comes
+  0.5 s in and a fight lasts about 26 s, so past 25 s the clock barely counts
+  (1.09 calls a life at 30 s, one alive), and the draftee two to four levels
+  below his own takes back 0.7 to 1.1. What the Sidearm adds is the body: he
+  dies 0.21 to 0.25 a turn where on the cane he dies 0.46, and deals 11.5 to
+  12.6 where the cane deals 7.1.
+
+  *The release, its rates* (the kickoff's T batch, mercenary against mercenary
+  with all nine weapons released, 400 runs each, a unit's `unit:attacked`
+  events as attacker and its `unit:moved` over its seconds alive): the
+  player's archers attack 0.193 times a second and step 0.630 times as
+  shipped, 0.203 and 0.696 released; the enemy's archers 0.214 and 0.588, then 0.226 and 0.657; the
+  luminant 0.288 and 0.613, then 0.274 and 0.715. The step rates rise 10 to 17
+  % and the attack rates move within 6 %; 170c's one pane fight (38 shots
+  against 47) is one fight.
+
+  Not read: the Sidearm commissar on the grid or in the Warband Vanguard (the
+  kickoff's +4.02 ± 0.82 on 20.31 is the cane's body, a call every 15 s, two
+  alive); a draftee below his level on the cane.

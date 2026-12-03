@@ -308,3 +308,28 @@ telekinetic 5 (1), and an enemy ice mage the record left out. Corrected
 in its BALANCE entry (`033af4ff`); the rerun is in
 `scratch/171/census-162-recheck/`. 162e's calls read the board's field
 shares, not these counts, so they stand.
+
+### 171c — the desk read on v11 (2026-12-03)
+
+v11's rows by `scratch/154/item-worth.mjs`, its check 0 mismatches on
+22 units, 13 idols and 9 packets; the moves against v10 by
+`scratch/154/move-z.mjs`, v10's packets read for it from v10's sources
+(`TABLE=` the v10 copy, `scratch/171/`). The numbers are in BALANCE's v11
+entry with the census. What 171f takes from it:
+
+- The commissar is the rares' second free row (+28.9 ± 22, 96), a tenth
+  of an error under the officer; the vampire is sixth of nine (−24.9 ±
+  26, 83). Bought rows of 20 and 43, too thin to place.
+- The Leech Jar is the top idol at +94.3 ± 20.5 (108), 4.6 errors over
+  the null and 35.5 over Minerva; Leech is the third packet at +8.8 ±
+  8.0 (484).
+- The officer's row moved +61.2 ± 25.0 (z 2.45), the one move past two
+  of 20; the shaman's +34.9 (1.96). The telekinetic (−67.2) and the
+  cavalier (−53.8) are the rares' lowest rows, lower than at v10.
+- 19 of 22 bought rows sit below the null (v10 13 of 20).
+
+*Calls made* (lean 7): no grant pair, since both newcomers' free rows
+are over 80; the four idols under the floor are not newcomers, so lean
+5 names none of them and they stay directional; the officer's move is
+put to 171f, not read as the Sidearm's effect, since one move past two
+in 20 is what chance gives.

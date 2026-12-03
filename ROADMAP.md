@@ -147,7 +147,7 @@ unattended to the stop at 171f (WORKLOG §171).
 - ☑ **171b — the prior table v11** (`none`) — step zero at four seeds,
   then the recipe's three lines on one `cpx42`; 44 items, every newcomer
   over the floor, so no grant pair.
-- ☐ **171c — the newcomers, the kits and the census** (`none`) — v11's
+- ☑ **171c — the newcomers, the kits and the census** (`none`) — v11's
   rows by item worth; the fire census extended; dispositions at 171f.
 - ☐ **171d — the board on the box** (`none`) — §162's 27 lines and the
   fresh derive at v11's HEAD; integrity PASS.

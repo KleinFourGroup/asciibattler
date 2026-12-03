@@ -7,10 +7,10 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
 - **NEXT — ROUND 13 (The unit kit): §171, the closing board, cut signed 2026-12-02** — 171b to 171e unattended (the prior table v11, the desk read and census, the board and the derive, the roster table v10) to the stop at 171f, the board read ([ROADMAP.md](ROADMAP.md) §171; WORKLOG §171). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
-- **In flight:** 171c, the desk read on the prior table v11 (171b, committed; its worktree `../asciibattler-171b` stays until 171d's is made).
+- **In flight:** 171d, the board on the box at v11's HEAD (171b and 171c committed; 171b's worktree `../asciibattler-171b` stays until 171d's is made).
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4291 main** in 302 files at `2af8e2f5` (170e, its hook), **588 fuzz:smoke** in 60 at `2af8e2f5` (170e, its hook), **1 fuzz:jobs-parity** at `2af8e2f5` (170e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.
+- **Tests:** **4291 main** in 302 files at `c372f9d0` (171b, its hook), **588 fuzz:smoke** in 60 at `c372f9d0` (171b, its hook), **1 fuzz:jobs-parity** at `c372f9d0` (171b, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §170**, the kits by taste, closed 2026-12-02: six ranged weapons recover in 0.3 s; the officer fires the Sidearm from behind his line; the Generalissimo keeps the cane under his own record; the commissar `c` (rare) drives the allies near him and calls draftees, and one stands in the Warband Vanguard; no bump (`archive/worklog-phase-170.md`).
 

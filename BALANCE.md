@@ -7506,3 +7506,119 @@ deltas. The pre-X H7c→O log lives at
   of 1.09, none past two (v9 → v10: 1.23), the largest Moneta −30.6 ±
   17.0 at 1.8 and Janus −54.6 ± 32.0 at 1.7; the 8 packets with an rms
   of 1.01, none past two, the largest Reroute −18.5 ± 11.7 at 1.6.
+
+  *The units' worth*, by `scratch/154/item-worth.mjs`. Its check: n and
+  meanΔ equal the table's on 22 of 22 units, 13 of 13 idols and 9 of 9
+  packets, 0 mismatches. Errors are clustered by run. v10's numbers in
+  brackets; the newcomers in bold:
+
+  | unit | rarity | all | recruit (free) | port (bought) |
+  |---|---|---|---|---|
+  | healer | common | +25.3 ± 9 [+9.9] | +18.0 ± 10 (457) [−3.0] | +44.1 ± 22 (177) [+32.7] |
+  | rioter | common | −4.2 ± 9 [−2.4] | +3.0 ± 10 (519) [−4.5] | −13.8 ± 14 (388) [+1.7] |
+  | archer | common | −6.3 ± 9 [−28.8] | −6.1 ± 9 (494) [−30.1] | −6.6 ± 16 (249) [−26.3] |
+  | mercenary | common | −17.9 ± 8 [−9.9] | −15.7 ± 10 (517) [−3.6] | −21.3 ± 15 (327) [−20.5] |
+  | rogue | common | −22.4 ± 8 [−40.2] | −12.8 ± 10 (448) [−41.4] | −33.8 ± 12 (375) [−38.1] |
+  | grenadier | uncommon | +13.1 ± 12 [+15.4] | +20.5 ± 13 (219) [+13.1] | −3.9 ± 26 (96) [+20.5] |
+  | gunslinger | uncommon | +4.5 ± 14 [+21.8] | +12.4 ± 15 (199) [+23.7] | −14.9 ± 34 (81) [+19.0] |
+  | ronin | uncommon | +3.5 ± 14 [+13.1] | +18.6 ± 19 (216) [+21.6] | −24.3 ± 26 (118) [−4.5] |
+  | mage | uncommon | −2.3 ± 14 [+5.5] | −3.9 ± 17 (208) [−3.8] | +1.0 ± 20 (102) [+23.1] |
+  | adventurer | uncommon | −10.8 ± 14 [−1.4] | −10.0 ± 16 (219) [−10.0] | −12.8 ± 24 (89) [+17.6] |
+  | ninja | uncommon | −12.6 ± 15 [+3.6] | +2.1 ± 16 (188) [+7.7] | −40.2 ± 34 (100) [−3.9] |
+  | officer | rare | +23.1 ± 17 [−38.1] | +31.3 ± 23 (91) [−10.6] | +8.0 ± 23 (49) [−116.2] |
+  | **commissar** | rare | +10.0 ± 21 | +28.9 ± 22 (96) | −80.5 ± 47 (20) |
+  | corrupter | rare | +3.0 ± 18 [−9.6] | +7.7 ± 23 (104) [−14.4] | −11.4 ± 33 (34) [−1.1] |
+  | halberdier | rare | −10.5 ± 15 [−21.8] | +18.1 ± 24 (90) [−30.6] | −50.6 ± 19 (64) [−5.9] |
+  | catapult | rare | −18.0 ± 19 [+4.7] | −16.2 ± 23 (101) [−10.3] | −22.9 ± 33 (37) [+37.2] |
+  | **vampire** | rare | −19.6 ± 23 | −24.9 ± 26 (83) | −9.3 ± 47 (43) |
+  | reaver | rare | −39.6 ± 21 [−2.9] | −27.0 ± 24 (91) [−3.7] | −66.3 ± 40 (43) [−0.5] |
+  | cavalier | rare | −53.8 ± 21 [−40.0] | −42.3 ± 25 (88) [−40.7] | −83.8 ± 45 (34) [−37.9] |
+  | telekinetic | rare | −67.2 ± 20 [−35.0] | −60.7 ± 29 (102) [−32.0] | −81.7 ± 34 (46) [−44.2] |
+  | stormcaller | legendary | −9.2 ± 12 [−7.9] | −4.2 ± 15 (212) [+10.1] | −20.2 ± 19 (98) [−41.0] |
+  | shaman | legendary | −12.5 ± 13 [−47.4] | −2.4 ± 10 (197) [−51.1] | −41.2 ± 40 (70) [−41.3] |
+
+  *The newcomers against the rares, taken free* (the rarity protocol's
+  step 1). Both free rows are over 80 (the vampire 83, the commissar
+  96), so no grant pair runs (lean 5 of §171's cut). The commissar
+  +28.9 ± 22 and the vampire −24.9 ± 26, against the officer +31.3, the
+  halberdier +18.1, the corrupter +7.7, the catapult −16.2, the reaver
+  −27.0, the cavalier −42.3 and the telekinetic −60.7: the commissar is
+  the tier's second free row, a tenth of an error under the officer he
+  extends; the vampire is sixth of nine, within an error of the catapult
+  and the reaver on either side. Bought, the commissar −80.5 ± 47 on 20
+  rows and the vampire −9.3 ± 47 on 43, too thin to place. Their
+  dispositions are 171f's.
+
+  *The Leech Jar against the idols*: +94.3 ± 20.5 (108), the top idol,
+  4.6 errors over the null and 35.5 over the next, Minerva's +58.8 ±
+  18.5; bought +102.0 ± 32 (60), as a reward +84.7 ± 24 (48). The rest:
+  Diana +56.5, Janus +40.7, Fortuna +27.5, the Patrician's Seal +17.5,
+  Dis Pater +12.5, Hecate +11.9, Laverna +4.7, the Cornucopia +3.6,
+  Portunus −7.6, Moneta −8.5, Mercury −10.1. *Leech against the
+  packets*: +8.8 ± 8.0 (484), third of nine, behind Patch +32.5 ± 12.0
+  and Venom +17.3 ± 9.1; then Hype +2.4, Surge −1.8, Shield −3.5,
+  Overclock −4.5, Cull −10.5, Reroute −12.7. Both over the floor; their
+  dispositions are 171f's.
+
+  *The kit watches against v10*, each move in its clustered errors (the
+  20 units' rms 1.12): the officer with the Sidearm −38.1 → +23.1,
+  +61.2 ± 25.0 at 2.45, the one move past two (one in 20 is what chance
+  gives at that line, and the Sidearm is a reason for this row to move;
+  the board reads it); the shaman, with the Mending Rite, −47.4 → −12.5
+  at 1.96; the rogue −40.2 → −22.4 at 1.54; the telekinetic −35.0 →
+  −67.2 at 1.34; the catapult +4.7 → −18.0 at 0.88; the ninja +3.6 →
+  −12.6 at 0.86; the mercenary −9.9 → −17.9 at 0.72; the halberdier
+  −21.8 → −10.5 at 0.59; the cavalier −40.0 → −53.8 at 0.51; the
+  adventurer −1.4 → −10.8 at 0.50; the rioter −2.4 → −4.2 at 0.14. §162's
+  two rares stay their tier's lowest rows, lower than at v10: the
+  telekinetic −67.2 ± 20 (free −60.7 ± 29), the cavalier −53.8 ± 21
+  (free −42.3 ± 25).
+
+  *Bought against kept bits* (TODO's Round 17 watch): 19 of the 22
+  units' bought rows sit below the null (mean −26.7), 17 of the 20 that
+  v10 read (mean −24.8; v10 13 of 20, −11.5, which the count reproduces
+  on v10's desk). Taken free, 12 of 22 sit below (mean −3.0; the 20 11
+  of 20, −3.5; v10 15 of 20, −10.7).
+
+  *The fire census* (`scratch/171/fire-census.ts`, 162b's extended to
+  Round 13's mechanics): seeds 1–20 of the deploy vector, full runs,
+  local at `c00fd459`, whose code the board's HEAD keeps (the census
+  reads no prior table), 34 s, 555 battles. Every run ends in defeat, 11
+  in act 1, 8 in act 2 and 1 in act 3. Its checks, each count on a
+  second surface: falls 43 and 43; the ninja's blink 48 casts against 48
+  `unit:dashed` blinks; no caster unresolved; dodges 178 on the wrap of
+  `applyDamage`, 178 `unit:missed`, and 178 predicted from the spec's
+  meters (a unit struck k times in a battle dodges floor(k·n/d), the
+  meter empty as the unit is built; read with the rogue at 1 in 4, the
+  prediction is 158, the control); steals 200 calls and 352 HP on the
+  wrap of `stealHp` and on `unit:healed` with `stolenFrom`; 33,365 spawns,
+  each the unit the world added last, 0 mismatched (looked up in the
+  world taken at `tick` alone, 31,113 mismatch, the control, and the
+  flaw §162's census had: its correction is in its entry, 2026-11-26);
+  every draftee called by a commissar.
+
+  *Dodges*, by the struck unit, dodged of evadable strikes: the player's
+  ninja 93 of 318 (0.29), rogue 39 of 138 (0.28); the enemy's rogue 37
+  of 178 (0.21), ninja 4 of 16, adventurer 5 of 56 (0.09). The shares sit
+  under the meter's 1 in 3 and 1 in 5 because the meter empties each
+  battle, and a unit struck fewer than d times dodges none.
+
+  *Steals*, by source: the Leech Jar (0.15) 33 steals, 39 HP (the
+  player's mercenary 16, archer 9, mage 5, ronin 3); Leech (0.25) 167
+  steals, 313 HP (the mercenary 105, archer 39, ronin 12, cavalier 8,
+  rogue 2, draftee 1); the vampire's Bite (1) none: no vampire on either
+  side in 555 battles, so the board reads the vampire.
+
+  *The Mending Rite*: the player's shaman (18 battles) 36 casts, 264
+  bodies mended, 401 HP; the enemy's (2 battles) 24 casts, 244 bodies,
+  237 HP; the camps' (29 battles) 23 casts, 110 bodies, 171 HP.
+
+  *The commissar*: the enemy's (7 battles) cane 21, the Call-Up 9, 9
+  draftees; the player's (1 battle) cane 5, the Call-Up 1, 1 draftee.
+  Drive applied 38 times on the enemy's side and 10 on the player's.
+  *The officer's Sidearm*, the player's (2 battles): 7 casts. The
+  Generalissimo (22 battles): the cane 97.
+
+  *Falls*: 43 in 16 battles; by pusher the player's grenadiers 27, the
+  enemy's 11, the player's telekinetic 3, the player's adventurer 1, one
+  with none.

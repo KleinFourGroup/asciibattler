@@ -1,767 +1,841 @@
 {
   "provenance": {
-    "measurementHead": "c339879d",
-    "buildHead": "5ca1b705",
-    "builtAt": "2026-11-27T00:06:35.678Z",
+    "measurementHead": "c00fd459",
+    "buildHead": "000cd3b1",
+    "builtAt": "2026-12-03T00:42:29.641Z",
     "sources": [
-      "output/box-batches/20261126-193209-c339879d/decisions.csv",
-      "output/box-batches/20261126-210343-c339879d/decisions.csv",
-      "output/box-batches/20261126-223426-c339879d/decisions.csv"
+      "output/box-batches/20261202-190819-c00fd459/decisions.csv",
+      "output/box-batches/20261202-205943-c00fd459/decisions.csv",
+      "output/box-batches/20261202-225036-c00fd459/decisions.csv"
     ],
-    "note": "162a — v9's recipe at §161.5's HEAD: 20 draftable units (the grenadier, the ninja, the telekinetic and the cavalier in), the adventurer's Snag and the ronin's whirlwind, the newcomers enemy-side in acts 2 and 3, the ARM with doctrine's pick as the null, three-act map, TRAIN seeds 1001 to 1120"
+    "note": "171b — v10's recipe at §171's HEAD: 162a's three lines at c00fd459, the vampire and the commissar draftable, the Leech Jar and Leech in the pools, the ARM on v10, TRAIN seeds 1001 to 1120"
   },
   "floor": 80,
-  "decisions": 4032,
+  "decisions": 4173,
   "items": {
     "daemon:cornucopia": {
-      "valuePerHop": 0.7563544196601472,
-      "meanDelta": 6.025925925925926,
-      "n": 135,
+      "valuePerHop": -1.9191792823356006,
+      "meanDelta": 3.6186440677966103,
+      "n": 118,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 92,
-          "nPerHop": 92,
-          "valuePerHop": 1.6758321036931465,
-          "meanDelta": 17.445652173913043
+          "n": 88,
+          "nPerHop": 88,
+          "valuePerHop": -1.0742649627634149,
+          "meanDelta": 4.653409090909091
         },
         "rewardDaemon": {
-          "n": 43,
-          "nPerHop": 33,
-          "valuePerHop": -1.8070379115833666,
-          "meanDelta": -18.406976744186046
+          "n": 30,
+          "nPerHop": 26,
+          "valuePerHop": -4.77888928704146,
+          "meanDelta": 0.5833333333333334
         }
       }
     },
     "daemon:diana": {
-      "valuePerHop": 7.3691944091338035,
-      "meanDelta": 57.38,
-      "n": 100,
-      "signable": true,
+      "valuePerHop": 5.296270112737504,
+      "meanDelta": 56.47222222222222,
+      "n": 72,
+      "signable": false,
       "sites": {
         "portBuy": {
-          "n": 61,
-          "nPerHop": 61,
-          "valuePerHop": 9.967228409904816,
-          "meanDelta": 80.68032786885246
+          "n": 34,
+          "nPerHop": 34,
+          "valuePerHop": 6.239670868347338,
+          "meanDelta": 72.23529411764706
         },
         "rewardDaemon": {
-          "n": 39,
-          "nPerHop": 35,
-          "valuePerHop": 2.841192293504323,
-          "meanDelta": 20.935897435897434
+          "n": 38,
+          "nPerHop": 31,
+          "valuePerHop": 4.261572509810588,
+          "meanDelta": 42.36842105263158
         }
       }
     },
     "daemon:dis-pater": {
-      "valuePerHop": 1.7445752164502164,
-      "meanDelta": 24.774390243902438,
-      "n": 82,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 36,
-          "nPerHop": 36,
-          "valuePerHop": 0.6542272927689594,
-          "meanDelta": 11.86111111111111
-        },
-        "rewardDaemon": {
-          "n": 46,
-          "nPerHop": 40,
-          "valuePerHop": 2.7258883477633473,
-          "meanDelta": 34.880434782608695
-        }
-      }
-    },
-    "daemon:fortuna": {
-      "valuePerHop": -0.21361162778876938,
-      "meanDelta": -4.3277777777777775,
-      "n": 90,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 49,
-          "nPerHop": 49,
-          "valuePerHop": -1.0820915417127581,
-          "meanDelta": -15.89795918367347
-        },
-        "rewardDaemon": {
-          "n": 41,
-          "nPerHop": 34,
-          "valuePerHop": 1.038021189336979,
-          "meanDelta": 9.5
-        }
-      }
-    },
-    "daemon:hecate": {
-      "valuePerHop": 5.175890460242938,
-      "meanDelta": 35.60948905109489,
-      "n": 137,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 91,
-          "nPerHop": 91,
-          "valuePerHop": 6.766300255958298,
-          "meanDelta": 48.879120879120876
-        },
-        "rewardDaemon": {
-          "n": 46,
-          "nPerHop": 37,
-          "valuePerHop": 1.2643420437538087,
-          "meanDelta": 9.358695652173912
-        }
-      }
-    },
-    "daemon:janus": {
-      "valuePerHop": 7.163029931320613,
-      "meanDelta": 95.25925925925925,
-      "n": 81,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 50,
-          "nPerHop": 50,
-          "valuePerHop": 7.046011673697819,
-          "meanDelta": 81.47
-        },
-        "rewardDaemon": {
-          "n": 31,
-          "nPerHop": 30,
-          "valuePerHop": 7.3580603606919395,
-          "meanDelta": 117.5
-        }
-      }
-    },
-    "daemon:laverna": {
-      "valuePerHop": 0.2136639995839319,
-      "meanDelta": -0.021551724137931036,
-      "n": 116,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 93,
-          "nPerHop": 93,
-          "valuePerHop": 0.22547840915275738,
-          "meanDelta": 4.258064516129032
-        },
-        "rewardDaemon": {
-          "n": 23,
-          "nPerHop": 21,
-          "valuePerHop": 0.1613430429219903,
-          "meanDelta": -17.32608695652174
-        }
-      }
-    },
-    "daemon:mercury": {
-      "valuePerHop": 2.2218615901072463,
-      "meanDelta": 21.2012987012987,
-      "n": 77,
-      "signable": false,
-      "sites": {
-        "portBuy": {
-          "n": 35,
-          "nPerHop": 35,
-          "valuePerHop": 1.6846541950113376,
-          "meanDelta": 11.6
-        },
-        "rewardDaemon": {
-          "n": 42,
-          "nPerHop": 34,
-          "valuePerHop": 2.7748692027059754,
-          "meanDelta": 29.202380952380953
-        }
-      }
-    },
-    "daemon:minerva": {
-      "valuePerHop": 2.0393902227785983,
-      "meanDelta": 5.9857142857142795,
-      "n": 70,
+      "valuePerHop": 1.1529137858024758,
+      "meanDelta": 12.5,
+      "n": 67,
       "signable": false,
       "sites": {
         "portBuy": {
           "n": 38,
           "nPerHop": 38,
-          "valuePerHop": 6.650560586414971,
-          "meanDelta": 64.76315789473684
+          "valuePerHop": 0.042495567727765866,
+          "meanDelta": 0.5921052631578947
         },
         "rewardDaemon": {
-          "n": 32,
-          "nPerHop": 31,
-          "valuePerHop": -3.613012158453085,
-          "meanDelta": -63.8125
+          "n": 29,
+          "nPerHop": 26,
+          "valuePerHop": 2.775832719911667,
+          "meanDelta": 28.103448275862068
+        }
+      }
+    },
+    "daemon:fortuna": {
+      "valuePerHop": 3.1012306507970955,
+      "meanDelta": 27.476190476190474,
+      "n": 147,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 116,
+          "nPerHop": 116,
+          "valuePerHop": 3.460071702985489,
+          "meanDelta": 28.051724137931036
+        },
+        "rewardDaemon": {
+          "n": 31,
+          "nPerHop": 25,
+          "valuePerHop": 1.4362081686429509,
+          "meanDelta": 25.322580645161292
+        }
+      }
+    },
+    "daemon:hecate": {
+      "valuePerHop": 13.031728148840054,
+      "meanDelta": 11.930555555555555,
+      "n": 72,
+      "signable": false,
+      "sites": {
+        "portBuy": {
+          "n": 35,
+          "nPerHop": 35,
+          "valuePerHop": 14.606254949348163,
+          "meanDelta": 24.02857142857143
+        },
+        "rewardDaemon": {
+          "n": 37,
+          "nPerHop": 32,
+          "valuePerHop": 11.309589460784313,
+          "meanDelta": 0.4864864864864865
+        }
+      }
+    },
+    "daemon:janus": {
+      "valuePerHop": 2.583663561262332,
+      "meanDelta": 40.66197183098591,
+      "n": 71,
+      "signable": false,
+      "sites": {
+        "portBuy": {
+          "n": 34,
+          "nPerHop": 34,
+          "valuePerHop": 2.5599328554951386,
+          "meanDelta": 48.338235294117645
+        },
+        "rewardDaemon": {
+          "n": 37,
+          "nPerHop": 33,
+          "valuePerHop": 2.6081133793255007,
+          "meanDelta": 33.608108108108105
+        }
+      }
+    },
+    "daemon:laverna": {
+      "valuePerHop": -0.6464046070543824,
+      "meanDelta": 4.680232558139535,
+      "n": 172,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 130,
+          "nPerHop": 130,
+          "valuePerHop": -0.8014884338800753,
+          "meanDelta": 6.280769230769231
+        },
+        "rewardDaemon": {
+          "n": 42,
+          "nPerHop": 33,
+          "valuePerHop": -0.03546831955922865,
+          "meanDelta": -0.27380952380952384
+        }
+      }
+    },
+    "daemon:leech-jar": {
+      "valuePerHop": 8.050766622872585,
+      "meanDelta": 94.29166666666667,
+      "n": 108,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 60,
+          "nPerHop": 60,
+          "valuePerHop": 8.828635450806503,
+          "meanDelta": 101.96666666666667
+        },
+        "rewardDaemon": {
+          "n": 48,
+          "nPerHop": 34,
+          "valuePerHop": 6.6780569265186145,
+          "meanDelta": 84.69791666666667
+        }
+      }
+    },
+    "daemon:mercury": {
+      "valuePerHop": 2.4383311023366887,
+      "meanDelta": -10.135593220338983,
+      "n": 118,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 82,
+          "nPerHop": 82,
+          "valuePerHop": -2.097504324436949,
+          "meanDelta": -38.96951219512195
+        },
+        "rewardDaemon": {
+          "n": 36,
+          "nPerHop": 33,
+          "valuePerHop": 13.709194890077242,
+          "meanDelta": 55.541666666666664
+        }
+      }
+    },
+    "daemon:minerva": {
+      "valuePerHop": 4.662554739951577,
+      "meanDelta": 58.75221238938053,
+      "n": 113,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 75,
+          "nPerHop": 75,
+          "valuePerHop": 4.84947904051996,
+          "meanDelta": 50.25333333333333
+        },
+        "rewardDaemon": {
+          "n": 38,
+          "nPerHop": 33,
+          "valuePerHop": 4.237726784114344,
+          "meanDelta": 75.52631578947368
         }
       }
     },
     "daemon:moneta": {
-      "valuePerHop": 1.3613283840899755,
-      "meanDelta": 22.133333333333333,
-      "n": 165,
+      "valuePerHop": 0.6818475551963635,
+      "meanDelta": -8.481060606060606,
+      "n": 132,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 119,
-          "nPerHop": 119,
-          "valuePerHop": 0.9352556123439607,
-          "meanDelta": 13.840336134453782
+          "n": 101,
+          "nPerHop": 101,
+          "valuePerHop": 0.955473571057477,
+          "meanDelta": -7.198019801980198
         },
         "rewardDaemon": {
-          "n": 46,
-          "nPerHop": 32,
-          "valuePerHop": 2.9457865040204676,
-          "meanDelta": 43.58695652173913
+          "n": 31,
+          "nPerHop": 28,
+          "valuePerHop": -0.3051605734455098,
+          "meanDelta": -12.661290322580646
         }
       }
     },
     "daemon:patricians-seal": {
-      "valuePerHop": 0.013263748856185689,
-      "meanDelta": -1.7857142857142858,
-      "n": 196,
+      "valuePerHop": 1.339611345224282,
+      "meanDelta": 17.513661202185794,
+      "n": 183,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 134,
-          "nPerHop": 134,
-          "valuePerHop": 1.210042135396064,
-          "meanDelta": 12.42910447761194
+          "n": 143,
+          "nPerHop": 143,
+          "valuePerHop": 1.148406889951007,
+          "meanDelta": 16.751748251748253
         },
         "rewardDaemon": {
-          "n": 62,
-          "nPerHop": 41,
-          "valuePerHop": -3.898158294957075,
-          "meanDelta": -32.50806451612903
+          "n": 40,
+          "nPerHop": 24,
+          "valuePerHop": 2.4788712245608795,
+          "meanDelta": 20.2375
         }
       }
     },
     "daemon:portunus": {
-      "valuePerHop": -0.8263993130479199,
-      "meanDelta": -11.128440366972477,
-      "n": 109,
+      "valuePerHop": -1.4253714020470987,
+      "meanDelta": -7.630573248407643,
+      "n": 157,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 76,
-          "nPerHop": 76,
-          "valuePerHop": -1.2615121394818316,
-          "meanDelta": -16.19736842105263
+          "n": 117,
+          "nPerHop": 117,
+          "valuePerHop": -1.8610954600763683,
+          "meanDelta": -6.4914529914529915
         },
         "rewardDaemon": {
-          "n": 33,
-          "nPerHop": 32,
-          "valuePerHop": 0.2069936497326205,
-          "meanDelta": 0.5454545454545454
+          "n": 40,
+          "nPerHop": 33,
+          "valuePerHop": 0.11946844005667523,
+          "meanDelta": -10.9625
         }
       }
     },
     "packet:discard-one": {
-      "valuePerHop": 0.9919162566194076,
-      "meanDelta": 6.342342342342342,
-      "n": 444,
+      "valuePerHop": -1.3859070546347962,
+      "meanDelta": -10.531049250535332,
+      "n": 467,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 444,
-          "nPerHop": 444,
-          "valuePerHop": 0.9919162566194076,
-          "meanDelta": 6.342342342342342
+          "n": 467,
+          "nPerHop": 467,
+          "valuePerHop": -1.3859070546347962,
+          "meanDelta": -10.531049250535332
         }
       }
     },
     "packet:hype": {
-      "valuePerHop": 0.885579997371229,
-      "meanDelta": 8.692226890756302,
-      "n": 476,
+      "valuePerHop": -0.15537260022796276,
+      "meanDelta": 2.3974609375,
+      "n": 512,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 476,
-          "nPerHop": 476,
-          "valuePerHop": 0.885579997371229,
-          "meanDelta": 8.692226890756302
+          "n": 512,
+          "nPerHop": 512,
+          "valuePerHop": -0.15537260022796276,
+          "meanDelta": 2.3974609375
+        }
+      }
+    },
+    "packet:leech": {
+      "valuePerHop": 3.4714966873749216,
+      "meanDelta": 8.848140495867769,
+      "n": 484,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 484,
+          "nPerHop": 484,
+          "valuePerHop": 3.4714966873749216,
+          "meanDelta": 8.848140495867769
         }
       }
     },
     "packet:overclock": {
-      "valuePerHop": 0.689407757869538,
-      "meanDelta": 4.326175869120655,
-      "n": 489,
+      "valuePerHop": -0.054381313469771146,
+      "meanDelta": -4.502923976608187,
+      "n": 513,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 489,
-          "nPerHop": 489,
-          "valuePerHop": 0.689407757869538,
-          "meanDelta": 4.326175869120655
+          "n": 513,
+          "nPerHop": 513,
+          "valuePerHop": -0.054381313469771146,
+          "meanDelta": -4.502923976608187
         }
       }
     },
     "packet:patch": {
-      "valuePerHop": 6.126058063149038,
-      "meanDelta": 33.726694915254235,
-      "n": 236,
+      "valuePerHop": 5.864993766622607,
+      "meanDelta": 32.50480769230769,
+      "n": 208,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 236,
-          "nPerHop": 236,
-          "valuePerHop": 6.126058063149038,
-          "meanDelta": 33.726694915254235
+          "n": 208,
+          "nPerHop": 208,
+          "valuePerHop": 5.864993766622607,
+          "meanDelta": 32.50480769230769
         }
       }
     },
     "packet:reroute": {
-      "valuePerHop": -0.4030650675281353,
-      "meanDelta": 5.780684104627767,
-      "n": 497,
+      "valuePerHop": -0.6678776755411543,
+      "meanDelta": -12.745436105476674,
+      "n": 493,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 497,
-          "nPerHop": 497,
-          "valuePerHop": -0.4030650675281353,
-          "meanDelta": 5.780684104627767
+          "n": 493,
+          "nPerHop": 493,
+          "valuePerHop": -0.6678776755411543,
+          "meanDelta": -12.745436105476674
         }
       }
     },
     "packet:shield": {
-      "valuePerHop": 0.1450087939280287,
-      "meanDelta": -5.222466960352423,
-      "n": 454,
+      "valuePerHop": -0.3296657350292786,
+      "meanDelta": -3.530330882352941,
+      "n": 544,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 454,
-          "nPerHop": 454,
-          "valuePerHop": 0.1450087939280287,
-          "meanDelta": -5.222466960352423
+          "n": 544,
+          "nPerHop": 544,
+          "valuePerHop": -0.3296657350292786,
+          "meanDelta": -3.530330882352941
         }
       }
     },
     "packet:surge": {
-      "valuePerHop": 1.7495203330968494,
-      "meanDelta": 11.46420323325635,
-      "n": 433,
+      "valuePerHop": 0.32279206826333834,
+      "meanDelta": -1.8269689737470167,
+      "n": 419,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 433,
-          "nPerHop": 433,
-          "valuePerHop": 1.7495203330968494,
-          "meanDelta": 11.46420323325635
+          "n": 419,
+          "nPerHop": 419,
+          "valuePerHop": 0.32279206826333834,
+          "meanDelta": -1.8269689737470167
         }
       }
     },
     "packet:venom": {
-      "valuePerHop": 1.228661316107086,
-      "meanDelta": 1.3621951219512196,
-      "n": 410,
+      "valuePerHop": 3.5745917750241607,
+      "meanDelta": 17.302995391705068,
+      "n": 434,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 410,
-          "nPerHop": 410,
-          "valuePerHop": 1.228661316107086,
-          "meanDelta": 1.3621951219512196
+          "n": 434,
+          "nPerHop": 434,
+          "valuePerHop": 3.5745917750241607,
+          "meanDelta": 17.302995391705068
         }
       }
     },
     "unit:adventurer": {
-      "valuePerHop": -0.05160082909313986,
-      "meanDelta": -1.4092465753424666,
-      "n": 292,
+      "valuePerHop": -1.3861908089486892,
+      "meanDelta": -10.792207792207792,
+      "n": 308,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 91,
-          "nPerHop": 91,
-          "valuePerHop": 5.658518977506919,
-          "meanDelta": 17.64835164835165
-        },
-        "recruit": {
-          "n": 201,
-          "nPerHop": 201,
-          "valuePerHop": -2.636779448001624,
-          "meanDelta": -10.037313432835822
-        }
-      }
-    },
-    "unit:archer": {
-      "valuePerHop": -2.5034247568321186,
-      "meanDelta": -28.781124497991968,
-      "n": 747,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 263,
-          "nPerHop": 263,
-          "valuePerHop": -2.3510661373965736,
-          "meanDelta": -26.288973384030417
-        },
-        "recruit": {
-          "n": 484,
-          "nPerHop": 484,
-          "valuePerHop": -2.5862146678063915,
-          "meanDelta": -30.135330578512395
-        }
-      }
-    },
-    "unit:catapult": {
-      "valuePerHop": 3.063861238338273,
-      "meanDelta": 4.727011494252873,
-      "n": 174,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 55,
-          "nPerHop": 55,
-          "valuePerHop": 5.935877857522593,
-          "meanDelta": 37.236363636363635
-        },
-        "recruit": {
-          "n": 119,
-          "nPerHop": 119,
-          "valuePerHop": 1.7364585992194683,
-          "meanDelta": -10.298319327731093
-        }
-      }
-    },
-    "unit:cavalier": {
-      "valuePerHop": -2.157225554335648,
-      "meanDelta": -39.96951219512195,
-      "n": 164,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 44,
-          "nPerHop": 44,
-          "valuePerHop": -6.077808275423408,
-          "meanDelta": -37.86363636363637
-        },
-        "recruit": {
-          "n": 120,
-          "nPerHop": 120,
-          "valuePerHop": -0.7196785566034694,
-          "meanDelta": -40.74166666666667
-        }
-      }
-    },
-    "unit:corrupter": {
-      "valuePerHop": 1.014671995358686,
-      "meanDelta": -9.586021505376344,
-      "n": 186,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 67,
-          "nPerHop": 67,
-          "valuePerHop": -0.7655958285382753,
-          "meanDelta": -1.089552238805971
-        },
-        "recruit": {
-          "n": 119,
-          "nPerHop": 119,
-          "valuePerHop": 2.017007660914118,
-          "meanDelta": -14.369747899159664
-        }
-      }
-    },
-    "unit:grenadier": {
-      "valuePerHop": 2.512367017325321,
-      "meanDelta": 15.372641509433961,
-      "n": 318,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 99,
-          "nPerHop": 99,
-          "valuePerHop": 3.2575853657961518,
-          "meanDelta": 20.46969696969697
+          "n": 89,
+          "nPerHop": 89,
+          "valuePerHop": -1.407623545672951,
+          "meanDelta": -12.764044943820224
         },
         "recruit": {
           "n": 219,
           "nPerHop": 219,
-          "valuePerHop": 2.1754874899343983,
-          "meanDelta": 13.068493150684931
+          "valuePerHop": -1.3774807013301538,
+          "meanDelta": -9.990867579908675
         }
       }
     },
-    "unit:gunslinger": {
-      "valuePerHop": 3.0757188342711173,
-      "meanDelta": 21.775862068965516,
-      "n": 319,
+    "unit:archer": {
+      "valuePerHop": 0.941872995589921,
+      "meanDelta": -6.256393001345895,
+      "n": 743,
       "signable": true,
       "sites": {
         "portBuy": {
-          "n": 128,
-          "nPerHop": 128,
-          "valuePerHop": 0.46895347165519374,
-          "meanDelta": 18.95703125
+          "n": 249,
+          "nPerHop": 249,
+          "valuePerHop": -0.08170509942862597,
+          "meanDelta": -6.574297188755022
         },
         "recruit": {
-          "n": 191,
-          "nPerHop": 191,
-          "valuePerHop": 4.8226610668095375,
-          "meanDelta": 23.664921465968586
+          "n": 494,
+          "nPerHop": 494,
+          "valuePerHop": 1.457806083969715,
+          "meanDelta": -6.096153846153846
         }
       }
     },
-    "unit:halberdier": {
-      "valuePerHop": -2.2830614379112206,
-      "meanDelta": -21.77659574468085,
-      "n": 188,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 67,
-          "nPerHop": 67,
-          "valuePerHop": -1.0038530258922103,
-          "meanDelta": -5.873134328358209
-        },
-        "recruit": {
-          "n": 121,
-          "nPerHop": 121,
-          "valuePerHop": -2.991383451177945,
-          "meanDelta": -30.582644628099175
-        }
-      }
-    },
-    "unit:healer": {
-      "valuePerHop": 1.0486696098781532,
-      "meanDelta": 9.87103448275862,
-      "n": 725,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 261,
-          "nPerHop": 261,
-          "valuePerHop": 1.8265027767664685,
-          "meanDelta": 32.720306513409966
-        },
-        "recruit": {
-          "n": 464,
-          "nPerHop": 464,
-          "valuePerHop": 0.6111384535034758,
-          "meanDelta": -2.9816810344827585
-        }
-      }
-    },
-    "unit:mage": {
-      "valuePerHop": 1.2449693562077457,
-      "meanDelta": 5.4790322580645165,
-      "n": 310,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 107,
-          "nPerHop": 107,
-          "valuePerHop": 1.5735978323505353,
-          "meanDelta": 23.126168224299064
-        },
-        "recruit": {
-          "n": 203,
-          "nPerHop": 203,
-          "valuePerHop": 1.0717513909502163,
-          "meanDelta": -3.8226600985221677
-        }
-      }
-    },
-    "unit:mercenary": {
-      "valuePerHop": -0.346920172652803,
-      "meanDelta": -9.947236180904522,
-      "n": 796,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 299,
-          "nPerHop": 299,
-          "valuePerHop": -2.3220933525689538,
-          "meanDelta": -20.53344481605351
-        },
-        "recruit": {
-          "n": 497,
-          "nPerHop": 497,
-          "valuePerHop": 0.8413630885039959,
-          "meanDelta": -3.578470824949698
-        }
-      }
-    },
-    "unit:ninja": {
-      "valuePerHop": 0.8059646685579379,
-      "meanDelta": 3.5505050505050506,
-      "n": 297,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 107,
-          "nPerHop": 107,
-          "valuePerHop": -1.4372581071728954,
-          "meanDelta": -3.869158878504673
-        },
-        "recruit": {
-          "n": 190,
-          "nPerHop": 190,
-          "valuePerHop": 2.0692532843642493,
-          "meanDelta": 7.728947368421053
-        }
-      }
-    },
-    "unit:officer": {
-      "valuePerHop": -3.2343150796999276,
-      "meanDelta": -38.13975155279503,
-      "n": 161,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 42,
-          "nPerHop": 42,
-          "valuePerHop": -12.153256719354411,
-          "meanDelta": -116.20238095238095
-        },
-        "recruit": {
-          "n": 119,
-          "nPerHop": 119,
-          "valuePerHop": -0.08645332452775738,
-          "meanDelta": -10.588235294117647
-        }
-      }
-    },
-    "unit:reaver": {
-      "valuePerHop": -0.5074393291366203,
-      "meanDelta": -2.8967741935483873,
-      "n": 155,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 41,
-          "nPerHop": 41,
-          "valuePerHop": -1.673121064857265,
-          "meanDelta": -0.5365853658536586
-        },
-        "recruit": {
-          "n": 114,
-          "nPerHop": 114,
-          "valuePerHop": -0.08820291541252863,
-          "meanDelta": -3.745614035087719
-        }
-      }
-    },
-    "unit:rioter": {
-      "valuePerHop": 0.1449882526634521,
-      "meanDelta": -2.3861985472154963,
-      "n": 826,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 280,
-          "nPerHop": 280,
-          "valuePerHop": 0.12399855490343971,
-          "meanDelta": 1.6785714285714295
-        },
-        "recruit": {
-          "n": 546,
-          "nPerHop": 546,
-          "valuePerHop": 0.15575220023268924,
-          "meanDelta": -4.470695970695971
-        }
-      }
-    },
-    "unit:rogue": {
-      "valuePerHop": -4.330102430179489,
-      "meanDelta": -40.21161548731642,
-      "n": 749,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 278,
-          "nPerHop": 278,
-          "valuePerHop": -6.363422839790973,
-          "meanDelta": -38.12230215827338
-        },
-        "recruit": {
-          "n": 471,
-          "nPerHop": 471,
-          "valuePerHop": -3.129968515376957,
-          "meanDelta": -41.4447983014862
-        }
-      }
-    },
-    "unit:ronin": {
-      "valuePerHop": 1.3325649124065517,
-      "meanDelta": 13.124183006535947,
-      "n": 306,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 99,
-          "nPerHop": 99,
-          "valuePerHop": 2.3165673560281403,
-          "meanDelta": -4.520202020202022
-        },
-        "recruit": {
-          "n": 207,
-          "nPerHop": 207,
-          "valuePerHop": 0.861955048065792,
-          "meanDelta": 21.56280193236715
-        }
-      }
-    },
-    "unit:shaman": {
-      "valuePerHop": -6.654279748738179,
-      "meanDelta": -47.43103448275862,
-      "n": 319,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 120,
-          "nPerHop": 120,
-          "valuePerHop": -8.805052083333335,
-          "meanDelta": -41.295833333333334
-        },
-        "recruit": {
-          "n": 199,
-          "nPerHop": 199,
-          "valuePerHop": -5.357331607273765,
-          "meanDelta": -51.130653266331656
-        }
-      }
-    },
-    "unit:stormcaller": {
-      "valuePerHop": -0.5939739511093183,
-      "meanDelta": -7.932565789473684,
-      "n": 304,
-      "signable": true,
-      "sites": {
-        "portBuy": {
-          "n": 107,
-          "nPerHop": 107,
-          "valuePerHop": -6.185755080848539,
-          "meanDelta": -41.04205607476636
-        },
-        "recruit": {
-          "n": 197,
-          "nPerHop": 197,
-          "valuePerHop": 2.443186357936858,
-          "meanDelta": 10.050761421319796
-        }
-      }
-    },
-    "unit:telekinetic": {
-      "valuePerHop": 0.13121712864556068,
-      "meanDelta": -34.95695364238411,
-      "n": 151,
+    "unit:catapult": {
+      "valuePerHop": -2.530350514858914,
+      "meanDelta": -17.981884057971016,
+      "n": 138,
       "signable": true,
       "sites": {
         "portBuy": {
           "n": 37,
           "nPerHop": 37,
-          "valuePerHop": -3.6984256921756913,
-          "meanDelta": -44.21621621621623
+          "valuePerHop": -3.7255402018559907,
+          "meanDelta": -22.905405405405407
         },
         "recruit": {
-          "n": 114,
-          "nPerHop": 114,
-          "valuePerHop": 1.374171377508599,
-          "meanDelta": -31.95175438596491
+          "n": 101,
+          "nPerHop": 101,
+          "valuePerHop": -2.092508748335232,
+          "meanDelta": -16.178217821782177
+        }
+      }
+    },
+    "unit:cavalier": {
+      "valuePerHop": -4.423950674588867,
+      "meanDelta": -53.84836065573771,
+      "n": 122,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 34,
+          "nPerHop": 34,
+          "valuePerHop": -19.03104146070193,
+          "meanDelta": -83.80882352941177
+        },
+        "recruit": {
+          "n": 88,
+          "nPerHop": 88,
+          "valuePerHop": 1.2196980382275426,
+          "meanDelta": -42.27272727272727
+        }
+      }
+    },
+    "unit:commissar": {
+      "valuePerHop": -1.1554993140769918,
+      "meanDelta": 10.008620689655173,
+      "n": 116,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 20,
+          "nPerHop": 20,
+          "valuePerHop": -5.181324404761905,
+          "meanDelta": -80.475
+        },
+        "recruit": {
+          "n": 96,
+          "nPerHop": 96,
+          "valuePerHop": -0.3167857535176348,
+          "meanDelta": 28.859375
+        }
+      }
+    },
+    "unit:corrupter": {
+      "valuePerHop": 2.2007318967521945,
+      "meanDelta": 2.960144927536232,
+      "n": 138,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 34,
+          "nPerHop": 34,
+          "valuePerHop": 1.0226296001849178,
+          "meanDelta": -11.441176470588236
+        },
+        "recruit": {
+          "n": 104,
+          "nPerHop": 104,
+          "valuePerHop": 2.585880724476112,
+          "meanDelta": 7.668269230769231
+        }
+      }
+    },
+    "unit:grenadier": {
+      "valuePerHop": 3.1445142414940217,
+      "meanDelta": 13.053968253968254,
+      "n": 315,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 96,
+          "nPerHop": 96,
+          "valuePerHop": 10.411631168718047,
+          "meanDelta": -3.8541666666666665
+        },
+        "recruit": {
+          "n": 219,
+          "nPerHop": 219,
+          "valuePerHop": -0.041071260850757296,
+          "meanDelta": 20.465753424657535
+        }
+      }
+    },
+    "unit:gunslinger": {
+      "valuePerHop": 1.0335918737536498,
+      "meanDelta": 4.516071428571428,
+      "n": 280,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 81,
+          "nPerHop": 81,
+          "valuePerHop": -2.2954470621906977,
+          "meanDelta": -14.858024691358025
+        },
+        "recruit": {
+          "n": 199,
+          "nPerHop": 199,
+          "valuePerHop": 2.388627822555118,
+          "meanDelta": 12.402010050251256
+        }
+      }
+    },
+    "unit:halberdier": {
+      "valuePerHop": -1.3066640880228533,
+      "meanDelta": -10.4512987012987,
+      "n": 154,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 64,
+          "nPerHop": 64,
+          "valuePerHop": -6.481694878472222,
+          "meanDelta": -50.5546875
+        },
+        "recruit": {
+          "n": 90,
+          "nPerHop": 90,
+          "valuePerHop": 2.373357807407809,
+          "meanDelta": 18.066666666666666
+        }
+      }
+    },
+    "unit:healer": {
+      "valuePerHop": 1.385757085548376,
+      "meanDelta": 25.311514195583594,
+      "n": 634,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 177,
+          "nPerHop": 177,
+          "valuePerHop": 6.680109435472686,
+          "meanDelta": 44.14689265536723
+        },
+        "recruit": {
+          "n": 457,
+          "nPerHop": 457,
+          "valuePerHop": -0.6647907611400329,
+          "meanDelta": 18.016411378555798
+        }
+      }
+    },
+    "unit:mage": {
+      "valuePerHop": 0.24580100633583235,
+      "meanDelta": -2.3016129032258066,
+      "n": 310,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 102,
+          "nPerHop": 102,
+          "valuePerHop": 1.0003084321964082,
+          "meanDelta": 1.0196078431372553
+        },
+        "recruit": {
+          "n": 208,
+          "nPerHop": 208,
+          "valuePerHop": -0.12419782749964225,
+          "meanDelta": -3.9302884615384617
+        }
+      }
+    },
+    "unit:mercenary": {
+      "valuePerHop": -2.334117457067198,
+      "meanDelta": -17.89632701421801,
+      "n": 844,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 327,
+          "nPerHop": 327,
+          "valuePerHop": -1.8006745356388778,
+          "meanDelta": -21.30886850152905
+        },
+        "recruit": {
+          "n": 517,
+          "nPerHop": 517,
+          "valuePerHop": -2.671517525359385,
+          "meanDelta": -15.737911025145067
+        }
+      }
+    },
+    "unit:ninja": {
+      "valuePerHop": -3.3749995071732592,
+      "meanDelta": -12.583333333333334,
+      "n": 288,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 100,
+          "nPerHop": 100,
+          "valuePerHop": -7.487631196439439,
+          "meanDelta": -40.169999999999995
+        },
+        "recruit": {
+          "n": 188,
+          "nPerHop": 188,
+          "valuePerHop": -1.1874294596912491,
+          "meanDelta": 2.0904255319148937
+        }
+      }
+    },
+    "unit:officer": {
+      "valuePerHop": 1.3640290356121194,
+      "meanDelta": 23.114285714285714,
+      "n": 140,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 49,
+          "nPerHop": 49,
+          "valuePerHop": -1.0614820364235915,
+          "meanDelta": 7.979591836734694
+        },
+        "recruit": {
+          "n": 91,
+          "nPerHop": 91,
+          "valuePerHop": 2.670073459015964,
+          "meanDelta": 31.263736263736263
+        }
+      }
+    },
+    "unit:reaver": {
+      "valuePerHop": -7.7467608849374,
+      "meanDelta": -39.649253731343286,
+      "n": 134,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 43,
+          "nPerHop": 43,
+          "valuePerHop": -11.331874745002041,
+          "meanDelta": -66.34883720930233
+        },
+        "recruit": {
+          "n": 91,
+          "nPerHop": 91,
+          "valuePerHop": -6.052696093917845,
+          "meanDelta": -27.032967032967033
+        }
+      }
+    },
+    "unit:rioter": {
+      "valuePerHop": -1.3348363107849064,
+      "meanDelta": -4.162072767364939,
+      "n": 907,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 388,
+          "nPerHop": 388,
+          "valuePerHop": -1.0973547306123266,
+          "meanDelta": -13.76159793814433
+        },
+        "recruit": {
+          "n": 519,
+          "nPerHop": 519,
+          "valuePerHop": -1.5123755267906116,
+          "meanDelta": 3.014450867052023
+        }
+      }
+    },
+    "unit:rogue": {
+      "valuePerHop": -1.4464044904582285,
+      "meanDelta": -22.361482381530983,
+      "n": 823,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 375,
+          "nPerHop": 375,
+          "valuePerHop": -1.878865009620582,
+          "meanDelta": -33.779999999999994
+        },
+        "recruit": {
+          "n": 448,
+          "nPerHop": 448,
+          "valuePerHop": -1.0844118683915263,
+          "meanDelta": -12.803571428571429
+        }
+      }
+    },
+    "unit:ronin": {
+      "valuePerHop": -0.6527016403651867,
+      "meanDelta": 3.4730538922155687,
+      "n": 334,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 118,
+          "nPerHop": 118,
+          "valuePerHop": -7.039943577187274,
+          "meanDelta": -24.28813559322034
+        },
+        "recruit": {
+          "n": 216,
+          "nPerHop": 216,
+          "valuePerHop": 2.8366249732691022,
+          "meanDelta": 18.63888888888889
+        }
+      }
+    },
+    "unit:shaman": {
+      "valuePerHop": -3.121455551646529,
+      "meanDelta": -12.52996254681648,
+      "n": 267,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 70,
+          "nPerHop": 70,
+          "valuePerHop": -7.932957849806589,
+          "meanDelta": -41.15714285714286
+        },
+        "recruit": {
+          "n": 197,
+          "nPerHop": 197,
+          "valuePerHop": -1.4117846842800095,
+          "meanDelta": -2.3578680203045685
+        }
+      }
+    },
+    "unit:stormcaller": {
+      "valuePerHop": -0.11303956195339515,
+      "meanDelta": -9.240322580645161,
+      "n": 310,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 98,
+          "nPerHop": 98,
+          "valuePerHop": -2.615069063339621,
+          "meanDelta": -20.153061224489797
+        },
+        "recruit": {
+          "n": 212,
+          "nPerHop": 212,
+          "valuePerHop": 1.0435589811402377,
+          "meanDelta": -4.195754716981132
+        }
+      }
+    },
+    "unit:telekinetic": {
+      "valuePerHop": -6.565033166535807,
+      "meanDelta": -67.20945945945945,
+      "n": 148,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 46,
+          "nPerHop": 46,
+          "valuePerHop": -8.243003668858849,
+          "meanDelta": -81.65217391304348
+        },
+        "recruit": {
+          "n": 102,
+          "nPerHop": 102,
+          "valuePerHop": -5.808301371370514,
+          "meanDelta": -60.69607843137255
+        }
+      }
+    },
+    "unit:vampire": {
+      "valuePerHop": -4.256784145115184,
+      "meanDelta": -19.555555555555557,
+      "n": 126,
+      "signable": true,
+      "sites": {
+        "portBuy": {
+          "n": 43,
+          "nPerHop": 43,
+          "valuePerHop": -8.699185949369548,
+          "meanDelta": -9.30232558139535
+        },
+        "recruit": {
+          "n": 83,
+          "nPerHop": 83,
+          "valuePerHop": -1.9552988730315979,
+          "meanDelta": -24.867469879518072
         }
       }
     }

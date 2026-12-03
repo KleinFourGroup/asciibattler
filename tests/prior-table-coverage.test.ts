@@ -61,22 +61,6 @@ function pendingAcknowledgments(): ReadonlyMap<string, string> {
       `daemon:${soldier.daemon}`,
       `the ${soldier.id}'s start daemon — owned from hop 0 on every all-${soldier.id} shadow batch, so no site ever offers it; clears at the first multi-character shadow build`,
     ],
-    [
-      'daemon:leech-jar',
-      "Round 13's newcomer, offered from 168d; its row comes with the prior table's rebuild at §171's board",
-    ],
-    [
-      'packet:leech',
-      "Round 13's newcomer, offered from 168d; its row comes with the prior table's rebuild at §171's board",
-    ],
-    [
-      'unit:vampire',
-      "Round 13's newcomer, drafted from 168c; its row comes with the prior table's rebuild at §171's board",
-    ],
-    [
-      'unit:commissar',
-      "Round 13's newcomer, drafted from 170e; its row comes with the prior table's rebuild at §171's board",
-    ],
   ]);
 }
 

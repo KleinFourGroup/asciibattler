@@ -263,6 +263,23 @@ after it), from a detached worktree at `../asciibattler-171b` with a
 parity test passed in the worktree, and batch 1 launched at 19:08Z. The
 drive log is `scratch/171/171b-drive.log`.
 
+### 171b — the prior table v11 (2026-12-03)
+
+The driver drained the queue with exit 0: three batches fetched and
+verified, the box destroyed at 00:41Z, 5 h 34 min from creation, no
+resume needed; `box-launch.sh list` shows no box. The batches ran about
+111 min each, so the cohort came in an hour over lean 2's 4.5 to 5 h
+(36.5 CPU-hours against v10's 30.9). `npm run prior:table` from the
+main tree: 44 items, as predicted, and every newcomer over the floor of
+80, so lean 5 runs no grant pair at 171d: the vampire's free row 83, the
+commissar's 96 (step zero's scaling had put it near 60). Four idols
+fall under the floor (Diana, Dis Pater, Hecate, Janus; v10 had two); no
+newcomer among them, so they stay directional, as Mercury and Minerva
+did at v10. The coverage test failed on the four PENDING lines (its
+control) and passed without them. The bank's completions, the table's
+moves and the box time are in BALANCE's v11 entry; the desk read is
+171c's.
+
 ### 171c — the fire census, and a flaw it carried (2026-12-02)
 
 The census (`scratch/171/fire-census.ts`, 162b's extended) ran before v11

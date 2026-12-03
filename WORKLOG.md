@@ -333,3 +333,23 @@ are over 80; the four idols under the floor are not newcomers, so lean
 5 names none of them and they stay directional; the officer's move is
 put to 171f, not read as the Sidearm's effect, since one move past two
 in 20 is what chance gives.
+
+### 171d — the cohorts launched (2026-12-03)
+
+*Launched* at `8eac10f5`, 171c's commit, pushed, from a detached
+worktree at `../asciibattler-171d` with a `node_modules` junction (138
+entries on both sides; 171b's worktree removed, its three batches first
+checked identical in the main tree's `output/box-batches/`).
+`balance:board -- --plan` printed §162's 17 rows, the same as the
+kickoff's plan, and `scratch/171/make-queue.mjs` wrote the queues: the
+board's 27 lines and the derive's line, each equal to 162c's line for
+line but for the labels. No grant queue, since 171c named no thin row.
+The board on one `cpx42` from 00:54Z, batch 1 at 00:55Z after the
+driver's `--jobs` parity test passed; the derive on a second from
+00:55Z, launched at 00:56Z. Drive logs: `scratch/171/171d-board-drive.log`
+and `171d-derive-drive.log`.
+
+*The anchors* ran locally in the worktree at the same HEAD, clean
+manifests: pure-random 11 of 40 complete, greedy 8 of 40 (162c: 4 and
+6), in the worktree's `output/171d-anchors/`. The board reads them at
+171f.

@@ -7778,3 +7778,30 @@ deltas. The pre-X H7c→O log lives at
   worktree's `output/171d-anchors/`, the derive's vector in
   `output/box-batches/20261203-005645-8eac10f5/best-strategy.json`, the
   logs and the readers' outputs in `scratch/171/`.
+- **2026-12-03 — the sheet re-pinned at v11** (§171, 171g, user-signed
+  at 171f). Act 1's refs at the closing board's values, no content moved
+  (171f's first call, signed 2026-12-03): the six act-1 win refs
+  (soldier 0.750 / 0.958, priest 0.675 / 0.900, gambler 0.725 / 0.917),
+  the banks 121.4 / 83.2, the firer's fires 4.67, the deploy row's 5.11
+  (a literal in `board.ts`), the transaction rates 0.292 / 0.817, and
+  the forced King 0.733 (act 1) and Queen 0.250 (act 3). Seam 1's regen
+  band re-centred with them, 0.37–0.47 → 0.45–0.55 of max (18.0 to 22.0
+  of 40; the regen vector carries 19.90 out of act 1). The misses are
+  named in the sheet's entry: the canids' and the wolfpack's costs under
+  the floor (1.87, 1.99). Held: seam 1's deploy band (24.85 of 40, in
+  band), act 1's wall by vector (0.204, 0.025), the terminal pair, the
+  pacing bands and the fire channel's signed +0.10. The values are the
+  sheet's (`tests/fuzz/board/signed-sheet.json`, its 2026-12-03 entry),
+  written by `scratch/171/amend-sheet.mjs`, which checks every old value
+  and refuses a second run (it did, on the moved seam band).
+
+  *The proof:* `--report` on `output/board-runs/171d/` under the amended
+  sheet: 0 FAIL, 9 WARN (12 before), every re-pinned entry PASS
+  (`scratch/171/171g-report-171d.txt`). The nine left: the terminal pair
+  and derived win on both walk rows (six), the deploy walk's elite turns
+  3.76 against 4.00, and the ceilings on regen (+0.083) and walk-regen
+  (+0.100). The control, the same sheet on 162c's board: the forced King
+  (0.625), the gambler's regen row (0.567) and the regen seam (16.41)
+  WARN, 12 in all (`scratch/171/171g-report-162c.txt`). Integrity reads
+  one WARN on each, the measurement HEAD against this tree's, which the
+  re-pin answers by citing `8eac10f5`.

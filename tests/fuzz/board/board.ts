@@ -256,7 +256,7 @@ function act1Posture(
       ? 'arbitrated:scored:59-regen-vector'
       : 'arbitrated:scored:92c2-winner';
   const provisional = character === 'gambler' ? ` [${sheet.gamblerNote}]` : '';
-  const winSource = `162f re-pin at the 162c board (act 1, The Periphery, arb λ=0.5, doctrine's pick the null, the prior table v10, n=120 pooled, ±8)${provisional}`;
+  const winSource = `171g re-pin at the 171d board (act 1, The Periphery, arb λ=0.5, doctrine's pick the null, the prior table v11, n=120 pooled, ±8)${provisional}`;
   const checks: BoardCheck[] = [
     ref('winRate', refs.winRefs[character][posture], WIN_TOL, winSource),
   ];
@@ -265,16 +265,16 @@ function act1Posture(
   // dissolution is the arm's structure, not a drift to chase.
   if (character === 'soldier' && posture === 'regen') {
     checks.push(
-      ref('terminalBank', refs.bankRefs.firer, BANK_TOL, '162f re-pin at the 162c board: the firer banks ~120 after act 1 (127 at 155a)'),
-      ref('firesPerRun', refs.firerFiresPerRun, 1.0, '162f re-pin at the 162c board: ~4.7 arbitrated fires a run (4.4 at 155a)'),
-      ref('transactionRate', refs.firerTransactionRate, 0.1, '162f re-pin at the 162c board: the firer shops in ~31% of runs (28% at 155a; the port economy re-activated by the fold at 85g6d)'),
+      ref('terminalBank', refs.bankRefs.firer, BANK_TOL, '171g re-pin at the 171d board: the firer banks ~121 after act 1 (120 at 162c)'),
+      ref('firesPerRun', refs.firerFiresPerRun, 1.0, '171g re-pin at the 171d board: ~4.7 arbitrated fires a run (4.7 at 162c)'),
+      ref('transactionRate', refs.firerTransactionRate, 0.1, '171g re-pin at the 171d board: the firer shops in ~29% of runs (31% at 162c; the port economy re-activated by the fold at 85g6d)'),
     );
   }
   if (character === 'soldier' && posture === 'deploy') {
     checks.push(
-      ref('terminalBank', refs.bankRefs.shopper, BANK_TOL, '162f re-pin at the 162c board: the deploy row banks ~85 after act 1 (92 at 155a)'),
-      ref('transactionRate', refs.shopperTransactionRate, 0.1, '162f re-pin at the 162c board: the deploy vector shops in ~88% of runs (73% at 155a)'),
-      ref('firesPerRun', 5.28, 1.0, '162f re-pin at the 162c board: ~5.3 arbitrated fires a run (4.8 at 155a)'),
+      ref('terminalBank', refs.bankRefs.shopper, BANK_TOL, '171g re-pin at the 171d board: the deploy row banks ~83 after act 1 (85 at 162c)'),
+      ref('transactionRate', refs.shopperTransactionRate, 0.1, '171g re-pin at the 171d board: the deploy vector shops in ~82% of runs (88% at 162c)'),
+      ref('firesPerRun', 5.11, 1.0, '171g re-pin at the 171d board: ~5.1 arbitrated fires a run (5.3 at 162c)'),
     );
   }
   const base = character === 'soldier' ? posture : `${character}-${posture}`;
@@ -350,7 +350,7 @@ function walkPosture(posture: 'regen' | 'deploy', sheet: SignedSheet): BoardInst
         max: band.max * HEALTH.playerHealthMax,
         source:
           act === 1
-            ? `155g SIGNED as a fraction of max at the 155a board, a band a vector (16.7 regen, 24.5 deploy of 40, each ±2), this row the ${posture} band; a fraction since 94h-pre, so a pool-max move moves the band`
+            ? `155g SIGNED as a fraction of max at the 155a board, a band a vector, each ±2 of 40 (the deploy band at 155a's 24.5; the regen band re-centred at 171g on the 171d board, 19.9, 16.7 at 155a), this row the ${posture} band; a fraction since 94h-pre, so a pool-max move moves the band`
             : `the sheet's seam ${act}, a fraction of max, the ${posture} band`,
       })),
       ...(['normal', 'elite', 'boss'] as const).map((kind): BoardCheck => ({
@@ -482,7 +482,7 @@ export function buildBoard(
       'bandit-king',
       sheet,
       walk,
-      '162f re-pin at the 162c board: the doctrine arm at n=120, the King at act 1 (0.658 at 155a)',
+      '171g re-pin at the 171d board: the doctrine arm at n=120, the King at act 1 (0.625 at 162c, 88 of 120 here against 75)',
     ),
     forcedBoss(
       'wall-queen',
@@ -490,7 +490,7 @@ export function buildBoard(
       'banditQueen',
       sheet,
       walk,
-      '162f re-pin at the 162c board: the doctrine arm at n=120, the Queen at act 3 (0.408 at 155a, 34 of 120 here against 49, no cause read); the King>Queen order is the durable check',
+      '171g re-pin at the 171d board: the doctrine arm at n=120, the Queen at act 3 (0.283 at 162c, 0.408 at 155a; 30 of 120 here, no cause read for the fall since 155a); the King>Queen order is the durable check',
     ),
     act1Posture('priest', 'regen', act1, sheet),
     act1Posture('priest', 'deploy', act1, sheet),

@@ -555,3 +555,27 @@ The user: "Signing all of those, Claude! 😁" So:
 8. The deployed vector held; the re-pin's ceiling leg is met.
 
 No call changes content, so 171h and 171i do not run.
+
+### 171g — the sheet re-pinned (2026-12-03)
+
+*Built:* `tests/fuzz/board/signed-sheet.json` amended by
+`scratch/171/amend-sheet.mjs`, 162f's amender with 162f's values as the
+old ones: it checks the file's byte-identical round trip and every old
+value before writing, and refuses a second run (checked: it threw on the
+moved seam band and left the file as it was). Re-pinned at the 171d
+board's n=120 values: the six act-1 win refs, the two banks, the firer's
+fires, the two transaction rates and the forced King and Queen; seam 1's
+regen band re-centred, as signed; `board.ts`'s source strings and the
+deploy row's fires literal (5.28 → 5.11) moved with them. The values are
+in BALANCE (2026-12-03, the sheet re-pinned at v11). The misses are
+named in the sheet's entry.
+
+*Held:* seam 1's deploy band, act 1's wall, the terminal pair, the
+pacing bands and the fire channel, each as 171f's calls leave them.
+
+*The proof:* `--report` on `output/board-runs/171d/` under the amended
+sheet: 0 FAIL, 9 WARN (12 before), every re-pinned entry PASS. The
+control, the same sheet on 162c's board: the King, the gambler's regen
+row and the regen seam WARN, 12 in all. The board's tests pass (52,
+under `vitest.fuzz.config.ts`), and the typecheck is clean. Both
+reports' own `board-report.txt` files were restored after the runs.

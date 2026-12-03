@@ -156,7 +156,9 @@ unattended to the stop at 171f (WORKLOG §171).
 - ☑ **171f — the board read** (`stop`, the decision point) — eight
   calls signed 2026-12-03: act 1 re-pinned with no content moved, every
   newcomer held, the watches closed or carried (WORKLOG 171f).
-- ☐ **171g — the sheet amended** (`stop`; `none` if 171f holds it).
+- ◐ **171g — the sheet amended** (`stop`; `none` if 171f holds it) —
+  act 1's refs re-pinned at the 171d board, seam 1's regen band with
+  them; 0 FAIL, 9 WARN on the board (WORKLOG 171g).
 - ☑ **171h — the content changes** (`stop`; only if 171f signs any) —
   not run: no call changed content.
 - ☑ **171i — the verify board** (`none`; only after 171h) — not run.

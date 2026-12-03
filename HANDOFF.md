@@ -6,8 +6,8 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §171, the closing board, at the stop at 171f** — the board read and its eight calls put (WORKLOG 171f; numbers in BALANCE 2026-12-03, the closing board at v11); 171g to 171i follow the user's calls ([ROADMAP.md](ROADMAP.md) §171). 151f, the units' lines, lands when the user writes them. **Open ◐:** 171f, the calls unsigned.
-- **In flight:** none. 171d's board is merged at `output/board-runs/171d/` (integrity PASS, 17 rows, at `8eac10f5`); its worktree `../asciibattler-171d` stays until 171f's read is done, for a `--report` re-run at the measurement HEAD.
+- **NEXT — ROUND 13 (The unit kit): §171, the closing board, at the stop at 171g** — 171f's eight calls signed 2026-12-03 (act 1 re-pinned with no content moved, every newcomer held, the watches closed or carried; WORKLOG 171f); 171g re-pinned the sheet and waits on the user's read; 171h and 171i do not run. Then §172, the close ([ROADMAP.md](ROADMAP.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 171g, the re-pin unread.
+- **In flight:** none. The worktree `../asciibattler-171d` (at `8eac10f5`) stays until §171 closes, for a `--report` re-run at the board's measurement HEAD.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4291 main** in 302 files at `9c78e625` (171e, its hook), **588 fuzz:smoke** in 60 at `9c78e625` (171e, its hook), **1 fuzz:jobs-parity** at `9c78e625` (171e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.

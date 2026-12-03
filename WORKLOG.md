@@ -378,3 +378,19 @@ worktree: integrity PASS on all 17 rows, 0 WARN, the measurement HEAD
 `8eac10f5` matching the tree; DRIFT 0 FAIL, 12 WARN. The batches and the
 board dir are copied to the main tree's `output/`. 171f reads the
 numbers.
+
+### 171e — the roster table v10 (2026-12-03)
+
+`npm run roster:table`, the eight ARM rows of `output/board-runs/171d/`
+named as the registry's recipe says: 27,682 battles in 52 buckets
+(v9: 26,985 in 52), 2.5 MB, the raw sidecars' row count the same. Each
+newcomer is drafted by all three characters, counted in the raw
+sidecars and again from the table's compositions with the same result:
+the vampire in 902 battles (soldier 661, priest 114, gambler 127), the
+commissar in 529 (soldier 354, priest 95, gambler 80). The coverage
+test failed on the two PENDING lines with the new table (rule 5, the
+control) and passed, 14 of 14, once they were dropped. The table's and
+the sampled flag's tests pass (22, under `vitest.fuzz.config.ts`), and
+`--roster=sampled:2:5 --act=3` loads bucket `soldier|2|5` and plays a
+seed (exit 0); its control, `--roster=sampled:7:5`, is refused (exit 1,
+no rows for `soldier|7|5`).

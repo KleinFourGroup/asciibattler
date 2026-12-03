@@ -58,10 +58,7 @@ interface Catalog {
  * An entry is `unit:<archetype>` or `sectors`; an entry that is no longer
  * needed fails (5).
  */
-const PENDING: ReadonlyMap<string, string> = new Map<string, string>([
-  ['unit:vampire', "Round 13's newcomer, drafted from 168c; the roster table is rebuilt from §171's board cohort"],
-  ['unit:commissar', "Round 13's newcomer, drafted from 170e; the roster table is rebuilt from §171's board cohort"],
-]);
+const PENDING: ReadonlyMap<string, string> = new Map<string, string>([]);
 
 function readJson<T>(rel: string): T {
   return JSON.parse(readFileSync(join(ROOT, rel), 'utf8')) as T;

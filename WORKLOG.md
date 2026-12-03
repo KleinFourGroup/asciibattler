@@ -353,3 +353,28 @@ and `171d-derive-drive.log`.
 manifests: pure-random 11 of 40 complete, greedy 8 of 40 (162c: 4 and
 6), in the worktree's `output/171d-anchors/`. The board reads them at
 171f.
+
+### 171d — the cohorts fetched and the board merged (2026-12-03)
+
+The derive's driver fetched its batch with exit 0 and a
+`best-strategy.json` at 06:28Z and destroyed its box. The board's
+driver drained its 27 lines, each fetched with exit 0 and a non-empty
+`summary.csv`, and destroyed its box at 08:29Z; `box-launch.sh list`
+then read no box. Box time: the board 7 h 35 min on one box (00:54 to
+08:29Z, the driver's estimate 7 h), the derive 5 h 33 min (00:55 to
+06:28Z). No driver died, so lean 7's resume never came into play.
+
+*The derive*: the best of 96 vectors trains at 50.0 % (13 of 26) and
+refinement leaves it there; it wins 1 of 6 held-out seeds (16.7 %).
+§162's derive trained at 23.1 %, 26.9 % after refinement, and also won
+1 of 6. The batch is `output/box-batches/20261203-005645-8eac10f5`;
+171f reads it against the deployed vector.
+
+*The board*: `scratch/146/merge.mjs`, run from the worktree on the
+board's log, matched every batch to its plan row by argv: 12 rows pooled
+from two stages (1+40, 41+80) and 3 copied, into
+`output/board-runs/171d/`, the anchors beside them. `--report` from the
+worktree: integrity PASS on all 17 rows, 0 WARN, the measurement HEAD
+`8eac10f5` matching the tree; DRIFT 0 FAIL, 12 WARN. The batches and the
+board dir are copied to the main tree's `output/`. 171f reads the
+numbers.

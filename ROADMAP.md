@@ -149,8 +149,8 @@ unattended to the stop at 171f (WORKLOG §171).
   over the floor, so no grant pair.
 - ☑ **171c — the newcomers, the kits and the census** (`none`) — v11's
   rows by item worth; the fire census extended; dispositions at 171f.
-- ☐ **171d — the board on the box** (`none`) — §162's 27 lines and the
-  fresh derive at v11's HEAD; integrity PASS.
+- ☑ **171d — the board on the box** (`none`) — §162's 27 lines and the
+  fresh derive at v11's HEAD; integrity PASS on all 17 rows.
 - ☐ **171e — the roster table v10** (`none`) — off the eight ARM rows.
 - ☐ **171f — the board read** (`stop`, the decision point).
 - ☐ **171g — the sheet amended** (`stop`; `none` if 171f holds it).

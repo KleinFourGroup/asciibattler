@@ -7,7 +7,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
 - **NEXT — ROUND 13 (The unit kit): §171, the closing board, cut signed 2026-12-02** — 171b to 171e unattended (the prior table v11, the desk read and census, the board and the derive, the roster table v10) to the stop at 171f, the board read ([ROADMAP.md](ROADMAP.md) §171; WORKLOG §171). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
-- **In flight:** 171d, the board and the derive on two `cpx42`s from 2026-12-03 00:54Z, at `8eac10f5` from the worktree `../asciibattler-171d`, their logs `scratch/171/171d-board-drive.log` and `171d-derive-drive.log` (a dead driver: `--resume`, `process/measurement.md`); the anchors done locally.
+- **In flight:** none. 171d's board is merged at `output/board-runs/171d/` (integrity PASS, 17 rows, at `8eac10f5`); its worktree `../asciibattler-171d` stays until 171f's read is done, for a `--report` re-run at the measurement HEAD.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4291 main** in 302 files at `c372f9d0` (171b, its hook), **588 fuzz:smoke** in 60 at `c372f9d0` (171b, its hook), **1 fuzz:jobs-parity** at `c372f9d0` (171b, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.

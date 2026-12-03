@@ -532,3 +532,26 @@ At the user's word: 171g amends the sheet if call 1 re-pins (its read
 `stop`, or `none` if the user makes it so); 171h and 171i run only if a
 call changes content. The terminal pair and acts 2 and 3 are recorded
 for Rounds 21 and 22.
+
+### 171f — the calls signed (2026-12-03)
+
+The user: "Signing all of those, Claude! 😁" So:
+
+1. Act 1's sheet re-pins at §171's board with no content moved, the seam
+   1's regen band with it, the misses named in the sheet's entry (171g).
+   The user did not make 171g's read `none`, so it stays a `stop`.
+2. The vampire, the commissar, the Leech Jar and Leech held at their
+   prices; the Leech Jar a named watch at the next prior table (TODO,
+   Watches).
+3. The telekinetic and the cavalier held at rare, carried as kit watches
+   to the next prior table (TODO, Watches).
+4. Closed: the Artillery Company, the Guarded Adventurer and the Bandit
+   King, the Dark Magic Posse and the Plague Spreaders, the shaman, the
+   steals, and §154's kit watches.
+5. The Miscreants carried to Round 22 and the Warband Vanguard's turns
+   to Round 21 (TODO), no lever pulled.
+6. The priest's cause read (lean 8) closed.
+7. The fire channel's signed +0.10 held.
+8. The deployed vector held; the re-pin's ceiling leg is met.
+
+No call changes content, so 171h and 171i do not run.

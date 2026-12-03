@@ -306,24 +306,17 @@ stands (WORKLOG 163d, in `archive/worklog-phase-163.md`).
 
 META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
-- [ ] **The telekinetic and the cavalier, named watches at the next
-  prior table** (signed at 162e, 2026-11-27). On the prior table v10,
-  taken free, the telekinetic reads −32.0 ± 17 and the cavalier
-  −40.7 ± 20, the rare tier's bottom: 1.7 and 1.9 of their errors under
-  the reaver, within one of the held halberdier (−30.6). Held at rare,
-  since a re-tier would leave them the lowest uncommons too; at §162's
-  board the ARM fields them in 12.0 % and 5.3 % of its runs, inside the
-  rares' spread (BALANCE 2026-11-26 and 2026-11-27; WORKLOG 162e, in
-  `archive/worklog-phase-162.md`). Re-read both rows at the next prior
-  table, with the kit watches.
+- ✅ **The telekinetic and the cavalier, named watches at the next
+  prior table** (signed at 162e) — read on v11 at 171f: taken free
+  −60.7 ± 29 and −42.3 ± 25, the rares' two lowest rows again but inside
+  an error of the reaver's; fielded in 7.8 % and 5.6 % of the ARM's runs.
+  Held at rare and carried to Watches as kit watches (the user's call,
+  2026-12-03; BALANCE 2026-12-02 and 2026-12-03, WORKLOG 171f).
 
-- [ ] **The Artillery Company's cost, a named watch** (signed at 162e,
-  2026-11-27). The enemy grenadier's fight costs 5.88 a pool an instance
-  at §162's board, under its band's top of 6 (3.01 at §155's), and ended
-  6 runs in 266 instances; the census's falls by enemy grenadiers are 3
-  in 432 battles, all on one seed (BALANCE 2026-11-27). Read it again at
-  the next board; over the band's top, its grenadier weight and the
-  sectors that draw it go to the user.
+- ✅ **The Artillery Company's cost, a named watch** (signed at 162e) —
+  closed at 171f: 5.29 a pool an instance at §171's board (band 2–6;
+  5.88 at §162's), 4 deaths in 279 instances (the user's call,
+  2026-12-03; BALANCE 2026-12-03).
 
 - ✅ **A resume mode for `box-drive.sh`, before this round's board**
   (placed at Round 12's close, 163d) — built at 171a:
@@ -344,74 +337,49 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
   Sidearm for the cane, signed 2026-12-01 (WORKLOG §170), read in play at
   170c; the Generalissimo keeps the cane under his own record (170a).
 
-- [ ] **The kit watches carried from §154** (signed 2026-11-11; read next at
-  §171, on the table it builds, against v10's pooled rows, BALANCE
-  2026-11-26, v9's in brackets): the mercenary (−9.9 ± 7 [−17.5]; every
-  character starts with four to six, so his recruit row reads an extra
-  copy as much as his kit), the halberdier (−21.8 ± 12 [−30.9]; his bought
-  row swings between tables), the catapult (+4.7 ± 18 [−28.7]; taken free
-  −10.3 ± 18 [−49.2]) and the shaman (−47.4 ± 12 [−27.9]), named watches;
-  the adventurer (−1.4 ± 13 [−28.4]) and the rogue (−40.2 ± 8 [−29.5], v10's
-  clearest negative unit), who have their dodge back since §167, v10 being
-  without it; the rioter (−2.4 ± 9 [−16.2]), who gets none (the user at
-  165a, 2026-11-28: "I don't think the rioter fits thematically. If it
-  looks weak in the balance data, we can give it one"), so the board reads
-  him on his kit. The ninja (+3.6 ± 12 on v10) has the rogue's dodge too.
+- ✅ **The kit watches carried from §154** (signed 2026-11-11) — closed
+  at 171f on the prior table v11: the rogue −40.2 → −22.4 with the dodge,
+  the shaman −47.4 → −12.5 with the rite, the officer −38.1 → +23.1 with
+  the Sidearm; the mercenary, the halberdier, the catapult, the
+  adventurer, the rioter and the ninja moved within their errors (the
+  user's call, 2026-12-03; BALANCE 2026-12-02, WORKLOG 171f).
 
-- [ ] **The enemies that dodge, named watches at the next board** (the cut
-  and 167e's sign, 2026-11-30; numbers, BALANCE 2026-11-30). *The
-  Miscreants,* rogues and ninjas at 1 in 3, their count cut ×1.5 → ×1.34:
-  over their band at §162's board already (7.32 a pool an instance). In
-  single fights with no daemon the count alone holds them to +1.37 ± 0.53 on
-  13.49, and the level budget ×0.95 with it to +0.18 ± 0.47, the next lever
-  if the board reads them high. *The Guarded Adventurer and the Bandit
-  King,* their adventurer at 1 in 5 (+0.06 ± 0.03 on 20.70 over both) and
-  their rogues at 1 in 3 (+0.25 ± 0.14 on 8.55, +0.50 ± 0.27 on 32.85).
+- ✅ **The enemies that dodge, named watches at the next board** (signed
+  2026-11-30) — read at §171's board (BALANCE 2026-12-03): the Guarded
+  Adventurer 2.14 turns and 3.63 a pool, unchanged from §162's; the
+  Bandit King 5.51 / 15.47, inside, deaths 15 → 13; both closed. The
+  Miscreants, 6.04 against the band's top of 6, carried to Round 22 (the
+  user's call, 2026-12-03; WORKLOG 171f).
 
-- [ ] **The steals, named watches at the next board** (§168's cut, signed
-  2026-11-30; numbers, BALANCE 2026-11-30, single fights with no daemon).
-  *The Dark Magic Posse,* a vampire in its first wave and its pool 18 → 21:
-  6.02 → 8.23 a fight, its turns 2.90 → 2.88; on §162's board it cost 6.94
-  an instance in 3.13 turns. *The vampire,* a rare: −0.23 ± 0.30 against a
-  sixth mercenary, beside the reaver (−0.17 ± 0.22). *The Leech Jar* at
-  0.15: −2.21 ± 0.18, an empower idol's. *Leech* at a quarter: −3.05 ± 0.25,
-  beside Venom (−2.87 ± 0.35). The last three are PENDING in the prior
-  table until it is rebuilt, and the bots price an unmeasured item at 0.
+- ✅ **The steals, named watches at the next board** (§168's cut) —
+  closed at 171f: the Dark Magic Posse 7.16 a pool an instance (6.94 at
+  §162's board) and 3.08 turns; the vampire held at rare (free
+  −24.9 ± 26, sixth of nine rares, fielded in 8.4 % of the ARM's runs);
+  Leech held at 15 (+8.8 ± 8.0, the third packet). The Leech Jar held at
+  40 and carried to Watches (the user's call, 2026-12-03; BALANCE
+  2026-12-02 and 2026-12-03, WORKLOG 171f).
 
-- [ ] **The Mending Rite, named watches at the next board** (§169's cut,
-  signed 2026-12-01; numbers, BALANCE 2026-12-01, single fights with no
-  daemon). *The Dark Magic Posse,* its shaman with the rite: 9.20 → 12.74 a
-  fight. *The Plague Spreaders,* three shamans in their last stage: 18.04 →
-  19.42. Both were left to rise toward an elite's target of 12; on §162's
-  board they cost 6.94 (before the vampire) and 10.22 an instance, and
-  their levels ×0.85 hold each, the lever if the board reads them high.
-  *The shaman,* legendary: −1.98 against a sixth mercenary, a confused
-  shaman's rite counted. His prior row (−47.4 ± 12) is the one without the
-  rite, so the ARM prices him by it until the table is rebuilt.
+- ✅ **The Mending Rite, named watches at the next board** (§169's cut)
+  — closed at 171f: the Dark Magic Posse 7.16 and the Plague Spreaders
+  11.74 a pool an instance, both inside their band, so their levels ×0.85
+  were not needed; the shaman's prior row −47.4 → −12.5 with the rite,
+  fielded in 28.5 % of the ARM's runs (the user's call, 2026-12-03;
+  BALANCE 2026-12-03, WORKLOG 171f).
 
-- [ ] **The commissar and the Warband Vanguard, named watches at the next
-  board** (§170's cut and 170c's sign, 2026-12-02; numbers, BALANCE
-  2026-12-02, single fights with no daemon). *The commissar,* a rare at the
-  officer's price, 32: −1.72 ± 0.23, −0.61 ± 0.20 and −1.27 ± 0.26 against a
-  sixth mercenary at acts 1, 2 and 3, past the reaver (−1.17, −0.27, −0.86)
-  in each; his rows PENDING in the prior and roster tables. *The Warband
-  Vanguard,* one commissar in its wave: 20.88 → 24.70 a fight, +3.83 ±
-  0.82; on §162's board it cost 10.92 an instance, an elite's target 12.
-  The officer's prior row is the cane's, so the ARM prices the Sidearm's
-  officer by it until the table is rebuilt.
+- ✅ **The commissar and the Warband Vanguard, named watches at the next
+  board** (§170's cut) — read at 171f: the commissar held at rare, the
+  rares' second free row on v11 (+28.9 ± 22), fielded in 6.1 % of the
+  ARM's runs. The Warband Vanguard's turns 4.10 → 3.47, under the
+  elite's target, carried to Round 21 (the user's call, 2026-12-03;
+  BALANCE 2026-12-03, WORKLOG 171f).
 
-- [ ] **The priest's and the gambler's parity against the soldier**
-  (C16; carried from Round 11 at 156d, 2026-11-13). At §155's closing
-  board (n=120; BALANCE 2026-11-12): the priest −18.3 regen and −9.2
-  deploy, the gambler −18.3 and −11.7, all four told apart. 155h's cause
-  read: the priest's regen row fell 80 → 63 between `8ebca66d` and
-  `5d3bcba8` (§154's kits and the officer's base mobility), not with the
-  prior table; his extra defeats are at the King and the bear, whose
-  fight fields the wolf, whose Harry is §154's (BALANCE 2026-11-12, "the
-  priest's regen row under v8"). Which kit moved it is this round's read,
-  beside the kit watches. The user's lead at 150h: act 1's encounters are
-  bimodal in difficulty, so healing helps on neither kind (WORKLOG 150h).
-  The row's history from the 94h signing is in TODO at `bf2c811c`.
+- ✅ **The priest's and the gambler's parity against the soldier** (C16;
+  carried from Round 11 at 156d) — the cause read closed at 171f (lean 8
+  of §171's cut): at §171's board the priest −7.5 on regen (p 0.093) and
+  −5.8 on deploy (p 0.039), the gambler −2.5 (p 0.71) and −4.2 (p 0.18),
+  none past a correction for four tests; the gap the read was for held
+  inside noise and the gambler's closed (the user's call, 2026-12-03;
+  BALANCE 2026-12-03, WORKLOG 171f).
 
 - ✅ **`knownAbilityIds` has one reader left, the archetype editor** — deleted at 166b, the editor's list read off the catalog (`archive/worklog-phase-166.md`, 166b).
 
@@ -641,6 +609,13 @@ META-ROADMAP §"Round 20 — The air" names each row's place.
 
 META-ROADMAP §"Round 21 — Act 2, the realm in chaos" names each row's place.
 
+- [ ] **The Warband Vanguard's turns** (carried from §171, the user's
+  call at 171f, 2026-12-03). With one commissar in its wave since 170e,
+  the fight runs 3.47 turns per won instance on §171's ARM walk rows,
+  under the elite's target of 4 to 5 (4.10 at §162's board), at 11.55 a
+  pool an instance against an elite's 12, with 10 deaths in 71 instances
+  (6 at §162's). No lever is named yet (BALANCE 2026-12-03).
+
 - [ ] **The three deep-end cost residuals** (the 94c re-read, 2026-09-07 — BALANCE §94c re-read): infernalColumn 10.6 · miscreants 10.2 · ronin-vs-mages 10.6 cost/instance against the 1.5 × normal-mean line (9.3), in band on TURNS. A bite property (cost/turn 3.2–3.3 vs 2.1) that predates 94b and the pool cannot close; the lever is the COUNT factor on those three waves (column hand×1.2 · miscreants hand×1.5 · mages hand×1.3 — fewer bodies at the same kill throughput = the same burn, less bite; level is already ×1.0 / ×1.25). One config commit + a six-arm re-read (~3.4 h) whenever those rows are next touched; not a §94 blocker (the config froze over it, user-signed).
 
 - [ ] **Power at 2/3/4/6 with morale doubled, an option** (the user, 2026-11-07, at §153's kickoff, which signed 1/1/2/3). Read per common it is 1 / 1.5 / 2 / 3: 1/1/2/3 with the uncommon priced apart from the common, each tier distinct in whole numbers. (0.75/1/2/3 read the same way is 1 / 1⅓ / 2⅔ / 4, a legendary at four commons, as steep at the top as 1/2/3/4.) The cost: every morale number in config doubles (the player's pool, every encounter's pool, the power overrides, the morale heals and conditions in packets and events), the board's refs in points move, and the bots' scores need a check constant by constant (the rollout evaluator's death penalty already scales with the pool; the prior table's rows are in pool points). Weigh it where acts 2 and 3's pools are retuned, here or at Round 22 (WORKLOG §153, "The cut signed").
@@ -661,6 +636,15 @@ META-ROADMAP §"Round 21 — Act 2, the realm in chaos" names each row's place.
 ## Round 22 — Act 3, the plague
 
 META-ROADMAP §"Round 22 — Act 3, the plague" names each row's place.
+
+- [ ] **The Miscreants' cost** (carried from §171, the user's call at
+  171f, 2026-12-03). Rogues and ninjas that dodge 1 in 3, their count
+  ×1.34 since 167e: 6.04 a pool an instance on §171's ARM walk rows,
+  0.04 over the normal band's top on 49 instances (7.32 at §162's, before
+  the count cut). The next lever, if this round reads them high: the
+  level budget ×0.95 with the count, +0.18 ± 0.47 against the count
+  alone's +1.37 ± 0.53 on 13.49 a fight (single fights with no daemon;
+  BALANCE 2026-11-30 and 2026-12-03).
 
 - [ ] **The luminant's light ray can hold one target blind.** At the
   elemental trio's level it recasts every 1.1 s with a 4 s blind, so a
@@ -1019,6 +1003,21 @@ META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
 ## Watches
 
 Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
+
+- [ ] **The telekinetic and the cavalier, kit watches** (carried from
+  §171, the user's call at 171f, 2026-12-03). Reopens at the next prior
+  table. On v11, taken free, the telekinetic −60.7 ± 29 and the cavalier
+  −42.3 ± 25, the rare tier's two lowest rows on a second table running
+  (v10: −32.0 and −40.7), inside an error of the reaver (−27.0 ± 24);
+  the rarity protocol reads a negative free row as a kit question (BALANCE
+  2026-12-02).
+
+- [ ] **The Leech Jar, a named watch** (carried from §171, the user's
+  call at 171f, 2026-12-03). Reopens at the next prior table. On v11 it
+  is the top idol, +94.3 ± 20.5 (n 108), not told apart from Minerva's
+  +58.8 ± 18.5; the ARM takes it in 20.3 % of its runs at §171's board,
+  the second idol after Fortuna; held at 40 (BALANCE 2026-12-02 and
+  2026-12-03).
 
 - [ ] **TypeScript 7, held at 6.0.3 at §129** (signed 2026-10-23). The
   7.0.2 package's root exports a version stub and its compiler API sits

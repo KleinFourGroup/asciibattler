@@ -1108,6 +1108,16 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 The inbox for a new row until the next pass places it.
 
+- [ ] **The board's derive ceiling, read like with like.** The registry's
+  `--search` line runs on seeds 1001 and up without the board's
+  `--redraw` and `--empower` flags, so its train rate does not compare
+  with the walk-deploy row's wins; §162's read set them side by side. At
+  171f the derived vector was run on the walk-deploy row's line locally
+  (40 seeds, about 25 min) and paired on the seeds. The next closing
+  board's cut names that run as a step, or the search takes the board's
+  flags (friction log, 171f; WORKLOG 171f, in
+  `archive/worklog-phase-171.md`).
+
 - [ ] **A docs commit by `git commit -am` fails the pre-commit hook** on
   `tests/build-id.test.ts` (`+nogit` for the commit, two tests), where
   `git add` and `git commit` pass on the same change (the friction log,

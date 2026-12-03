@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §171, the closing board, at the stop at 171g** — 171f's eight calls signed 2026-12-03 (act 1 re-pinned with no content moved, every newcomer held, the watches closed or carried; WORKLOG 171f); 171g re-pinned the sheet and waits on the user's read; 171h and 171i do not run. Then §172, the close ([ROADMAP.md](ROADMAP.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** 171g, the re-pin unread.
-- **In flight:** none. The worktree `../asciibattler-171d` (at `8eac10f5`) stays until §171 closes, for a `--report` re-run at the board's measurement HEAD.
+- **NEXT — ROUND 13 (The unit kit): §172, the close** — `0.6.0` and its upload, the round's exit by clause, Round 14's charter against the code, the process read and the archive ([ROADMAP.md](ROADMAP.md) §172; `process/planning.md`, "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4291 main** in 302 files at `9c78e625` (171e, its hook), **588 fuzz:smoke** in 60 at `9c78e625` (171e, its hook), **1 fuzz:jobs-parity** at `9c78e625` (171e, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e.
+- **Tests:** **4291 main** in 302 files at `abda0970` (171g, its hook), **588 fuzz:smoke** in 60 at `abda0970` (171g, its hook), **1 fuzz:jobs-parity** at `abda0970` (171g, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e, 0 of 34 differing at §171's close.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §170**, the kits by taste, closed 2026-12-02: six ranged weapons recover in 0.3 s; the officer fires the Sidearm from behind his line; the Generalissimo keeps the cane under his own record; the commissar `c` (rare) drives the allies near him and calls draftees, and one stands in the Warband Vanguard; no bump (`archive/worklog-phase-170.md`).
+- **Last phase: §171**, the closing board, closed 2026-12-03: `box-drive.sh --resume`; the prior table v11 and the roster table v10; §162's board at v11 read and signed, act 1's refs re-pinned with no content moved, every newcomer held, the watches closed or carried to Watches and Rounds 21 and 22; no bump (`archive/worklog-phase-171.md`).
 
 ## Current state
 

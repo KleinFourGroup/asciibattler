@@ -130,17 +130,13 @@ draftees under Drive; no bump (`archive/worklog-phase-170.md`).
 - ☑ **170f — the play** (`stop`) — signed 2026-12-02: the commissar, the
   Vanguard and the release as kept.
 
-## Phase 171 — the closing board
+## Phase 171 — the closing board ✅ (closed 2026-12-03)
 
-The resume mode for `box-drive.sh` first (TODO); then the prior table
-rebuilt, the rarity protocol's desk read per new draftable, the board
-line for line against §162's and paired on its seeds, with the named
-watches, the kit watches and the priest's and the gambler's parity.
-**Risk:** medium (about a day of box time, sized at its kickoff).
-**Exit:** the board read and signed.
-
-The cut, signed 2026-12-02 with its nine leans; 171b to 171e run
-unattended to the stop at 171f (WORKLOG §171).
+`box-drive.sh --resume`; the prior table v11 and the roster table v10;
+§162's board at v11, easier on 14 of 15 rows, read and its eight calls
+signed; act 1's refs re-pinned with no content moved, every newcomer
+held, the watches closed or carried; no bump
+(`archive/worklog-phase-171.md`).
 
 - ☑ **171a — the resume mode** (`none`) — `box-drive.sh --resume`; 11
   scenarios on a fake box, seven mutants caught, two live drills.
@@ -156,9 +152,9 @@ unattended to the stop at 171f (WORKLOG §171).
 - ☑ **171f — the board read** (`stop`, the decision point) — eight
   calls signed 2026-12-03: act 1 re-pinned with no content moved, every
   newcomer held, the watches closed or carried (WORKLOG 171f).
-- ◐ **171g — the sheet amended** (`stop`; `none` if 171f holds it) —
+- ☑ **171g — the sheet amended** (`stop`; `none` if 171f holds it) —
   act 1's refs re-pinned at the 171d board, seam 1's regen band with
-  them; 0 FAIL, 9 WARN on the board (WORKLOG 171g).
+  them; 0 FAIL, 9 WARN on the board; signed 2026-12-03.
 - ☑ **171h — the content changes** (`stop`; only if 171f signs any) —
   not run: no call changed content.
 - ☑ **171i — the verify board** (`none`; only after 171h) — not run.

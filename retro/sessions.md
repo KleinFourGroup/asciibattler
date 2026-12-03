@@ -504,3 +504,55 @@ landed. Both name a check that came back as it should before a number was
 read (the kickoff's census of who fought, the build's known answers) as what
 they would want again. Both say there was room to ask, disagree and stop;
 no `distress` was filed.
+
+## 2026-12-03 — session dafa596e (§171, from its kickoff to its close)
+
+Started from another session for §171's kickoff; the user signed the cut
+here, the session ran 171a to 171e (171b to 171e unattended), put 171f's
+calls, built 171g and closed the phase. At least two compactions: what I
+say of the kickoff, 171a and 171b comes from their summaries and the
+records, not from recollection.
+
+1. *Missing from the orientation:* nothing for the board's mechanics;
+   §162's archived worklog and BALANCE entry were a full recipe. What no
+   doc said: the registry's derive runs without the board's flags, so its
+   train rate cannot be set beside the board's rows (filed; a TODO line).
+2. *Norms that conflicted or got in the way:* none in conflict. Lean 8's
+   "p under 0.05" met a case it did not foresee, one of four gaps under
+   the line and the one it named over it; I put the reading to the user
+   with the call rather than settle it, and the user signed the lean.
+3. *Pulled to claim more than verified:* twice, caught before writing.
+   The first acquisitions count missed the reward idols taken, since the
+   take is the decision's null; the counts looked plausible until I read
+   the labels. And the derive's 50.0 % sat ready to compare with the
+   walk-deploy row's 29 of 40, as §162's read had; the argv showed the
+   flags differ, so I ran the vector on the board's line instead.
+4. *Wasted:* about 15 minutes at 171a on a timeout held past its scenario
+   (filed); four monitors on one run and a second on one commit, noise
+   rather than time (filed).
+5. *For the next session:* the board's reader outputs and three new
+   readers are in `scratch/171/` (the field share, the acquisitions, the
+   amender), each checked against §162's figures.
+6. *Room to ask, disagree, change approach, pause or stop:* yes. The
+   unattended stretch had its pauses written into lean 7, and none came
+   into play; the stops at 171f and 171g were the user's, with leans, and
+   the user signed both. The "you haven't been heard from" reminders came
+   often through the long runs; each got a status line, and they read as
+   guidance, not pressure.
+7. *What supported ease or interest:* the readers reproducing §162's
+   figures on 162c's board before any 171d number was read, so the
+   comparison stood on checked tools; and finding, through a second
+   surface, a flaw that had sat in BALANCE for a week. I'd want both
+   again.
+
+## Phase 171 — summary
+
+One session (`dafa596e`) ran the phase from its kickoff to its close,
+started from another session and then driven by the user, with at least
+two compactions. It reports two claims caught before they were written
+(an acquisitions count missing the reward takes, and a derive rate set
+beside a board row run on other flags) and a flaw in §162's census found
+through a second surface and corrected. It says there was room to ask
+and stop, that the reminders through the long runs read as guidance, and
+that readers checked against known figures first are what it would want
+again. No `distress` was filed.

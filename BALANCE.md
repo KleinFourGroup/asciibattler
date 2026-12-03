@@ -7622,3 +7622,159 @@ deltas. The pre-X H7c→O log lives at
   *Falls*: 43 in 16 battles; by pusher the player's grenadiers 27, the
   enemy's 11, the player's telekinetic 3, the player's adventurer 1, one
   with none.
+
+- **2026-12-03 — the closing board at v11** (§171, 171d to 171f).
+  §162's board line for line at `8eac10f5`, under the prior table v11:
+  the 15 box rows at n=40, the ten checked rows and the fire channel's
+  two rows extended to n=120, 27 batches on one `cpx42`, the two anchors
+  locally; a fresh `--search` derive on a second `cpx42`. Every batch
+  fetched with exit 0 at that HEAD, no driver died. Box time: the board
+  7 h 35 min, the derive 5 h 33 min. Pooled into
+  `output/board-runs/171d/` by `scratch/146/merge.mjs`; `--report`
+  integrity PASS on all 17 rows, 0 WARN; DRIFT 0 FAIL, 12 WARN.
+
+  *The roster table v10*, from the eight ARM rows: 27,682 battles in 52
+  buckets; the vampire in 902 battles and the commissar in 529, each
+  drafted by all three characters.
+
+  *Against 162c* (`output/board-runs/162c/`), paired on the seeds
+  (`scratch/146/pair.mjs`, only 162c : only 171d; its control, a row
+  against itself, reads 0 : 0 on 90 wins), wins of 120 or 40:
+
+  | row | 162c | 171d | paired | p |
+  |---|---|---|---|---|
+  | arb-regen | 85 | 90 | 6 : 11 | 0.33 |
+  | arb-deploy | 114 | 115 | 2 : 3 | 1.0 |
+  | wall-king | 75 | 88 | 6 : 19 | 0.015 |
+  | wall-queen | 34 | 30 | 10 : 6 | 0.45 |
+  | arb-priest-regen | 76 | 81 | 7 : 12 | 0.36 |
+  | arb-priest-deploy | 103 | 108 | 4 : 9 | 0.27 |
+  | arb-gambler-regen | 68 | 87 | 4 : 23 | 0.0003 |
+  | arb-gambler-deploy | 107 | 110 | 5 : 8 | 0.58 |
+  | arb-walk-regen | 15 | 27 | 4 : 16 | 0.012 |
+  | arb-walk-deploy | 83 | 87 | 16 : 20 | 0.62 |
+  | regen | 64 | 80 | 8 : 24 | 0.0070 |
+  | deploy (40) | 37 | 39 | 1 : 3 | 0.63 |
+  | fire-ablated | 51 | 63 | 7 : 19 | 0.029 |
+  | walk-regen (40) | 2 | 4 | 1 : 3 | 0.63 |
+  | walk-deploy (40) | 24 | 29 | 2 : 7 | 0.18 |
+  | anchor-random (40) | 4 | 11 | 0 : 7 | 0.016 |
+  | anchor-greedy (40) | 6 | 8 | 3 : 5 | 0.73 |
+
+  Fourteen of the 15 board rows win more, the Queen's forced row alone
+  fewer. Of 15 tests, the gambler's regen row alone clears a Bonferroni
+  line (0.0033). Two changes ride together, as at 171b: the content
+  between `5f277acc` and `8eac10f5` and the prior table each board ran
+  under (v10, v11). The pure-random anchor reads no prior table and wins
+  4 → 11 of 40 (0 : 7, p 0.016).
+
+  *The prior table moved the ARM's purchases* (`scratch/171/acquired.py`,
+  off `decisions.csv`: a chosen port buy, or a reward idol taken, the
+  share of the eight ARM rows' 960 runs): Surge 0.326 → 0.001 (its row
+  +11.5 → −1.8), Venom 0.002 → 0.254 (+1.4 → +17.3), Hype 0.091 → none,
+  Moneta 0.160 → 0.004 (+22.1 → −8.5), Portunus 0.140 → 0.001, the
+  Patrician's Seal 0.002 → 0.159 (−1.8 → +17.5), Minerva 0.050 → 0.185
+  (+6.0 → +58.8); the newcomers: the Leech Jar 0.203, the second idol
+  after Fortuna (0.223), and Leech 0.121, the third packet after Patch
+  (0.398) and Venom.
+
+  *Act 1 on the ARM walk rows*, pooled over both by instances
+  (`scratch/155/act1-pooled.mjs`; on 162c's rows it gives 162c's
+  figures), turns per won instance / pool an instance, 162c's in
+  brackets: the King 5.51 / 15.47 [5.61 / 16.38], the bear 5.32 / 12.49
+  [5.37 / 13.69], the cats 4.54 / 16.35 [4.61 / 17.15], the Vermin Lords
+  4.39 / 7.09 [4.31 / 6.90], the poachers 3.01 / 4.77 [5.05], the
+  brigands 3.01 / 4.62 [4.89], the rat hunt 3.02 / 2.68 [3.06], the
+  canids 3.00 / 1.87 [2.31], the wolfpack 3.01 / 1.99 [2.41], the rats'
+  nest 3.01 / 2.09 [2.74]. Every fight is inside its turn target; two
+  costs sit under the band's floor of 2.0, the canids and the wolfpack;
+  every cost but the Vermin Lords' fell. On the rows alone: the regen
+  row's wolfpack 1.87; the deploy row's Vermin Lords 5.89, canids 1.69
+  and rats' nest 1.47.
+
+  *155g's sheet:* the seam 19.90 regen (band 14.8–18.8, WARN, over;
+  162c 16.41), 24.85 deploy (22.4–26.4; 24.32); act 1's wall 0.204 and
+  0.025 (0.15–0.31, 0.00–0.11; 0.190, 0.034). The six act-1 refs:
+  arb-regen 0.750, arb-deploy 0.958, the priest 0.675 and 0.900, the
+  gambler 0.725 (band 0.49–0.65, WARN, over) and 0.917; banks 121.4 and
+  83.2, fires 4.67 and 5.11, transactions 0.292 and 0.817, all in band;
+  the King's forced row 0.733 (0.53–0.72, WARN, over); the Queen's 0.250
+  (0.18–0.38). Pacing, all acts pooled: the deploy row's elite 3.76
+  (4.0–5.0, WARN; 162c 3.95); act 1's two elites are inside.
+
+  *The fire channel*, regen − fire-ablated on 120 shared seeds: 0.142
+  (band 0.05–0.15, PASS), 18 : 1 (p 0.0001); on seeds 1 to 40 alone
+  0.200 (26 against 18). 162c: 0.108, 18 : 5.
+
+  *Acts 2 and 3 by encounter*, pooled over the two ARM walk rows
+  (`scratch/162/acts-pooled.mjs`; on 162c's rows it gives 162e's file
+  value for value), 162c's in brackets, where a value is outside its
+  target or band or moved: act 2, the generalissimo's turns 4.21 (under)
+  [4.31], the witch hunt 5.10 / 14.12 [5.20 / 14.36], the Brigand
+  Champions 4.26 / 13.54 [4.45 / 16.49], the warband vanguard 3.47
+  (under) / 11.55 [4.10 / 10.92], the ronin-vs-mages 3.31 / 12.41 (both
+  over) [3.45 / 13.69], the deserters' cost 1.02 and the highwaymen's
+  0.98 (under) [1.52, 1.37]; acts 2 and 3, the adventurer with guards'
+  turns 2.14 (under) [2.09], the Artillery Company 3.02 / 5.29 [3.00 /
+  5.88]; act 3, the Queen 5.05 / 9.66 (cost under) [5.21 / 11.13], the
+  dark magic posse's turns 3.08 [3.13], the plague spreaders' 3.12
+  [3.03] and the plague doctors' 2.12 [2.12] (under), the posse's cost
+  7.16 [6.94] and the spreaders' 11.74 [10.22], the infernal column's
+  cost 7.32 [8.48] and the Miscreants' 6.04 [7.32] (over), the plague
+  victims' 0.14 [0.19] (under), the Elemental Trio 3.05 / 3.51 [3.03 /
+  2.92].
+
+  *Deaths by encounter*, pooled over the two ARM walk rows
+  (`scratch/146/walls.mjs`, traces equal to defeats on both rows), 162c
+  → 171d, by the trace's sector: 142 → 126 in all. Act 1: 41 → 35 (the
+  King 15 → 13, the bear 9 → 13, the cats 10 → 5). Act 2: 84 → 76 (the
+  witch hunt 24 → 21, the generalissimo 14 → 14, the ronin-vs-mages 16 →
+  15, the warband vanguard 6 → 10, the Brigand Champions 15 → 5, the
+  Artillery Company 4 → 3, the rest 5 → 8). Act 3: 17 → 15 (the Queen 6
+  → 8, the rest 11 → 7).
+
+  *The parity gaps (C16)*, the class against the soldier on the same
+  seeds (only the class : only the soldier): the priest −7.5 on regen (81
+  against 90; 7 : 16, p 0.093) and −5.8 on deploy (108 against 115; 1 :
+  8, p 0.039); the gambler −2.5 (87; 13 : 16, p 0.71) and −4.2 (110; 2 :
+  7, p 0.18). 162c: the priest −7.5 (p 0.078) and −9.2 (0.019), the
+  gambler −14.2 (0.0005) and −5.8 (0.092). Of four tests none clears a
+  Bonferroni line (0.0125).
+
+  *The terminal pair against the wall watch (C17)*: reach 0.258 and
+  0.758 (band 0.40–0.50), wall 0.129 and 0.044 (0.30–0.35); 162c 0.150
+  and 0.717, 0.167 and 0.035. Per act on the walk rows (reach, wall):
+  arb-walk-regen act 2 0.483, 0.379 [0.417, 0.500]; arb-walk-deploy act
+  2 0.883, 0.123 [0.858, 0.126].
+
+  *The ceilings:* arb − doctrine +0.083 on regen (120 shared seeds,
+  WARN), +0.025 deploy, +0.100 walk-regen (WARN), −0.025 walk-deploy
+  (162c +0.175, +0.075, +0.125, +0.075); the anchors pure-random 11 and
+  greedy 8 of 40, a flip inside the noise (3 : 0, p 0.125), greedy < the
+  ARM ok.
+
+  *The newcomers on the board*, the share of the eight ARM rows' 960
+  runs that field a unit at some hop (`scratch/171/field-share.mjs`, off
+  the raw sidecars; on 162c's rows it gives 162e's shares), 162c's in
+  brackets: the rares, the catapult 0.126 [0.164], the reaver 0.086
+  [0.107], **the vampire 0.084**, the telekinetic 0.078 [0.120], the
+  officer 0.070 [0.032], **the commissar 0.061**, the halberdier 0.060
+  [0.093], the cavalier 0.056 [0.053], the corrupter 0.042 [0.021]; the
+  shaman 0.285 [0.265].
+
+  *The fresh derive*, the registry's line, 5 h 33 min, exit 0: the best
+  of 96 vectors trains at 50.0 % (13 of 26) before refinement and after,
+  and wins 1 of 6 held out (162c: 23.1 % and 26.9 %, 1 of 6). The search
+  runs without the board's `--redraw` and `--empower` flags, so its rates
+  do not compare with the board's rows. Run locally on the walk-deploy
+  row's line at `8eac10f5` (seeds 1 to 40, `output/171f-derive-walk/`),
+  the derived vector wins 24 of 40 against the deployed vector's 29,
+  9 : 4 on the seeds (only the deployed : only the derived, p 0.27). The
+  search finds nothing above the deployed vector.
+
+  Artifacts (ignored, this machine): the 27 board batches and the
+  derive's, `output/box-batches/20261203-*-8eac10f5/`, the pooled board
+  and its report in `output/board-runs/171d/`, the anchors in the
+  worktree's `output/171d-anchors/`, the derive's vector in
+  `output/box-batches/20261203-005645-8eac10f5/best-strategy.json`, the
+  logs and the readers' outputs in `scratch/171/`.

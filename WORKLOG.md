@@ -394,3 +394,141 @@ the sampled flag's tests pass (22, under `vitest.fuzz.config.ts`), and
 `--roster=sampled:2:5 --act=3` loads bucket `soldier|2|5` and plays a
 seed (exit 0); its control, `--roster=sampled:7:5`, is refused (exit 1,
 no rows for `soldier|7|5`).
+
+### 171f — the board read, and the calls put (2026-12-03)
+
+The numbers are in BALANCE (2026-12-03, the closing board at v11).
+Three readers are new this step, each checked against a known answer:
+`scratch/171/field-share.mjs`, the share of the ARM rows' runs that
+field each unit, which gives 162e's shares on 162c's board;
+`scratch/171/acquired.py`, the share of runs that take each idol and
+packet, whose port buys equal the summaries' `portPurchases` on both
+boards (1,698 and 1,390; the reward takes have no second surface); and
+the derive's vector run on the walk-deploy row's line, paired with it.
+`act1-pooled.mjs` and `acts-pooled.mjs` give 162c's figures on 162c's
+rows, value for value.
+
+What the board says:
+
+- **The whole board is easier.** Fourteen of 15 rows win more than at
+  162c, the Queen's forced row alone fewer (34 → 30, p 0.45). The
+  gambler's regen row 68 → 87 (p 0.0003) is the one move past a
+  Bonferroni line; the forced King 75 → 88 (p 0.015), the walk-regen
+  row 15 → 27 (p 0.012) and the doctrine regen row 64 → 80 (p 0.007)
+  follow. Deaths on the walk rows 142 → 126, every act down. Two changes
+  ride together: the round's content and the prior table v11, which
+  moved the ARM's purchases (Surge out, Venom, Minerva and the
+  Patrician's Seal in, the Leech Jar the second idol taken). The
+  pure-random anchor, which reads no prior table, wins 4 → 11 of 40
+  (0 : 7, p 0.016), so the content alone made act 1 easier for a player
+  the table does not steer; which kit did it is not read.
+- **Act 1 misses by small margins.** Every act-1 fight is inside its
+  turn target. Every cost but the Vermin Lords' fell, and two sit under
+  the band's floor of 2.0: the canids 1.87 and the wolfpack 1.99. The
+  regen vector's seam is 19.90, over 155g's band (14.8–18.8); the
+  deploy vector's 24.85 is inside. Act 1's wall is inside on both
+  vectors (0.204, 0.025). Two refs sit over their bands: the gambler's
+  regen row 0.725 (0.49–0.65) and the forced King 0.733 (0.53–0.72).
+- **The named watches** (TODO, Round 13):
+  - *The telekinetic and the cavalier*: on v11 the rares' two lowest
+    rows again, lower than at v10 (free −60.7 ± 29 and −42.3 ± 25), but
+    not told apart from the reaver (−27.0 ± 24) or the vampire; fielded
+    in 7.8 % and 5.6 % of the ARM's runs, inside the rares' spread
+    (4.2 % to 12.6 %).
+  - *The Artillery Company*: 5.29 a pool an instance (band 2–6; 162c
+    5.88), 4 deaths in 279 instances.
+  - *The enemies that dodge*: the Miscreants 6.04, 0.04 over the band's
+    top on 49 instances (7.32 at 162c, before the count cut), 1 death;
+    the Guarded Adventurer 2.14 turns (under, as at 162c's 2.09) and
+    3.63 a pool, unchanged; the Bandit King 5.51 / 15.47, inside, deaths
+    15 → 13.
+  - *The steals and the rite*: the Dark Magic Posse 3.08 turns (under,
+    as at 162c) and 7.16 a pool (6.94), 1 death in 38; the Plague
+    Spreaders 3.12 and 11.74 (10.22), toward the elite's 12, 1 death in
+    43; neither reads high, so the levels ×0.85 lever is not needed.
+    The shaman's row −47.4 → −12.5 (free −2.4), fielded 28.5 %.
+  - *The commissar and the Warband Vanguard*: the Vanguard's turns 4.10
+    → 3.47, now under the elite's 4–5; its cost 11.55 (target 12);
+    deaths 6 → 10 in 71 instances. The commissar: free +28.9 ± 22, the
+    rares' second; fielded 6.1 %.
+  - *The vampire, the Leech Jar and Leech*: the vampire free −24.9 ± 26,
+    sixth of nine rares, fielded 8.4 %, third of them; the Leech Jar the
+    top idol at +94.3 ± 20.5, 35.5 over Minerva on a combined error of
+    27.6, taken in 20.3 % of the ARM's runs; Leech +8.8 ± 8.0, the third
+    packet, bought in 12.1 %.
+  - *The kit watches* (§154's, on v11, 171c): the rogue −40.2 → −22.4
+    with the dodge, the shaman −47.4 → −12.5 with the rite, the officer
+    −38.1 → +23.1 with the Sidearm (z 2.45; fielded 3.2 % → 7.0 %); the
+    mercenary, the halberdier, the catapult, the adventurer, the rioter
+    and the ninja moved within their errors.
+  - *The parity gaps (C16)*: the priest −7.5 on regen (p 0.093) and
+    −5.8 on deploy (p 0.039); the gambler −2.5 (p 0.71) and −4.2 (p
+    0.18). 162c: −7.5, −9.2, −14.2, −5.8. None of the four clears a
+    Bonferroni line (0.0125).
+  - *The fire channel*: 0.142, inside its band (0.05–0.15), near the
+    top; 18 : 1.
+  - *The terminal pair (C17)*: reach 0.258 and 0.758, wall 0.129 and
+    0.044, the standing WARNs.
+- **The derive**: the best of 96 vectors trains at 50.0 % and wins 1 of
+  6 held out; run on the walk-deploy row's line, it wins 24 of 40
+  against the deployed vector's 29 (9 : 4, p 0.27).
+
+**The calls, put to the user** (the session's leans; none is taken
+unattended):
+
+1. **Act 1's sheet**: re-pinned at this board with no content moved
+   (171g), held, or its misses tuned (171g, 171h, 171i). Lean: re-pin,
+   the seam's regen band with it, the misses named in the re-pin's
+   source lines. Every act-1 fight is inside its turn target, the
+   targets the user signed for feel, and act 1's wall is inside on both
+   vectors. The misses sit at a band's edge: the canids and the wolfpack
+   at 1.87 and 1.99 against a floor of 2.0, the regen vector's seam 1.1
+   over a band of ±2. They come with a round that strengthened the
+   player's units, as the anchor shows, and a tune would add a content
+   step and a verify board, about 8 h of box, for a shift the turn
+   targets do not see. The seam's band was signed at 155g, so moving it
+   is the user's call; holding it instead leaves one WARN on every
+   board after this one.
+2. **The newcomers**: hold all four at their prices, the Leech Jar with
+   a named watch at the next prior table. The commissar is the rares'
+   second free row and the vampire sits inside the tier; the ARM fields
+   both inside the rares' spread. The Leech Jar's row is the top idol's,
+   but not told apart from Minerva's (1.3 combined errors); a re-price
+   is a content change, so 171h and 171i. Leech is the third packet.
+3. **The telekinetic and the cavalier**: held at rare and carried as kit
+   watches to the next prior table. Their free rows are the tier's
+   lowest for the second table running, but inside an error of the
+   reaver's and the vampire's; the rarity protocol reads a negative free
+   row as a kit question, and no kit change is in this cut.
+4. **The watches this board settles**: closed. The Artillery Company
+   (5.29, inside), the Guarded Adventurer and the Bandit King (their
+   dodges moved nothing a band sees), the Dark Magic Posse and the
+   Plague Spreaders (inside; the levels ×0.85 lever not needed), the
+   shaman (−47.4 → −12.5 with the rite), the steals (Leech), and §154's
+   kit watches (the rogue, the shaman and the officer rose with their
+   kits; the rest moved within their errors).
+5. **The Miscreants and the Warband Vanguard**: carried to their acts'
+   rounds (22 and 21), no lever pulled here. The Miscreants sit 0.04
+   over the band's top on 49 instances, down from 7.32 with the count
+   cut; the ×0.95 lever is ready if Round 22 reads them high. The
+   Vanguard's turns fell 4.10 → 3.47, under the elite's target, with
+   the commissar in its wave, and its deaths rose 6 → 10; lean 9 leaves
+   act 2 to Round 21.
+6. **The priest's cause read (lean 8)**: closed. The gap the lean named,
+   the priest's regen row, holds at −7.5 (p 0.093, 162c 0.078), inside
+   noise; the gambler's regen gap closed (−14.2 → −2.5). The priest's
+   deploy gap narrowed (−9.2 → −5.8) but reads p 0.039 on 1 : 8, under
+   the lean's 0.05; none of the four clears 0.0125. If the 0.05 line
+   was meant for any of the four gaps, the cause read becomes its own
+   step after 171f.
+7. **The fire channel**: hold the signed +0.10. It reads 0.142, inside
+   its band near the top.
+8. **The derive's ceiling**: the deployed vector held. Run on the
+   walk-deploy row's line, the derived vector wins 24 of 40 against its
+   29 (9 : 4, p 0.27), so a re-pin's ceiling leg is met: the search
+   finds nothing above the deployed vector.
+
+At the user's word: 171g amends the sheet if call 1 re-pins (its read
+`stop`, or `none` if the user makes it so); 171h and 171i run only if a
+call changes content. The terminal pair and acts 2 and 3 are recorded
+for Rounds 21 and 22.

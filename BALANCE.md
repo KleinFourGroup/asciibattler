@@ -7774,8 +7774,9 @@ deltas. The pre-X H7c→O log lives at
 
   Artifacts (ignored, this machine): the 27 board batches and the
   derive's, `output/box-batches/20261203-*-8eac10f5/`, the pooled board
-  and its report in `output/board-runs/171d/`, the anchors in the
-  worktree's `output/171d-anchors/`, the derive's vector in
+  and its report in `output/board-runs/171d/`, the anchors in
+  `output/171d-anchors/` (copied from the worktree at the close), the
+  derive's vector in
   `output/box-batches/20261203-005645-8eac10f5/best-strategy.json`, the
   logs and the readers' outputs in `scratch/171/`.
 - **2026-12-03 — the sheet re-pinned at v11** (§171, 171g, user-signed

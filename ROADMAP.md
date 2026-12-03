@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-158.md` to
 `-163.md`) and its session reports beside it; before it
 [archive/post-147-roadmap.md](archive/post-147-roadmap.md) (Round 11).
 
-**Status: Round 13 under way; the spec and the cut signed 2026-11-28.**
+**Status: Round 13 under way; §172, the close: its cut put to the user 2026-12-03 (WORKLOG §172).**
 The spec is [round-13-spec.md](round-13-spec.md). The charter, the
 decision points, the exit and the scope guards are in META-ROADMAP
 §"Round 13 — The unit kit"; its riders are TODO's "Round 13", the resume

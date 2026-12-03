@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §172, the close** — `0.6.0` and its upload, the round's exit by clause, Round 14's charter against the code, the process read and the archive ([ROADMAP.md](ROADMAP.md) §172; `process/planning.md`, "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): §172, the close: its cut put to the user, 172a to 172f with their reads and seven leans** (WORKLOG §172, "The kickoff's audit"; `process/planning.md` "Round close"); on the sign, 172a. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

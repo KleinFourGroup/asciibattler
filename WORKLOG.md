@@ -363,3 +363,103 @@ covers. No papercut, so no disposition; no `distress`.
 
 **Sessions.** One session ran §173 and runs on into §174; its report, at
 its end, covers both.
+
+## Phase 174 — the design
+
+The kickoff: the cut is §173's, signed (one step, 174a, a `stop`), and
+the ROADMAP holds it. Tranche A is the split; tranche B follows its sign.
+
+### 174a — the design, tranche A put to the user: the split (2026-12-04)
+
+Step zero, read at `cc546816`:
+
+- *The sites.* 122f's list (`archive/post-118-worklog.md` §122, "B-01's
+  list, for B-02") sorts every line by its question: scenery 26, a camp
+  member 10 (and 4 that ask which camp), any neutral 18, and one unit's
+  team against another's 17 plus `affectsMatch`. Seven of the last are
+  where a camp member treats walls and rubble as its own side today: the
+  yield probe's adjacent allies and the panic flee's swap partner
+  (`MovementBehavior`), `blockedAlly`, the role-order pass
+  (`movement.ts`), the nearest victim that skips the caster's team,
+  `affectsMatch`, and `lowestWoundedAlly`; whether a run reaches any of
+  them was not read then. Round 13 added five readers (172a). At HEAD
+  `'neutral'` is on 48 lines in 19 files of `src` and `tools`, tests
+  excluded (`git grep -c`).
+- *The type checker.* No code branches on every value of `Team` (no
+  `switch` on a team, no `Record<Team, …>`); `ObjectiveTeam`
+  (`src/sim/objective.ts:52`) is already `'player' | 'enemy'`. With
+  `'neutral'` gone from the union, every comparison with it is a type
+  error (no overlap), so the checker lists every site the split must
+  touch.
+- *The oracle.* The journal corpus digests every event of every battle,
+  and team strings reach it through event payloads (`unit:died` carries
+  `team`, `src/core/events.ts:312`); the digest takes a declared mapping
+  (`EventMapping` and `mapValues`, `src/journal/replayDigest.ts`), so
+  the new names can be mapped back to `'neutral'` before hashing. The
+  fuzz diff is `scripts/perf-oracle.sh`'s per-arm `summary.csv`, which
+  carries counts, not team strings. A planted edit at a split site gives
+  each its failing control (`npm run oracle -- plant`).
+- *The cold-read probe* (`scratch/119-kickoff/cold-read-pilot.md`, run
+  at 119f and 131p): an Explore agent with no context answers one
+  question from `src` and `config`; its pilot question was this one ("Units on
+  team `'neutral'` come in two kinds…"), about 45 to 52 thousand tokens a
+  run, two runs, both right. Its wording presumes today's tree, so a
+  before-and-after read needs a question worded the same for both.
+
+**The forks** (each with both arms, its cost and the session's lean):
+
+1. *The shape.* (a) `Team` takes four values, `ObjectiveTeam | 'camp' |
+   'scenery'`; `campId` stays to say which camp; `isInertNeutral` becomes
+   `team === 'scenery'` and `isActiveNeutral`, read by its test alone, is
+   deleted (the charter's "decided here"). Cost: the 48 lines rewritten,
+   found by the type checker; `CampInstance.hostileTo` narrows to
+   `ObjectiveTeam`. (b) `'neutral'` stays and a `kind` field tells camp
+   from scenery. Cost: a smaller diff, but each site still asks two
+   things, the checker finds nothing, and a reader still has to learn the
+   convention. **Lean: (a).**
+2. *The helpers.* Under (a), two notions that today hide in the word
+   `'neutral'` need a home. The 18 "any neutral" lines ask whether a unit
+   is a combatant: (i) a type guard, `isCombatant(team): team is
+   ObjectiveTeam`, one call a site; (ii) two comparisons a site, the
+   notion spread again. And the seven (with any of Round 13's readers
+   that compare teams) where a camp and the scenery stand together: one
+   helper that says so, `sameSide(a, b)`, as B-02's bar allowed. B-02's
+   bar allowed one helper; this asks for two, the first replacing a word
+   that goes. Under B3 (signed) the flags keep camps and scenery on one
+   side for a camp caster, so `sameSide` is the rule itself, not a
+   stopgap. **Lean: both, (i) and `sameSide`.**
+3. *The bar,* written before the change. Kept if all of:
+   1. the same behaviour: the 34 journals replay with their digests
+      equal under the declared mapping (`'camp'` and `'scenery'` back to
+      `'neutral'`) and their end hashes equal, and the fuzz diff
+      byte-identical across its arms, each with a planted failing control
+      at a split site;
+   2. lines free to grow (D2's second, set aside by the user's
+      pre-registration);
+   3. no parameter that only tells the halves apart (D2's third);
+   4. something a reader had to know is gone (D2's fourth): the two
+      predicates and the rule "a neutral with a `campId` is a camp
+      member", the four questions' sites counted before and after;
+   5. every site shown before and after, and the verdict, kept or
+      reverted, the user's, which is where "more readable (in the fuzzy,
+      hard to define sense)" is judged.
+   Beside it, not gating: the cold-read probe on both trees, two runs
+   each, with one question worded the same for both ("Some units are
+   scenery, some are camp members, and some fight for the player or the
+   enemy. What tells a camp member from scenery? Which exported
+   functions or types encode it? Name one place in `src/sim` that makes
+   the distinction."), its tokens, tool uses and answers recorded. A
+   failure of 1, 3 or 4 reverts the trial whatever the read.
+   **Lean: this bar.**
+4. *Behaviour kept out.* The seven keep today's answer through
+   `sameSide`, so the trial changes nothing a run can see and a revert
+   takes no behaviour with it. Some of the seven look like latent
+   oddities (a wall as a camp member's swap partner in a panic flee);
+   §175's step zero asks `npm run oracle -- reach` of each, and one that
+   a run reaches is reported as a finding, a fix for after the trial, not
+   inside it. **Lean: yes.**
+
+*Predicted for §175:* World v44 → v45 (the values of `team` in a unit's
+wire form), which no player save holds; no Run bump, since no `team`
+string was found in the run's save (checked at §175's step zero); no
+stream; the smoke fires on `src/sim`.

@@ -12,17 +12,97 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-165.md` to
 `-172.md`) and its session reports beside it; before it
 [archive/post-156-roadmap.md](archive/post-156-roadmap.md) (Round 12).
 
-**Status: Round 13 closed 2026-12-04; Round 14's kickoff, at §173, is
-next.** The kickoff writes the spec, checks the charter's premises
-against the code and cuts the phases with their reads for the user to
-sign (`process/planning.md`). The charter, the decision points, the exit
-and the scope guards are in META-ROADMAP §"Round 14 — Neutrals",
-standing as written at Round 13's close; its premises were read at HEAD
-then (`archive/worklog-phase-172.md`, 172a); its riders are TODO's
-"Round 14", the derive ceiling with its closing board and the
+**Status: Round 14 under way; the spec and the cut signed 2026-12-04.**
+The spec is [round-14-spec.md](round-14-spec.md). The charter, the
+decision points, the exit and the release are in META-ROADMAP
+§"Round 14 — Neutrals", amended at the spec's sign; its riders are
+TODO's "Round 14", the derive ceiling with its closing board and the
 compactions' read at its close.
 
-## Phase 173 — the kickoff
+## Phase 173 — the kickoff ✅ (closed 2026-12-04)
 
-The spec, the audit and the cut. The phases and their order are the
-kickoff's to cut and the user's to sign.
+The spec and the phases, signed by the user (WORKLOG §173).
+
+- ☑ **The spec and the phases** — signed 2026-12-04: the spec
+  ([round-14-spec.md](round-14-spec.md)), with C1, C2, B3 and E1
+  settled and the charter amended to them, and §174 to §181 below, with
+  174a and its read.
+
+## Phase 174 — the design
+
+The design stop before any build, so the stretch from §175 runs without
+one. **Risk:** low; it is the round's decision point. **Exit:** both
+tranches signed.
+
+- ☐ **174a — the design** (`stop`): the open calls with both arms, cost
+  and lean; tranche A (the split: its shape, its bar, behaviour kept out)
+  first, and tranche B (the flags, the totems, the aura healer, the camp
+  mechanism's arms) after A's sign.
+
+## Phase 175 — the split, a trial
+
+Four kinds of unit, `'player'`, `'enemy'`, `'camp'` and `'scenery'`, if
+174a signs that shape. Step zero re-takes and reads every site and writes
+the cold-read probe's questions before the change; then the values and
+the helper, proven byte-identical by the corpus and the fuzz diff under
+the declared mapping. First, since the flags and the totems are written
+against four kinds. **Risk:** medium-high (every reader of a team, the
+render, the UI and the audio among them). **Predicted:** World v44 →
+v45, which no player save holds; no Run bump; no stream. **Reads,
+foreseen:** the oracle `none`; the sites before and after and the
+verdict, kept or reverted under the signed bar, a `stop`.
+
+## Phase 176 — `affects` as flags
+
+Allies, neutrals and hostiles in place of the three words, every shipped
+ability migrated, exact for every caster under the camps-as-one-side
+reading signed at §173; the attack editor; the caster's opt-out only
+with a consumer; the camp-anchor revert kept or cut. **Risk:** medium.
+**Predicted:** no snapshot bump unless a saved status holds an
+`affects`; the corpus unchanged until a new pair ships. **Reads,
+foreseen:** the seam `none`; the editor `batch`; the revert, if cut,
+`batch`.
+
+## Phase 177 — the aura healer
+
+The flags' first consumer, a plain unit, so a flaw in them shows before
+the totems: an aura sustaining `rejuvenate` on allies and neutrals, its
+numbers, its rarity by the protocol and a prior-table row. **Risk:**
+low-medium. **Predicted:** config only; the corpus moves with a new
+draftable. **Reads, foreseen:** the glyph a `stop`; the kit `batch`; the
+numbers and the play a `stop`.
+
+## Phase 178 — totems
+
+The neutral def takes abilities and the spawn attaches them; the layout
+schema and the layout editor place a totem, the enemy's; the healing
+totem and the global one on layouts; the bots' totem rule as 174a signs;
+the forest's half cover beside them (TODO). **Risk:** medium.
+**Predicted:** no snapshot bump; no stream; the corpus moves on the
+layouts that gain a totem. **Reads, foreseen:** the seam `none`; the
+glyphs and the half cover a `stop`; the board aura's look a `stop`; each
+totem layout `batch`; the play a `stop`.
+
+## Phase 179 — camps by level
+
+Step zero is the read: a squad typical of each act alone against each
+camp, timed to the clear with its HP lost, a local probe with its bar
+written before it runs, and a dev dial for the user's play. The
+mechanism only if the deficit read signs one. **Risk:** low-medium.
+**Predicted:** no draw and no bump; the corpus moves on runs with a camp
+past act 1. **Reads, foreseen:** the probe `none`; the deficit read a
+`stop`; the mechanism `batch`; its numbers a `stop`.
+
+## Phase 180 — the closing board
+
+The derive ceiling's like-with-like run (TODO); the prior table rebuilt;
+the rarity protocol's desk read; the board line for line against §171's,
+paired on its seeds; the current system's last full reading before
+Round 15's balance audit. **Risk:** medium (sized at its kickoff).
+**Exit:** the board read and signed.
+
+## Phase 181 — the close
+
+`0.7.0` and its upload, the round's exit by clause, Round 15's charter
+against the code with the balance audit placed in it, the process read
+with the compactions' read, and the archive.

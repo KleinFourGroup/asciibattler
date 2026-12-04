@@ -172,7 +172,7 @@ The calls, with the session's leans; WORKLOG §173 holds the reasons. The
 design calls (A to E) are put at the design phase in tranches, as Round
 13's were; they are here so the spec can be argued with now.
 
-### Tranche 1 (this kickoff)
+### Tranche 1 (this kickoff), signed 2026-12-04
 
 1. **This spec**, hardened: the intent as the user means it, and
    anything missing, wrong or out of scope. Tranche 2, the phases and
@@ -180,6 +180,15 @@ design calls (A to E) are put at the design phase in tranches, as Round
    totem bullet ("its side set where it is placed"), its release line
    ("totem fights") and its camp bullet's read are amended to C1, C2
    and E1.
+
+### Tranche 2 (this kickoff), signed 2026-12-04
+
+"Signing it all, Claude! 😁": §174 to §181 as eight phases, in the order
+and with the reads WORKLOG §173 gives; the balance audit placed in Round
+15, after the split's proof (TODO, Round 15); and, of the call named
+with them, the bots' totem rule: a scripted rule that focuses the
+enemy's totems first, so the closing board reads a totem layout as a
+player meets it (C5).
 
 ### A. The split, a trial
 
@@ -258,6 +267,9 @@ design calls (A to E) are put at the design phase in tranches, as Round
    needs behaviours and a proposer that reads a scenery caster.
 4. *Its look:* the glyph, and the board aura's look, which nothing draws
    today. Taste stops.
+5. *The bots.* **Signed with the phases (2026-12-04):** a scripted rule
+   that orders the player's units onto the enemy's totems first, built
+   with the totems (§178), since no bot orders anything at scenery today.
 
 ### D. The aura healer
 

@@ -336,3 +336,15 @@ the derive ceiling the board. *Predicted:* the release the aura healer,
 the two totems on layouts, camps by level if §179 keeps them; World v45
 from the split; no Run bump, so a run saved by `0.6.0` would load in
 `0.7.0` unless a step bumps it.
+
+### The phases signed (2026-12-04)
+
+**Signed** (the user: "Signing it all, Claude! 😁"): §174 to §181 as
+eight phases with their reads, as put above; the balance audit placed in
+Round 15 with its order (a row in TODO's Round 15, placed in its charter
+at Round 14's close); and the one call named with the phases, read as
+signed on its lean: the bots' totem rule, a scripted order onto the
+enemy's totems first, built with the totems at §178 (the spec's C5). The
+cut is in the ROADMAP. §173 closes with it; this file runs on into §174,
+and is archived at §174's close. The stretch: §174's kickoff, 174a's
+step zero for tranche A, then its stop.

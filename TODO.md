@@ -454,6 +454,23 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
 
+- [ ] **The balance audit, then its rework.** The user, 2026-12-04, at
+  Round 14's kickoff: "Round 15 is just engine work, so it seems like a
+  good place to audit / overhaul the balance structure." Signed with its
+  order: the audit first, which only reads (which content changes over
+  Rounds 9 to 13 came from a board read and which from the user's play,
+  and what each board cost); the split next, on today's fuzz harness as
+  its oracle; the rework after the split's proof lands, since the bots
+  drive `Run.ts` and the split's proof runs through the harness. Tooling
+  and doctrine only: a retune the new system suggests waits for a round
+  with an upload. A rework larger than a phase or two becomes Round 15.5.
+  What raised it: a camp's cost is mostly the attention it pulls from the
+  enemy, which no bot arm measures, and the bots order nothing at a
+  totem. Round 14's closing board is the current system's last full
+  reading, the audit's before picture. Placed in Round 15's charter at
+  Round 14's close (WORKLOG §173, in `archive/worklog-phase-174.md`
+  after §174's close).
+
 - [ ] **Split `Run.ts` and `World.ts`.** The two longest files in `src`
   (4,025 and 2,423 lines at `943c7cff`) are too long for a person to walk
   through in reasonable time (the user, closing B-15 for Round 8.5). Not as

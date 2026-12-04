@@ -726,3 +726,8 @@ temporary-index row ticked; in TODO, 151f's row to Round 14 (unless the
 lines land first) and the derive ceiling to Round 14; the self arm, the
 measurement and oracles rows and ROUND-RULES unchanged. The oracle is
 the rule docs' diff against this list, with the docs tests green.
+
+**Tranche 2 signed** (the user: "That all looks good to me; signed! 😁"),
+on every lean: 151f's row and the derive ceiling to Round 14, the hook's
+temporary index fixed at 172e, the self arm unplaced, two papercuts
+left, the probe kit's `until` left.

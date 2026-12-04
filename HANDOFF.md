@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §172, the close: 172e, the list built as signed** (`none`; built but for the trigger's retirement, whose mod half under `.claude/` waits on the user, its doc half held in `scratch/172e/item1.patch`, WORKLOG 172e; 172d signed 2026-12-04; `0.6.0` uploaded 2026-12-04; the cut, its seven leans and the amendment signed 2026-12-03, ROADMAP §172, WORKLOG §172; `process/planning.md` "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): §172, the close: 172f, the archive and the round's close** (`stop`; 172e built 2026-12-04, WORKLOG 172e; `0.6.0` uploaded 2026-12-04; the cut, its seven leans and the amendment signed 2026-12-03, ROADMAP §172, WORKLOG §172; `process/planning.md` "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

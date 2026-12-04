@@ -1,10 +1,10 @@
 # Ending a session
 
-Read this when a session ends: at the hand-off trigger (a commit past 500k;
-[planning.md](planning.md), "Context: the hand-off trigger"), at a stop
-where the user wants the next stretch in a fresh session, or when the work
-the user asked for is done. What a session writes at its end follows what
-it leaves open, not its size.
+Read this when a session ends: at a stop where the user wants the next
+stretch in a fresh session, or when the work the user asked for is done.
+There is no context trigger ([planning.md](planning.md), "Context").
+What a session writes at its end follows what it leaves open, not its
+size.
 
 ## Every session
 

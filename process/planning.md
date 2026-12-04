@@ -156,32 +156,26 @@ is no longer taken at each close.
 - If the doctrine is ever rolled back, the fallback is the old rule: pause
   after every commit.
 
-## Context: the hand-off trigger
+## Context
 
-One trigger, with no forecast:
+There is no hand-off trigger: the harness compacts a long session on its
+own (by default at about 400k, the user, 2026-12-03), and the session
+goes on through it.
 
-- **At a commit past 500k, hand off** ([session-end.md](session-end.md)).
-  Under it, the session goes on to the next step whatever that step's size
-  looks like. Nobody projects a step's cost, bounds the next step's end,
-  or hands off early for a step that looks large; a step is not cut short
-  for the trigger, which is read only at a commit. The number is the
-  user's (signed 2026-10-24); steps have cost from 17k to about 380k, so a
-  step begun just under it ends inside the window.
-- **Who reads it.** In Claude Code the context-meter mod does: past 500k,
-  a commit that landed says to hand off, and below it nothing shows
-  (CLAUDE.md "The context meter"). In another harness, the user says when.
-- **No count below it.** No doc asks a session to read or record its
-  context, since below the trigger the count informs no decision; a stop
-  gives a reading when the user asks for one. `friction-scan`'s `peak`
-  column holds each session's largest reading, which a compaction
-  resets.
+- **No forecast.** A session goes on to the next step whatever that
+  step's size looks like. Nobody projects a step's cost or hands off
+  early for a step that looks large.
+- **No count.** No doc asks a session to read or record its context,
+  since the count informs no decision; a stop gives a reading when the
+  user asks for one. `friction-scan`'s `peak` column holds each session's
+  largest reading, which a compaction resets, and `compact` its
+  compactions, read at a round's close (TODO).
 - **A check skipped.** If context pressure costs you a check, note which
   when you skip it and say so at the next stop.
 
 ## Hand-offs
 
-What a session writes at its end, at the trigger or otherwise, is in
-[session-end.md](session-end.md).
+What a session writes at its end is in [session-end.md](session-end.md).
 
 ## HANDOFF upkeep
 

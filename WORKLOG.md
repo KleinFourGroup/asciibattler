@@ -799,3 +799,19 @@ left, the probe kit's `until` left.
 and 3) and the hook, and nothing else: the trigger's half is not in it,
 and `measurement.md` and `oracles.md` (rows kept) are unchanged. The docs
 tests ran green on each commit.
+
+**The trigger's retirement, landed.** The user made the mod's half by
+hand, since the harness refuses edits under `.claude/` to a session
+started from another session, and every session in this chain was
+started from a card (papercut filed): `scratch/172e/register.ts` copied
+over `hooks/register.ts` (byte for byte, by `cmp`) and `hooks/handoff.ts`
+deleted. With it, `tests/context-meter.test.ts` deleted and
+`item1.patch` applied (AGENTS' routing row, CLAUDE.md's meter paragraph,
+`planning.md` "Context", whose "No count" now names the compaction
+column, and `session-end.md`'s opening). `register.ts` type-checks
+against Claude Code 2.1.335's declarations (the plugin-authoring skill's,
+in a scratch tsconfig, as the mod's README says): exit 0, and a copy
+still calling the removed `withHandOff` fails it (TS2304, exit 2). The
+mod loads in the next fresh session, so this session has not seen it
+load. The oracle now adds AGENTS.md, CLAUDE.md, `.claude/`'s
+`register.ts` and `handoff.ts`, as the signed list has them.

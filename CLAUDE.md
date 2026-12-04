@@ -27,8 +27,7 @@ is in AGENTS.md, which other harnesses read too.
   stretch it comes every few tool calls, and a status line beforehand does
   not head it off.
 - **The context meter**, a mod in
-  [.claude/skills/context-meter/](.claude/skills/context-meter/), is silent
-  below the hand-off trigger; past it, a commit that landed gets the
-  reading and a line saying to hand off after it
-  ([process/session-end.md](process/session-end.md)). Its tool and its
-  upkeep: the [README](.claude/skills/context-meter/README.md).
+  [.claude/skills/context-meter/](.claude/skills/context-meter/), holds
+  the shell guards (backslash, stdin, backticks) and a tool that reads
+  the context fill on request. Its upkeep: the
+  [README](.claude/skills/context-meter/README.md).

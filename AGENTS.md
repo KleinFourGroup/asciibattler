@@ -251,7 +251,7 @@ with a failure in a file you didn't touch.
 | Before you… | Read |
 |---|---|
 | kick off, re-plan or close a phase or round; edit ROADMAP; sweep the scratchpad; ship a fix between rounds | [process/planning.md](process/planning.md) |
-| end a session: at the hand-off trigger, at a stop the user wants continued fresh, or with the work done | [process/session-end.md](process/session-end.md) |
+| end a session: at a stop the user wants continued fresh, or with the work done | [process/session-end.md](process/session-end.md) |
 | run a shell command with quotes, backslashes or a heredoc; read a count through a pipe; start or stop a Node, Vite or background process; launch a subagent | [process/shell-and-windows.md](process/shell-and-windows.md) |
 | launch a fuzz or box batch, benchmark, profile or do other perf work, or edit balance config | [process/measurement.md](process/measurement.md), then [BALANCE.md](BALANCE.md) |
 | claim a refactor or a deletion changes nothing, or build a probe or instrument that decisions will rest on | [process/oracles.md](process/oracles.md) |

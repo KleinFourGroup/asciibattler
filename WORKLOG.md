@@ -463,3 +463,14 @@ Step zero, read at `cc546816`:
 wire form), which no player save holds; no Run bump, since no `team`
 string was found in the run's save (checked at §175's step zero); no
 stream; the smoke fires on `src/sim`.
+
+### 174a — tranche A signed (2026-12-04)
+
+The user: "1. Signed! 2. You can use as many as you see fit! Don't feel
+constrained by the old B-02 limitations. 3. Signed! 4. Signed!" So: four
+values, `ObjectiveTeam | 'camp' | 'scenery'`, both predicates deleted;
+helpers as the code wants them (`isCombatant` and `sameSide` the two
+foreseen), the one-helper limit lifted; the bar as written, clauses 1, 3
+and 4 reverting on failure and the verdict the user's; the seven kept
+as they are, a reached oddity a finding for after the trial. Tranche B
+next.

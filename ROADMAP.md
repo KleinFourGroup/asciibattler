@@ -165,7 +165,7 @@ held, the watches closed or carried; no bump
 against the code, the process read and the archive.
 
 - ☑ **172a — the round's exit by clause, and Round 14's charter against the code** (`stop`): signed 2026-12-03, the exit met by clause and Round 14's charter standing as written (WORKLOG 172a).
-- ☐ **172b — `0.6.0`, the tag and the zip** (`none`): a `0.5.0` run refused in the pane.
+- ☑ **172b — `0.6.0`, the tag and the zip** (`none`): `0eb9e15f`, tagged `v0.6.0`, `asciibattler-0.6.0_0eb9e15.zip` checked; a real `0.5.0` run refused in the pane, a `0.6.0` run continued and a fight played; the changelog drafted.
 - ☐ **172c — the smoke, the upload and the playtest** (`stop`, the user's).
 - ☐ **172d — the process read** (`stop`, in two tranches): with the hand-off trigger's retirement, the report at each phase close and the compaction count (WORKLOG §172, "The amendment").
 - ☐ **172e — the list built as signed** (`none`).

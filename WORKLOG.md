@@ -375,3 +375,76 @@ chain; the pistol, the bolt, the catapult's shot and the Sidearm on
 **172a signed** (the user: "Signed! 😁"). Round 13's exit is met.
 Round 14's charter stands as written; what Round 13 added for it is in
 the entry above, for its kickoff's audit.
+
+### 172b — `0.6.0`, the tag and the zip (2026-12-03)
+
+**Built.** `npm version 0.6.0 --no-git-tag-version` changed
+`package.json` and the lock file; the commit `0eb9e15f`, by `git add`
+and `git commit`, and the annotated tag `v0.6.0` (message `0.6.0`, as
+`v0.5.0`'s) were made by hand. Neither is pushed. The commit's hook ran
+the full suite: 4291 tests in 302 files, green, typecheck clean, the
+smoke skipped (no sim path staged), as the cut predicted. `node
+scripts/itch-zip.mjs` on the clean tree: `asciibattler-0.6.0_0eb9e15.zip`,
+build ID `0.6.0+0eb9e15`, 39 entries, 1,548,380 bytes (`0.5.0`'s: 37
+and 1,458,791), the build's hash `d132378b…c8f49126`. The two new
+entries are the round's two cues, `audio/dodge.wav` and `audio/mend.wav`
+(the only files added under `public/` since `v0.5.0`). `--check` against
+the build, run on its own, exit 0; the control, `0.5.0`'s zip against
+this build, exit 1 ("the zip holds 37 files and the build 39").
+
+**In the pane** (Chromium, `itch-preview` over `output/itch/current`,
+started fresh): `<html data-build>` and the menu's corner read
+`0.6.0+0eb9e15`; JetBrains Mono, DejaVu Sans Mono and ASCIIbattler
+Glyphs loaded (`document.fonts`); `__probe`, `__game` and `__diag`
+undefined; one inline script and one module bundle; no console error.
+
+**The run `0.5.0` saved, refused.** The origin's slot
+(`asciibattler:run`) held the run 163b continued: format 51, stamped
+`0.5.0+f0a0438`, 13,340 characters, SHA-256 prefix `6962cb0a3cd87062`.
+With `0.6.0` served, the menu read "This run was saved by an older
+version of the game and can't be continued. Your settings and unlocks
+are kept.", with New run, Settings and Credits and no Continue, and the
+slot still held that text after the boot. The settings' Last run row
+offered Export run; which journal it would export was not read, since
+that downloads a file. The text was copied to a key of its own before
+the control (removed at the end).
+
+**The control that passes.** A new run with the Gambler opened The
+Periphery, the Divine Bear its boss, roster 10, morale 40 / 40, and
+saved at format 52 stamped `0.6.0+0eb9e15`; the finished journals grew
+from 514 to 6,732 characters as the refused run's journal moved there
+(`src/store/runSlot.ts`'s rule). On a reload the menu offered Continue
+with no message, and Continue opened that map. Through the first node,
+an event (a few packets: Patch and Surge), the gate saved the run again
+at format 52. A battle node opened the Brigands' deploy screen on the
+Strafing Funnel, the Gambler's rogue in the hand with Dodge on its card;
+the skirmish played in the hidden pane (about 3 frames in 2 s) to "Skirmish
+won" and turn 2, morale 35 / 40 against 11 / 19, no failure plate, no
+console error. Whether the rogue dodged was not seen: the MISS word is
+drawn on the canvas. The slot now holds this `0.6.0` run, for the next
+upload's check.
+
+**The changelog** for the itch page, drafted for the user to post:
+`scratch/172b/changelog.md` (off git). Its claims are read from config
+at HEAD (the abilities' names, lines, shares, cooldowns and ops; the
+idol's and the packet's lines; the units' rarities; the encounters
+fielding them; the six weapons' 0.3 s recovery and `fill`'s meaning in
+`effects/schema.ts`), the two new cues, and the refused run above.
+
+**Where each is likeliest met**, for 172c's smoke, from
+`config/sectors.json` and `config/encounters.json`
+(`scratch/172/consumers.mjs` and its follow-up reads). From the first
+fight: the bow's 0.3 s release on the starting archers, and the
+Gambler's rogue dodging. Act 1, The Periphery: the rogue and the
+adventurer dodging at the Bandit King (a boss). Act 2, The Fragments:
+the commissar's Drive and Call-Up and the soldiers at the Warband
+Vanguard (an elite), the soldiers at the Generalissimo (a boss), the
+Guarded Adventurer's sidestep. Act 3, The Deep End: the vampire's bite
+and the shaman's Mending Rite at the Dark Magic Posse (an elite), the
+rite at the Plague Spreaders (an elite), the rogue and the ninja dodging
+among the Miscreants. In a draft, the vampire, the commissar and the
+officer are rare; the Leech Jar and Leech come as rewards and in ports.
+
+**Not verified:** Firefox and Edge, the itch frame, sound by ear, a
+dodge, a steal, the rite, the commissar's call or a newcomer in a draft
+seen in this build: 172c.

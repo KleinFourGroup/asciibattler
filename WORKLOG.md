@@ -603,3 +603,34 @@ hitting itself read as what confusion means; (b) an opt-out on the area,
 set on the three caster-anchored areas (the Wail, the whirlwind,
 Repulse), so none ever touches its user: a filter and its test with a
 planted failure, play changed only under confusion.
+
+### 174a — fork 7, the officer and the commissar (2026-12-04)
+
+The user named (b)'s consumers: "officer and commissar. It's a bit
+annoying having to add their aura's effects in to get their actual
+stats." The aura pass counts its carrier when `affects` admits the
+carrier's team (`World.ts`, `applyAuraStatuses`), and the unit card shows
+base `stats`, never a status, so each carrier's card is off by its own
+aura: the officer reads MOB 3 DEF 1 and fights at 5 and 2 (Inspire: +2
+MOB, +1 DEF); the commissar reads SPD 6 and fights at 8 (Drive: +2 SPD);
+the generalissimo carries Inspire too. Those are the only two auras in
+`config/abilities.json`, and both descriptions say "nearby allies".
+
+The base stats: **(ii) signed** ("Signing ii!"). Each carrier's base
+rises by its aura's amount (officer and generalissimo MOB 5, DEF 2;
+commissar SPD 8, its inherited MOB and DEF held at 3 and 1), so a lone
+carrier fights as today and its card is honest; two Inspire carriers
+near each other now get the bonus twice where today the second doesn't
+stack. What else reads base stats (bots' valuation, encounter budgets)
+was not checked; the step's step zero does.
+
+The user on scope: "Implementing it for auras only is a bit convoluted,
+no? Surely it should be a general option and we only turn it on for
+those two?" Agreed: auras-only was about which abilities use it, not
+where it lives, and areas, board abilities and auras all filter through
+one function (`affectsMatch`, `targeting.ts`; called at the area, the
+board and the aura pass), which takes teams only today. Put back to the
+user: the option's shape, a `self` name in fork 5's list (exact
+migration adds it to every `allies` and `all`; Inspire and Drive then
+drop it) or a separate setting beside `affects`. Built after §176's
+proof, with the aura healer's phase.

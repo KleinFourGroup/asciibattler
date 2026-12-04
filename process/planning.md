@@ -205,8 +205,10 @@ What a session writes at its end, at the trigger or otherwise, is in
 - Move `WORKLOG.md` to `archive/worklog-phase-N.md` and start a fresh one
   (from Round 9).
 - Push `main`: a standing permission at a phase close.
-- The closing session adds a one-paragraph summary of that phase's session
-  reports to [retro/sessions.md](../retro/sessions.md), under a
+- The closing session writes its own report
+  ([session-end.md](session-end.md), "The session self-report"), then
+  adds a one-paragraph summary of that phase's session reports to
+  [retro/sessions.md](../retro/sessions.md), under a
   `## Phase N — summary` heading.
 - Demote the phase in HANDOFF.
 - Read the friction lines filed in the phase, and its session reports, for

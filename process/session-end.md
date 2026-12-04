@@ -15,11 +15,12 @@ it leaves open, not its size.
   home elsewhere to that home (a pointer can stay), and delete what is
   history; a line that grew by adding a call and its reasons goes back to
   its current value.
-- **The session self-report.** At the end of a session (not of a phase:
-  phases span sessions and sessions span phases), append a dated entry to
+- **The session self-report.** At each phase close the session runs, and
+  at its end if it ran past its last close, append a dated entry to
   [retro/sessions.md](../retro/sessions.md) answering the questions in its
-  header. The header says which answers are complete ones; a brief report
-  is one.
+  header, naming the steps it covers. A session that spans phases writes
+  several, each near what it reports. The header says which answers are
+  complete ones; a brief report is one.
 - **Session id.** Under the desktop app `$CLAUDE_CODE_SESSION_ID` holds
   it, the scratchpad directory's name, whose first 8 characters name a
   session in the docs; `npm run papercut` reads it itself.

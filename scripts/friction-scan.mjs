@@ -45,7 +45,8 @@
 //  · `span_h` is first→last record: an UPPER BOUND on work time, same
 //    disclaimer as phase-stats. Subagent sidechains are excluded throughout.
 //  · Self-check before trusting a new column: the session count should
-//    equal the round's Claude entries in retro/sessions.md, and `human`
+//    equal the session ids the round's Claude entries in retro/sessions.md
+//    name (one session may write several entries), and `human`
 //    should equal a transcript's enqueue count.
 //  · THE PANE COLUMNS (§112e, for the probe kit's criteria, META-ROADMAP
 //    §Round 8): `pane` counts Browser pane calls (`mcp__Claude_Browser__*`),

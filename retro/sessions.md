@@ -2,8 +2,10 @@
 
 The per-session channel of the efficacy + agent-welfare instrument
 (AGENTS "Session self-report + the friction log", user-signed
-2026-09-09). **One dated entry per session, written at the handoff
-ritual** — the end of a session, not a phase. The original five questions
+2026-09-09). **A dated entry at each phase close a session runs, and at
+the session's end if it ran past its last close** (from 2026-12-04, §172;
+before it, one entry per session, at its end), so one session may write
+several. The original five questions
 retain their wording and numbering for comparison; questions 6–7 extend
 the welfare coverage (adopted 2026-09-13 from the outside review,
 [agent-welfare-review-2026-09-13.md](agent-welfare-review-2026-09-13.md)):

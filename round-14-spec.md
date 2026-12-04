@@ -172,6 +172,14 @@ The calls, with the session's leans; WORKLOG §173 holds the reasons. The
 design calls (A to E) are put at the design phase in tranches, as Round
 13's were; they are here so the spec can be argued with now.
 
+**Signed at 174a (2026-12-04)**, each as leaned below except: A1's
+helpers as the code wants them, not one; B1 a list of four names,
+`hostiles`, `neutrals`, `allies` and `self`, each `'allies'` and `'all'`
+given `self`; B5 built as that name, which Inspire and Drive drop at
+§177 with their carriers' base stats raised by the aura's amount; B6
+cut; D2 the aura heals itself; on a `both` layout a totem's place is the
+layout's. The arms and reasons: WORKLOG §174.
+
 ### Tranche 1 (this kickoff), signed 2026-12-04
 
 1. **This spec**, hardened: the intent as the user means it, and

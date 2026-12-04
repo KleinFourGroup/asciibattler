@@ -1262,11 +1262,12 @@ healer that use them.
   member treats a wall or rubble as its own side today. Step zero re-takes
   the sites; the bar is written before; the user's pre-registration
   carries (census B-02); `isActiveNeutral` is decided here.
-- **`affects` as flags** (C3, N6): allies, neutrals and hostiles, where
-  today it is one of `enemies`, `allies` and `all`, by team alone; a
+- **`affects` as flags** (C3, N6): allies, neutrals, hostiles and self
+  (174a), where today it is one of `enemies`, `allies` and `all`, by team alone; a
   neutral is a camp member whose camp is not hostile to the caster's
   team; through every reader and the editors. With it, Round 12's N3: a
-  caster-anchored area that leaves out its caster.
+  caster-anchored area that leaves out its caster, met as the `self`
+  name (174a).
 - **Totems** (N23): scenery carrying an ability, placed in the layout
   editor as part of a layout, immobile, destructible, not counted toward
   a battle's end, the enemy's, hit by an order or an area alone (the
@@ -1285,8 +1286,9 @@ healer that use them.
 
 **Depends on:** round 13 (a global aura for a global totem). **Risk:**
 medium-high: a unit's team is read in the sim, the render, the UI and the
-audio. **Decision points:** the trial's bar; camp levels per act or a
-budget (a totem's side settled at §173's spec). **Exit:** the split kept
+audio. **Decision points:** the trial's bar (✅ DECIDED 174a: as written); camp
+levels per act or a budget (✅ DECIDED 174a: a level offset per sector,
+if §179's read shows a deficit); a totem's side settled at §173's spec. **Exit:** the split kept
 over its bar or reverted; totems and the aura healer in play; the board.
 **Release:** totems on layouts, the aura healer, camps by level. **Save:** a World bump (`team` on every
 unit).

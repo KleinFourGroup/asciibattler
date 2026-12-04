@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-165.md` to
 `-172.md`) and its session reports beside it; before it
 [archive/post-156-roadmap.md](archive/post-156-roadmap.md) (Round 12).
 
-**Status: Round 14 under way; the spec and the cut signed 2026-12-04.**
+**Status: Round 14 under way; the spec, the cut and the design signed 2026-12-04.**
 The spec is [round-14-spec.md](round-14-spec.md). The charter, the
 decision points, the exit and the release are in META-ROADMAP
 §"Round 14 — Neutrals", amended at the spec's sign; its riders are
@@ -28,21 +28,19 @@ The spec and the phases, signed by the user (WORKLOG §173).
   settled and the charter amended to them, and §174 to §181 below, with
   174a and its read.
 
-## Phase 174 — the design
+## Phase 174 — the design ✅ (closed 2026-12-04)
 
-The design stop before any build, so the stretch from §175 runs without
-one. **Risk:** low; it is the round's decision point. **Exit:** both
-tranches signed.
+Both tranches signed by the user (WORKLOG §174; the exceptions to the
+leans are listed under the spec's "Open").
 
-- ☐ **174a — the design** (`stop`): the open calls with both arms, cost
-  and lean; tranche A (the split: its shape, its bar, behaviour kept out)
-  first, and tranche B (the flags, the totems, the aura healer, the camp
-  mechanism's arms) after A's sign.
+- ☑ **174a — the design** — signed 2026-12-04: the split as four values
+  with its bar; the flags as four names, `self` among them; totems an
+  aura only; the aura healer as the healer; a level offset per sector.
 
 ## Phase 175 — the split, a trial
 
-Four kinds of unit, `'player'`, `'enemy'`, `'camp'` and `'scenery'`, if
-174a signs that shape. Step zero re-takes and reads every site and writes
+Four kinds of unit, `'player'`, `'enemy'`, `'camp'` and `'scenery'`, as
+174a signed. Step zero re-takes and reads every site and writes
 the cold-read probe's questions before the change; then the values and
 the helper, proven byte-identical by the corpus and the fuzz diff under
 the declared mapping. First, since the flags and the totems are written
@@ -54,23 +52,28 @@ verdict, kept or reverted under the signed bar, a `stop`.
 
 ## Phase 176 — `affects` as flags
 
-Allies, neutrals and hostiles in place of the three words, every shipped
-ability migrated, exact for every caster under the camps-as-one-side
-reading signed at §173; the attack editor; the caster's opt-out only
-with a consumer; the camp-anchor revert kept or cut. **Risk:** medium.
-**Predicted:** no snapshot bump unless a saved status holds an
-`affects`; the corpus unchanged until a new pair ships. **Reads,
-foreseen:** the seam `none`; the editor `batch`; the revert, if cut,
-`batch`.
+A list of four names, `hostiles`, `neutrals`, `allies` and `self`, in
+place of the three words, every shipped ability migrated, exact for
+every caster under the camps-as-one-side reading signed at §173 (each
+`'allies'` and `'all'` given `self`); the filter told the unit and the
+caster, not their teams; the attack editor; the camp-anchor revert cut.
+**Risk:** medium. **Predicted:** no snapshot bump (no save holds an
+`affects`, 174a); the corpus unchanged by the migration, moved by the
+revert's cut only if a journal reaches it. **Reads, foreseen:** the seam
+`none`; the editor `batch`; the revert's cut `batch`.
 
 ## Phase 177 — the aura healer
 
 The flags' first consumer, a plain unit, so a flaw in them shows before
-the totems: an aura sustaining `rejuvenate` on allies and neutrals, its
-numbers, its rarity by the protocol and a prior-table row. **Risk:**
+the totems: an aura sustaining `rejuvenate` on allies, neutrals and
+itself, flat, its numbers, its rarity by the protocol and a prior-table
+row. With it, Inspire and Drive drop `self`, and the officer's, the
+generalissimo's and the commissar's base stats rise by their aura's
+amount, so a card shows what its carrier fights with (174a). **Risk:**
 low-medium. **Predicted:** config only; the corpus moves with a new
-draftable. **Reads, foreseen:** the glyph a `stop`; the kit `batch`; the
-numbers and the play a `stop`.
+draftable and where two Inspire carriers meet. **Reads, foreseen:** the
+glyph a `stop`; the kit `batch`; Inspire and Drive `batch`; the numbers
+and the play a `stop`.
 
 ## Phase 178 — totems
 

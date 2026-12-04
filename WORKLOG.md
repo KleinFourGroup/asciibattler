@@ -634,3 +634,41 @@ user: the option's shape, a `self` name in fork 5's list (exact
 migration adds it to every `allies` and `all`; Inspire and Drive then
 drop it) or a separate setting beside `affects`. Built after §176's
 proof, with the aura healer's phase.
+
+### 174a — fork 7 signed: `self` as a name (2026-12-04)
+
+"Signing self as a name! 😁" Fork 5's list takes a fourth name: who an
+effect reaches is any of `hostiles`, `neutrals`, `allies` and `self`,
+non-empty, without repeats, the attack editor four checkboxes. §176
+migrates exactly: `'enemies'` is hostiles and neutrals, `'allies'` is
+allies and self, and `'all'` and confusion's override are all four, so
+a confused caster's area still takes in its caster, as now. The filter
+(`affectsMatch`, called at the area, the board and the aura pass) takes
+the unit and the caster in place of their two teams, and the two other
+readers (`archetypes.ts:51`, `schema.ts:482`) are re-read with it.
+§177 then drops `self` from Inspire and Drive and raises their
+carriers' base stats by the aura's amount (ii, signed above), a play
+change built after §176's proof; the aura healer's aura is allies,
+neutrals and self (fork 10). Tranche B is signed whole.
+
+### §174's close (2026-12-04)
+
+**What §174 hands on.** *To §175:* the split, four values
+(`ObjectiveTeam | 'camp' | 'scenery'`), both predicates deleted, helpers
+as the code wants them; the bar as written, clauses 1, 3 and 4 reverting
+on failure and the verdict the user's; the seven behaviours kept as they
+are. *To §176:* the four names with `self`; scenery exact to today
+(fork 6); the camp-anchor revert cut, read `batch` (fork 8); no snapshot
+bump, since no save holds an `affects`. *To §177:* the aura healer as
+the healer, flat, on allies, neutrals and self (fork 10); Inspire and
+Drive without `self`, with the base stats raised (fork 7). *To §178:* a
+totem carries an aura only, and on a `both` layout its place is the
+layout's (fork 9). *To §179:* a level offset per sector, if the read
+shows a deficit (fork 11).
+
+**The friction read.** No line filed in §174, so no pattern from it, no
+disposition and no `distress`. The phase's one session report is
+written at this close (retro/sessions.md).
+
+**Sessions.** One session (`08ed7d00`) ran §173 and §174, through one
+compaction, and runs on into §175's kickoff.

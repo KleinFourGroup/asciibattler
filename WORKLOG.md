@@ -815,3 +815,7 @@ still calling the removed `withHandOff` fails it (TS2304, exit 2). The
 mod loads in the next fresh session, so this session has not seen it
 load. The oracle now adds AGENTS.md, CLAUDE.md, `.claude/`'s
 `register.ts` and `handoff.ts`, as the signed list has them.
+The landing is in two commits, not one: `tests/context-meter.test.ts`'s
+deletion was staged when the papercut's line was committed, so it rode
+into that commit (`c55efe6f`), and the rest is `38086fbf`. The tree is
+as signed; the history is left as it is (slip filed).

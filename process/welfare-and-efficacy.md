@@ -94,7 +94,9 @@ entries say, and compare rounds by that.
   reminders and their wording, output tokens, the peak context (the
   figure the context meter reads, and the only record of a session's size
   from Round 9; a compaction resets it, so after one it is the largest
-  segment's), the wall span, and the
+  segment's), the compactions (`--compactions` prints each with its
+  tokens, its depth into a stretch, the user's turns before it and the
+  minutes to the next WORKLOG commit), the wall span, and the
   Browser pane, probe-kit and probe-runner calls (built for the kit's
   criteria, META-ROADMAP §Round 8, which were counted and retired at that
   round's close; the header says how each is matched). It prints

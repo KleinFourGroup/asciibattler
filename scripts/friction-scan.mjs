@@ -13,6 +13,7 @@
 //   npm run friction-scan -- --since=2026-09-09  # records on/after a date
 //   npm run friction-scan -- --exclude=6f87e4d0  # skip a session (yourself)
 //   npm run friction-scan -- --csv
+//   npm run friction-scan -- --compactions       # one CSV line per compaction
 //   npm run friction-scan -- --dir=<path>        # another transcript dir
 //
 // ⚠ HOW TO READ IT (each line is a lesson from the first run):
@@ -37,11 +38,23 @@
 //    ever received the reword, and the trial was retired 2026-09-26, so the
 //    tally is now a record: a harness change to the default wording shows
 //    up in it.
-//  · COMPACTIONS ARE NOT COUNTED. No retained transcript contained one at
-//    the first run, so the record's shape is unknown and a column reading 0
-//    everywhere could not be told from a column that matches nothing (the
-//    first draft carried exactly that column). Add it when a transcript with a
-//    known compaction exists to check the reader against.
+//  · `compact` counts the harness's compactions: `compact_boundary` system
+//    records on the main chain. A tool result quoting one is a user record
+//    and a subagent's is a sidechain, so neither counts. Each boundary is
+//    followed in the file by an `isCompactSummary` record, a second
+//    surface: the COMPACT line warns at a boundary without one or one
+//    without a boundary. The pair is read in file order, since a summary's
+//    timestamp can fall hours before its boundary's (18113fad's, 16 h), so
+//    `--since` could split it. `--compactions` prints
+//    one line per compaction: its trigger, the context it was taken at
+//    (`preTokens`), its depth (assistant records since the user's last
+//    turn), the user's turns before it in the session, and the minutes to
+//    the next commit touching WORKLOG.md (`git log` in the working
+//    directory, any session's commit; `?` when git can't say). Checked at
+//    172e against the four Round 13 transcripts known to hold one
+//    (dafa596e 3, a063d10d 2, d4a610a9 1, 13abe3f2 1);
+//    tests/friction-scan.test.ts plants the decoys it must reject. Read at
+//    a round's close against the friction lines and reports (TODO).
 //  · `span_h` is first→last record: an UPPER BOUND on work time, same
 //    disclaimer as phase-stats. Subagent sidechains are excluded throughout.
 //  · Self-check before trusting a new column: the session count should
@@ -65,6 +78,7 @@
 //    so this column is where a session's size comes from. Checked at 132h3
 //    against session 96d1ff74's own meter readings (see the WORKLOG entry).
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -72,6 +86,7 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
 const csv = args.includes('--csv');
+const compactOnly = args.includes('--compactions');
 const since = opt('since') ?? '';
 const exclude = opt('exclude') ?? '';
 const slug = process.cwd().replace(/[^A-Za-z0-9]/g, '-');
@@ -94,14 +109,17 @@ const RUNNER_RE = /npm run (-s )?probe\b|probe-cli\.mjs|--probe=kit/;
 const SHELLS = new Set(['Bash', 'PowerShell']);
 
 const rows = [];
+const compactions = [];
 const nudgeTexts = new Map(); // wording → { n, last }
 let unparsable = 0;
 for (const file of fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'))) {
   if (exclude && file.startsWith(exclude)) continue;
-  const row = { id: file.slice(0, 8), first: null, last: null, human: 0, tools: 0, errs: 0, denied: 0, nudges: 0, pane: 0, kit: 0, runner: 0, errTools: {} };
+  const row = { id: file.slice(0, 8), first: null, last: null, human: 0, tools: 0, errs: 0, denied: 0, nudges: 0, pane: 0, kit: 0, runner: 0, compact: 0, summaries: 0, orphans: 0, errTools: {} };
   const toolName = new Map();
   const tokens = new Map();
   const contexts = new Map();
+  let sinceHuman = 0; // assistant records since the user's last turn
+  let pending = null; // the last boundary not yet followed by its summary
   for (const line of fs.readFileSync(path.join(dir, file), 'utf8').split('\n')) {
     if (line === '') continue;
     let rec;
@@ -112,12 +130,23 @@ for (const file of fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'))) {
       continue;
     }
     if (rec.isSidechain) continue;
+    // A boundary's summary follows it in the file, though its timestamp can
+    // fall hours before the boundary's, so the pair is read in file order and
+    // ahead of `--since`, which judges the boundary alone.
+    const inRange = !rec.timestamp || rec.timestamp.slice(0, 10) >= since;
+    if (rec.type === 'system' && rec.subtype === 'compact_boundary') pending = inRange ? 'counted' : 'skipped';
+    if (rec.isCompactSummary) {
+      if (pending === 'counted') row.summaries++;
+      else if (pending === null && inRange) row.orphans++;
+      pending = null;
+    }
     if (rec.timestamp) {
       if (rec.timestamp.slice(0, 10) < since) continue;
       row.first ??= rec.timestamp;
       row.last = rec.timestamp;
     }
     if (rec.type === 'assistant') {
+      sinceHuman++;
       const usage = rec.message?.usage;
       tokens.set(rec.message?.id, usage?.output_tokens ?? 0);
       contexts.set(rec.message?.id, (usage?.input_tokens ?? 0) + (usage?.cache_creation_input_tokens ?? 0) + (usage?.cache_read_input_tokens ?? 0));
@@ -134,7 +163,10 @@ for (const file of fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'))) {
     } else if (rec.type === 'user') {
       const content = rec.message?.content;
       const results = Array.isArray(content) ? content.filter((c) => c.type === 'tool_result') : [];
-      if (results.length === 0 && rec.origin?.kind === 'human') row.human++;
+      if (results.length === 0 && rec.origin?.kind === 'human') {
+        row.human++;
+        sinceHuman = 0;
+      }
       for (const result of results) {
         if (!result.is_error) continue;
         if (DENIED_RE.test(textOf(result.content))) {
@@ -145,6 +177,10 @@ for (const file of fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'))) {
         const name = (toolName.get(result.tool_use_id) ?? '?').replace(/^mcp__.*__/, '');
         row.errTools[name] = (row.errTools[name] ?? 0) + 1;
       }
+    } else if (rec.type === 'system' && rec.subtype === 'compact_boundary') {
+      row.compact++;
+      const meta = rec.compactMetadata ?? {};
+      compactions.push({ id: row.id, at: rec.timestamp ?? '', trigger: meta.trigger ?? '?', pre: meta.preTokens ?? '?', depth: sinceHuman, humanBefore: row.human });
     } else if (rec.type === 'attachment') {
       if (rec.attachment?.type !== 'silent_turn_reminder') continue;
       row.nudges++;
@@ -163,7 +199,31 @@ for (const file of fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'))) {
 }
 rows.sort((a, b) => a.first.localeCompare(b.first));
 
-const COLS = ['human', 'tools', 'errs', 'denied', 'nudges', 'pane', 'kit', 'runner', 'outTok', 'peak'];
+// The minutes from each compaction to the next commit touching WORKLOG.md.
+let worklogCommits = null;
+try {
+  worklogCommits = execFileSync('git', ['log', '--format=%cI', '--', 'WORKLOG.md'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .split('\n')
+    .filter(Boolean)
+    .map((t) => new Date(t).getTime())
+    .sort((a, b) => a - b);
+} catch {
+  worklogCommits = null;
+}
+for (const c of compactions) {
+  const at = new Date(c.at).getTime();
+  const next = worklogCommits?.find((t) => t > at);
+  c.nextWorklogMin = next === undefined || Number.isNaN(at) ? '?' : Math.round((next - at) / 60000);
+}
+compactions.sort((a, b) => a.at.localeCompare(b.at));
+
+if (compactOnly) {
+  console.log('session,at,trigger,pre_tokens,depth,human_before,next_worklog_min');
+  for (const c of compactions) console.log([c.id, c.at, c.trigger, c.pre, c.depth, c.humanBefore, c.nextWorklogMin].join(','));
+  process.exit(0);
+}
+
+const COLS = ['human', 'tools', 'errs', 'denied', 'nudges', 'pane', 'kit', 'runner', 'outTok', 'peak', 'compact'];
 const topErrors = (row) =>
   Object.entries(row.errTools)
     .sort((a, b) => b[1] - a[1])
@@ -194,5 +254,14 @@ if (csv) {
   console.log(
     `PANE   sessions using the pane ${paneSessions.length} · of those calling the kit ${paneSessions.filter((r) => r.kit > 0).length} · ` +
       `sessions using the runner ${rows.filter((r) => r.runner > 0).length}`,
+  );
+  const paired = sum('summaries');
+  const orphans = sum('orphans');
+  console.log(
+    `COMPACT ${compactions.length} in ${rows.filter((r) => r.compact > 0).length} sessions · followed by a summary ${paired}` +
+      (paired === compactions.length && orphans === 0
+        ? ''
+        : ` · WARN: ${compactions.length - paired} without a summary, ${orphans} summaries without a boundary; a record shape has changed`) +
+      ' · each one: --compactions',
   );
 }

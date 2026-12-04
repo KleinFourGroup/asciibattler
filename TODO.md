@@ -402,6 +402,19 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
 META-ROADMAP §"Round 14 — Neutrals" names each row's place.
 
+### At the round's close
+
+- [ ] **Read the compactions, and decide whether a rule is warranted.**
+  Signed at 172d with the hand-off trigger's retirement, since the harness
+  compacts under it (about 400k by default); the rule for a session's
+  records after a compaction was dropped there, with no cost recorded
+  (WORKLOG §172, "The amendment"). At the process read, run `npm run
+  friction-scan -- --since=<the round's kickoff> --compactions` over the
+  round's sessions and read each compaction's depth and the minutes to the
+  next WORKLOG commit against the round's friction lines and session
+  reports: a slip, a lost call or a report that names a compaction is the
+  cost a rule would answer. No cost, no rule.
+
 - [ ] **A forest's own half cover.** On a procedural forest board the
   windows in the tree lines are the stone half cover `╥`, the one piece
   of the forest that reads as built (the user, 2026-11-01, at 145e's

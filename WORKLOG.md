@@ -371,3 +371,7 @@ chain; the pistol, the bolt, the catapult's shot and the Sidearm on
    bullets, as 163a amended Round 13's `extends` parenthetical. I lean
    no, since this entry holds them and the charter already sends its
    step zero to every site and reader.
+
+**172a signed** (the user: "Signed! 😁"). Round 13's exit is met.
+Round 14's charter stands as written; what Round 13 added for it is in
+the entry above, for its kickoff's audit.

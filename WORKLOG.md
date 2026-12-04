@@ -474,3 +474,104 @@ foreseen), the one-helper limit lifted; the bar as written, clauses 1, 3
 and 4 reverting on failure and the verdict the user's; the seven kept
 as they are, a reached oddity a finding for after the trial. Tranche B
 next.
+
+### 174a — tranche B put to the user: the flags, the totems, the aura healer, the camp mechanism (2026-12-04)
+
+Step zero, read at `c7e5e904`:
+
+- *`affects`'s readers.* The word is `AffectsSchema`
+  (`src/sim/effects/schema.ts:239`) on an area, a `board` selector and an
+  aura; `archetypes.ts:51` reads `'allies'` for a buff's reach and
+  `schema.ts:482` reads `!== 'enemies'`. A status's `behavior` may say
+  `affects: 'all'` (`statusSchema.ts:79`; confusion), which the
+  interpreter puts over the ability's own (`interpreter.ts:173`). A saved
+  status holds `key`, `magnitude`, `mods`, `lifetime`, `merge`,
+  `nextTickAt` and `sourceUnitId`, and its behaviour is read off the def
+  by key (`behaviorFlags`), so no save holds an `affects`: the migration
+  needs no snapshot bump.
+- *Where scenery sits today.* For a combatant caster, `'enemies'` admits
+  destructible scenery (rubble breaks) and `'allies'` never does. For a
+  camp caster, `'allies'` admits scenery (one team), which the heal and
+  the aura then skip, and `'enemies'` does not (a camp's hex leaves
+  rubble whole).
+- *The camp-anchor revert* (`World.clearResolvedObjectives`): a team's
+  `engage` on a tile that is a camp's anchor reverts to `atWill` once the
+  camp is cleared. The enemy's pull now orders a camp member, a
+  `neutral` target, which reverts by its own rule when that member dies;
+  so the revert is reached only by a tile order on the anchor cell, a
+  player's click there or a bot script's tile engage that lands on it.
+- *Layouts' sides.* Three of the eleven authored layouts fix their spawn
+  regions (`river`, `junctionAmbush`, `desertFortress`); eight serve
+  `both`.
+- *The healers.* The healer carries one ability, `heal_ally` ("Mends the
+  hurt ally lowest on health, itself included"), support movement and no
+  attack; the officer carries the Sidearm and Inspire, an aura on
+  `'allies'` that covers him too. `rejuvenate` is the healing tile's
+  status: a periodic heal scaled by the status's magnitude, which an aura
+  applies at the def's base, so an aura's heal is flat, 1 HP a second,
+  whatever the carrier's level or magic.
+- *A camp's level* is `u.level ?? 1` from the catalog at
+  `battleSetup.spawnCamps`, with no draw; the sector's theme already
+  reaches battle setup for a procedural board.
+
+**The forks:**
+
+5. *The flags' shape (B1).* (a) A list of names, `"affects":
+   ["hostiles", "neutrals"]`, non-empty and without repeats, the attack
+   editor three checkboxes; `'enemies'` becomes hostiles and neutrals,
+   `'allies'` allies, `'all'` and confusion's override all three, every
+   reader rewritten, one form and no shorthand. (b) An object of three
+   booleans. (c) The three words kept and new words added for new pairs.
+   **Lean: (a)**, since it reads as the user's own phrase and a list
+   can't hold a false the reader has to skip.
+6. *Where scenery sits (B2), exact to today.* For a combatant caster
+   (and a totem, as the enemy's), destructible scenery is a neutral, so
+   a grenade still breaks rubble; for a camp caster it sits with the
+   camps, as allies (`sameSide`), so a camp's hex still leaves it whole.
+   The heal and the aura skip scenery by op, as now. The other arm puts
+   scenery in no flag and lets any damaging area hit it, which changes
+   what a camp's areas do. **Lean: exact.**
+7. *The caster's opt-out (B5, the charter's N3).* The user's case was a
+   banshee's self-centred area that ignores its caster; since Round 12
+   the Wail is anchored on the banshee and on `'enemies'`, which leaves
+   her out, so the case is met. The flag matters only for an ally area or
+   aura, and the round's one candidate is the aura healer. (a) Close N3
+   as met, the opt-out built when a consumer wants it; (b) build it now
+   with the aura healer as its consumer. **Lean: (a)**, with the aura
+   healer covering itself, as the healer's heal and the officer's
+   Inspire do (fork 10).
+8. *The camp-anchor revert (B6).* (a) Cut: a tile order on an anchor
+   holds like any other tile order, one special case gone; the cost is a
+   team that stays on the cleared camp's tile until given another order,
+   which is what a tile order does elsewhere. (b) Keep it, at no cost in
+   play. **Lean: (a)**, read `batch` (a player who clicked the anchor);
+   the corpus says at its step whether any journal reaches it.
+9. *Totems: an aura only (C3), and the `both` layouts.* An aura only
+   (the healing totem's `rejuvenate` in a radius, the global one at
+   `'board'`), the neutral def taking `abilities` and the spawn attaching
+   them; an active ability would bring behaviours to scenery with no
+   consumer. On a layout whose regions serve `both`, a radius totem
+   stands by the enemy in some fights and by the player in others:
+   (a) that is the layout's, like a wall, and its author places the
+   totem where both read; (b) a layout with a radius totem must fix its
+   regions, a schema rule. **Lean: aura only, and (a).**
+10. *The aura healer's shape (D1).* (a) As the healer: support movement,
+    no attack, its one ability the aura, `rejuvenate` on allies and
+    neutrals in a radius, covering itself; flat, as the officer's aura
+    and the healing tile are, its numbers (the radius, the stats, the
+    rarity) at §177; a player draftable with a prior-table row. (b) The
+    same with the heal scaled by the carrier's magic, a small mechanism
+    (a sustained status's magnitude from its source), so it keeps up in
+    act 3. **Lean: (a)**, scaling only if §180's board or the user's
+    play shows it fading by act 3.
+11. *The camp mechanism's arms (E2), if §179's read shows a deficit.*
+    (a) A level offset per sector, added at `spawnCamps`, passed in as
+    the theme is: one number an act, no draw, no stream. (b) Per-act
+    variant camps: pairs in the catalog and per-sector camp lists, since
+    the authored layouts are shared by all three sectors. (c) A
+    camp-side level budget on the wave resolver's vocabulary (the lean
+    recorded at §72), which draws on `campSetup` and moves every camp
+    spawn after it. **Lean: (a).**
+
+*Predicted:* no snapshot bump from 5 to 11; the corpus unchanged by 5
+and 6 (exact), moved by 8 only if a journal reaches the anchor revert.

@@ -143,3 +143,64 @@ The reasons behind the spec's leans:
 - *E2, an offset by sector.* It is the cheapest form that scales a camp
   by act and draws nothing, so it moves no stream; it is only built if
   the read shows act 2's and act 3's camps trivial.
+
+### The user's read of the spec, and two questions answered (2026-12-04)
+
+The user: "that's broadly looking correct". Of the intent, "that's all
+what I was imagining! 👍". Of totems, "I was purely imagining totems as
+part of a layout. There are no 'totem fights,' per se." and, asked
+whether the round's totems are the enemy's, hit by an order alone, "Yes,
+purely player-focused." So C1 and C2 are settled (the spec records them),
+and the charter's totem bullet and release line are amended at the sign.
+Two questions:
+
+**"On 1, why does camp shaman behavior change?"** It needn't, and the
+lean is revised. `affectsMatch` compares team labels, and every camp
+member wears `'neutral'`, so to a camp caster every camp on the board is
+an ally and both armies are enemies, whatever it fights. The first lean
+(B3: each camp its own side) would have changed that, and the question
+showed it changes more than the shaman:
+
+- The shaman is in one camp, the Frost Coven, which stands only on
+  `icebergs` (one camp site) and in the tundra pool, which no sector
+  uses (`config/sectors.json`: forest, barren, swamp). So the Mending
+  Rite has never met a second camp in shipped play, and narrowing it
+  would change nothing seen.
+- The camp casters with an area on `'enemies'` are the warlock (hex, in
+  the Ghoul Nest), the ice mage (ice storm, the Frost Coven) and the
+  banshee (Wail, the Banshee Barrow). Today `'enemies'` from a camp is
+  the player and the enemy, never another camp. Under the first lean
+  with `'enemies'` mapped to hostiles and neutrals, a hex or a Wail
+  would start hitting a second camp: `labyrinth` has two camp sites with
+  the Ghoul Nest in its list, and a swamp board can roll two camps
+  (`config/terrain.json`, density 2 at 0.2) from the Ghoul Nest and the
+  Barrow.
+
+The revised lean: the camps are one side to each other (hostility is
+per team and camp against camp is out, `Targeting.ts:55`), so from a
+camp caster, allies are every camp member, hostiles the teams its camp
+fights, neutrals the teams it doesn't. The old words then map onto the
+flags exactly for every caster, so the flags step can be proven by the
+corpus like the split. For exactness, scenery stays on the camps' side
+for a camp caster (a camp's hex leaves rubble whole today), which is the
+seven sites' helper from A3.
+
+**"How are we measuring 'too easy'?"** Proposed, and not yet a bar:
+
+- The probe today: `campsSpawned` and who cleared each camp
+  (`campKillsPlayer`, `campKillsEnemy`, `tests/fuzz/harness.ts:704`). It
+  records no cost.
+- The bots almost never raid: the camp-raid nominator raided at 1.1 %
+  of decisions (BALANCE 2026-08-23, §84d), and the searcher's policy is
+  never to engage. Camp fights in the fuzz are mostly spillover from the
+  enemy's pull. So a camp's difficulty can't be read off ordinary runs.
+- The instrument that exists: `SIM.campsStartHostile`, the probe's dial
+  that starts every camp hostile to the player. At §83e it read forced
+  engagement as decisively net-negative at that time's prices (BALANCE
+  2026-08-21), across the whole run and before acts existed as now.
+- The proposal: a camp is too easy in an act where a clear costs little
+  and raiding pays. Paired on the same seeds, forced hostility against
+  the usual play, read per act: the cost of a clear (HP and units lost to
+  camp members, ticks) and the run's outcome. Act 1 is the reference; the
+  bar is written at the cut. The cost needs a column or two in the
+  probe. The user's playtest is the second instrument.

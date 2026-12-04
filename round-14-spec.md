@@ -49,6 +49,13 @@ caster." The banshee's Wail is caster-anchored since Round 12.
 **The forest's half cover** (2026-11-01, at 145e's stop): "eventually
 think up a slightly more thematic replacement for the half cover".
 
+**At the kickoff** (2026-12-04, the user's read of this draft): of the
+intent above, "that's all what I was imagining! 👍"; of where totems
+stand, "I was purely imagining totems as part of a layout. There are no
+'totem fights,' per se."; and of who attacks them, that the round's
+totems are the enemy's, for the player to focus: "Yes, purely
+player-focused."
+
 The camp level fork (from §72, deferred then to a board with data), the
 camp-anchor revert (§122), the derive ceiling (171f) and the compactions'
 read (172d) are the sessions' findings, each signed into the charter or
@@ -167,7 +174,9 @@ design calls (A to E) are put at the design phase in tranches, as Round
 
 1. **This spec**, hardened: the intent as the user means it, and
    anything missing, wrong or out of scope. Tranche 2, the phases and
-   their order, follows this spec's sign.
+   their order, follows this spec's sign. At the sign, the charter's
+   totem bullet ("its side set where it is placed") and its release line
+   ("totem fights") are amended to C1 and C2.
 
 ### A. The split, a trial
 
@@ -190,9 +199,9 @@ design calls (A to E) are put at the design phase in tranches, as Round
    scenery as its own side today (seven sites at 122f), the trial keeps
    it through the helper, and the `affects` work changes it on purpose,
    with its own tests. So a reverted split takes no behaviour with it.
-4. *If the split is reverted,* a totem is a neutral with no `campId` and
-   a side of its own; its design (C) names the side so that it works in
-   either form.
+4. *If the split is reverted,* a totem is a neutral with no `campId`
+   whose aura reads it as the enemy's; nothing in its design (C) needs
+   the split.
 
 ### B. `affects` as flags
 
@@ -207,11 +216,18 @@ design calls (A to E) are put at the design phase in tranches, as Round
    neutrals each camp that isn't. Destructible scenery is admitted by
    neutrals, so a grenade still breaks rubble; the heal and the aura skip
    scenery as they do today.
-3. *For a camp caster.* Lean: allies its own camp; hostiles the teams its
-   camp fights; neutrals the rest (other camps, a team it doesn't fight).
-   This narrows §169's Mending Rite in a camp from every camp to its own,
-   which is the refinement tranche 2B left to this round.
-4. *For a totem:* as for a combatant caster, with its side as the team.
+3. *For a camp caster.* Lean (revised at the user's question, WORKLOG
+   §173): the camps are one side to each other, as the code has them
+   today: allies every camp member on the board; hostiles the teams its
+   camp fights; neutrals the teams it doesn't. Camps never fight each
+   other, so this is the reading the sim already acts on, and with it
+   the old words map onto the flags exactly, so the flags change nothing
+   in play until an ability uses a new pair (the aura healer's). The arm
+   first leaned, each camp its own side, would narrow the Frost Coven's
+   Mending Rite to its own camp and turn a camp's hex, ice storm or Wail
+   onto a second camp on the same board.
+4. *For a totem:* as for a combatant caster, with the enemy's team as
+   its own.
 5. *An area that leaves out its caster* (N3). Lean: built with a
    consumer, as an opt-out on the area or aura. Its natural consumer this
    round is the aura healer (does its aura heal itself?); the banshee's
@@ -221,18 +237,17 @@ design calls (A to E) are put at the design phase in tranches, as Round
 
 ### C. Totems
 
-1. *What attacks one.* Lean: as the walls, by an order or an area alone,
-   so the "focus down the totems first" fight is the player's choice; the
-   round's totems are the enemy's. The other arm admits an opposing totem
-   into a unit's own scan, which takes the choice from the player and
-   gives the enemy a reason to break a player's totem.
-2. *Its side and where it stands.* Lean: placed in the layout editor with
-   its archetype and its side, on a layout whose spawn regions are fixed
-   (a rule the schema checks), and a totem fight is an encounter whose
-   `layouts` fit-filter names such a layout. Open beside it: such a
-   layout is in a sector's pool, so other fights can roll it and meet its
-   totems too. The other arm has the encounter place the totems on sites
-   the layout marks.
+1. *What attacks one.* **Settled by the user (2026-12-04):** the round's
+   totems are the enemy's, hit by an order or an area alone, as the walls
+   are, so focusing them down is the player's choice.
+2. *Where it stands.* **Settled by the user (2026-12-04):** a totem is
+   part of a layout, placed in the layout editor, and any fight that
+   rolls the layout meets it; there are no totem fights and no
+   fit-filter. Left for the design phase: a layout whose spawn regions
+   serve `both` sides can seat the enemy at either end, so a radius
+   totem stands by the enemy on some fights and by the player on others.
+   The arms: that is fine (the totem is the layout's, like a wall), or a
+   totem layout fixes its regions.
 3. *Its ability.* Lean: an aura only (the healing totem's `rejuvenate` in
    a radius; the global one at `'board'`), the neutral def taking
    abilities and the spawn attaching them. An active ability on scenery
@@ -252,9 +267,18 @@ design calls (A to E) are put at the design phase in tranches, as Round
 
 ### E. Camps by level
 
-1. *The read first.* The board and the camp probe by act: whether act 2's
-   and act 3's camps read trivial at levels 1 and 2. If not, no mechanism,
-   and the release line "camps by level" goes back to the user.
+1. *The read first,* and what "too easy" means (proposed at the user's
+   question, WORKLOG §173). A camp is a choice: loot for a cost. It is
+   too easy in an act where clearing it costs the player little and
+   raiding it pays. Measured by a forced-raid arm paired on the same
+   seeds against the bots' usual never-raid play: per act, what a clear
+   costs the player (HP and units lost to camp members, the ticks it
+   takes) and whether raiding moves the run's outcome. Act 1's numbers
+   are the reference, and the bar is written at the cut, before the run.
+   The probe today records only camps spawned and who cleared them, so
+   the cost needs a column or two. The user's playtest is the other
+   instrument. If neither shows a deficit, no mechanism, and the release
+   line "camps by level" goes back to the user.
 2. *If a deficit shows.* Lean: a level offset per sector, added to each
    camp member's level at spawn: one number an act, no new draw. The
    charter's arms: per-act variants (camp pairs and per-sector camp
@@ -267,8 +291,8 @@ design calls (A to E) are put at the design phase in tranches, as Round
   and moves no stream, so it can land early.
 - *The closing board:* the derive ceiling's like-with-like run named as a
   step (TODO); paired same-seed deltas against §171's board.
-- *The release,* `0.7.0`: totem fights, the aura healer, camps by level
-  if E keeps them. *The save:* a World bump; a Run bump predicted only if
+- *The release,* `0.7.0`: totems on layouts, the aura healer, camps by
+  level if E keeps them. *The save:* a World bump; a Run bump predicted only if
   the round adds run state.
 - *The units' lines* (151f), when the user writes them.
 - *At the close:* the compactions' read (TODO, "At the round's close").

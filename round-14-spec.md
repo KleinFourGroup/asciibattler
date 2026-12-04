@@ -216,7 +216,8 @@ design calls (A to E) are put at the design phase in tranches, as Round
    neutrals each camp that isn't. Destructible scenery is admitted by
    neutrals, so a grenade still breaks rubble; the heal and the aura skip
    scenery as they do today.
-3. *For a camp caster.* Lean (revised at the user's question, WORKLOG
+3. *For a camp caster.* **Signed by the user (2026-12-04): "signing the
+   new camp recommendation"**, revised at the user's question (WORKLOG
    §173): the camps are one side to each other, as the code has them
    today: allies every camp member on the board; hostiles the teams its
    camp fights; neutrals the teams it doesn't. Camps never fight each

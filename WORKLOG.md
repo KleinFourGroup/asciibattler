@@ -204,3 +204,14 @@ seven sites' helper from A3.
   camp members, ticks) and the run's outcome. Act 1 is the reference; the
   bar is written at the cut. The cost needs a column or two in the
   probe. The user's playtest is the second instrument.
+
+**B3 signed** (the user, 2026-12-04): "signing the new camp
+recommendation". **E1, the user's reply** (the measure left open): "I guess
+it works, but in most cases in my experience, the cost of camps as things
+stand (not necessarily how I want it) is primarily from diverting your
+attention away from the enemy rather than from taking any damage from the
+camp. While your units are engaged, the enemy has several seconds to
+effectively flank and deal damage. The camps being hostile from the start
+doesn't really capture that..." With it, the user raised a broader
+question, whether the balancing system is due for an overhaul, and asked
+for the session's general thoughts first.

@@ -575,3 +575,31 @@ Step zero, read at `c7e5e904`:
 
 *Predicted:* no snapshot bump from 5 to 11; the corpus unchanged by 5
 and 6 (exact), moved by 8 only if a journal reaches the anchor revert.
+
+### 174a — tranche B signed but fork 7 (2026-12-04)
+
+The user: "Signing everything except for 7. Can you refresh my memory on
+that? How does the Wail achieve the exclusion?" Signed: 5 (a list of
+names), 6 (scenery exact to today), 8 (the anchor revert cut), 9 (an aura
+only; a `both` layout's totem is the layout's), 10 (the aura healer as
+the healer, flat, covering itself), 11 (a level offset per sector, if
+§179 shows a deficit).
+
+**Fork 7, the answer.** The Wail (`config/abilities.json`, `wail`) is a
+5 by 5 square (radius 2) anchored on the banshee, on `'enemies'`,
+applying panic. `resolveAreaVictims` keeps a unit in the square when
+`isCombatTargetable` and `affectsMatch` pass, and `'enemies'` is
+`unitTeam !== casterTeam`; the banshee is on her own team, so she drops
+out with every ally. Nothing names the caster: the exclusion is the team
+filter's, and no explicit skip of the caster was found in the area path
+(`areaVictims`, `interpreter.ts:169`). The gap: a confused caster's
+areas take `affects: 'all'` (`confusion`'s behaviour,
+`config/statuses.json`; applied by the warlock's Hex), which admits
+every team, the caster's own included, so a confused banshee's Wail
+panics her too (she has no immunity), and a confused whirlwind or
+Repulse takes in its user the same way. What a run does then was not
+watched. The arms, re-put: (a) close N3 as met, a confused caster
+hitting itself read as what confusion means; (b) an opt-out on the area,
+set on the three caster-anchored areas (the Wail, the whirlwind,
+Repulse), so none ever touches its user: a filter and its test with a
+planted failure, play changed only under confusion.

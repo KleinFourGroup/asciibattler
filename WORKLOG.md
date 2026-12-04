@@ -657,3 +657,72 @@ is signed. Each surface was read at HEAD.
    of columns with it. A row in TODO's Round 14, under a new "At the
    round's close": read the column against the round's friction lines and
    reports, and decide whether a rule is warranted. Lean: **as listed**.
+
+**Tranche 1 signed** (the user: "Fully signed! 😁"), on every lean: rows
+A/B and row C kept; no new rule or guard from the friction read; the
+amendment's three items as listed, for 172e.
+
+### 172d — tranche 2: the open rows, the papercuts and the scratchpad (2026-12-04)
+
+**The open Round 13 row.** *A line for every unit* (151f), the user's to
+write: 6 of 48 units carry a `description`, the six beasts
+(`config/units.json`, counted today). Round 13 added five units, so the
+set grew by five. By the cut's signed lean it carries to Round 14's TODO
+as it stands at 172e, unless the user writes the lines before 172f.
+
+**The three unplaced rows**, each with a place:
+
+- *The derive ceiling, read like with like* (171f): to Round 14's TODO,
+  with its closing board, by the cut's signed lean, at 172e.
+- *A commit through a temporary index fails the hook* (169, and §170's
+  close). Step zero, run here: `tests/build-id.test.ts` with
+  `GIT_INDEX_FILE` pointing at an index that is not this tree's fails
+  the same two tests with the same stamp (`0.6.0+nogit`,
+  `0.6.0+nogit-dev`); without it, 12 of 12 pass. The hook unsets
+  `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` only on its copy's
+  branch (`.githooks/pre-commit:74`, whose comment names this hazard),
+  and a commit through a temporary index with nothing else in the tree
+  takes the other branch, so the variable reaches the tests' git. The
+  probe stands in for the real commit, which has not been run through
+  it. Lean: **fix it at 172e**, a guard on the path where the slip
+  happens: the hook unsets the three for its checks on both branches,
+  after reading the staged paths, which must still see the commit's
+  index. Its planted failure is a docs commit by `git commit -am`,
+  failing at HEAD and passing with the fix; its control, the same change
+  by `git add` and `git commit`, passes both ways. The row is then
+  ticked. The other arm: the row stays unplaced with the cause written
+  in, and the workaround stays in TODO, which a session does not read
+  before it commits.
+- *The specials' self arm* (165a): stays unplaced until its first
+  consumer, as signed at 165a and by the cut's lean.
+
+**The papercuts still open.** Of the round's six: answered, the read
+scripts that could not show their read (167e, replaced at `686dd4db`)
+and §162's census (171c, corrected at `033af4ff`; 171c's census checks
+each count on a second surface); placed above, the derive ceiling and
+the temporary index. Two were left at their phase closes and neither was
+met again (no friction line since names either):
+
+- *The empty stylesheet from the dev-preview server* (167): seen once,
+  `__probe.ready()` named the file and a restart fixed it. Lean:
+  **left**.
+- *The child read on the parent's old body* (170c): the stop caught it,
+  as stops are for, and no cut since has changed a parent with a child
+  by `extends`. Lean: **left**.
+
+One slip names a tool gap that is still open: the probe kit's `drive`
+takes an `until` it does not know from page script without refusing it
+(168e-post; `src/dev/probe/index.ts:154` types the option, and page
+script carries no types). Met once, so under the bar. Lean: **left**.
+
+**The scratchpad.** No Round 13 entry; 172f archives it with its sweep
+line.
+
+The list 172e builds, if tranche 2 is signed on its leans: the
+amendment's three items as tranche 1 lists them, with the compaction
+row under a new "At the round's close" in TODO's Round 14; the hook's
+unset on both branches, with its planted failure and control, and the
+temporary-index row ticked; in TODO, 151f's row to Round 14 (unless the
+lines land first) and the derive ceiling to Round 14; the self arm, the
+measurement and oracles rows and ROUND-RULES unchanged. The oracle is
+the rule docs' diff against this list, with the docs tests green.

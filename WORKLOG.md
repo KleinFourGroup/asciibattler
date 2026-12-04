@@ -200,3 +200,44 @@ left as signed, with its first consumer; 151f lands in §172 if the user
 writes the lines before 172f, and otherwise its row carries to Round
 14's TODO as it stands; 172c's smoke is the round's playtest, and no
 audit round, since META-ROADMAP v2's rounds close no cluster.
+
+### The amendment: the context trigger at the round's process read (2026-12-03)
+
+Before signing, the user raised a change in the harness: Claude Code's
+autocompact now fires at about 400k by default, under the hand-off
+trigger's 500k, so the trigger never fires, and the user had seen no
+loss of quality in sessions that ran through compactions. Put to the
+user first: retire the trigger, with four changes in its place.
+
+The record read for it, from the four Round 13 transcripts holding a
+compaction (`scratch/172/compactions.mjs`, off git): 7 compactions, all
+`trigger=auto`, at 530k and 456k (12-01), 368k three times (12-02), 215k
+and 201k (12-03, `dafa596e`), so the point where one fires is not one
+number; 5 of the 7 came 57 to 414 assistant records after the user last
+typed, mid-stretch. One fell 0.4 s after a signature (169f, `d4a610a9`):
+the summary, written before the message arrived, reads "Matthew has not
+spoken in this session, so nothing at 169f is approved"; the message
+itself reached the session, which answered "Signed on all five" and
+built on it. `a063d10d`'s report counts one compaction where its
+transcript holds two, the second 20 minutes before the report's commit.
+No friction line in Round 13 names a compaction.
+
+The second change, the records over the summary after a compaction,
+was dropped: a session cannot know a compaction is near, so the records
+are current only by happenstance (the user), and its fallback, asking
+again for a call held only by the summary, would stop an unattended
+stretch (the user). With no cost recorded, no rule now; the compaction
+count is built to decide one at the next round close.
+
+### The cut signed (2026-12-03)
+
+Signed: "Signed, with the amendment! 😁", over the cut as put, its seven
+leans, and the amendment: 172d's first tranche also puts the retirement
+of the 500k hand-off trigger, the session report written at each phase
+close a session runs, and a compaction column in `friction-scan` (per
+compaction its tokens, its depth into a stretch, the user's typed
+messages before it and the next WORKLOG commit, checked first against
+the four transcripts' known counts) with a TODO row in Round 14's "At
+the round's close" to read it against the friction lines and reports
+and decide whether a rule is warranted; 172e builds what is signed. The
+stretch it opens runs to 172a's stop.

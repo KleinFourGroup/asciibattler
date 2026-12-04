@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-158.md` to
 `-163.md`) and its session reports beside it; before it
 [archive/post-147-roadmap.md](archive/post-147-roadmap.md) (Round 11).
 
-**Status: Round 13 under way; §172, the close: its cut put to the user 2026-12-03 (WORKLOG §172).**
+**Status: Round 13 under way; §172, the close: its cut signed 2026-12-03 (WORKLOG §172).**
 The spec is [round-13-spec.md](round-13-spec.md). The charter, the
 decision points, the exit and the scope guards are in META-ROADMAP
 §"Round 13 — The unit kit"; its riders are TODO's "Round 13", the resume
@@ -163,3 +163,10 @@ held, the watches closed or carried; no bump
 
 `0.6.0` and its upload, the round's exit by clause, Round 14's charter
 against the code, the process read and the archive.
+
+- ☐ **172a — the round's exit by clause, and Round 14's charter against the code** (`stop`).
+- ☐ **172b — `0.6.0`, the tag and the zip** (`none`): a `0.5.0` run refused in the pane.
+- ☐ **172c — the smoke, the upload and the playtest** (`stop`, the user's).
+- ☐ **172d — the process read** (`stop`, in two tranches): with the hand-off trigger's retirement, the report at each phase close and the compaction count (WORKLOG §172, "The amendment").
+- ☐ **172e — the list built as signed** (`none`).
+- ☐ **172f — the archive and the round's close** (`stop`).

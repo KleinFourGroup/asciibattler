@@ -348,3 +348,18 @@ enemy's totems first, built with the totems at §178 (the spec's C5). The
 cut is in the ROADMAP. §173 closes with it; this file runs on into §174,
 and is archived at §174's close. The stretch: §174's kickoff, 174a's
 step zero for tranche A, then its stop.
+
+### §173's close (2026-12-04)
+
+**What §173 hands on.** *To 174a:* tranche A, the split (A1 to A3), with
+its premises read at its step zero; tranche B after A's sign (B1, B2,
+B5, B6; C3 and the `both`-region question; D1; E2). B3, C1, C2, C5 and
+E1 are signed and not re-asked.
+
+**The friction read.** One line filed in §173, a slip (a stdin-guard
+control shaped outside the guard's model, `wc -l`; one call), a known
+shape: a planted control written before reading what the instrument
+covers. No papercut, so no disposition; no `distress`.
+
+**Sessions.** One session ran §173 and runs on into §174; its report, at
+its end, covers both.

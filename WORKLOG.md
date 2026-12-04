@@ -241,3 +241,133 @@ the four transcripts' known counts) with a TODO row in Round 14's "At
 the round's close" to read it against the friction lines and reports
 and decide whether a rule is warranted; 172e builds what is signed. The
 stretch it opens runs to 172a's stop.
+
+### 172a — the round's exit by clause, and Round 14's charter against the code (2026-12-03)
+
+Read at `1fb8d572`. Nothing under `src`, `config`, `tools`, `scripts` or
+`tests` has changed since `abda0970`, 171g's commit. The consumers were
+read from the raw config files, not the loaders, by
+`scratch/172/consumers.mjs` (off git; a plain `extends` merge, an
+encounter fielding a unit when its waves name the id, an act when a
+sector names the encounter).
+
+**Round 13's exit (META-ROADMAP §"Round 13"), "as round 12's", by
+clause:**
+
+| Clause | Holds? | Evidence |
+|---|---|---|
+| Each seam with a headless test and its planted failure | yes | `extends`'s merge byte-identical with its planted child (166a) and the newcomer's checklist, 18 rows, 16 planted (166c); the dodge's meter (167a, 39 of 39); `lifesteal` (168a, 36 of 36) and `healActor` (168b, 32 of 32); the refusals, the `board` selector, the area heal and the aura's reach (169a to 169d: 12, 23, 23 and 11); the Mending Rite (169e, 9; 169f, 11); the release's dial (170c, 7); the resume mode (171a, 7 mutants); each from its phase close's exit entry |
+| The consumers in play | yes | at HEAD: the vampire rare and draftable, `bite` (a damage op and `lifesteal`), in the Dark Magic Posse (act 3, elite); the soldier an enemy only, in the Warband Vanguard (act 2, elite) and the Generalissimo's fight (act 2, boss); the commissar rare and draftable (`cane`, `drive`, `call_up`), in the Warband Vanguard; the draftee out of the draft, called by `call_up`, two at most, at the commissar's level; the Generalissimo an enemy only on the cane, his own boss; the officer rare and draftable on the Sidearm; `dodge` (1 in 3) on the rogue (common) and the ninja (uncommon), `sidestep` (1 in 5) on the adventurer (uncommon); `mending_rite` on the shaman (legendary); the Leech Jar in `config/daemons.json` and Leech in `config/packets.json`, each in `rewards.json` and `prices.json`. Each of the seven new abilities carries a `description`. On the board the vampire fought in 902 battles and the commissar in 529, each drafted by all three characters (BALANCE 2026-12-03) |
+| The board | yes | §171: §162's lines line for line at `8eac10f5` under the prior table v11, read with its eight calls signed at 171f, act 1's refs re-pinned and signed at 171g (BALANCE 2026-12-03, "the closing board at v11" and "the sheet re-pinned at v11") |
+
+**The spec's rules.** Each seam with its test, its plant and a consumer
+in play: the table's first two rows. The board as paired same-seed
+deltas against §162's: BALANCE 2026-12-03 pairs 15 rows against 162c;
+14 win more, the Queen's forced row fewer, and the gambler's regen row
+alone clears a Bonferroni line for 15 tests (68 → 87 of 120, 4 : 23, p
+0.0003), with the content and the prior table moving together, as that
+entry says. An upload with something a player can meet: 172c. What
+Round 12 handed on: a line on every new ability (above); a prior-table
+row for each new draftable, the coverage test failing on the four
+PENDING lines and passing after (171b); "snipers slow and heavy", which
+§152 placed as guidance for new units, met no new ranged unit: the
+Sidearm, on a unit already in the game, is range 4 at 1.5 s and
+recovers by `fill`, as the pistol does.
+
+**The release line** ("four units, a global special, an idol and a
+packet"), read in config at HEAD: the vampire, the soldier and the
+commissar as written; the conscript as the draftee, a summon (below); a
+fifth record, the Generalissimo, split off the officer. The global
+special is the Mending Rite; the idol the Leech Jar; the packet Leech.
+Abilities 42 → 49 (`bite`, `dodge`, `sidestep`, `mending_rite`,
+`sidearm`, `drive`, `call_up`), the status `driven`. No id was removed
+from the units, abilities, encounters or packets.
+
+**The save clause** (a Run bump and a World bump): World v42 → v43 at
+167a (`4dbefa41`, the dodge's meter on the unit) and v43 → v44 with Run
+v51 → v52 at 168b (`b57bde1a`, `healActor`), the bump the charter
+predicted. 172b checks a `0.5.0` run in the built game.
+
+**The decision points.** The dodge's shape: a meter, n dodges in d
+evadable strikes, the user's (165a, tranche 2A); a daemon's grant waits
+for Round 18's ability grant (165a), which META-ROADMAP §"Round 18"
+holds as R4, the ability-grant channel. The idol's and the packet's
+names and numbers: the Leech Jar and Leech (168's cut), their lines at
+168e-post, held at 40 and 15 at 171f. The conscript's appeal: power 0
+read too strong on a common at 166g, so the draftee (BALANCE
+2026-11-29). Who carries the global special: the shaman (165a).
+
+**The scope guard.** The charter writes none.
+
+**Built otherwise than the charter wrote it**, each signed: the
+conscript benched as the draftee and called by the commissar's Call-Up
+(166g, 170c); the self arm carried, its ability refused at parse since
+169a (165a; TODO "Not yet placed"); the global special a heal, not a
+stun (165a); the adventurer's dodge a lesser one, 1 in 5 (165a, 167d).
+Beyond it, from TODO's Round 13 rows: the officer's Sidearm and the
+Generalissimo's own record (170a, 170b); the six weapons' 0.3 s release
+kept (the bow, the halberd, the light ray, the vial, the molotov and the
+chain; the pistol, the bolt, the catapult's shot and the Sidearm on
+`fill`; 170d). GOTCHAS.md is unchanged over the round.
+
+**Round 14's charter at HEAD** (META-ROADMAP §"Round 14"):
+
+- *The neutral split, a trial.* 122f's four searches, re-taken at its
+  ref, Round 12's close and HEAD (`scratch/172/neutral-sites.sh`, off
+  git; matched lines in `src` outside tests, not read one by one, so a
+  drift measure; its predicate count at `ae59097` is 15, 122f's own
+  count of `isInertNeutral` calls, while its team-against-team regex is
+  narrower than 122f's reading and finds 13 of 17): a team tested
+  against `'neutral'` 35 → 29 → 29, a `campId` against null 21 → 18 →
+  18, the predicates' calls 15 → 17 → 21, one unit's team against
+  another's 13 → 14 → 15, `affectsMatch`'s calls 2 → 2 → 3. Round 13
+  added five sites, each a reader the split takes: `healActor`'s guard
+  (`battleRules.ts`), the area heal's and the steal's scenery skips
+  (`interpreter.ts`), the board heal's proposer comparing teams
+  (`propose.ts`), and the `board` selector's `affectsMatch`
+  (`effects/targeting.ts`). `isActiveNeutral` is still read by tests
+  alone (`Unit.ts:45`), so "decided here" stands. Step zero re-takes and
+  reads every site, as the charter says.
+- *`affects` as flags.* Still `enemies`, `allies` and `all`
+  (`AffectsSchema`, `effects/schema.ts:239`); the word on 41 lines in 8
+  `src` files (35 at Round 12's close) and 15 lines in 3 files under
+  `tools`. Its new readers are the `board` selector and the aura's
+  board reach. A camp's shaman mends every camp on the board, built so
+  at §169 on its lean, with the Frost Coven on one layout's one camp
+  site (`archive/worklog-phase-169.md`); the spec's tranche 2B leaves
+  camp members "as `affects` reads them today, Round 14 refining it". No
+  flag leaving a caster out of its own area is built (searched in `src`
+  and `config` by five spellings).
+- *Totems.* A neutral def is one without `baseStats`
+  (`isNeutralUnitDef`, `src/config/units.ts:235`): the walls, the half
+  cover and the rubble. Whether a unit's own target scan picks one is
+  the charter's first question, open. The global aura: an aura's
+  `radius` takes `'board'` (169d), no shipped aura uses it (0 in
+  `config/abilities.json`), and the renderer draws none
+  (`src/render/BattleRenderer.ts:503`), so its look is Round 14's, as
+  written. The dependency on Round 13 is met.
+- *The aura healer.* `rejuvenate` is a status (`config/statuses.json`);
+  an aura's status is sustained, topping up (`World.ts:1343-1363`,
+  pinned in `aura.test.ts`). Holds.
+- *The camp level fork.* Each camp unit carries a fixed `level`
+  (`config/camps.json`, level 2 on the ghouls, the bandits and the ice
+  mages). Holds.
+- *The camp-anchor revert.* Pinned by `camps.economy.test.ts:109`, "a
+  tile order parked on a camp anchor, once the camp is cleared". Holds.
+- *TODO's Round 14 rows.* The forest's half cover: `spawnLayoutNeutrals`
+  and `treeAt` stand (`battleSetup.ts:33`, `:134`). The camp-anchor
+  revert, above. Signed at this phase's cut to join them: the board's
+  derive ceiling, with Round 14's board (placed at 172d).
+
+**The calls, with the session's leans:**
+
+1. *Round 13's exit* is met by every clause; the charter wrote no scope
+   guard.
+2. *Round 14's charter* stands as written: its premises hold at HEAD,
+   and what Round 13 added (five sites for the split, two readers of
+   `affects`, a camp's shaman mending every camp, the board aura unused
+   and undrawn) is what its step zero re-takes. The other arm: name the
+   five sites and the camp's shaman in the charter's split and `affects`
+   bullets, as 163a amended Round 13's `extends` parenthetical. I lean
+   no, since this entry holds them and the charter already sends its
+   step zero to every site and reader.

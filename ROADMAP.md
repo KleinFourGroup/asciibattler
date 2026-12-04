@@ -21,7 +21,7 @@ compactions' read at its close.
 
 ## Phase 173 — the kickoff ✅ (closed 2026-12-04)
 
-The spec and the phases, signed by the user (WORKLOG §173).
+The spec and the phases, signed by the user (`archive/worklog-phase-174.md` §173).
 
 - ☑ **The spec and the phases** — signed 2026-12-04: the spec
   ([round-14-spec.md](round-14-spec.md)), with C1, C2, B3 and E1
@@ -30,7 +30,7 @@ The spec and the phases, signed by the user (WORKLOG §173).
 
 ## Phase 174 — the design ✅ (closed 2026-12-04)
 
-Both tranches signed by the user (WORKLOG §174; the exceptions to the
+Both tranches signed by the user (`archive/worklog-phase-174.md` §174; the exceptions to the
 leans are listed under the spec's "Open").
 
 - ☑ **174a — the design** — signed 2026-12-04: the split as four values

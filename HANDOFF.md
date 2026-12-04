@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §174, the design** — 174a, tranche A (the split: its shape, its bar, behaviour kept out), put to the user; tranche B after A's sign ([ROADMAP.md](ROADMAP.md) §174; the spec, signed, [round-14-spec.md](round-14-spec.md); WORKLOG §173–§174). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 14 (Neutrals): §175, the split, a trial** — the kickoff: the code-reality audit of every reader of a team and the cut, put to the user (a stop) ([ROADMAP.md](ROADMAP.md) §175; the spec, signed, [round-14-spec.md](round-14-spec.md), A; 174a's signs, [archive/worklog-phase-174.md](archive/worklog-phase-174.md)). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4290 main** in 302 files at `38086fbf` (172e, its hook; the context meter's four tests gone with the hand-off line), **588 fuzz:smoke** in 60 at `abda0970` (171g, its hook), **1 fuzz:jobs-parity** at `abda0970` (171g, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e, 0 of 34 differing at §171's close.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §173**, the kickoff, signed 2026-12-04: the spec (the camps one side to each other, totems the enemy's and part of a layout, the camp read by clear time and the user's play) and §174–§181; the balance audit placed in Round 15 (TODO); the context meter's 172e edit seen to load (WORKLOG §173).
+- **Last phase: §174**, the design, signed 2026-12-04: the split as four values with its bar; `affects` as four names, `self` among them, which Inspire and Drive drop at §177 with their carriers' base stats raised; totems an aura only; the aura healer as the healer; a level offset per sector if §179 shows a deficit ([archive/worklog-phase-174.md](archive/worklog-phase-174.md), with §173).
 
 ## Current state
 

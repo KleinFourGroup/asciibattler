@@ -1,7 +1,7 @@
 # Round 14 Spec — Neutrals
 
 **Status: SIGNED 2026-12-04** ("Signing this cut for Round 14"), after
-the user's read of the proposal (WORKLOG §173), with C1, C2 and B3
+the user's read of the proposal (`archive/worklog-phase-174.md` §173), with C1, C2 and B3
 settled and E1's measure changed at the user's word. The intent is the
 user's, verbatim where it is theirs, from the census (Round 8.5, B-02),
 the re-cut (§133), the forest's stop (145e) and this kickoff; what was
@@ -98,7 +98,7 @@ TODO with its date. The units' lines are the user's to write (151f, asked
 Read at `26f3a2d0`. Nothing under `src`, `config`, `tools` or `locales`
 has changed since 172a's read at `0c667e4c`, so its counts stand with
 their files (`archive/worklog-phase-172.md`, 172a). This kickoff read the
-surfaces under them; WORKLOG §173 holds the files and lines. In short:
+surfaces under them; `archive/worklog-phase-174.md` §173 holds the files and lines. In short:
 
 - **The team.** `Team` is `'player' | 'enemy' | 'neutral'`. A neutral
   with a `campId` is a camp member and one without is scenery, asked
@@ -168,7 +168,7 @@ surfaces under them; WORKLOG §173 holds the files and lines. In short:
 
 ## Open
 
-The calls, with the session's leans; WORKLOG §173 holds the reasons. The
+The calls, with the session's leans; `archive/worklog-phase-174.md` §173 holds the reasons. The
 design calls (A to E) are put at the design phase in tranches, as Round
 13's were; they are here so the spec can be argued with now.
 
@@ -178,7 +178,7 @@ helpers as the code wants them, not one; B1 a list of four names,
 given `self`; B5 built as that name, which Inspire and Drive drop at
 §177 with their carriers' base stats raised by the aura's amount; B6
 cut; D2 the aura heals itself; on a `both` layout a totem's place is the
-layout's. The arms and reasons: WORKLOG §174.
+layout's. The arms and reasons: `archive/worklog-phase-174.md` §174.
 
 ### Tranche 1 (this kickoff), signed 2026-12-04
 
@@ -192,7 +192,7 @@ layout's. The arms and reasons: WORKLOG §174.
 ### Tranche 2 (this kickoff), signed 2026-12-04
 
 "Signing it all, Claude! 😁": §174 to §181 as eight phases, in the order
-and with the reads WORKLOG §173 gives; the balance audit placed in Round
+and with the reads `archive/worklog-phase-174.md` §173 gives; the balance audit placed in Round
 15, after the split's proof (TODO, Round 15); and, of the call named
 with them, the bots' totem rule: a scripted rule that focuses the
 enemy's totems first, so the closing board reads a totem layout as a

@@ -1,13 +1,15 @@
 # Round 14 Spec — Neutrals
 
-**Status: PROPOSED 2026-12-04**, at §173's kickoff, for the user to
-harden and sign. The intent is the user's, verbatim where it is theirs,
-from the census (Round 8.5, B-02), the re-cut (§133) and the forest's
-stop (145e); what was signed before the kickoff is listed with its date.
-The Open section is what the round still has to settle, with the
-session's leans marked as leans. The charter is
-[META-ROADMAP.md](META-ROADMAP.md) §"Round 14 — Neutrals"; the record is
-WORKLOG §173; the plan is [ROADMAP.md](ROADMAP.md).
+**Status: SIGNED 2026-12-04** ("Signing this cut for Round 14"), after
+the user's read of the proposal (WORKLOG §173), with C1, C2 and B3
+settled and E1's measure changed at the user's word. The intent is the
+user's, verbatim where it is theirs, from the census (Round 8.5, B-02),
+the re-cut (§133), the forest's stop (145e) and this kickoff; what was
+signed before the kickoff is listed with its date. The Open section is
+what the round still has to settle, with the session's leans marked as
+leans. The charter is [META-ROADMAP.md](META-ROADMAP.md) §"Round 14 —
+Neutrals", amended at this sign (C1, C2, E1); the record is WORKLOG
+§173; the plan is [ROADMAP.md](ROADMAP.md).
 
 ## Intent (the user's words)
 
@@ -175,8 +177,9 @@ design calls (A to E) are put at the design phase in tranches, as Round
 1. **This spec**, hardened: the intent as the user means it, and
    anything missing, wrong or out of scope. Tranche 2, the phases and
    their order, follows this spec's sign. At the sign, the charter's
-   totem bullet ("its side set where it is placed") and its release line
-   ("totem fights") are amended to C1 and C2.
+   totem bullet ("its side set where it is placed"), its release line
+   ("totem fights") and its camp bullet's read are amended to C1, C2
+   and E1.
 
 ### A. The split, a trial
 
@@ -268,18 +271,19 @@ design calls (A to E) are put at the design phase in tranches, as Round
 
 ### E. Camps by level
 
-1. *The read first,* and what "too easy" means (proposed at the user's
-   question, WORKLOG §173). A camp is a choice: loot for a cost. It is
-   too easy in an act where clearing it costs the player little and
-   raiding it pays. Measured by a forced-raid arm paired on the same
-   seeds against the bots' usual never-raid play: per act, what a clear
-   costs the player (HP and units lost to camp members, the ticks it
-   takes) and whether raiding moves the run's outcome. Act 1's numbers
-   are the reference, and the bar is written at the cut, before the run.
-   The probe today records only camps spawned and who cleared them, so
-   the cost needs a column or two. The user's playtest is the other
-   instrument. If neither shows a deficit, no mechanism, and the release
-   line "camps by level" goes back to the user.
+1. *The read first.* **Signed by the user (2026-12-04)**, after the
+   user's reply that a camp's cost today is mostly the attention it pulls
+   from the enemy ("While your units are engaged, the enemy has several
+   seconds to effectively flank and deal damage"), not the damage it
+   deals: how long a camp ties a squad up, by act. A squad typical of
+   each act's roster, alone against each camp, timed to the clear, with
+   its HP lost beside it; act 1 the reference, the bar written at the
+   phase's cut. The user's playtest, with a dev dial for the level, is
+   the second instrument. Forced hostility (`campsStartHostile`) is set
+   aside, since it measures camps that fight a team all battle, not a
+   raid the player chooses. If neither instrument shows a deficit, no
+   mechanism, and the release line "camps by level" goes back to the
+   user.
 2. *If a deficit shows.* Lean: a level offset per sector, added to each
    camp member's level at spawn: one number an act, no new draw. The
    charter's arms: per-act variants (camp pairs and per-sector camp

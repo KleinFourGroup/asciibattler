@@ -215,3 +215,124 @@ effectively flank and deal damage. The camps being hostile from the start
 doesn't really capture that..." With it, the user raised a broader
 question, whether the balancing system is due for an overhaul, and asked
 for the session's general thoughts first.
+
+### The spec signed, and the phases put to the user (2026-12-04)
+
+**Signed** (the user: "Signing this cut for Round 14"), read as the spec
+with E1's measure changed to the one proposed in reply to the user's
+point: how long a camp ties a squad up, by act, with the user's playtest.
+The spec is marked signed; the charter's totem bullet, its camp bullet's
+read and its release line are amended to C1, C2 and E1, as the spec
+said they would be at the sign; "a totem's side" leaves the decision
+points.
+
+**The user's question:** "Round 15 is just engine work, so it seems like
+a good place to audit / overhaul the balance structure. Thoughts?" The
+session's answer, in short (the closing message has it whole): yes, with
+the order inside the round fixed and the overhaul's size set by the
+audit.
+
+- *For it.* Round 15 already has nothing for a player, so the two share
+  the one round without an upload. The balance tooling is not load-bearing
+  there: the split's proof is the journal corpus and the fuzz diff,
+  byte-identical, not the board. And rounds 16 to 18 are design rounds
+  judged by a playtest, which a balance system built for a player's
+  decisions should be ready for.
+- *The order.* The split's proof runs through the fuzz harness, and the
+  bots drive `Run.ts`'s API, so a harness or bot reworked in the same
+  round as the split would move the oracle under the refactor and be
+  rewritten by it. The audit, which only reads, can go first; the split
+  next with today's harness frozen as its oracle; the rework after the
+  split's proof lands.
+- *The size.* The audit (which content changes over Rounds 9 to 13 came
+  from a board read and which from the user's play, and what each board
+  cost) sizes the rework. If it is more than a phase or two, it is a
+  round of its own (15.5) rather than a larger 15. Tooling and doctrine
+  only: a retune that follows from the new system changes behaviour, so
+  it waits for a round with an upload.
+- *Where it is written:* a row in TODO's Round 15, at the user's word,
+  scoped at Round 14's close, where Round 15's charter is read against the
+  code anyway.
+
+**The phases, and why this order** (tranche 2):
+
+1. *§174, the design.* One step. Risk: low.
+   - **174a — the design** (`stop`). The open calls with both arms, cost
+     and lean, in two tranches: A, the split (A1 the shape, A2 the bar,
+     A3 behaviour kept out), put first; B after A's sign: the flags (B1
+     the shape and the migration, B2 where scenery sits for each kind of
+     caster, B5 the caster's opt-out, B6 the camp-anchor revert), the
+     totems (C3 an aura only, the `both`-region question, whether a bot
+     focuses totems for the board), the aura healer's shape (D1) and
+     E2's arms. Commit: the WORKLOG entry. Predicts: docs only, so the
+     hook runs the docs tests alone; no snapshot, no stream.
+2. *§175, the split, a trial.* First because the flags and the totems
+   are written against four kinds. Step zero re-takes and reads every
+   site (172a's counts: 29, 18, 21, 15 and 3) and writes the cold-read
+   probe's questions before the change. Then the four values and the
+   helper, proven byte-identical by the corpus and the fuzz diff under
+   the declared mapping, each with its planted control. Risk:
+   medium-high (every reader of a team, the render, the UI and the audio
+   among them). Reads: the oracle `none`; the sites before and after and
+   the verdict, kept or reverted under the bar signed at 174a, a `stop`.
+   Predicts: World v44 → v45 (the values of `team`), which no player save
+   holds; no Run bump (checked at the step); no stream; the smoke fires.
+3. *§176, `affects` as flags.* The three flags, every shipped ability
+   migrated and the words dropped, exact for every caster by B3 and
+   proven by the corpus with a planted control; the attack editor's
+   flags; the caster's opt-out only with a consumer; the camp-anchor
+   revert as 174a signs. Risk: medium. Reads: the seam `none`; the
+   editor `batch` (its URL); the revert, if cut, `batch`. Predicts: no
+   snapshot bump unless a saved status holds an `affects` (step zero); the
+   smoke fires (`config/`); the corpus unchanged until a new pair ships.
+4. *§177, the aura healer.* The flags' first consumer, a plain unit, so
+   a flaw in the flags shows before the totems bring scenery with
+   abilities and new layouts. Its aura on allies and neutrals, its
+   numbers, its rarity by the protocol and a prior-table row (PENDING
+   until the board). Risk: low-medium. Reads: the glyph a `stop` (the
+   glyph sampler), the kit `batch`, the numbers and the play a `stop`.
+   Predicts: config only, no bump, no stream; the corpus moves, since a
+   new draftable moves the recruit offers.
+5. *§178, totems.* The neutral def takes abilities and the spawn
+   attaches them; the layout schema and the layout editor place a totem;
+   the healing totem and the global one on the layouts its kickoff names
+   (who places them, the user or the session, decided there); the bots'
+   totem rule if 174a signs one; the forest's half cover beside them, as
+   scenery by a hash of the cell. Risk: medium. Reads: the seam `none`;
+   the totems' glyphs and the forest's half cover a `stop` (the glyph
+   sampler); the board aura's look a `stop`; each totem layout `batch`;
+   the play a `stop`. Predicts: no snapshot bump (a scenery unit's
+   abilities save by id; checked); no stream (placed, not drawn; the
+   half cover by a hash); the corpus moves on the layouts that gain a
+   totem.
+6. *§179, camps by level.* Step zero is the read: a squad typical of
+   each act's roster, from §171's board rows at each act's start, alone
+   against each camp, timed to the clear with its HP lost; a local
+   isolation probe, not a searcher batch (`process/measurement.md`), its
+   bar written before it runs; and a dev dial for the user's play. Then
+   the deficit read, and the mechanism only if signed (E2's lean, a level
+   offset per sector). After the aura healer, which keeps camps alive,
+   and the totems, which change the layouts camps stand on. Risk:
+   low-medium. Reads: the probe `none`, its numbers to the user at the
+   deficit read, a `stop`; the mechanism `batch`; its numbers a `stop`.
+   Predicts: the mechanism is config and a line at spawn, no draw, no
+   bump; the corpus moves on runs with a camp past act 1.
+7. *§180, the closing board.* The derive ceiling's like-with-like run
+   named as a step (TODO); the prior table rebuilt for the aura healer;
+   the rarity protocol's desk read; the board line for line against
+   §171's, paired on its seeds, the totem layouts read under whatever
+   totem rule 174a signs. If Round 15 takes the balance audit, this board
+   is the current system's last full reading and the audit's before
+   picture. Risk: medium (§171's board took 7 h 35 min of box time and
+   its derive 5 h 33 min; sized at its kickoff). Reads: `stop`.
+8. *§181, the close.* `0.7.0` and its upload, the exit by clause, Round
+   15's charter against the code (with the balance audit, if placed
+   there), the process read with the compactions' read, the archive.
+   Reads as §172's.
+
+Eight phases after the kickoff, as Round 13 had. *Not split off:* the
+camp-anchor revert rides the flags, the forest's half cover the totems,
+the derive ceiling the board. *Predicted:* the release the aura healer,
+the two totems on layouts, camps by level if §179 keeps them; World v45
+from the split; no Run bump, so a run saved by `0.6.0` would load in
+`0.7.0` unless a step bumps it.

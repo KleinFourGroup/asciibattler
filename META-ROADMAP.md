@@ -1268,9 +1268,10 @@ healer that use them.
   team; through every reader and the editors. With it, Round 12's N3: a
   caster-anchored area that leaves out its caster.
 - **Totems** (N23): scenery carrying an ability, placed in the layout
-  editor, immobile, destructible, not counted toward a battle's end, its
-  side set where it is placed; first, whether a unit's own target scan
-  picks one or only an order does. A healing totem, and a global one that
+  editor as part of a layout, immobile, destructible, not counted toward
+  a battle's end, the enemy's, hit by an order or an area alone (the
+  user, at §173's spec: no totem fights, and "purely player-focused").
+  A healing totem, and a global one that
   heals its side alone (round 13's global aura, an aura's `radius` of
   `'board'`: no ring and no wave is drawn for it, so its look is settled
   here).
@@ -1278,15 +1279,16 @@ healer that use them.
   `rejuvenate` on allies and neutrals; a sustained status keeps its tick
   cadence (`sustainStatus`).
 - **The camp level fork** (A11): per-act variants against a camp-side
-  level budget, the board and the camp probe read before a mechanism.
+  level budget, read before a mechanism by how long a camp ties a squad
+  up in each act and by the user's playtest (§173's spec, E1).
 - **The camp-anchor revert** (C21), kept or cut beside `affects`.
 
 **Depends on:** round 13 (a global aura for a global totem). **Risk:**
 medium-high: a unit's team is read in the sim, the render, the UI and the
-audio. **Decision points:** the trial's bar; a totem's side; camp levels
-per act or a budget. **Exit:** the split kept over its bar or reverted;
-totems and the aura healer in play; the board. **Release:** totem fights,
-the aura healer, camps by level. **Save:** a World bump (`team` on every
+audio. **Decision points:** the trial's bar; camp levels per act or a
+budget (a totem's side settled at §173's spec). **Exit:** the split kept
+over its bar or reverted; totems and the aura healer in play; the board.
+**Release:** totems on layouts, the aura healer, camps by level. **Save:** a World bump (`team` on every
 unit).
 
 ---

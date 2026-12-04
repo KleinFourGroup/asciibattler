@@ -6,9 +6,9 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 13 (The unit kit): §172, the close: 172c, the smoke, the upload and the playtest** (`stop`, the user's; `0.6.0` built, tagged and zipped at 172b, neither pushed; the cut, its seven leans and the amendment signed 2026-12-03, ROADMAP §172, WORKLOG §172; `process/planning.md` "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 13 (The unit kit): §172, the close: 172d, the process read** (`stop`, in two tranches; `0.6.0` uploaded 2026-12-04; the cut, its seven leans and the amendment signed 2026-12-03, ROADMAP §172, WORKLOG §172; `process/planning.md` "Round close"). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
-- **The public build:** `0.5.0` (`f0a0438a`, tag `v0.5.0`), uploaded to itch.io on 2026-11-27; the uploads before it are in Closed rounds below.
+- **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4291 main** in 302 files at `abda0970` (171g, its hook), **588 fuzz:smoke** in 60 at `abda0970` (171g, its hook), **1 fuzz:jobs-parity** at `abda0970` (171g, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e, 0 of 34 differing at §171's close.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").

@@ -448,3 +448,15 @@ officer are rare; the Leech Jar and Leech come as rewards and in ports.
 **Not verified:** Firefox and Edge, the itch frame, sound by ear, a
 dodge, a steal, the rite, the commissar's call or a newcomer in a draft
 seen in this build: 172c.
+
+### 172c — the smoke, the upload and the playtest (2026-12-04, the user's)
+
+The user uploaded `asciibattler-0.6.0_0eb9e15.zip` and read the smoke as
+the session listed it (in Firefox and Edge: the build ID, a `0.5.0` run
+refused if one was on itch, a new run with a battle and sound, and the
+newcomers where the run met them): "The read passed and everything is
+uploaded!" Those reads stand on the user's word; the session saw no
+report of them. Which newcomers the run met, whether a `0.5.0` run was
+on itch to refuse, and whether the changelog was posted are not
+recorded. By the cut's lean the smoke is the round's playtest. Pushed at
+that word, as at 163c: `main` and the tag `v0.6.0`.

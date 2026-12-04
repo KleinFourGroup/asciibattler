@@ -387,16 +387,8 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
 - ✅ **The redraw-fisher file is refused by its own schema** — deleted at 166c, with its import in the config hash and the fuzz CLI's example (`archive/worklog-phase-166.md`, 166c).
 
-- [ ] **A line for every unit, the user's to write.** A unit's
-  `description` (145c) is optional, and only the six beasts have one;
-  none of them is draftable, so in play the full card shows no line and
-  an enemy card's tooltip is the only place one appears. The user writes
-  a one-line summary for each unit in the archetype editor's Description
-  field, as a set, since a line on some player cards and not others reads
-  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
-  carried from Round 11 at its close as 151f and from Round 12 at its
-  close (163d), with 6 of 43 units carrying a line; it lands when the
-  user writes them.
+At Round 13's close the units' lines went to Round 14, as 151f still
+stands (WORKLOG 172d, in `archive/worklog-phase-172.md`).
 
 ## Round 14 — Neutrals
 
@@ -435,6 +427,28 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   behaviour. Decide beside "Camp-aware aura `affects`", which reworks how
   camps and teams meet. Pinned by `camps.economy.test.ts`, "a tile order
   parked on a camp anchor". From §122's kickoff (`archive/post-118-worklog.md` §122).
+
+- [ ] **The board's derive ceiling, read like with like.** The registry's
+  `--search` line runs on seeds 1001 and up without the board's
+  `--redraw` and `--empower` flags, so its train rate does not compare
+  with the walk-deploy row's wins; §162's read set them side by side. At
+  171f the derived vector was run on the walk-deploy row's line locally
+  (40 seeds, about 25 min) and paired on the seeds. The next closing
+  board's cut names that run as a step, or the search takes the board's
+  flags (friction log, 171f; WORKLOG 171f, in
+  `archive/worklog-phase-171.md`). Placed here, with Round 14's closing
+  board, at 172d.
+
+- [ ] **A line for every unit, the user's to write.** A unit's
+  `description` (145c) is optional, and only the six beasts have one;
+  none of them is draftable, so in play the full card shows no line and
+  an enemy card's tooltip is the only place one appears. The user writes
+  a one-line summary for each unit in the archetype editor's Description
+  field, as a set, since a line on some player cards and not others reads
+  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
+  carried from Round 11 at its close as 151f, from Round 12 at its close
+  (163d) and from Round 13 at its close (172d), with 6 of 48 units
+  carrying a line; it lands when the user writes them.
 
 ## Round 15 — The split
 
@@ -1121,23 +1135,7 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 The inbox for a new row until the next pass places it.
 
-- [ ] **The board's derive ceiling, read like with like.** The registry's
-  `--search` line runs on seeds 1001 and up without the board's
-  `--redraw` and `--empower` flags, so its train rate does not compare
-  with the walk-deploy row's wins; §162's read set them side by side. At
-  171f the derived vector was run on the walk-deploy row's line locally
-  (40 seeds, about 25 min) and paired on the seeds. The next closing
-  board's cut names that run as a step, or the search takes the board's
-  flags (friction log, 171f; WORKLOG 171f, in
-  `archive/worklog-phase-171.md`).
-
-- [ ] **A docs commit by `git commit -am` fails the pre-commit hook** on
-  `tests/build-id.test.ts` (`+nogit` for the commit, two tests), where
-  `git add` and `git commit` pass on the same change (the friction log,
-  2026-12-01, phase 169). `git commit -- <path>` fails the same way
-  (2026-12-02, at §170's close), and it too commits through a temporary
-  index. The cause is not traced; a place to look is that both give the
-  hook a `GIT_INDEX_FILE`, which it unsets only for its copy.
+- [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e).
 
 - [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
 

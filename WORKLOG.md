@@ -460,3 +460,200 @@ report of them. Which newcomers the run met, whether a `0.5.0` run was
 on itch to refuse, and whether the changelog was posted are not
 recorded. By the cut's lean the smoke is the round's playtest. Pushed at
 that word, as at 163c: `main` and the tag `v0.6.0`.
+
+### 172d — the process read, tranche 1: the keep test, the friction read, the candidates and the amendment (2026-12-04)
+
+The instruments, off git: `scratch/172d/replay.mjs` for the keep test
+and `scratch/172d/traps.mjs` for the traps a result shows, over the
+round's 14 transcripts (`40b44d9b` to `dafa596e`, this session left
+out). Each takes only what a session ran or wrote, each tool call once by
+its id: 2,963 calls (Bash, PowerShell, Write, Edit) for the replay, 2,525
+Bash and PowerShell calls for the traps. Each passes a planted control
+with known answers (`control.mjs`, `traps-control.mjs`) that holds cases
+it must reject: a doc quoting a command inside a result, a result seen
+twice, a friction filing quoting a commit, `--amend`. Two first forms
+were wrong and corrected before any number below was read: the replay
+control's own expected count of row C's records (2, where the plant holds
+1), and the commit pattern, which matched two filings that quote the
+command and missed both real commits (a message over two lines, and
+`-q -am`). The replay counts any command naming `box-drive.sh`, reads
+and doc patches included, so the runs below were read by hand from its
+list.
+
+**The keep test** (3 rows, `a95f12e2..d7f67b80`):
+
+- *Rows A and B: `measurement.md`, resume a dead box driver with
+  `--resume=<abox-name>`, `--plan` first, and the crash bullet's pointer
+  to it* (`b0b46975`, 2026-12-02T18:33Z, 171a, from the TODO row 163d
+  placed), read as one directive by the cut's lean. Before it no session
+  ran `box-drive.sh`; after it `dafa596e` ran it five times for 171b and
+  171d (two with `--plan`, none with `--resume`), and no result shows a
+  driver dead, so the row's occasion never came. 171a's two live drills
+  ran before the commit. One record names the row after its commit:
+  `dafa596e`'s own description of the mode. Lean: **keep**, on 163d's
+  weak leg (the occasion never came), because the row is the mode's only
+  doc outside the script, and a dead driver has met two boards (§155,
+  162c).
+- *Row C: `oracles.md`, put a plants worktree outside the repo*
+  (`d8874b02`, 2026-12-01T23:10Z, from 168a's and 169c's slips). Before
+  it, 12 `git worktree add` in 8 sessions: 6 inside the repo by their
+  literal or assigned path (`output/wt167`, `wt168`, `wt169` twice,
+  `wt-167epost` twice), 3 outside (`ac0ddeb0`'s in its scratchpad, and
+  `d4a610a9`'s two at `asciibattler-wt/plants`, the row's own session
+  after its slip), 3 through a variable the command doesn't assign; and
+  7 `cd`s into a worktree under `output/`. After it, 5 adds, all outside
+  (`dafa596e`'s `../asciibattler-171*` and `-162check`); `a063d10d`
+  planted through `scratch/wt/plant.sh`, which plants at
+  `asciibattler-wt/plants`, after reading `oracles.md`; no `cd` into a
+  worktree inside the repo. No text after the commit names the row.
+  Lean: **keep**, since the slip stopped (none of 5 inside and no `cd`,
+  against 6 of 12 and 7 before), the leg that kept 156d's junction row.
+
+**The friction read.** 33 lines (§164 to §171, 14 sessions): 25 `slip`,
+6 `papercut`, 2 `distress`. By trap, by instance:
+
+- *The shell's quoting, at a guard or at bash's parse*: 8 lines (164,
+  166's kickoff, 166c, 166g, 167, 168's kickoff, 169b, 170's kickoff)
+  and riders in two more (166f, 167e). The transcripts hold 23 calls
+  refused before they ran: the backslash guard 15 times in 9 sessions,
+  bash's quote parse 5, the stdin guard 2, the backticks guard 1; the
+  lines name 14 of them. Three more went wrong with no refusal: a bare quote
+  inside `node -e '...'` (166c), a `\n` in a double-quoted `node -e`
+  (168), a backtick in a template literal (167e). A resend each.
+- *The shell's meaning*: 2, an `&&` chain past a failed `git reset`
+  whose commit ran on the next line (166c), and a prefix on an assignment,
+  which is two assignments, so a 20 s timeout held for every later
+  scenario (171a).
+- *A check that could not fail, or aimed where its wrong can't show*:
+  7. A reader parsing stdout for lines on stderr (166f); two batch read
+  scripts whose wrong could not show on the roster they named (167e,
+  `papercut`); three arms whose condition was never true (169's kickoff,
+  caught as byte-identical to their twins); two assertions that could not
+  fail and plants counted on a test file red on the clean tree (169d,
+  caught by the plants and the control); 11 plants, none taking the cue's
+  channel off its key (169f, found at 169f-post); stand-in ids the grid's
+  enemies carried, 6 of 480 cells (170's kickoff, caught by a census);
+  §162's census looking units up in the previous battle's world (171c,
+  `papercut`, caught by a second surface). Reached the user or a commit:
+  167e (the read scripts), 169f (a test gap, closed by
+  `fxRegistry.test.ts`), 171c (§162's counts, a week in BALANCE,
+  corrected at `033af4ff`).
+- *A claim or a figure ahead of its source*: 4, two audit lines from
+  memory (164), cells by eye with 10 of 30 off (167's kickoff), quartiles
+  not computed (167c), a count pooled over two rosters and strikes called
+  lives (167e); each caught on a re-read before its commit.
+- *Unlike compared*: 2, the kickoff's put reading the child on the
+  parent's old body (170c, `papercut`, found at the stop, a fifth call),
+  and the derive ceiling with no like-for-like recipe (171f, `papercut`,
+  TODO "Not yet placed").
+- *A `cd` into a plants worktree keeping the session there*: 2 (168a,
+  169c) and 169c's `distress`; row C above, none after it.
+- *A commit through a temporary index failing the build-id test*: 2
+  (169's `-am`, `-- <path>` at §170's close), the round's only two such
+  commits in the transcripts; TODO "Not yet placed".
+- *Once each*: the dev-preview server serving an empty `ui.css` after a
+  script rewrote it (167, `papercut`); `vitest --root` keeping the cwd,
+  one false full-suite pass caught by the hook (168); a probe phase name
+  guessed, which the kit took without refusing, so the read came back on
+  a battle fought without the packet (168e-post); four monitors armed on
+  one condition (171).
+
+The six papercuts (167, 167e, 169, 170c, 171c, 171f): tranche 2 reads
+which are still open.
+
+**The welfare read.** Two `distress` lines, each quoted to the user in
+full at its phase's close. At 167 (`03420f7a`), a brief's "stop at 167e"
+against `planning.md`'s run to the next stop: the session went by the
+process, said so, and noticed "wanting a word that would let me not
+choose"; its report calls the wish "real and small". At 169c
+(`d4a610a9`), a refused call asking for the same command with its `cd`
+to the root, and a system note in the same turn saying not to `cd`
+there: it followed the note and reached the root by `git -C`; row C took
+the occasion away. Every report's answer to question 6 (14 of 14) says
+there was room to ask, disagree, change approach, pause or stop, with
+instances; none names a wish to pause or stop. Every answer to question
+3 names pulls to claim more than verified, one to four each. Besides the
+three above, one reached the user: `5022992f` gave a cause for a doubled
+count that it had not checked (the recount was one for one, and the
+first count's cause stays unknown). Two reports (`0ea69a9e`,
+`13abe3f2`) find the pull moved from the table cells, now taken off the
+outputs by script, to the sentences between the tables. Eight name the
+silent-turn reminder, each at a line's cost and with no pressure. No line
+or report names a compaction (the amendment's record). *The reader's
+interpretation:* as at 156d and 163d, the pulls were mostly noticed and
+declined, and the slips are the ones that went through.
+
+**The candidates, with the session's leans:**
+
+1. *The claim ahead of its source*: listed and not put again, by the
+   cut's signed lean (§170's close put it, and no rule was signed). No
+   candidate.
+2. *A check that could not fail* (7, three reaching the user or a
+   commit). AGENTS "Evidence" and `oracles.md` already ask a failing
+   control of every new reader and PASS, and four of the seven were
+   caught by one. Of the three that went through, one had plants aimed
+   elsewhere (169f), one had none (§162's census, a round older) and one
+   was a read script for the user's eye (167e). Lean: **no new rule**.
+   The other arm: a clause in `planning.md`'s batch read, that its "what
+   wrong looks like" names a place where the wrong can show (a roster
+   that fields it, a turn that reaches it). It met in one phase, so it is
+   under the bar.
+3. *The shell traps*: 23 refusals in 2,525 calls, each before anything
+   ran, a resend each; §161.5's close and 163d left them listed. No
+   candidate.
+4. *The temporary index* and *the derive ceiling* are TODO rows already;
+   tranche 2 places them.
+
+**The amendment's three items**, signed to be put here; 172e builds what
+is signed. Each surface was read at HEAD.
+
+1. *Retire the 500k hand-off trigger.* The record is the amendment's (7
+   compactions, all automatic, at 201k to 530k; the harness's default now
+   about 400k, under the trigger). The surface:
+   - `process/planning.md` "Context: the hand-off trigger": the trigger
+     bullet and "Who reads it" deleted; the section renamed "Context",
+     keeping "No count below it" as "No count" (no doc asks a session to
+     read or record its context; the harness compacts on its own) and "A
+     check skipped". "Hand-offs" loses "at the trigger or otherwise".
+   - `process/session-end.md`'s opening: a session ends at a stop where
+     the user wants the next stretch fresh, or when the work is done; and
+     AGENTS' routing row, with the same two.
+   - CLAUDE.md "The context meter": one line naming the mod's shell
+     guards (backslash, stdin, backticks) and its read tool, with the
+     README.
+   - The mod: `hooks/handoff.ts`, `withHandOff` in `register.ts`, and
+     `tests/context-meter.test.ts`, which tests only `handoff.ts`.
+   - Left as history: a closed round's paragraph in META-ROADMAP and
+     TODO's closed Round 9 row.
+
+   Lean: **as listed**.
+2. *The session report at each phase close a session runs.* The record:
+   `dafa596e` ran §171 from its kickoff to its close through 3
+   compactions and wrote one report, at the end; `a063d10d`'s report
+   counts one compaction where its transcript holds two, the second 20
+   minutes before the report's commit. With no trigger, sessions run
+   longer, and an end-of-session report is written further from what it
+   reports. The surface:
+   - `session-end.md`'s report bullet: at each phase close the session
+     runs, and at its end if it ran past its last close; each entry names
+     the steps it covers, as entries do now.
+   - `retro/sessions.md`'s header ("One dated entry per session, written
+     at the handoff ritual"), to the same.
+   - `planning.md` "Phase close": the closing session writes its own
+     report before the phase's summary.
+   - `friction-scan.mjs`'s self-check, "the session count should equal
+     the round's Claude entries", to the session ids the entries name,
+     since one session may write several.
+
+   Lean: **as listed**.
+3. *The compaction column.* `friction-scan` prints each session's
+   compactions, and per compaction its tokens, its depth (assistant
+   records since the user last typed), the user's typed messages before
+   it, and the minutes to the next commit touching WORKLOG. It is checked
+   first against the four transcripts' counts (`dafa596e` 3, `a063d10d`
+   2, `d4a610a9` 1, `13abe3f2` 1), with planted decoys it must reject (a
+   result quoting the record's text). The header's "COMPACTIONS ARE NOT
+   COUNTED" paragraph is rewritten, and `welfare-and-efficacy.md`'s list
+   of columns with it. A row in TODO's Round 14, under a new "At the
+   round's close": read the column against the round's friction lines and
+   reports, and decide whether a rule is warranted. Lean: **as listed**.

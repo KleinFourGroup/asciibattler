@@ -168,5 +168,5 @@ against the code, the process read and the archive.
 - ☑ **172b — `0.6.0`, the tag and the zip** (`none`): `0eb9e15f`, tagged `v0.6.0`, `asciibattler-0.6.0_0eb9e15.zip` checked; a real `0.5.0` run refused in the pane, a `0.6.0` run continued and a fight played; the changelog drafted.
 - ☑ **172c — the smoke, the upload and the playtest** (`stop`, the user's): read 2026-12-04, uploaded, the reads good on the user's word; `main` and `v0.6.0` pushed.
 - ☑ **172d — the process read** (`stop`, in two tranches): signed 2026-12-04 on every lean; rows A/B and C kept, no new rule from the friction read; the trigger retired, the report at each phase close, the compaction column, the hook's temporary index fixed; 151f and the derive ceiling to Round 14 (WORKLOG 172d).
-- ☐ **172e — the list built as signed** (`none`).
+- ☐ **172e — the list built as signed** (`none`): built but for the trigger's retirement, whose mod half is under `.claude/`, which this session may not edit (put to the user); the report at each phase close, the compaction column, the hook's temporary index fixed, TODO's moves (WORKLOG 172e).
 - ☐ **172f — the archive and the round's close** (`stop`).

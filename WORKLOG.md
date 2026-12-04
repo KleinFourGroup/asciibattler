@@ -731,3 +731,71 @@ the rule docs' diff against this list, with the docs tests green.
 on every lean: 151f's row and the derive ceiling to Round 14, the hook's
 temporary index fixed at 172e, the self arm unplaced, two papercuts
 left, the probe kit's `until` left.
+
+### 172e — the list built as signed (2026-12-04)
+
+- *The session report at each phase close a session runs* (`e52472e9`):
+  `session-end.md`'s report bullet, `retro/sessions.md`'s header (dated
+  from this change, with the old rule named) and `planning.md`'s "Phase
+  close", where the closing session writes its own report before the
+  phase's summary; `friction-scan`'s self-check counts the session ids
+  the entries name.
+- *The compaction column* (`e620c03b`). `compact` counts the harness's
+  `compact_boundary` records on the main chain, and `--compactions`
+  prints each with its trigger, its tokens, its depth (assistant records
+  since the user's last turn), the user's turns before it and the minutes
+  to the next WORKLOG commit. The second surface is the `isCompactSummary`
+  record after each boundary. Its first form counted both under
+  `--since` and warned over the round (9 boundaries, 8 summaries):
+  `18113fad`'s summary is timestamped 16 hours before its boundary, so
+  the date filter split the pair. The pair is now read in file order, and
+  the line warns only at a boundary without a summary or a summary
+  without a boundary. Read over the round it gives the four known counts
+  (`dafa596e` 3, `a063d10d` 2, `d4a610a9` 1, `13abe3f2` 1) and two more,
+  `18113fad`'s (Round 12's close, 2026-11-28) and this session's; over
+  every retained transcript, 35, each with its summary. `dafa596e`'s
+  first gap was checked by hand: 13:51 EST to `000cd3b1` at 14:09, 19
+  minutes. `tests/friction-scan.test.ts` plants a transcript with two
+  compactions and the decoys it must reject (a tool result quoting the
+  record, a subagent's boundary, another system record, a pair split by
+  `--since`, a summary with no boundary); three mutants (the sidechain
+  counted, the depth never reset, the summary judged by `--since`) each
+  turned it red. The test first timed out beside the whole suite (the
+  hook's 5 s default, a known trap, filed) and now carries 30 s, as
+  build-id's spawning test does. TODO's Round 14 has the read under a new
+  "At the round's close".
+- *The hook's temporary index* (`eac3b4ef`). The hook reads the staged
+  paths and the doc-test set through the commit's own index, then unsets
+  `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` before any check, as its
+  copy's branch already did; the fuzz path tests read the saved list. The
+  planted failure: this phase's friction line committed by `git commit
+  -am` on the unfixed hook at `e620c03b` failed build-id's two tests with
+  `+nogit` (exit 1). With the fix, the same change by `-am` passed
+  (`ac5712e7`). The control, a docs change by `git add` and `git commit`,
+  passed on the unfixed hook (`4466a3e8`, `4db7c46d`, `e2d3cf9e`) and on
+  the fixed one (`eac3b4ef`, in the hook's copy). `git commit -- <path>`,
+  the other form, passed on the fixed hook (`23cd2c98`; its first try
+  failed only on a ticked TODO row longer than three lines, build-id
+  green). The row is ticked.
+- *TODO* (`23cd2c98`): 151f's row to the end of Round 14, with a note under Round 13;
+  the derive ceiling to Round 14 beside the board; the self arm unplaced.
+- *Not built: the trigger's retirement.* Its doc half (AGENTS' routing
+  row, CLAUDE.md's meter paragraph, `planning.md` "Context",
+  `session-end.md`'s opening) is written and held as
+  `scratch/172e/item1.patch`, since it would be false while the mod still
+  prints its line past 500k. The mod's half is under `.claude/`, which
+  this session may not edit (the harness refused it; the slip filed is a
+  `git rm` that ran beside the refused edits, restored from HEAD at once).
+  `scratch/172e/register.ts` holds the mod's `register.ts` with the
+  hand-off line taken out (153 lines to 112: the import, the PowerShell
+  handler, `withHandOff` and `head`), not type-checked against the
+  engine's declarations; with it, `hooks/handoff.ts` and
+  `tests/context-meter.test.ts` go. Put to the user.
+
+*The oracle*, the rule docs' diff against the signed list: `git diff
+--stat 1f358517..HEAD` over AGENTS.md, CLAUDE.md, ROUND-RULES.md,
+`process/`, the hook and `.claude/` shows
+`planning.md`, `session-end.md` and `welfare-and-efficacy.md` (items 2
+and 3) and the hook, and nothing else: the trigger's half is not in it,
+and `measurement.md` and `oracles.md` (rows kept) are unchanged. The docs
+tests ran green on each commit.

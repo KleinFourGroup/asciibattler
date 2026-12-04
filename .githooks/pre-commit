@@ -83,8 +83,18 @@ fi
 # was held against this set, archive/post-118-worklog.md §132, 132a). Typecheck has nothing to
 # check in such a commit.
 STAGED=$(git diff --cached --name-only)
+DOC_TESTS=$(git grep -lE "\.md['\"\`]" -- 'src/*.test.ts' 'tests/*.test.ts' ':!tests/fuzz/' || true)
+
+# What the commit holds is read above, through the commit's own index; the
+# checks below must not use it. A commit through a temporary index (`git
+# commit -am`, `git commit -- <path>`) runs this hook with GIT_INDEX_FILE
+# set, and with nothing outside the commit the copy's branch, which drops it,
+# is not taken: every git command a check runs would read that index, and
+# the build ID's tests read `+nogit`. So the checks run without the three
+# here as in the copy, and the later path tests read $STAGED.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
 if [ -n "$STAGED" ] && ! printf '%s\n' "$STAGED" | grep -qvE '\.md$|^retro/papercuts\.jsonl$'; then
-  DOC_TESTS=$(git grep -lE "\.md['\"\`]" -- 'src/*.test.ts' 'tests/*.test.ts' ':!tests/fuzz/' || true)
   say "[pre-commit] docs only -> the tests that read docs:" $DOC_TESTS
   run "the tests that read docs" npx vitest run $DOC_TESTS
   say "[pre-commit] green — proceeding with commit."
@@ -107,7 +117,7 @@ run "npm test" npm test
 # harness + searcher live there, and harness tests run ONLY under
 # vitest.fuzz.config.ts — the main suite never exercises them (the §54a
 # scratchpad note; until now those commits needed a MANUAL fuzz:smoke).
-if git diff --cached --name-only | grep -qE '^(src/(sim|run|core|config|bot)/|config/|tests/fuzz/)'; then
+if printf '%s\n' "$STAGED" | grep -qE '^(src/(sim|run|core|config|bot)/|config/|tests/fuzz/)'; then
   say "[pre-commit] staged sim/run/core/config changes -> npm run fuzz:smoke ..."
   run "npm run fuzz:smoke" npm run fuzz:smoke
 else
@@ -119,7 +129,7 @@ fi
 # when the instruments change, since the parallel runner, its merge and what
 # the child processes write all live under tests/fuzz/; scripts/box-batch.sh
 # runs it before a --jobs batch, once per HEAD (process/measurement.md).
-if git diff --cached --name-only | grep -qE '^tests/fuzz/'; then
+if printf '%s\n' "$STAGED" | grep -qE '^tests/fuzz/'; then
   say "[pre-commit] staged tests/fuzz/ changes -> npm run fuzz:jobs-parity ..."
   run "npm run fuzz:jobs-parity" npm run fuzz:jobs-parity
 fi

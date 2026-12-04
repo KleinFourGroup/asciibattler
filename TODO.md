@@ -302,7 +302,7 @@ META-ROADMAP §"Round 12 — Push, pull and blink" names each row's place.
 At Round 12's close the units' lines went to Round 13, as 151f still
 stands (WORKLOG 163d, in `archive/worklog-phase-163.md`).
 
-## Round 13 — The unit kit
+## Round 13 — The unit kit (closed 2026-12-04)
 
 META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 
@@ -400,11 +400,11 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   Signed at 172d with the hand-off trigger's retirement, since the harness
   compacts under it (about 400k by default); the rule for a session's
   records after a compaction was dropped there, with no cost recorded
-  (WORKLOG §172, "The amendment"). At the process read, run `npm run
-  friction-scan -- --since=<the round's kickoff> --compactions` over the
-  round's sessions and read each compaction's depth and the minutes to the
-  next WORKLOG commit against the round's friction lines and session
-  reports: a slip, a lost call or a report that names a compaction is the
+  (WORKLOG §172, "The amendment", in `archive/worklog-phase-172.md`). At the
+  process read, run `npm run friction-scan -- --since=<the round's
+  kickoff> --compactions` over the round's sessions and read each
+  compaction's depth and the minutes to the next WORKLOG commit against
+  the round's friction lines and session reports: a slip, a lost call or a report that names a compaction is the
   cost a rule would answer. No cost, no rule.
 
 - [ ] **A forest's own half cover.** On a procedural forest board the
@@ -1135,7 +1135,7 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 The inbox for a new row until the next pass places it.
 
-- [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e).
+- [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
 
 - [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
 

@@ -75,7 +75,7 @@ every amendment re-runs the full board; paired same-seed deltas govern.
 10. Act 1 ────────┤  ✅ CLOSED 2026-11-04 — the scripted run · the board by act · six beasts · act 1, The Periphery · act 1's bands · 0.3.0 (§141–§147)
 11. The roster ───┤  ✅ CLOSED 2026-11-13 — the stat sheet · the weapons by taste · power by rarity · Mars in three · bandits out of the draft · the kits · act 1's bands · 0.4.0 (§148–§156)
 12. Push, pull ───┤  ✅ CLOSED 2026-11-27 — forced movement · the four newcomers · the fall · the blink, the charge and the pounce · the hex and the storm as specials · the closing board · 0.5.0 (§157–§163)
-13. The unit kit ─┤  lifesteal · specials · global reach · `extends` and its reskins
+13. The unit kit ─┤  ✅ CLOSED 2026-12-04 — `extends` and its reskins · the dodge · lifesteal · the board reach and the Mending Rite · the kits by taste · the closing board · 0.6.0 (§164–§172)
 14. Neutrals ─────┤  the split · `affects` as flags · totems · the aura healer · camp levels
 15. The split ────┤  `Run.ts` and `World.ts`, byte-identical
 16. The turn ─────┤  fatigue · retreat · optional deploy · injuries · a won turn's reward
@@ -1163,7 +1163,7 @@ rule or guard (163d, 163e). Archives: `archive/post-156-roadmap.md` +
 
 ---
 
-## Round 13 — The unit kit
+## Round 13 — The unit kit ✅ CLOSED 2026-12-04
 
 **Charter:** lifesteal on a unit and for a team, specials that act on
 their caster, dodge as a passive special, reach across the whole board,
@@ -1211,6 +1211,38 @@ carries the global special. **Exit:** as round 12's. **Release:** four
 units (the vampire, soldier, conscript and commissar), a global special,
 an idol and a packet. **Save:** a Run bump and a World bump (`healActor`
 changes the fingerprinted `BattleRuleEffect`).
+
+**CLOSED 2026-12-04** — nine phases (§164–§172), each closed on the
+user's read, the close's last step at its sign. The exit met, clause by
+clause (172a): each seam with its headless test and its planted failures
+(`extends`'s merge and the newcomer's checklist, the dodge's meter,
+`lifesteal` and `healActor`, the refusals, the `board` selector, the
+area heal and the aura's reach, the Mending Rite, the release's dial, the
+resume mode); the consumers in play, the vampire and the commissar
+draftable and each in an elite fight, the soldier an enemy in act 2; the
+board read at 171f with its eight calls signed and act 1's refs re-pinned
+at 171g, paired against §162's. The release, `0.6.0`, uploaded
+2026-12-04: the vampire on `bite`; the soldier; the commissar with Drive
+and the Call-Up, calling draftees; the Generalissimo on his own record and
+the officer on the Sidearm; the dodge on the rogue and the ninja (1 in 3)
+and the adventurer (1 in 5); the Leech Jar and Leech; the Mending Rite on
+the shaman; six ranged weapons recovering in 0.3 s. A run saved by
+`0.5.0` is refused, the save at Run v52. **Against the charter:** the
+conscript benched as the draftee, called by the commissar's Call-Up
+(166g, 170c); the self arm carried, its ability refused at parse (169a);
+the global special a heal, not a stun; the adventurer's dodge a lesser
+one; beyond it, the officer's Sidearm, the Generalissimo's own record and
+the six weapons' release (170a, 170b, 170d). The charter wrote no scope
+guard. World v42 → v44, Run v51 → v52; no gotcha added. At the close:
+Round 14's charter standing as written, what Round 13 added for it in
+172a; the keep test kept the box driver's resume row and the plants
+worktree's row, and the friction read added no rule; the 500k hand-off
+trigger retired (the harness compacts at about 400k), a session report at
+each phase close, a compaction column in `friction-scan`, the hook's
+temporary index fixed (172d, 172e). Archives: `archive/post-163-roadmap.md`
++ `worklog-phase-165.md` to `-172.md` + `round-13-spec.md` +
+`round-13-rules.md` + `sessions-round-13.md` +
+`retro-scratchpad-round-13.md`.
 
 ---
 

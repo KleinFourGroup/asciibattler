@@ -75,8 +75,13 @@ the Round-12 (Push, pull and blink, §157–§163) backlog was swept
 2026-11-27 (the sixteenth run, at 163d — no entries; from the friction
 read: Python's CRLF row deleted, no new rule or guard) →
 [archive/retro-scratchpad-round-12.md](../archive/retro-scratchpad-round-12.md);
+the Round-13 (The unit kit, §164–§172) backlog was swept 2026-12-04 (the
+seventeenth run, at 172d — no entries; from the friction read: the
+hand-off trigger retired, a session report at each phase close, the
+compaction column, the hook's temporary index fixed) →
+[archive/retro-scratchpad-round-13.md](../archive/retro-scratchpad-round-13.md);
 the MVP-era entries had earlier fed [post-mvp-review.md](post-mvp-review.md).
 
 ---
 
-_(The post-§163 entries start here — Round 13, The unit kit.)_
+_(The post-§172 entries start here — Round 14, Neutrals.)_

@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-158.md` to
 `-163.md`) and its session reports beside it; before it
 [archive/post-147-roadmap.md](archive/post-147-roadmap.md) (Round 11).
 
-**Status: Round 13 closed 2026-12-04, its last step, 172f, at the user's read.**
+**Status: Round 13 closed 2026-12-04, its last step, 172f, signed 2026-12-04.**
 The spec is [round-13-spec.md](round-13-spec.md). The charter, the
 decision points, the exit and the scope guards are in META-ROADMAP
 §"Round 13 — The unit kit"; its riders are TODO's "Round 13", the resume
@@ -159,7 +159,7 @@ held, the watches closed or carried; no bump
   not run: no call changed content.
 - ☑ **171i — the verify board** (`none`; only after 171h) — not run.
 
-## Phase 172 — the close
+## Phase 172 — the close ✅ (closed 2026-12-04)
 
 Round 13's exit met by clause and Round 14's charter standing as
 written; `0.6.0` uploaded with a `0.5.0` run refused; the process read in
@@ -174,4 +174,4 @@ the derive ceiling to Round 14); the archive. Each step's record is
 - ☑ **172c — the smoke, the upload and the playtest** (`stop`, the user's): read 2026-12-04, uploaded, the reads good on the user's word; `main` and `v0.6.0` pushed.
 - ☑ **172d — the process read** (`stop`, in two tranches): signed 2026-12-04 on every lean; rows A/B and C kept, no new rule from the friction read; the trigger retired, the report at each phase close, the compaction column, the hook's temporary index fixed; 151f and the derive ceiling to Round 14 (WORKLOG 172d).
 - ☑ **172e — the list built as signed** (`none`): the trigger retired (its mod half by the user's hand, the harness refusing `.claude/` to a side session), the report at each phase close, the compaction column, the hook's temporary index fixed, TODO's moves; each with its failing control (WORKLOG 172e).
-- ◐ **172f — the archive and the round's close** (`stop`): built, put to the user (WORKLOG 172f).
+- ☑ **172f — the archive and the round's close** (`stop`): signed 2026-12-04, the close as built at `1f0b896e`; `main` pushed (WORKLOG 172f).

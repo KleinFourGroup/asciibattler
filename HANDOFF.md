@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — 172f's read (the user's), then ROUND 14 (Neutrals): §173, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §173; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 14", standing at 172a; TODO's Round 14 rows). On 172f's sign: record it in `archive/worklog-phase-172.md` and `archive/post-163-roadmap.md`, and push. 151f, the units' lines, lands when the user writes them. **Open ◐:** 172f.
+- **NEXT — ROUND 14 (Neutrals): §173, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §173; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 14", standing at 172a; TODO's Round 14 rows). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v44** (no player keeps one) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4290 main** in 302 files at `38086fbf` (172e, its hook; the context meter's four tests gone with the hand-off line), **588 fuzz:smoke** in 60 at `abda0970` (171g, its hook), **1 fuzz:jobs-parity** at `abda0970` (171g, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 170e, 0 of 34 differing at §171's close.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §172**, the close, 2026-12-04: Round 13's exit met, Round 14's charter standing; `0.6.0` uploaded, a `0.5.0` run refused; the 500k hand-off trigger retired, a session report at each phase close, the compaction column, the hook's temporary index fixed (`archive/worklog-phase-172.md`).
+- **Last phase: §172**, the close, signed 2026-12-04: Round 13's exit met, Round 14's charter standing; `0.6.0` uploaded, a `0.5.0` run refused; the 500k hand-off trigger retired, a session report at each phase close, the compaction column, the hook's temporary index fixed (`archive/worklog-phase-172.md`).
 
 ## Current state
 

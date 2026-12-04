@@ -855,3 +855,8 @@ By `process/planning.md` "Round close" and "Phase close":
 - *The playtest:* 172c's smoke on the uploaded build, as signed with
   the cut. *The audit round:* none, since no cluster closed.
 - *Not yet:* the push, at the user's read of this step.
+
+### 172f signed (2026-12-04)
+
+Signed: "Signed! 😁", over the close as built at `1f0b896e`. §172 and
+Round 13 close with it, and `main` is pushed.

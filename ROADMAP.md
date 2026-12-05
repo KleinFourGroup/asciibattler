@@ -64,6 +64,16 @@ caster, not their teams; the attack editor; the camp-anchor revert cut.
 revert's cut only if a journal reaches it. **Reads, foreseen:** the seam
 `none`; the editor `batch`; the revert's cut `batch`.
 
+The cut, signed 2026-12-05 (WORKLOG §176: the audit, the exits, the five
+leans). The seam and the editor are one step, since `tsc` and the
+formatter's byte-faithful test tie them to one commit:
+
+- ☐ **176a — the flags** (`batch`, the editor): the four names, the
+  filter told the unit, the caster and the world, the 13 values migrated,
+  the editor's checkboxes; the corpus 0 of 34, with the plant battery.
+- ☐ **176b — the camp-anchor revert cut** (`batch`): the branch out and
+  its test flipped; the corpus 0 of 34 (no proof reaches the revert).
+
 ## Phase 177 — the aura healer
 
 The flags' first consumer, a plain unit, so a flaw in them shows before

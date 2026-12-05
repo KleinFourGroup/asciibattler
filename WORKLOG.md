@@ -217,3 +217,12 @@ resolves to unmoved, since no proof reaches the revert. *The stretch
 from the sign:* 176a, 176b, §176's close and push, then §177's kickoff,
 whose cut is the next stop. 176a's and 176b's `batch` reads are read
 there.
+
+### The cut signed (2026-12-05)
+
+"That all looks good to me, Claude! 😁", in answer to "Do you sign 176a
+and 176b with their reads and the five leans?". I read it as the sign:
+176a and 176b, both read `batch`, and leans 1 to 5. The reply asked for
+no stop after 176b, so the stretch stands as written: 176a, 176b, §176's
+close and push, then §177's kickoff, whose cut is the next stop, where
+both `batch` reads are read. The ROADMAP holds the cut lines.

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §176, `affects` as flags** — the user's sign on the cut: the audit and the cut (176a the flags, `batch`; 176b the camp-anchor revert cut, `batch`) with five leans, put to the user 2026-12-05 and waiting ([WORKLOG.md](WORKLOG.md) §176, "The kickoff"; [ROADMAP.md](ROADMAP.md) §176). On the sign, the cut goes into the ROADMAP and the stretch runs 176a, 176b, the close and §177's kickoff. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 14 (Neutrals): §176, `affects` as flags — 176a, the flags** (`batch`). The cut was signed 2026-12-05 with its five leans ([ROADMAP.md](ROADMAP.md) §176; the exits, the plants and the leans in [WORKLOG.md](WORKLOG.md) §176). The stretch runs 176a, 176b, §176's close and push, then §177's kickoff, whose cut is the next stop; both `batch` reads are read there. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

@@ -695,9 +695,9 @@
       "ranged": 1,
       "magic": 0,
       "luck": 5,
-      "defense": 1,
+      "defense": 2,
       "speed": 6,
-      "mobility": 3,
+      "mobility": 5,
       "power": 2
     },
     "growthRates": {
@@ -826,9 +826,9 @@
       "ranged": 0,
       "magic": 0,
       "luck": 5,
-      "defense": 1,
+      "defense": 2,
       "speed": 6,
-      "mobility": 3,
+      "mobility": 5,
       "power": 2
     },
     "growthRates": {
@@ -849,7 +849,10 @@
     "abilities": ["cane","drive","call_up"],
     "retargetOnLosLoss": false,
     "baseStats": {
-      "ranged": 0
+      "ranged": 0,
+      "defense": 1,
+      "speed": 8,
+      "mobility": 3
     },
     "growthRates": {
       "ranged": 0

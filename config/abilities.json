@@ -1133,7 +1133,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 4, "statusId": "inspired", "affects": ["allies", "self"] }
+    "aura": { "radius": 4, "statusId": "inspired", "affects": ["allies"] }
   },
   "drive": {
     "id": "drive",
@@ -1148,7 +1148,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 4, "statusId": "driven", "affects": ["allies", "self"] }
+    "aura": { "radius": 4, "statusId": "driven", "affects": ["allies"] }
   },
   "call_up": {
     "id": "call_up",

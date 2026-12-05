@@ -205,7 +205,7 @@ export class Unit {
   /**
    * Recomputed from `effectiveStats` by `refreshDerived` when a status
    * changes a stat behind it: Fatigued lowers constitution at spawn, and the
-   * officer's `inspired` raises mobility mid-battle.
+   * officer's `inspired` raises an ally's mobility mid-battle.
    */
   derived: UnitDerived;
   /**

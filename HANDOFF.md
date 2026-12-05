@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §177, the aura healer** — the kickoff's stop: the audit and the cut (177a to 177d, with five leans) put to the user, and 176a's and 176b's `batch` reads read there ([WORKLOG.md](WORKLOG.md) §177; [ROADMAP.md](ROADMAP.md) §177; the read scripts, [archive/worklog-phase-176.md](archive/worklog-phase-176.md) 176a and 176b). On the sign: the cut into the ROADMAP, then 177a and 177b's stop. 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a, 176b.
+- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177a, Inspire and Drive without `self`** (`batch`). The cut was signed 2026-12-05 with its five leans ([ROADMAP.md](ROADMAP.md) §177; the audit, the exits and the leans in [WORKLOG.md](WORKLOG.md) §177). The stretch: 176a-post2 (the Affects row's overrun, the user's read), 177a, then 177b's stop (the name and the glyph), where 176a's fix and 177a are read. 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

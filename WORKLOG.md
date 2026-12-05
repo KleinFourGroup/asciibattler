@@ -197,3 +197,14 @@ plant battery, the camp-anchor revert cut). Round 13's are
 moves at 177a (journals with a carrier) and at 177c (the draft), each
 rebaselined; the fuzz diff moves at 177c and, if a shape fields a
 carrier, at 177a.
+
+### The cut signed, and §176's reads (2026-12-05)
+
+The user: "One issue with a's read: the list overruns the column. b is
+good. Fully signing 177!" So the cut, 177a to 177d with their reads, and
+the five leans are signed: 177a's proof by the moved journals, the aura's
+`rangeCells` as its radius, the druid `D` to be put at 177b, the healer's
+body at radius 3, uncommon, 32, proposed at 177c, and no blacklist with
+fuzz records at 0. 176b's read is good. 176a's read found the Affects
+checkboxes running past their column (the user's screenshot, the aura's
+fields); the fix lands as a `176a-post2` and is read again at 177b's stop.

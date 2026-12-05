@@ -1,4 +1,4 @@
-import { isInertNeutral, type Unit } from './Unit';
+import { isCombatant, sameSide, type Unit } from './Unit';
 import type { World } from './World';
 import type { ObjectiveTarget } from './objective';
 import { hasLineOfSight } from './LineOfSight';
@@ -40,32 +40,30 @@ export function findTarget(unit: Unit, world: World): Unit | null {
  * flee anchor): may `unit` treat `candidate` as a combat hostile?
  *
  * - A combatant and a combatant: on opposing teams.
- * - A combatant and an active neutral: only once the candidate's camp is
+ * - A combatant and a camp member: only once the candidate's camp is
  *   hostile to the seeker's team. A passive camp is scenery to targeting;
  *   a blow on a member (`World.dealDamage`) makes it hostile to the
  *   striker's team. An ordered target on a passive camp is honoured by
  *   `currentTarget`, not admitted here.
- * - An active neutral as the seeker: only the teams its camp is hostile to.
- * - Inert neutrals: never, either way.
+ * - A camp member as the seeker: only the teams its camp is hostile to.
+ * - Scenery: never, either way.
  *
- * Camp against camp is out: hostility is per team, and a neutral's blow
- * marks nothing (`dealDamage`), so `'neutral'` never enters a camp's
- * `hostileTo`.
+ * Camp against camp is out: hostility is per team, and a camp member's
+ * blow marks nothing (`dealDamage`), so a camp's `hostileTo` holds
+ * combatants only (`ObjectiveTeam`).
  */
 export function hostileCandidate(unit: Unit, candidate: Unit, world: World): boolean {
   if (candidate.id === unit.id || candidate.currentHp <= 0) return false;
-  if (unit.team === 'neutral') {
-    // Only an active neutral seeks (inert scenery never targets), and only
-    // the factions its camp has been marked hostile to.
+  if (!isCombatant(unit.team)) {
+    // Only a camp member seeks (scenery never targets), and only the teams
+    // its camp has been marked hostile to.
     return (
-      unit.campId !== null &&
-      candidate.team !== 'neutral' &&
-      world.campHostileTo(unit.campId, candidate.team)
+      unit.team === 'camp' && isCombatant(candidate.team) && world.campHostileTo(unit.campId, candidate.team)
     );
   }
   if (candidate.team === unit.team) return false;
-  if (candidate.team === 'neutral') {
-    return candidate.campId !== null && world.campHostileTo(candidate.campId, unit.team);
+  if (!isCombatant(candidate.team)) {
+    return candidate.team === 'camp' && world.campHostileTo(candidate.campId, unit.team);
   }
   return true;
 }
@@ -85,15 +83,15 @@ export function hostileCandidate(unit: Unit, candidate: Unit, world: World): boo
  *       of line of sight for `SIM.rangedRetargetLosTicks`: stop chasing a
  *       target behind a wall and re-pick.
  *
- * Inert neutrals and passive camp members never target and return at once.
+ * Scenery and passive camp members never target and return at once.
  */
 export function updateTarget(unit: Unit, world: World): void {
-  if (unit.team === 'neutral') {
-    // An active neutral whose camp is hostile to someone acquires targets:
-    // `objectiveFor('neutral')` is always `atWill`, so it takes the default
-    // sticky path below, and `hostileCandidate` keeps its picks to the teams
-    // its camp is hostile to.
-    const camp = unit.campId !== null ? world.campById(unit.campId) : undefined;
+  if (!isCombatant(unit.team)) {
+    // A camp member whose camp is hostile to someone acquires targets:
+    // `objectiveFor` answers `atWill` for it, so it takes the default sticky
+    // path below, and `hostileCandidate` keeps its picks to the teams its
+    // camp is hostile to. Scenery has no camp and returns here.
+    const camp = world.campById(unit.campId);
     if (camp === undefined || camp.hostileTo.size === 0) return;
   }
 
@@ -264,7 +262,7 @@ function applyRubbleAutoTarget(unit: Unit, world: World): void {
 function applyOrderedRubbleFallback(unit: Unit, world: World): void {
   if (unit.targetId === null || !worldHasAutoTargetRubble(world)) return;
   const committed = world.findUnit(unit.targetId);
-  if (committed === undefined || isInertNeutral(committed)) return;
+  if (committed === undefined || committed.team === 'scenery') return;
   if (canReach(unit, world, committed)) return;
   const gate = routeGateRubble(unit, world, committed);
   if (gate !== null) {
@@ -305,7 +303,7 @@ function routeGateRubble(unit: Unit, world: World, target: Unit): Unit | null {
   // Packed cell indices (`cellIndex`), as the `CostFn` reads them.
   const rubbleByCell = new Map<number, Unit>();
   for (const r of world.units) {
-    if (r.team !== 'neutral' || r.currentHp <= 0 || !isAutoTargetNeutral(r.archetype)) continue;
+    if (isCombatant(r.team) || r.currentHp <= 0 || !isAutoTargetNeutral(r.archetype)) continue;
     for (const c of cellsOccupiedBy(r)) rubbleByCell.set(cellIndex(c, world.gridW), r);
   }
   if (rubbleByCell.size === 0) return null;
@@ -338,7 +336,7 @@ function routeGateRubble(unit: Unit, world: World, target: Unit): Unit | null {
  *  pays before any reachability probe. */
 function worldHasAutoTargetRubble(world: World): boolean {
   for (const u of world.units) {
-    if (u.team === 'neutral' && u.currentHp > 0 && isAutoTargetNeutral(u.archetype)) return true;
+    if (!isCombatant(u.team) && u.currentHp > 0 && isAutoTargetNeutral(u.archetype)) return true;
   }
   return false;
 }
@@ -382,7 +380,7 @@ function nearestApproachableRubble(unit: Unit, world: World): Unit | null {
   let best: Unit | null = null;
   let bestDist = Infinity;
   for (const r of world.units) {
-    if (r.team !== 'neutral' || r.currentHp <= 0 || !isAutoTargetNeutral(r.archetype)) continue;
+    if (isCombatant(r.team) || r.currentHp <= 0 || !isAutoTargetNeutral(r.archetype)) continue;
     const d = unitDistance(unit, r);
     if (d >= bestDist) continue;
     if (!canApproach(unit, world, r)) continue;
@@ -415,9 +413,9 @@ function canApproach(unit: Unit, world: World, rubble: Unit): boolean {
 export function validNeutralObjectiveTarget(world: World, unitId: number): number | null {
   const t = world.findUnit(unitId);
   return t !== undefined &&
-    t.team === 'neutral' &&
+    !isCombatant(t.team) &&
     t.currentHp > 0 &&
-    (isDestructibleNeutral(t.archetype) || t.campId !== null)
+    (isDestructibleNeutral(t.archetype) || t.team === 'camp')
     ? t.id
     : null;
 }
@@ -444,7 +442,7 @@ function updateFocusTarget(unit: Unit, world: World, target: ObjectiveTarget): v
     const valid =
       objEnemy !== undefined &&
       objEnemy.team !== unit.team &&
-      objEnemy.team !== 'neutral' &&
+      isCombatant(objEnemy.team) &&
       objEnemy.currentHp > 0;
     unit.targetId = valid ? objEnemy.id : null;
     unit.outOfLosTicks = 0;
@@ -501,7 +499,7 @@ function updateObjectiveTarget(unit: Unit, world: World, target: ObjectiveTarget
   const committedValid =
     committed !== undefined &&
     committed.team !== unit.team &&
-    committed.team !== 'neutral' &&
+    isCombatant(committed.team) &&
     committed.currentHp > 0;
 
   // 1. Engaged: hold the fight, allow only a markedly-better engageable switch.
@@ -535,7 +533,7 @@ function updateObjectiveTarget(unit: Unit, world: World, target: ObjectiveTarget
     const objValid =
       objEnemy !== undefined &&
       objEnemy.team !== unit.team &&
-      objEnemy.team !== 'neutral' &&
+      isCombatant(objEnemy.team) &&
       objEnemy.currentHp > 0;
     unit.targetId = objValid ? objEnemy.id : null;
   } else if (target.kind === 'neutral') {
@@ -622,8 +620,8 @@ function updateConfusedTarget(unit: Unit, world: World, radius: number | null): 
     if (candidate.id === unit.id) continue;
     // A camp member is in the pool whatever its camp's hostility: a confused
     // unit may strike a passive camp member, and the blow makes the camp
-    // hostile (`World.dealDamage`). Inert scenery stays out.
-    if (candidate.team === 'neutral' && candidate.campId === null) continue;
+    // hostile (`World.dealDamage`). Scenery stays out.
+    if (candidate.team === 'scenery') continue;
     if (candidate.currentHp <= 0) continue;
     if (chebyshev(unit.position, candidate.position) > r) continue;
     candidates.push(candidate);
@@ -690,8 +688,8 @@ export function currentTarget(unit: Unit, world: World): Unit | null {
       // passive camp, and that ordered first blow must land, as it makes the
       // camp hostile. A confused unit never breaks rubble: its mark is rolled
       // among combatants and camp members.
-      if (t.team === 'neutral') {
-        if (t.campId !== null) return t;
+      if (!isCombatant(t.team)) {
+        if (t.team === 'camp') return t;
         if (!confused && isDestructibleNeutral(t.archetype)) return t;
       } else if (confused || t.team !== unit.team) {
         return t;
@@ -720,8 +718,8 @@ export function currentTarget(unit: Unit, world: World): Unit | null {
 export function lowestWoundedAlly(unit: Unit, world: World, range: number): Unit | null {
   let best: Unit | null = null;
   for (const candidate of world.units) {
-    // Same team only: enemies and neutrals are out, and `unit` itself is in.
-    if (candidate.team !== unit.team) continue;
+    // Its own side only (`sameSide`): foes are out, and `unit` itself is in.
+    if (!sameSide(candidate.team, unit.team)) continue;
     if (candidate.currentHp <= 0) continue;
     if (candidate.currentHp >= candidate.derived.maxHp) continue;
     if (chebyshev(unit.position, candidate.position) > range) continue;

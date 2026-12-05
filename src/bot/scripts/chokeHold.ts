@@ -19,7 +19,6 @@ import type { GridCoord } from '../../core/types';
 import type { ObjectiveTeam, TeamObjective } from '../../sim/objective';
 import { distanceBetween } from '../../core/grid';
 import { footprintOf } from '../../sim/occupancy';
-import { isInertNeutral } from '../../sim/Unit';
 import type { TrafficScript } from '../TrafficScriptDriver';
 import { armyMinCut, livingUnits, opposingTeam } from '../sensors';
 
@@ -85,8 +84,8 @@ export function computeChokeRead(world: World, team: ObjectiveTeam): ChokeRead |
  * Not a same-tick memo and not a hash: the key is an Int32Array, compared
  * element by element, of every input the compute reads: the tile grid's
  * mutation count (`TileGrid.mutations`) and, per unit in `world.units`
- * order, its id, team, position, alive flag, footprint and inert-neutral
- * flag. The order is an input too: it fixes `livingUnits`' order and so the
+ * order, its id, team (which tells scenery), position, alive flag and
+ * footprint. The order is an input too: it fixes `livingUnits`' order and so the
  * order of the edges, which fixes the augmenting paths the cut is read
  * from. A hit means the pure function would return the same value, so the
  * memo cannot go stale. On a hit the proposal is cloned again, since a
@@ -107,11 +106,11 @@ const chokeMemo = new WeakMap<World, Partial<Record<ObjectiveTeam, ChokeMemoEntr
 /** Counters for the tests' hit-rate check. */
 export const chokeMemoStats = { calls: 0, hits: 0 };
 
-const TEAM_CODE = { player: 0, enemy: 1, neutral: 2 } as const;
+const TEAM_CODE = { player: 0, enemy: 1, camp: 2, scenery: 3 } as const;
 
 function chokeKey(world: World): Int32Array {
   const units = world.units;
-  const key = new Int32Array(1 + units.length * 7);
+  const key = new Int32Array(1 + units.length * 6);
   key[0] = world.tileGrid.mutations;
   let i = 1;
   for (const u of units) {
@@ -121,7 +120,6 @@ function chokeKey(world: World): Int32Array {
     key[i++] = u.position.y;
     key[i++] = u.currentHp > 0 ? 1 : 0;
     key[i++] = footprintOf(u);
-    key[i++] = isInertNeutral(u) ? 1 : 0;
   }
   return key;
 }

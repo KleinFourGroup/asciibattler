@@ -169,8 +169,8 @@ export class TelemetryAccumulator {
   private readonly perArchetype = emptyPerArchetype();
   private readonly poolChips: PoolChip[] = [];
 
-  /** Register a combatant at spawn. Neutral-team units are filtered by the
-   *  caller (harness `unit:spawned` gates on `team !== 'neutral'` — 75-pre),
+  /** Register a combatant at spawn. Camp members and scenery are filtered by
+   *  the caller (harness `unit:spawned` gates on `isCombatant`),
    *  and every tally below gates on `team === 'player'` as defense-in-depth,
    *  so a neutral that did slip in could never move a number. */
   registerUnit(unitId: number, team: Team, archetype: Archetype): void {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { World } from './World';
-import { Unit, type Team, type UnitArchetype, type UnitStats } from './Unit';
+import { Unit, isCombatant, type Team, type UnitArchetype, type UnitStats } from './Unit';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
 import { deriveStats, inertDerived } from './stats';
@@ -62,7 +62,7 @@ function scene(specs: SceneUnit[]): {
 
   let nextId = 1;
   const units = specs.map((s) => {
-    const isNeutral = s.team === 'neutral';
+    const isNeutral = !isCombatant(s.team);
     const stats: UnitStats = { ...ARCHETYPE_CONFIG.mercenary.baseStats, luck: 0 };
     const range = s.attackRange ?? 1;
     let derived = isNeutral ? inertDerived(1) : deriveStats(stats, range);
@@ -99,7 +99,7 @@ function wallRing(cx: number, cy: number, except: { x: number; y: number }[] = [
       const x = cx + dx;
       const y = cy + dy;
       if (except.some((c) => c.x === x && c.y === y)) continue;
-      walls.push({ team: 'neutral', x, y, inert: true });
+      walls.push({ team: 'scenery', x, y, inert: true });
     }
   }
   return walls;
@@ -120,8 +120,8 @@ describe('unit:moveDecision — kind correctness (MovementBehavior)', () => {
     // through, and the perpendicular sidestep cells are walls.
     const walls: SceneUnit[] = [];
     for (let x = 0; x <= 5; x++) {
-      walls.push({ team: 'neutral', x, y: 4, inert: true });
-      walls.push({ team: 'neutral', x, y: 6, inert: true });
+      walls.push({ team: 'scenery', x, y: 4, inert: true });
+      walls.push({ team: 'scenery', x, y: 6, inert: true });
     }
     const { world, units, kindsFor } = scene([
       { team: 'player', x: 0, y: 5, moveCooldownTicks: 1 },
@@ -141,12 +141,12 @@ describe('unit:moveDecision — kind correctness (MovementBehavior)', () => {
     // sidestep is the only committable step.
     const walls: SceneUnit[] = [];
     for (let x = 1; x <= 5; x++) {
-      walls.push({ team: 'neutral', x, y: 4, inert: true });
-      walls.push({ team: 'neutral', x, y: 6, inert: true });
+      walls.push({ team: 'scenery', x, y: 4, inert: true });
+      walls.push({ team: 'scenery', x, y: 6, inert: true });
     }
     for (let x = 0; x <= 6; x++) {
-      walls.push({ team: 'neutral', x, y: 3, inert: true });
-      walls.push({ team: 'neutral', x, y: 7, inert: true });
+      walls.push({ team: 'scenery', x, y: 3, inert: true });
+      walls.push({ team: 'scenery', x, y: 7, inert: true });
     }
     const { world, units, kindsFor } = scene([
       { team: 'player', x: 0, y: 5, moveCooldownTicks: 1 },
@@ -211,7 +211,7 @@ describe('unit:moveDecision — kind correctness (MovementBehavior)', () => {
     for (let x = 4; x <= 7; x++) {
       for (let y = 4; y <= 6; y++) {
         if (y === 5 && (x === 5 || x === 6)) continue; // the interior
-        box.push({ team: 'neutral', x, y, inert: true });
+        box.push({ team: 'scenery', x, y, inert: true });
       }
     }
     const { world, units, kindsFor } = scene([
@@ -287,8 +287,8 @@ describe('unit:moveDecision — the one-per-poll invariant', () => {
     // advance/sidestep/queue/wait across the run.
     const walls: SceneUnit[] = [];
     for (let x = 3; x <= 7; x++) {
-      walls.push({ team: 'neutral', x, y: 4, inert: true });
-      walls.push({ team: 'neutral', x, y: 6, inert: true });
+      walls.push({ team: 'scenery', x, y: 4, inert: true });
+      walls.push({ team: 'scenery', x, y: 6, inert: true });
     }
     const { world, units, decisions } = scene([
       { team: 'player', x: 0, y: 5, moveCooldownTicks: 3 },
@@ -297,7 +297,7 @@ describe('unit:moveDecision — the one-per-poll invariant', () => {
       { team: 'enemy', x: 9, y: 5, moveCooldownTicks: 5 },
       ...walls,
     ]);
-    const movers = units.filter((u) => u.team !== 'neutral');
+    const movers = units.filter((u) => isCombatant(u.team));
 
     // Mirror the world's private tick counter: a fresh world starts at 0 and
     // increments once per tick() call, at tick top.

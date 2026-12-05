@@ -1,6 +1,5 @@
 import type { GridCoord } from '../core/types';
 import type { World } from './World';
-import { isInertNeutral } from './Unit';
 import { hasLineOfSight } from './LineOfSight';
 import { distanceBetween } from '../core/grid';
 import { cellKey, cellsOccupiedBy, claimedCells, occupiedCells } from './occupancy';
@@ -22,7 +21,7 @@ import { cellKey, cellsOccupiedBy, claimedCells, occupiedCells } from './occupan
  * A bounded breadth-first search outward from `from`:
  *
  *   - It walks `findPath`'s hard-blocker graph: in bounds, of finite tile
- *     cost, and not an inert neutral's cell. So any cell it returns can be
+ *     cost, and not scenery's cell. So any cell it returns can be
  *     routed to, and `findPath(from, cell)` is never empty; a goal that is
  *     itself a wall freezes the unit.
  *   - It does not skip cells a unit stands on. A briefly occupied acting
@@ -51,7 +50,7 @@ export function nearestActingCell(
   // the unit kites out. 0 tests range alone.
   minRange = 0,
 ): GridCoord | null {
-  // The search's hard blockers: every cell of an inert neutral (walls, half
+  // The search's hard blockers: every cell of scenery (walls, half
   // cover, rubble), as `buildMovementContext`'s `pathBlockers` has them, so
   // reachability here matches the route's. A camp member is soft there and
   // must not wall the search here. A rubble's whole body counts: with its
@@ -59,7 +58,7 @@ export function nearestActingCell(
   // reaches.
   const wallCells = new Set<string>();
   for (const u of world.units) {
-    if (isInertNeutral(u)) for (const c of cellsOccupiedBy(u)) wallCells.add(cellKey(c));
+    if (u.team === 'scenery') for (const c of cellsOccupiedBy(u)) wallCells.add(cellKey(c));
   }
 
   const maxDepth = range + searchSlack;
@@ -108,7 +107,7 @@ export function nearestActingCell(
  *     unit cannot appear on a taken cell, though the search still passes
  *     through a taken cell that is passable, so a summon can land beyond an
  *     ally. Walls of terrain (an infinite cost) block both, as they do
- *     movement; this search does not treat inert neutrals as walls.
+ *     movement; this search does not treat scenery as walls.
  *
  * Fewer than `count`, or `[]`, when the radius holds too few free cells,
  * and the summon places only as many.

@@ -36,7 +36,7 @@
  */
 
 import type { TriggerContextMap } from './triggers';
-import { isInertNeutral, type Unit } from './Unit';
+import type { Unit } from './Unit';
 import type { World } from './World';
 import { statusDef, STATUS_DEFS } from '../config/statuses';
 
@@ -119,7 +119,7 @@ function execute(
   if (effect.op === 'gainBits') {
     world.tallyBits(effect.amount);
   } else if (effect.op === 'healActor') {
-    if (blow === undefined || isInertNeutral(blow.target)) return;
+    if (blow === undefined || blow.target.team === 'scenery') return;
     world.stealHp(actor, effect.fraction, blow.removed, [blow.target.id]);
   } else {
     // The def is found as it fires (gotcha #114). The check at install

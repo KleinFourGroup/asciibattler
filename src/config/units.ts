@@ -341,8 +341,8 @@ export const NEUTRAL_DEFS: Record<string, NeutralUnitDef> = Object.fromEntries(
 
 /**
  * Whether a neutral can take combat damage: whether its def has an `hp` pool.
- * Combatants are never neutral, so `isCombatTargetable` checks `team ===
- * 'neutral'` first. It is keyed by the archetype id, which is serialized, so it
+ * Combatants and camp members are not neutral defs, so `isCombatTargetable`
+ * checks the team first. It is keyed by the archetype id, which is serialized, so it
  * re-derives on a snapshot load with no state of its own. An unknown id has no
  * def and no hp, so it is indestructible.
  */

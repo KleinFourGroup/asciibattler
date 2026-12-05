@@ -29,6 +29,7 @@ import type { SpriteHandle } from '../../render/SpriteRenderer';
 import type { UnitOverlayHandle } from '../../render/UnitOverlayLayer';
 import type { FontAtlas } from '../../render/FontAtlas';
 import { footprintOf } from '../../sim/occupancy';
+import { isCombatant } from '../../sim/Unit';
 import { placePose, type PoseId, type PosedSpec } from './fixtures';
 import type { GameInternals, LiveBattle } from './seams';
 import type { SamplerRow } from './sampler';
@@ -101,10 +102,10 @@ export class PosedSet {
       const ground = gridToWorld(cell, world.gridW, world.gridH);
       ground.y = terrain.heightAt(cell.x, cell.y, world.tileGrid.kindAt(cell));
       const sprite = sprites.addSprite(spec.glyph, spriteColorForUnit(spec), ground, 'base');
-      if (spec.team === 'neutral') sprites.updateSprite(sprite, { bloomIntensity: 0 });
+      if (!isCombatant(spec.team)) sprites.updateSprite(sprite, { bloomIntensity: 0 });
       const overlay = spec.destructible
         ? overlays.addDestructible(1)
-        : spec.team === 'neutral'
+        : !isCombatant(spec.team)
           ? null
           : overlays.add(spec.team, 1, 1);
       if (overlay) overlays.updateHp(overlay, spec.hp);

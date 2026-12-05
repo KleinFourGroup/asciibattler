@@ -1,6 +1,6 @@
 import type { GridCoord } from '../core/types';
 import { distanceBetween } from '../core/grid';
-import { isInertNeutral, type Unit } from './Unit';
+import { sameSide, type Unit } from './Unit';
 import type { World } from './World';
 import type { ActionProposal } from './Action';
 import { MoveAction } from './actions/MoveAction';
@@ -36,9 +36,9 @@ import { emitMoveDecision } from './moveDecision';
  * What a unit paths over this tick, built once and shared by every goal an
  * `advance` call tries.
  *
- * - `pathBlockers` — inert neutrals (walls, half cover, rubble): hard
- *   blockers for `findPath`, as terrain is. An active neutral, a camp
- *   member, is a mobile body and goes in `otherUnitCells`.
+ * - `pathBlockers` — scenery (walls, half cover, rubble): hard
+ *   blockers for `findPath`, as terrain is. A camp member is a mobile
+ *   body and goes in `otherUnitCells`.
  * - `otherUnitCells` — every other mobile unit's cells and every other
  *   unit's claimed destination, less `excludeUnitId`: the soft cells
  *   `costAt` prices, and the set a step's collision check reads. The
@@ -96,16 +96,15 @@ export function buildMovementContext(
   for (const u of world.units) {
     if (u.id === unit.id) continue;
     // A body moving away is priced by its vacancy ETA, derived from its action
-    // and never serialized. An inert neutral never moves and the pursued
-    // target is free, so neither needs one; an active neutral moves, and gets
-    // one.
+    // and never serialized. Scenery never moves and the pursued target is
+    // free, so neither needs one; a camp member moves, and gets one.
     const eta =
-      isInertNeutral(u) || u.id === excludeUnitId ? undefined : vacancyEtaOf(u, world);
+      u.team === 'scenery' || u.id === excludeUnitId ? undefined : vacancyEtaOf(u, world);
     // Every cell of the body (`cellsOccupiedBy`): rubble spans up to 3×3.
     for (const c of cellsOccupiedBy(u)) {
       const idx = cellIndex(c, world.gridW);
       occupied.add(idx);
-      if (isInertNeutral(u)) {
+      if (u.team === 'scenery') {
         pathBlockers.push(c);
       } else if (u.id !== excludeUnitId) {
         otherUnitCells.add(idx);
@@ -503,7 +502,7 @@ function roleEligibleBlocker(unit: Unit, to: GridCoord, world: World): Unit | nu
     (u) => u.id !== unit.id && u.currentHp > 0 && u.position.x === to.x && u.position.y === to.y,
   );
   if (blocker === undefined) return null;
-  if (blocker.team !== unit.team) return null; // fought, not passed
+  if (!sameSide(blocker.team, unit.team)) return null; // fought, not passed
   if (footprintOf(blocker) !== 1) return null;
   if (blocker.derived.attackRange <= 1) return null; // role order: ranged yields
   if (blocker.behaviors.some((b) => b.kind === 'support_movement')) return null; // the healer yields by its own rule

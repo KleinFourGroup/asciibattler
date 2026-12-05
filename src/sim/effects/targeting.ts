@@ -10,7 +10,7 @@
 
 import type { GridCoord } from '../../core/types';
 import type { World } from '../World';
-import { type Unit, type Team } from '../Unit';
+import { isCombatant, sameSide, type Unit, type Team } from '../Unit';
 import { isDestructibleNeutral } from '../../config/units';
 import { cellKey, cellUnitDistance, cellsOccupiedBy } from '../occupancy';
 import type { Affects } from './schema';
@@ -60,9 +60,9 @@ function cellsForAoeShape(
 export function affectsMatch(affects: Affects, unitTeam: Team, casterTeam: Team): boolean {
   switch (affects) {
     case 'enemies':
-      return unitTeam !== casterTeam;
+      return !sameSide(unitTeam, casterTeam);
     case 'allies':
-      return unitTeam === casterTeam;
+      return sameSide(unitTeam, casterTeam);
     case 'all':
       return true;
   }
@@ -79,7 +79,7 @@ export function isCombatTargetable(u: Unit): boolean {
   if (u.currentHp <= 0) return false;
   // A camp member is a body in the blast: splash and chain arcs hit it, and a
   // landed hit turns its camp hostile (`World.dealDamage`).
-  return u.team !== 'neutral' || isDestructibleNeutral(u.archetype) || u.campId !== null;
+  return isCombatant(u.team) || u.team === 'camp' || isDestructibleNeutral(u.archetype);
 }
 
 /**
@@ -106,7 +106,7 @@ export function nearestChainTarget(
   let bestDist = Infinity;
   for (const u of world.units) {
     if (exclude.has(u.id)) continue;
-    if (u.team === casterTeam) continue;
+    if (sameSide(u.team, casterTeam)) continue;
     if (!isCombatTargetable(u)) continue;
     const d = cellUnitDistance(from, u);
     if (d > rangeCells) continue;

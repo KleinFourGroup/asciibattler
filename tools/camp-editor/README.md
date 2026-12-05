@@ -1,7 +1,7 @@
 # Camp Editor (§75i)
 
 A standalone dev page for authoring `config/camps.json` — the **neutral camp
-catalog** (§75: fixed groups of combatants that spawn onto `team: 'neutral'`,
+catalog** (§75: fixed groups of combatants that spawn onto `team: 'camp'`,
 wander a leash, turn hostile when struck, and pay reward refs when wiped by
 the player). Visit **http://localhost:5173/tools/camp-editor/** after
 `npm run dev` (or via the [tools index](../index.html)). Like every editor

@@ -19,6 +19,7 @@
  */
 
 import { HEALTH, type HealthConfig } from '../config/health';
+import { isCombatant, type Team } from '../sim/Unit';
 
 export type ChipRule = 'survivors' | 'casualties';
 /** Why a battle ended (`battle:ended.reason`). */
@@ -119,10 +120,11 @@ export interface PoolLossEvent {
 }
 
 /** The slice of `unit:died` the model reads. `power` is what the World
- *  booked: 0 for a summon, and a neutral is left out by its team. */
+ *  booked: 0 for a summon, and a camp member or scenery is left out by its
+ *  team. */
 interface FallenUnit {
   readonly unitId: number;
-  readonly team: 'player' | 'enemy' | 'neutral';
+  readonly team: Team;
   readonly power: number;
 }
 
@@ -134,12 +136,13 @@ interface StandingUnit {
 }
 
 /** The immediate event for one death: the dead unit's own side pays its
- *  booked power now. A zero booking (a summon) and a neutral emit nothing. */
+ *  booked power now. A zero booking (a summon) and a death that is not a
+ *  combatant's emit nothing. */
 export function lossEventsForDeath(
   death: FallenUnit,
   health: Pick<HealthConfig, 'chipMultiplier'> = HEALTH,
 ): readonly PoolLossEvent[] {
-  if (death.team === 'neutral' || death.power <= 0) return [];
+  if (!isCombatant(death.team) || death.power <= 0) return [];
   return [
     {
       target: death.team,

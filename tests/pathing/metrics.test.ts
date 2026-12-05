@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { EventBus } from '../../src/core/EventBus';
 import { RNG } from '../../src/core/RNG';
 import { World } from '../../src/sim/World';
-import { Unit, type Team, type UnitStats } from '../../src/sim/Unit';
+import { Unit, isCombatant, type Team, type UnitStats } from '../../src/sim/Unit';
 import { deriveStats } from '../../src/sim/stats';
 import { ARCHETYPE_CONFIG } from '../../src/sim/archetypes';
 import type { GameEvents } from '../../src/core/events';
@@ -254,7 +254,7 @@ describe('fixture wiring + determinism (no quality assertions — that is §43+)
     // Guard the fixture against a silent redesign: the gate plane must sit
     // INSIDE the walled span so a crossing means "traversed the corridor".
     const { units } = corridorScenario(1);
-    const wallXs = units.filter((u) => u.team === 'neutral').map((u) => u.position.x);
+    const wallXs = units.filter((u) => !isCombatant(u.team)).map((u) => u.position.x);
     expect(Math.min(...wallXs)).toBeLessThan(CORRIDOR_GATE_X);
     expect(Math.max(...wallXs)).toBeGreaterThanOrEqual(CORRIDOR_GATE_X);
   });

@@ -62,7 +62,7 @@ export class CampWanderBehavior implements Behavior {
     // The passive wander. A status that roots (frozen) stops it; the delegate
     // above reads its own flags.
     if (behaviorFlags(unit.effects).preventsMove) return null;
-    const camp = unit.campId !== null ? world.campById(unit.campId) : undefined;
+    const camp = world.campById(unit.campId);
     const rng = world.campRng;
     if (camp === undefined || rng === null) return null;
     // The move on cooldown: no proposal and no draw, so the chance is per

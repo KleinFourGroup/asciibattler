@@ -138,7 +138,7 @@ describe('chipRule — the loss-event model', () => {
   it('a zero booking (a summon), a neutral, and a zero-power survivor emit nothing', () => {
     const health = h();
     expect(lossEventsForDeath({ unitId: 9, team: 'enemy', power: 0 }, health)).toEqual([]);
-    expect(lossEventsForDeath({ unitId: 9, team: 'neutral', power: 5 }, health)).toEqual([]);
+    expect(lossEventsForDeath({ unitId: 9, team: 'scenery', power: 5 }, health)).toEqual([]);
     expect(lossEventsAtEnd('cap', [{ unitId: 9, team: 'enemy', power: 0 }], health)).toEqual([]);
   });
 

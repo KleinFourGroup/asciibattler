@@ -189,7 +189,7 @@ describe('the aura pass', () => {
     const carrier = makeUnit(world, 101, 'player', { x: 5, y: 5 }); // clear of the wall's id, 1
     const ally = makeUnit(world, 2, 'player', { x: 6, y: 5 });
     const enemy = makeUnit(world, 3, 'enemy', { x: 5, y: 6 });
-    const wall = spawnWall(world, { x: 4, y: 5 }); // team 'neutral' ≠ carrier's → matches 'enemies'…
+    const wall = spawnWall(world, { x: 4, y: 5 }); // team 'scenery', not the carrier's side → matches 'enemies'…
     // A burn aura: a wall's def accepts burn, so only the pass's skip keeps it off.
     carrier.abilities.push(new EffectAbility(auraDef({ affects: 'enemies', statusId: 'burn' })));
 

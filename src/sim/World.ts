@@ -5,7 +5,8 @@ import type { GridCoord } from '../core/types';
 import { GRID_SIZE, secondsToTicks } from '../config';
 import {
   Unit,
-  isInertNeutral,
+  isCombatant,
+  sameSide,
   type Archetype,
   type Behavior,
   type Team,
@@ -90,7 +91,7 @@ import { getCamp } from '../config/camps';
  * a side's fallen power under-charged). Bump it with any change to
  * `WorldSnapshot`'s shape or to what one of its fields means.
  */
-const WORLD_SCHEMA_VERSION = 44;
+const WORLD_SCHEMA_VERSION = 45;
 
 /** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
  *  is alive and blocks pathing and line of sight. Never a damage target:
@@ -99,10 +100,10 @@ const NOMINAL_NEUTRAL_MAXHP = 1;
 
 /**
  * The two teams in a fixed order, for the queue scan and for `hostileTo` in
- * the snapshot. Neutrals never queue (scenery has no template) and never
- * enter a camp's `hostileTo`.
+ * the snapshot. Camp members and scenery never queue (scenery has no
+ * template) and never enter a camp's `hostileTo`.
  */
-const QUEUE_TEAMS: readonly Team[] = ['player', 'enemy'];
+const QUEUE_TEAMS: readonly ObjectiveTeam[] = ['player', 'enemy'];
 
 /** The teams that carry an objective (neutrals never do), for the per-team
  *  scan that reverts an objective whose target died. Typed as a tuple so it
@@ -178,9 +179,9 @@ export interface CampInstance {
   readonly id: number;
   readonly defId: string;
   readonly anchor: GridCoord;
-  readonly hostileTo: Set<Team>;
+  readonly hostileTo: Set<ObjectiveTeam>;
   readonly pending: CampPendingUnit[];
-  killedBy: Team | null;
+  killedBy: ObjectiveTeam | null;
 }
 
 /** The wire form of `CampInstance`; `hostileTo` flattens to a fixed-order
@@ -189,9 +190,9 @@ interface CampInstanceSnapshot {
   id: number;
   defId: string;
   anchor: GridCoord;
-  hostileTo: Team[];
+  hostileTo: ObjectiveTeam[];
   pending: CampPendingUnit[];
-  killedBy: Team | null;
+  killedBy: ObjectiveTeam | null;
 }
 
 interface SpawnQueueSnapshot {
@@ -445,9 +446,10 @@ export class World {
     return this._ended;
   }
 
-  /** The team's objective. A neutral carries none and reads `atWill`. */
+  /** The team's objective. A camp member or scenery carries none and reads
+   *  `atWill`. */
   objectiveFor(team: Team): TeamObjective {
-    return team === 'neutral' ? AT_WILL : this.objectives[team];
+    return isCombatant(team) ? this.objectives[team] : AT_WILL;
   }
 
   /**
@@ -533,9 +535,10 @@ export class World {
     return this._campRng;
   }
 
-  /** The camp with this instance id, or undefined. */
-  campById(id: number): CampInstance | undefined {
-    return this.camps.get(id);
+  /** The camp with this instance id, or undefined: for a null id (a unit
+   *  that is not a camp member's) as for an unknown one. */
+  campById(id: number | null): CampInstance | undefined {
+    return id === null ? undefined : this.camps.get(id);
   }
 
   /** Every camp in ascending id, the order the drip and the snapshot walk. */
@@ -548,7 +551,7 @@ export class World {
    * `dealDamage` calls it when a team's unit damages a member. An unknown id
    * throws, since a hostility write without its camp is a wiring bug.
    */
-  markCampHostile(campId: number, team: Team): void {
+  markCampHostile(campId: number, team: ObjectiveTeam): void {
     const camp = this.camps.get(campId);
     if (camp === undefined) {
       throw new Error(`World.markCampHostile: unknown camp instance id ${campId}`);
@@ -556,10 +559,11 @@ export class World {
     camp.hostileTo.add(team);
   }
 
-  /** Whether the camp is hostile to `team`. False for an unknown id, so a
-   *  reader falls back to the passive default rather than throwing mid-tick. */
-  campHostileTo(campId: number, team: Team): boolean {
-    return this.camps.get(campId)?.hostileTo.has(team) ?? false;
+  /** Whether the camp is hostile to `team`. False for a null or unknown id,
+   *  so a reader falls back to the passive default rather than throwing
+   *  mid-tick. */
+  campHostileTo(campId: number | null, team: ObjectiveTeam): boolean {
+    return this.campById(campId)?.hostileTo.has(team) ?? false;
   }
 
   /** Adds bits to the battle's tally; a battle rule's `gainBits` calls it. */
@@ -656,7 +660,7 @@ export class World {
    *
    * - damage to the attacker's own team is not booked (a confused unit's
    *   blast can hit its side);
-   * - damage to an inert neutral (a wall, half-cover, rubble) is not booked,
+   * - damage to scenery (a wall, half-cover, rubble) is not booked,
    *   since XP rides on opposed combat; a camp member's is, so camp fights
    *   earn XP;
    * - a summon's damage is booked to its summoner (below).
@@ -665,10 +669,10 @@ export class World {
    */
   recordDamage(attackerId: number, target: Unit, damage: number): void {
     if (damage <= 0) return;
-    if (isInertNeutral(target)) return;
+    if (target.team === 'scenery') return;
     const attacker = this.findUnit(attackerId);
     if (!attacker) return;
-    if (attacker.team === target.team) return;
+    if (sameSide(attacker.team, target.team)) return;
     // A summon has no roster slot, so an entry of its own would never be paid.
     // Its damage goes to the summoner's, scaled by `summonDamageXpShare`, so a
     // caster that only summons still levels. The credit stands after the
@@ -715,9 +719,9 @@ export class World {
     if (attacker) this.recordDamage(attacker.id, target, final);
     // Here, so a blast's splash and a tick with a living source count too: a
     // team that damages a camp member makes the whole camp hostile to it, and
-    // the blow that clears the camp stamps `killedBy`. A neutral attacker (a
-    // confused camp member) marks nothing.
-    if (attacker && target.campId !== null && attacker.team !== 'neutral') {
+    // the blow that clears the camp stamps `killedBy`. An attacker that is
+    // not a combatant (a confused camp member) marks nothing.
+    if (attacker && target.campId !== null && isCombatant(attacker.team)) {
       this.markCampHostile(target.campId, attacker.team);
       if (target.currentHp <= 0) this.recordCampKill(target.campId, attacker.team);
     }
@@ -730,7 +734,7 @@ export class World {
    * resolved attacker's, so a strike and a tick with a living source both
    * stamp; a tick whose source is dead has no team, and the stamp stays null.
    */
-  private recordCampKill(campId: number, team: Team): void {
+  private recordCampKill(campId: number, team: ObjectiveTeam): void {
     const camp = this.camps.get(campId);
     if (camp === undefined || !this.campCleared(camp)) return;
     camp.killedBy = team;
@@ -753,7 +757,7 @@ export class World {
   /** Whether a camp hostile to `team` is still uncleared, which holds back
    *  `team`'s decisive win (`checkBattleEnd`). An OR over the camps, so their
    *  order doesn't matter. */
-  private hasUnclearedHostileCamp(team: Team): boolean {
+  private hasUnclearedHostileCamp(team: ObjectiveTeam): boolean {
     for (const camp of this.camps.values()) {
       if (camp.hostileTo.has(team) && !this.campCleared(camp)) return true;
     }
@@ -1325,7 +1329,7 @@ export class World {
     for (const unit of this.units) {
       // Scenery stands on no tile (a wall burns only from an `applyStatus`);
       // a camp member is a body on a tile like any combatant.
-      if (isInertNeutral(unit)) continue;
+      if (unit.team === 'scenery') continue;
       if (unit.currentHp <= 0) continue;
       const kind = this.tileGrid.kindAt(unit.position);
       if (kind === 'fire') this.sustainStatus(unit, FIRE_STATUS);
@@ -1357,7 +1361,7 @@ export class World {
         const def = statusDef(aura.statusId);
         for (const unit of this.units) {
           if (unit.currentHp <= 0) continue;
-          if (isInertNeutral(unit)) continue;
+          if (unit.team === 'scenery') continue;
           if (!affectsMatch(aura.affects, unit.team, carrier.team)) continue;
           if (aura.radius !== 'board' && unitDistance(carrier, unit) > aura.radius) continue;
           this.sustainStatus(unit, def, carrier.id);
@@ -1611,7 +1615,7 @@ export class World {
     const derived = deriveStats(template.stats, attackRange);
     const unit = this.addUnit(
       {
-        team: 'neutral',
+        team: 'camp',
         archetype: spec.archetype,
         glyph: glyphForArchetype(spec.archetype),
         stats: template.stats,
@@ -1697,7 +1701,7 @@ export class World {
         const alive =
           target !== undefined &&
           target.team !== team &&
-          target.team !== 'neutral' &&
+          isCombatant(target.team) &&
           target.currentHp > 0;
         if (!alive) this.setObjectiveAtWill(team);
       } else if (obj.target.kind === 'neutral') {
@@ -2074,13 +2078,11 @@ export class World {
    * draw nothing, so a summon moves no stream; `wireSpawned` gives it the
    * lockout and the fade, so it joins as a queued spawn does.
    *
-   * A camp member's summon joins the camp: it takes the summoner's `campId`
-   * and the camp's movement (`CampWanderBehavior`) in place of the catalog's.
-   * A neutral without a camp is scenery (`isInertNeutral`): drawn as a wall,
-   * with no hostility to act on, and untargetable, since only destructibles
-   * and camp members are legal neutral targets. As a member it counts toward
-   * clearing the camp (`campCleared`). A team's summon has no `campId` and
-   * the catalog's movement.
+   * A camp member's summon joins the camp: it takes the summoner's team and
+   * `campId`, and the camp's movement (`CampWanderBehavior`) in place of the
+   * catalog's. As a member it counts toward clearing the camp
+   * (`campCleared`). A team's summon has no `campId` and the catalog's
+   * movement.
    */
   spawnSummon(
     archetype: Archetype,
@@ -2111,7 +2113,7 @@ export class World {
     );
     return this.wireSpawned(
       unit,
-      campId !== null ? new CampWanderBehavior() : createMovementBehavior(archetype),
+      team === 'camp' ? new CampWanderBehavior() : createMovementBehavior(archetype),
       false,
     );
   }
@@ -2152,7 +2154,7 @@ export class World {
     }
     return this.addUnit(
       {
-        team: 'neutral',
+        team: 'scenery',
         archetype: opts.archetype,
         glyph: def.glyph,
         stats: ZERO_STATS,

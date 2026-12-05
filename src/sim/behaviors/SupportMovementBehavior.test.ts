@@ -66,7 +66,7 @@ function world(units: Unit[]): World {
  *  movement code. */
 function makeWall(id: number, pos: { x: number; y: number }): Unit {
   return new Unit({
-    id, team: 'neutral', archetype: 'mercenary',
+    id, team: 'scenery', archetype: 'mercenary',
     glyph: '#', stats: COMBATANT_STATS,
     derived: deriveStats(COMBATANT_STATS, 1), position: pos,
   });

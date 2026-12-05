@@ -32,7 +32,7 @@ describe('environment / spawnWall', () => {
     const w = new World(bus, new RNG(1));
     const wall = spawnWall(w, { x: 5, y: 5 });
 
-    expect(wall.team).toBe('neutral');
+    expect(wall.team).toBe('scenery');
     // Walls carry the `wall` catalog id; the fold resolves glyph / flat HP /
     // LOS-blocking from NEUTRAL_DEFS.
     expect(wall.archetype).toBe('wall');
@@ -115,7 +115,7 @@ describe('environment / spawnWall', () => {
     const restored = World.fromJSON(snap, new EventBus<GameEvents>());
 
     expect(restored.units).toHaveLength(2);
-    expect(restored.units[0]!.team).toBe('neutral');
+    expect(restored.units[0]!.team).toBe('scenery');
     expect(restored.units[0]!.archetype).toBe('wall');
     expect(restored.units[0]!.glyph).toBe(NEUTRAL_DEFS.wall!.glyph);
     expect(restored.units[0]!.position).toEqual({ x: 2, y: 3 });
@@ -138,7 +138,7 @@ describe('environment / spawnWall', () => {
   it('removes a wall when its HP drops to 0 and emits unit:died with team neutral', () => {
     // A wall handed an `hp` is a real destructible; drop its HP from outside,
     // advance a tick, expect the same crumble-reap the rubble tests exercise:
-    // spliced from `world.units`, `unit:died{ team: 'neutral' }` emitted.
+    // spliced from `world.units`, `unit:died{ team: 'scenery' }` emitted.
     const bus = new EventBus<GameEvents>();
     const w = new World(bus, new RNG(1));
     const deaths: GameEvents['unit:died'][] = [];
@@ -150,7 +150,7 @@ describe('environment / spawnWall', () => {
     w.tick();
 
     expect(w.findUnit(wall.id)).toBeUndefined();
-    expect(deaths).toMatchObject([{ unitId: wall.id, team: 'neutral', campId: null, power: 0 }]); // scenery books nothing
+    expect(deaths).toMatchObject([{ unitId: wall.id, team: 'scenery', campId: null, power: 0 }]); // scenery books nothing
   });
 });
 
@@ -326,12 +326,12 @@ describe('statusImmunities gate', () => {
  * pinned in rubbleAutoTarget.test.ts and Targeting.test.ts.
  */
 describe('rubble (a multi-tile neutral)', () => {
-  it('spawns as a neutral with the rubble glyph, catalog HP, and blocks LOS', () => {
+  it('spawns as scenery with the rubble glyph, catalog HP, and blocks LOS', () => {
     const w = new World(new EventBus<GameEvents>(), new RNG(1));
     const def = NEUTRAL_DEFS[RUBBLE_ARCHETYPE_BY_SIZE[2]]!;
     const rubble = spawnRubble(w, { x: 5, y: 5 }, 2);
 
-    expect(rubble.team).toBe('neutral');
+    expect(rubble.team).toBe('scenery');
     expect(rubble.archetype).toBe(RUBBLE_ARCHETYPE_BY_SIZE[2]);
     expect(rubble.glyph).toBe(def.glyph);
     expect(rubble.blocksLineOfSight).toBe(true); // rubble blocks LOS, by design
@@ -376,7 +376,7 @@ describe('rubble (a multi-tile neutral)', () => {
     w.tick();
 
     expect(w.findUnit(rubble.id)).toBeUndefined();
-    expect(deaths).toMatchObject([{ unitId: rubble.id, team: 'neutral', campId: null, power: 0 }]); // scenery books nothing
+    expect(deaths).toMatchObject([{ unitId: rubble.id, team: 'scenery', campId: null, power: 0 }]); // scenery books nothing
   });
 
   it('is burnable/freezable but not poisonable (statusSusceptibility, catalog-derived)', () => {
@@ -419,7 +419,7 @@ describe("the trees: one rule, three looks", () => {
   it('each tree blocks movement and sight, cannot be hit, and takes burn and frozen, as the wall does', () => {
     const wall = behaviour(WALL_ARCHETYPE);
     expect(wall).toEqual({
-      team: 'neutral',
+      team: 'scenery',
       blocksMovement: true,
       sightAcross: false,
       targetable: false,

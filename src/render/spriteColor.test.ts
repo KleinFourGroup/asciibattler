@@ -13,7 +13,7 @@ describe('spriteColorForUnit — the destructible tell', () => {
   it('colorForTeam keeps the team/stone base colors', () => {
     expect(colorForTeam('player')).toBe(COLORS.TERMINAL_GREEN);
     expect(colorForTeam('enemy')).toBe(COLORS.NEON_RED);
-    expect(colorForTeam('neutral')).toBe(COLORS.TERMINAL_STONE);
+    expect(colorForTeam('scenery')).toBe(COLORS.TERMINAL_STONE);
   });
 
   it('isDestructibleObstacle is true ONLY for destructible walls/cover (not rubble, not solid walls)', () => {
@@ -31,16 +31,16 @@ describe('spriteColorForUnit — the destructible tell', () => {
 
   it('paints a destructible wall/cover CRACKED_STONE; everything else keeps its base color', () => {
     expect(
-      spriteColorForUnit({ team: 'neutral', archetype: 'wall_destructible', campId: null }),
+      spriteColorForUnit({ team: 'scenery', archetype: 'wall_destructible', campId: null }),
     ).toBe(COLORS.CRACKED_STONE);
     expect(
-      spriteColorForUnit({ team: 'neutral', archetype: 'half_cover_destructible', campId: null }),
+      spriteColorForUnit({ team: 'scenery', archetype: 'half_cover_destructible', campId: null }),
     ).toBe(COLORS.CRACKED_STONE);
     // Indestructible walls + rubble stay the inert stone (rubble is distinct by glyph).
-    expect(spriteColorForUnit({ team: 'neutral', archetype: 'wall', campId: null })).toBe(
+    expect(spriteColorForUnit({ team: 'scenery', archetype: 'wall', campId: null })).toBe(
       COLORS.TERMINAL_STONE,
     );
-    expect(spriteColorForUnit({ team: 'neutral', archetype: 'rubble_1x1', campId: null })).toBe(
+    expect(spriteColorForUnit({ team: 'scenery', archetype: 'rubble_1x1', campId: null })).toBe(
       COLORS.TERMINAL_STONE,
     );
     // Combatants are untouched by the tell.
@@ -54,15 +54,15 @@ describe('spriteColorForUnit — the destructible tell', () => {
 
   it('an ACTIVE neutral (camp member) is TERMINAL_AMBER, the third-faction tell', () => {
     // A camp bandit shares the enemy bandit's glyph — the color IS the tell.
-    expect(spriteColorForUnit({ team: 'neutral', archetype: 'bandit', campId: 1 })).toBe(
+    expect(spriteColorForUnit({ team: 'camp', archetype: 'bandit', campId: 1 })).toBe(
       COLORS.TERMINAL_AMBER,
     );
     // The camp tint wins over the cracked tell (structurally impossible
     // today — camp defs are combatants — but the precedence is deliberate).
     expect(
-      spriteColorForUnit({ team: 'neutral', archetype: 'wall_destructible', campId: 2 }),
+      spriteColorForUnit({ team: 'camp', archetype: 'wall_destructible', campId: 2 }),
     ).toBe(COLORS.TERMINAL_AMBER);
-    // A combatant with a campId is not a thing (campId rides team 'neutral'
+    // A combatant with a campId is not a thing (campId rides team 'camp'
     // only), but the team check keeps the faction colors authoritative anyway.
     expect(spriteColorForUnit({ team: 'enemy', archetype: 'bandit', campId: null })).toBe(
       COLORS.NEON_RED,

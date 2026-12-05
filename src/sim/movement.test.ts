@@ -80,7 +80,7 @@ describe('movement / buildMovementContext', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 }, // the mover (self)
       { team: 'player', x: 1, y: 1 }, // ally → soft
-      { team: 'neutral', x: 2, y: 2, neutral: true }, // wall → hard
+      { team: 'scenery', x: 2, y: 2, neutral: true }, // wall → hard
       { team: 'enemy', x: 3, y: 3 }, // the target → excluded from soft
     ]);
     const [self, , , target] = units;
@@ -119,7 +119,7 @@ describe('movement / routeToward', () => {
   it('detours around a hard wall (never routes through it)', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
-      { team: 'neutral', x: 1, y: 0, neutral: true },
+      { team: 'scenery', x: 1, y: 0, neutral: true },
     ]);
     const ctx = buildMovementContext(units[0]!, world);
     const path = routeToward({ x: 0, y: 0 }, { x: 2, y: 0 }, ctx, world);
@@ -130,7 +130,7 @@ describe('movement / routeToward', () => {
   it('returns [] when the goal cell is itself a wall', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
-      { team: 'neutral', x: 2, y: 0, neutral: true },
+      { team: 'scenery', x: 2, y: 0, neutral: true },
     ]);
     const ctx = buildMovementContext(units[0]!, world);
     expect(routeToward({ x: 0, y: 0 }, { x: 2, y: 0 }, ctx, world)).toEqual([]);
@@ -189,7 +189,7 @@ describe('movement / advance (the byte-identical step)', () => {
     // not abstain on goal 1 — the load-bearing fallback chain.
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
-      { team: 'neutral', x: 5, y: 5, neutral: true },
+      { team: 'scenery', x: 5, y: 5, neutral: true },
     ]);
     const intent: MovementIntent = {
       goals: [
@@ -212,7 +212,7 @@ describe('movement / advance (the byte-identical step)', () => {
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         if (dx === 0 && dy === 0) continue;
-        walls.push({ team: 'neutral', x: 5 + dx, y: 5 + dy, neutral: true });
+        walls.push({ team: 'scenery', x: 5 + dx, y: 5 + dy, neutral: true });
       }
     }
     const { world, units } = scene([{ team: 'player', x: 5, y: 5 }, ...walls]);
@@ -313,12 +313,12 @@ describe('the sidestep tie balance (cell-parity alternation)', () => {
     const pocket = (r: (c: GridCoord) => GridCoord) => {
       const walls: Spec[] = [];
       for (let x = 1; x <= 5; x++) {
-        walls.push({ team: 'neutral', ...r({ x, y: 4 }), neutral: true });
-        walls.push({ team: 'neutral', ...r({ x, y: 6 }), neutral: true });
+        walls.push({ team: 'scenery', ...r({ x, y: 4 }), neutral: true });
+        walls.push({ team: 'scenery', ...r({ x, y: 6 }), neutral: true });
       }
       for (let x = 0; x <= 6; x++) {
-        walls.push({ team: 'neutral', ...r({ x, y: 3 }), neutral: true });
-        walls.push({ team: 'neutral', ...r({ x, y: 7 }), neutral: true });
+        walls.push({ team: 'scenery', ...r({ x, y: 3 }), neutral: true });
+        walls.push({ team: 'scenery', ...r({ x, y: 7 }), neutral: true });
       }
       const { world, units } = scene([
         { team: 'player', ...r({ x: 0, y: 5 }) },
@@ -359,8 +359,8 @@ describe('movement / advance — water bog-down (move duration)', () => {
   } {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
-      { team: 'neutral', x: 0, y: 1, neutral: true },
-      { team: 'neutral', x: 1, y: 1, neutral: true },
+      { team: 'scenery', x: 0, y: 1, neutral: true },
+      { team: 'scenery', x: 1, y: 1, neutral: true },
     ]);
     const u = units[0]!;
     if (water) world.tileGrid.setKind({ x: 1, y: 0 }, 'shallow_water');
@@ -515,7 +515,7 @@ describe('vacancy-aware costs (the tiered costAt + route choice)', () => {
       { team: 'player', x: 4, y: 11 }, // the leader, seated mid-move below
     ];
     for (let x = 1; x <= 8; x++) {
-      for (let y = 7; y <= 10; y++) specs.push({ team: 'neutral', x, y, neutral: true });
+      for (let y = 7; y <= 10; y++) specs.push({ team: 'scenery', x, y, neutral: true });
     }
     const { world, units } = scene(specs);
     const [follower, leader] = units;
@@ -559,8 +559,8 @@ describe('the ETA-gated wait-vs-sidestep', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
       { team: 'player', x: 1, y: 0 },
-      { team: 'neutral', x: 0, y: 1, neutral: true },
-      { team: 'neutral', x: 1, y: 1, neutral: true },
+      { team: 'scenery', x: 0, y: 1, neutral: true },
+      { team: 'scenery', x: 1, y: 1, neutral: true },
       { team: 'player', x: 3, y: 3 }, // the claim-only case's claimant
     ]);
     const [mover, blocker, , , claimant] = units;
@@ -607,8 +607,8 @@ describe('the ETA-gated wait-vs-sidestep', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 0 },
       { team: 'player', x: 1, y: 0 },
-      { team: 'neutral', x: 0, y: 1, neutral: true },
-      { team: 'neutral', x: 1, y: 1, neutral: true },
+      { team: 'scenery', x: 0, y: 1, neutral: true },
+      { team: 'scenery', x: 1, y: 1, neutral: true },
     ]);
     const [mover, blocker] = units;
     const gateTicks = SIM.waitForVacancyOwnSteps * mover!.derived.moveCooldownTicks;
@@ -647,7 +647,7 @@ describe('the ETA-gated wait-vs-sidestep', () => {
       { team: 'player', x: 1, y: 11 },
     ];
     for (let x = 1; x <= 8; x++) {
-      for (let y = 7; y <= 10; y++) specs.push({ team: 'neutral', x, y, neutral: true });
+      for (let y = 7; y <= 10; y++) specs.push({ team: 'scenery', x, y, neutral: true });
     }
     const { world, units } = scene(specs);
     const [mover, blocker] = units;
@@ -691,9 +691,9 @@ describe('the stable-route margin (anti-flicker hysteresis)', () => {
     specs.push({ team: 'player', x: 3, y: 5 });
     specs.push({ team: 'player', x: 6, y: 5 });
     for (let x = 1; x <= 8; x++) {
-      specs.push({ team: 'neutral', x, y: 4, neutral: true }); // above lane A
-      specs.push({ team: 'neutral', x, y: 6, neutral: true }); // between lanes
-      specs.push({ team: 'neutral', x, y: 8, neutral: true }); // below lane B
+      specs.push({ team: 'scenery', x, y: 4, neutral: true }); // above lane A
+      specs.push({ team: 'scenery', x, y: 6, neutral: true }); // between lanes
+      specs.push({ team: 'scenery', x, y: 8, neutral: true }); // below lane B
     }
     const { world, units } = scene(specs);
     const [mover, resA, resB] = units;
@@ -782,8 +782,8 @@ describe('swap-through (the mover-initiated pass)', () => {
   function corridorSpecs(y: number, gridW = 12): Spec[] {
     const specs: Spec[] = [];
     for (let x = 0; x < gridW; x++) {
-      specs.push({ team: 'neutral', x, y: y - 1, neutral: true });
-      specs.push({ team: 'neutral', x, y: y + 1, neutral: true });
+      specs.push({ team: 'scenery', x, y: y - 1, neutral: true });
+      specs.push({ team: 'scenery', x, y: y + 1, neutral: true });
     }
     return specs;
   }
@@ -885,8 +885,8 @@ describe('swap-through (the mover-initiated pass)', () => {
   function pocketSpecs(): Spec[] {
     const specs: Spec[] = [];
     for (let x = 0; x < 12; x++) {
-      specs.push({ team: 'neutral', x, y: 4, neutral: true });
-      if (x !== 3) specs.push({ team: 'neutral', x, y: 6, neutral: true });
+      specs.push({ team: 'scenery', x, y: 4, neutral: true });
+      if (x !== 3) specs.push({ team: 'scenery', x, y: 6, neutral: true });
     }
     return specs;
   }

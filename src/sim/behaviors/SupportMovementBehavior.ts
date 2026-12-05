@@ -1,4 +1,4 @@
-import { isInertNeutral, type Behavior, type Unit } from '../Unit';
+import { sameSide, type Behavior, type Unit } from '../Unit';
 import type { World } from '../World';
 import type { GridCoord } from '../../core/types';
 import type { ActionProposal } from '../Action';
@@ -50,7 +50,7 @@ import { waitProposal } from '../actions/WaitAction';
  *      fighters rather than following a charger into melee.
  *
  * Pathing is `findPath` over `costAt`'s prices, as combat movement's:
- * inert neutrals block, other units and claims are soft cells, so the
+ * scenery blocks, other units and claims are soft cells, so the
  * healer routes round its own line and never deadlocks. A step onto an
  * occupied cell is refused, and the healer queues.
  *
@@ -183,7 +183,7 @@ function yieldSwap(unit: Unit, world: World, durationTicks: number): ActionPropo
 
 /**
  * The nearest cell to `cell` the healer can path to (`isNavigable`: in
- * bounds, of finite tile cost, not an inert neutral's).
+ * bounds, of finite tile cost, not scenery's).
  * `alliesCentroidCell` gives a rounded average that can land on an
  * impassable cell between allies, and a path to it is empty, so the healer
  * would stall instead of trailing. A breadth-first search out from `cell`
@@ -227,7 +227,7 @@ function nearestAlly(
   let best: Unit | null = null;
   let bestDist = Infinity;
   for (const c of world.units) {
-    if (c.team !== unit.team) continue;
+    if (!sameSide(c.team, unit.team)) continue;
     if (c.id === unit.id) continue;
     if (c.currentHp <= 0) continue;
     if (!predicate(c)) continue;
@@ -252,7 +252,7 @@ function alliesCentroidCell(unit: Unit, world: World): GridCoord | null {
   let sy = 0;
   let n = 0;
   for (const c of world.units) {
-    if (c.team !== unit.team) continue;
+    if (!sameSide(c.team, unit.team)) continue;
     if (c.id === unit.id) continue;
     if (c.currentHp <= 0) continue;
     sx += c.position.x;
@@ -267,7 +267,7 @@ function alliesCentroidCell(unit: Unit, world: World): GridCoord | null {
  * One route step toward `goalPos`, or a failure kind: `'no_route'` when no
  * path exists, `'blocked'` when the next cell is occupied (an abstain, and
  * the healer queues). The two are apart so the decision record tells a
- * queueing healer from a walled-off one. Inert neutrals block; other units,
+ * queueing healer from a walled-off one. Scenery blocks; other units,
  * camp members included, are soft cells. The goal cell's occupant is left
  * out, so a path to an ally's own cell exists; the healer never steps onto
  * it, as it stops once in heal range.
@@ -284,9 +284,9 @@ function stepToward(
   for (const u of world.units) {
     if (u.id === unit.id) continue;
     // Every cell of a body, so the healer never routes through or onto a
-    // rubble's body. Only inert neutrals block; a camp member is a mobile
-    // body and soft, as `buildMovementContext` splits them.
-    if (isInertNeutral(u)) {
+    // rubble's body. Only scenery blocks; a camp member is a mobile body
+    // and soft, as `buildMovementContext` splits them.
+    if (u.team === 'scenery') {
       pathBlockers.push(...cellsOccupiedBy(u));
       continue;
     }

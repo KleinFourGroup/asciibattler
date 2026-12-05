@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { MovementBehavior } from './MovementBehavior';
 import { hasLineOfSight } from '../LineOfSight';
 import { World } from '../World';
-import { Unit, type Team, type UnitArchetype, type UnitStats } from '../Unit';
+import { Unit, isCombatant, type Team, type UnitArchetype, type UnitStats } from '../Unit';
 import { EventBus } from '../../core/EventBus';
 import { RNG } from '../../core/RNG';
 import { spawnHalfCover } from '../environment';
@@ -160,7 +160,7 @@ describe('MovementBehavior', () => {
     const { world, units, moves } = scene([
       { team: 'player', x: 0, y: 0, attackRange: 6, moveCooldownTicks: 1, ignoresLos: true },
       { team: 'enemy', x: 4, y: 0, inert: true },
-      { team: 'neutral', x: 2, y: 0, inert: true }, // wall on the LOS line
+      { team: 'scenery', x: 2, y: 0, inert: true }, // wall on the LOS line
     ]);
 
     world.tick();
@@ -176,7 +176,7 @@ describe('MovementBehavior', () => {
     const { world, units, moves } = scene([
       { team: 'player', x: 0, y: 0, attackRange: 6, moveCooldownTicks: 1 },
       { team: 'enemy', x: 4, y: 0, inert: true },
-      { team: 'neutral', x: 2, y: 0, inert: true }, // same wall on the LOS line
+      { team: 'scenery', x: 2, y: 0, inert: true }, // same wall on the LOS line
     ]);
 
     world.tick();
@@ -227,7 +227,7 @@ describe('MovementBehavior', () => {
       { team: 'player', x: 0, y: 0, attackRange: 1, moveCooldownTicks: 1 },
       { team: 'enemy', x: 5, y: 0, inert: true },
       { team: 'player', x: 1, y: 0, inert: true },
-      ...[1, 2, 3, 4, 5].map((x): SceneUnit => ({ team: 'neutral', x, y: 1, inert: true })),
+      ...[1, 2, 3, 4, 5].map((x): SceneUnit => ({ team: 'scenery', x, y: 1, inert: true })),
     ]);
 
     world.tick();
@@ -243,7 +243,7 @@ describe('MovementBehavior', () => {
       { team: 'player', x: 0, y: 0, attackRange: 1, moveCooldownTicks: 1 },
       { team: 'enemy', x: 5, y: 0, inert: true },
       { team: 'player', x: 1, y: 0, inert: true },
-      ...[0, 1, 2, 3, 4, 5].map((x): SceneUnit => ({ team: 'neutral', x, y: 1, inert: true })),
+      ...[0, 1, 2, 3, 4, 5].map((x): SceneUnit => ({ team: 'scenery', x, y: 1, inert: true })),
     ]);
 
     world.tick();
@@ -260,7 +260,7 @@ describe('MovementBehavior', () => {
     const { world, units, moves } = scene([
       { team: 'player', x: 0, y: 0, attackRange: 6, moveCooldownTicks: 1 },
       { team: 'enemy', x: 4, y: 0, inert: true },
-      { team: 'neutral', x: wall.x, y: wall.y, inert: true },
+      { team: 'scenery', x: wall.x, y: wall.y, inert: true },
     ]);
     const target = units[1]!.position;
 
@@ -345,7 +345,7 @@ describe('MovementBehavior / tile objective', () => {
     // instead.
     const { world, units, moves } = scene([
       { team: 'player', x: 8, y: 0, attackRange: 1, moveCooldownTicks: 1 },
-      { team: 'neutral', x: 0, y: 0, inert: true }, // a wall ON the rally cell
+      { team: 'scenery', x: 0, y: 0, inert: true }, // a wall ON the rally cell
       farEnemy,
     ]);
     setTileObjective(world, { x: 0, y: 0 });
@@ -397,7 +397,7 @@ describe('MovementBehavior / hold', () => {
     const { world, units, moves } = scene([
       { team: 'player', x: 0, y: 0, attackRange: 6, moveCooldownTicks: 1 },
       { team: 'enemy', x: 4, y: 0, inert: true },
-      { team: 'neutral', x: 2, y: 0, inert: true }, // wall on the LOS line
+      { team: 'scenery', x: 2, y: 0, inert: true }, // wall on the LOS line
     ]);
     setHold(world);
     for (let i = 0; i < 6; i++) world.tick();
@@ -484,7 +484,7 @@ describe('MovementBehavior / corridor kite-pin (Qb #3)', () => {
   function overlappingCells(world: World): string[] {
     const counts = new Map<string, number>();
     for (const u of world.units) {
-      if (u.team === 'neutral') continue;
+      if (!isCombatant(u.team)) continue;
       const k = `${u.position.x},${u.position.y}`;
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
@@ -502,8 +502,8 @@ describe('MovementBehavior / corridor kite-pin (Qb #3)', () => {
     // walked the archer straight onto the hostile's cell — a real same-cell overlap.
     const walls: SceneUnit[] = [];
     for (let x = 2; x <= 8; x++) {
-      walls.push({ team: 'neutral', x, y: 4, inert: true });
-      walls.push({ team: 'neutral', x, y: 6, inert: true });
+      walls.push({ team: 'scenery', x, y: 4, inert: true });
+      walls.push({ team: 'scenery', x, y: 6, inert: true });
     }
     const { world, units } = scene([
       { team: 'player', x: 5, y: 5, archetype: 'archer', attackRange: REACH, moveCooldownTicks: 1 },
@@ -600,7 +600,8 @@ interface SceneUnit {
 }
 
 /**
- * `team: 'neutral'` specs become walls (hard pathfinding blockers).
+ * Specs that are not combatants (`team: 'scenery'`) become walls (hard
+ * pathfinding blockers).
  * Routing them through `scene()`'s shared id counter avoids the id
  * collision that `spawnWall` (which pulls ids from World's own counter)
  * would cause against the hand-assigned combatant ids.
@@ -621,7 +622,7 @@ function scene(specs: SceneUnit[]): {
   // (`spawnWall`, `spawnHalfCover`), so a scene's unit never shares one.
   let nextId = 101;
   const units = specs.map((s) => {
-    const isNeutral = s.team === 'neutral';
+    const isNeutral = !isCombatant(s.team);
     // Build stats from the melee archetype baseline with luck=0 so the crit
     // roll never fires — keeps exact-value assertions deterministic.
     const stats: UnitStats = { ...ARCHETYPE_CONFIG.mercenary.baseStats, luck: 0 };
@@ -662,7 +663,7 @@ describe('MovementBehavior — multi-tile neutral footprints (43-pre-b)', () => 
     const { world, units } = scene([
       { team: 'player', x: 0, y: 5, attackRange: 3 },
       // Corner (1,4) is OFF the sight line; body cells (1,5)(2,5) are ON it.
-      { team: 'neutral', x: 1, y: 4, archetype: 'rubble_2x2', inert: true },
+      { team: 'scenery', x: 1, y: 4, archetype: 'rubble_2x2', inert: true },
       { team: 'enemy', x: 3, y: 5, inert: true }, // dist 3 — in band, but no shot
     ]);
     const [m, , e] = units as [Unit, Unit, Unit];
@@ -675,7 +676,7 @@ describe('MovementBehavior — multi-tile neutral footprints (43-pre-b)', () => 
   it('an LOS-ignoring unit (the catapult) still holds in band behind the rubble body', () => {
     const { world, units } = scene([
       { team: 'player', x: 0, y: 5, attackRange: 3, ignoresLos: true },
-      { team: 'neutral', x: 1, y: 4, archetype: 'rubble_2x2', inert: true },
+      { team: 'scenery', x: 1, y: 4, archetype: 'rubble_2x2', inert: true },
       { team: 'enemy', x: 3, y: 5, inert: true },
     ]);
     const [m, , e] = units as [Unit, Unit, Unit];
@@ -698,7 +699,7 @@ describe('MovementBehavior — multi-tile neutral footprints (43-pre-b)', () => 
  */
 describe('MovementBehavior — footprint firing band vs multi-tile targets (44-pre-c)', () => {
   // rubble_3x3 at (4,4) → body x,y ∈ [4..6].
-  const RUBBLE3 = { team: 'neutral' as const, x: 4, y: 4, archetype: 'rubble_3x3' as const, inert: true };
+  const RUBBLE3 = { team: 'scenery' as const, x: 4, y: 4, archetype: 'rubble_3x3' as const, inert: true };
 
   it('melee flush against the FAR side holds to strike the body (no walk-around)', () => {
     const { world, units } = scene([
@@ -715,7 +716,7 @@ describe('MovementBehavior — footprint firing band vs multi-tile targets (44-p
   it('a bow holds on a clear BODY shot instead of creeping for corner-LOS', () => {
     const { world, units } = scene([
       { team: 'player', x: 6, y: 4, attackRange: 3, archetype: 'archer' },
-      { team: 'neutral', x: 3, y: 3, archetype: 'rubble_2x2', inert: true },
+      { team: 'scenery', x: 3, y: 3, archetype: 'rubble_2x2', inert: true },
     ]);
     const [b, rubble] = units as [Unit, Unit];
     b.targetId = rubble.id;
@@ -754,7 +755,7 @@ describe('MovementBehavior — blind wander vs multi-tile footprints (44-pre-a)'
   // rubble_2x2 anchored at (6,4) → cells (6,4) (7,4) (6,5) (7,5). Of the
   // wanderer's ring at (5,5), (6,4) is the corner (blocked either way) and
   // (6,5) is a BODY cell — free corner-only, occupied footprint-aware.
-  const RUBBLE = { team: 'neutral' as const, x: 6, y: 4, archetype: 'rubble_2x2' as const, inert: true };
+  const RUBBLE = { team: 'scenery' as const, x: 6, y: 4, archetype: 'rubble_2x2' as const, inert: true };
   const RUBBLE_CELLS = [
     { x: 6, y: 4 }, { x: 7, y: 4 },
     { x: 6, y: 5 }, { x: 7, y: 5 },
@@ -766,12 +767,12 @@ describe('MovementBehavior — blind wander vs multi-tile footprints (44-pre-a)'
       RUBBLE,
       // Walls on every other ring cell → footprint-aware there is NO free
       // neighbor; corner-only, body cell (6,5) reads free and gets proposed.
-      { team: 'neutral', x: 4, y: 4, inert: true },
-      { team: 'neutral', x: 5, y: 4, inert: true },
-      { team: 'neutral', x: 4, y: 5, inert: true },
-      { team: 'neutral', x: 4, y: 6, inert: true },
-      { team: 'neutral', x: 5, y: 6, inert: true },
-      { team: 'neutral', x: 6, y: 6, inert: true },
+      { team: 'scenery', x: 4, y: 4, inert: true },
+      { team: 'scenery', x: 5, y: 4, inert: true },
+      { team: 'scenery', x: 4, y: 5, inert: true },
+      { team: 'scenery', x: 4, y: 6, inert: true },
+      { team: 'scenery', x: 5, y: 6, inert: true },
+      { team: 'scenery', x: 6, y: 6, inert: true },
     ]);
     const w = units[0]!;
     w.addEffect(blind());
@@ -784,9 +785,9 @@ describe('MovementBehavior — blind wander vs multi-tile footprints (44-pre-a)'
       RUBBLE,
       // Leave (4,6) (5,6) (6,6) genuinely free alongside the phantom (6,5):
       // corner-only, ~30 draws hit the body cell with p ≈ 1 − (3/4)³⁰.
-      { team: 'neutral', x: 4, y: 4, inert: true },
-      { team: 'neutral', x: 5, y: 4, inert: true },
-      { team: 'neutral', x: 4, y: 5, inert: true },
+      { team: 'scenery', x: 4, y: 4, inert: true },
+      { team: 'scenery', x: 5, y: 4, inert: true },
+      { team: 'scenery', x: 4, y: 5, inert: true },
     ]);
     const w = units[0]!;
     w.addEffect(blind());
@@ -817,8 +818,8 @@ describe('corridor column (nose-to-tail under vacancy-aware costs)', () => {
       { team: 'enemy', x: 7, y: 5, inert: true },
     ];
     for (let x = 0; x <= 7; x++) {
-      specs.push({ team: 'neutral', x, y: 4, inert: true });
-      specs.push({ team: 'neutral', x, y: 6, inert: true });
+      specs.push({ team: 'scenery', x, y: 4, inert: true });
+      specs.push({ team: 'scenery', x, y: 6, inert: true });
     }
     const { world, units, bus } = scene(specs);
     const [rear, front] = units as [Unit, Unit];

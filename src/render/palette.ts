@@ -40,10 +40,10 @@ const DEFAULT = {
   NEON_PURPLE: '#9D00FF',
   // A desaturated warm grey for scenery (walls), warmer than TERMINAL_BLACK
   // and cooler than DARK_TERMINAL_AMBER, picked to read as inert and not to
-  // fight green and red for attention. Inert neutrals also draw with
-  // no bloom, so they take no halo from the combatants; an active neutral (a
-  // camp member, TERMINAL_AMBER) blooms like a combatant, being a fighter,
-  // not furniture.
+  // fight green and red for attention. Scenery also draws with
+  // no bloom, so it takes no halo from the combatants; a camp member
+  // (TERMINAL_AMBER) blooms like a combatant, being a fighter, not
+  // furniture.
   TERMINAL_STONE: '#7A7066',
   // A weathered ochre for destructible walls and half-cover, warmer and more
   // saturated than TERMINAL_STONE, so a breakable obstacle reads as cracked

@@ -37,7 +37,6 @@ import type { SpriteHandle } from '../../render/SpriteRenderer';
 import { BattleRenderer } from '../../render/BattleRenderer';
 import type { PickCandidate } from '../../render/pick';
 import { footprintOf } from '../../sim/occupancy';
-import { isInertNeutral } from '../../sim/Unit';
 import type { World } from '../../sim/World';
 import type { DialState } from './state';
 
@@ -96,7 +95,7 @@ interface Seams {
   /** The patched atlas — followers read lifts through it. */
   readonly atlas: FontAtlas;
   /** Write `footprint × scale` onto every live unit body whose stamped size
-   *  differs (walls and other inert neutrals keep their spawned size).
+   *  differs (walls and other scenery keep their spawned size).
    *  Idempotent per frame: a Map lookup per unit, a buffer write only on
    *  change. */
   stampSizes(battle: LiveBattle): number;
@@ -184,7 +183,7 @@ export function installSeams(game: Game, dials: () => DialState, onFrame: () => 
     const scale = dials().scale;
     let written = 0;
     for (const unit of battle.world.units) {
-      if (isInertNeutral(unit)) continue;
+      if (unit.team === 'scenery') continue;
       const handle = battle.handles.get(unit.id);
       if (!handle) continue;
       const footprint = footprintOf(unit);

@@ -119,9 +119,8 @@ function devApplyStatus(g: Game, statusId: string, target: number | Team): void 
     typeof target === 'number'
       ? world.units.filter((u) => u.id === target && u.currentHp > 0)
       : world.units.filter(
-          // As a team, `neutral` takes the active neutrals (a camp's
-          // members) alone, and leaves the inert scenery out.
-          (u) => u.team === target && (u.team !== 'neutral' || u.campId !== null) && u.currentHp > 0,
+          // A team takes its living units; scenery is never a target.
+          (u) => u.team === target && u.team !== 'scenery' && u.currentHp > 0,
         );
   for (const u of targets) world.applyStatusEffect(u, def, null);
   console.info(`[applyStatus] applied '${statusId}' to ${targets.length} unit(s)`);

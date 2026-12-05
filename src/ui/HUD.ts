@@ -10,7 +10,7 @@ import { attachTooltip, keyedTooltip, refreshTooltip, tieredTooltip } from './to
 import { pressable } from './pressable';
 import type { GameEvents } from '../core/events';
 import type { World } from '../sim/World';
-import type { Unit } from '../sim/Unit';
+import { isCombatant, type Unit } from '../sim/Unit';
 import { descriptionForArchetype, nameForArchetype } from '../sim/archetypes';
 import { fadeIn, fadeOutAndRemove } from './fade';
 import {
@@ -765,10 +765,10 @@ export class HUD {
     if (!this.world) return;
     const unit = this.world.findUnit(unitId);
     if (!unit) return;
-    // Neutrals (walls, scenery) are background, not combatants: no card.
-    // Camp members are neutrals and get none either, by a signed decision
-    // (a camp reads through its sprites and overlays); don't widen the gate.
-    if (unit.team === 'neutral') return;
+    // Scenery (walls, cover, rubble) is background, not a combatant: no card.
+    // Camp members get none either, by a signed decision (a camp reads
+    // through its sprites and overlays); don't widen the gate.
+    if (!isCombatant(unit.team)) return;
     // Both teams get a compact card, each in its own pane.
     this.addCard(unitId, unit);
   }

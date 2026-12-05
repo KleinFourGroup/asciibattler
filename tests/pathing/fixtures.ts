@@ -20,7 +20,7 @@
 import { EventBus } from '../../src/core/EventBus';
 import { RNG } from '../../src/core/RNG';
 import { World } from '../../src/sim/World';
-import { Unit, type Team, type UnitStats } from '../../src/sim/Unit';
+import { Unit, isCombatant, type Team, type UnitStats } from '../../src/sim/Unit';
 import { deriveStats, inertDerived } from '../../src/sim/stats';
 import { ARCHETYPE_CONFIG } from '../../src/sim/archetypes';
 import { MovementBehavior } from '../../src/sim/behaviors/MovementBehavior';
@@ -52,7 +52,7 @@ export function buildScenario(
   const world = new World(bus, new RNG(opts.seed ?? 1), opts.gridW, opts.gridH);
   let nextId = 1;
   const units = specs.map((s) => {
-    const isNeutral = s.team === 'neutral';
+    const isNeutral = !isCombatant(s.team);
     const stats: UnitStats = { ...ARCHETYPE_CONFIG.mercenary.baseStats, luck: 0 };
     let derived = isNeutral ? inertDerived(1) : deriveStats(stats, 1);
     if (s.moveCooldownTicks !== undefined) {
@@ -108,7 +108,7 @@ export function corridorScenario(movers = 3, seed = 1): Scenario {
   for (let x = 2; x <= 9; x++) {
     for (let y = 0; y <= 11; y++) {
       if (y === 5) continue; // the tunnel
-      specs.push({ team: 'neutral', x, y, inert: true });
+      specs.push({ team: 'scenery', x, y, inert: true });
     }
   }
   for (let i = 0; i < movers; i++) {
@@ -140,7 +140,7 @@ export function riverForkScenario(perSide = 4, seed = 1): Scenario {
   const specs: FixtureUnit[] = [];
   for (let x = 0; x <= 12; x++) {
     if (x === 2 || x === 10) continue; // the two fords
-    specs.push({ team: 'neutral', x, y: 6, inert: true });
+    specs.push({ team: 'scenery', x, y: 6, inert: true });
   }
   // Spawn columns symmetric about x = 6: e.g. perSide 4 → 4,5,7,8; 5 → 4..8.
   const offsets: number[] = [];

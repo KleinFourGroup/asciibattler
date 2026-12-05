@@ -46,9 +46,9 @@ function setup() {
     caster: makeUnit('player', { x: 8, y: 8 }, 95),
     near: makeUnit('player', { x: 9, y: 9 }, 40),
     dead: makeUnit('player', { x: 9, y: 8 }, 0),
-    rubble: makeUnit('neutral', { x: 12, y: 3 }, 40, { archetype: 'rubble_1x1' }),
-    camper: makeUnit('neutral', { x: 14, y: 14 }, 40, { archetype: 'wolf', campId: 1 }),
-    otherCamp: makeUnit('neutral', { x: 2, y: 2 }, 40, { archetype: 'wolf', campId: 2 }),
+    rubble: makeUnit('scenery', { x: 12, y: 3 }, 40, { archetype: 'rubble_1x1' }),
+    camper: makeUnit('camp', { x: 14, y: 14 }, 40, { archetype: 'wolf', campId: 1 }),
+    otherCamp: makeUnit('camp', { x: 2, y: 2 }, 40, { archetype: 'wolf', campId: 2 }),
   };
   world.placeUnits(...Object.values(units));
   const healed: GameEvents['unit:healed'][] = [];

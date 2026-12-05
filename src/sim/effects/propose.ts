@@ -13,7 +13,7 @@
  * the def when it fires.
  */
 
-import { isInertNeutral, type Unit } from '../Unit';
+import { sameSide, type Unit } from '../Unit';
 import type { World } from '../World';
 import type { ActionProposal } from '../Action';
 import { currentTarget, hostileCandidate, lowestWoundedAlly } from '../Targeting';
@@ -406,7 +406,7 @@ function proposeAreaBlast(
  * standing there blasting it.
  */
 function burstIsFor(victim: Unit, caster: Unit, world: World): boolean {
-  if (victim.team === caster.team) return true;
+  if (sameSide(victim.team, caster.team)) return true;
   if (hostileCandidate(caster, victim, world)) return true;
   return currentTarget(caster, world)?.id === victim.id;
 }
@@ -423,7 +423,7 @@ function onlyHeals(def: AbilityDef): boolean {
  *  reason to cast it. */
 function mendsSomeone(victims: readonly AreaVictim[], caster: Unit): boolean {
   return victims.some(
-    ({ unit }) => unit.team === caster.team && !isInertNeutral(unit) && unit.currentHp < unit.derived.maxHp,
+    ({ unit }) => sameSide(unit.team, caster.team) && unit.team !== 'scenery' && unit.currentHp < unit.derived.maxHp,
   );
 }
 

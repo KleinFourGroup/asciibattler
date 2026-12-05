@@ -1,4 +1,4 @@
-import type { Behavior, Unit } from '../Unit';
+import { sameSide, type Behavior, type Unit } from '../Unit';
 import type { World } from '../World';
 import type { GridCoord } from '../../core/types';
 import type { ActionProposal } from '../Action';
@@ -184,7 +184,7 @@ export function readyBlinkRange(unit: Unit): number | null {
 function yieldToBlockedMelee(unit: Unit, world: World): ActionProposal | null {
   let adjacentMelee = false;
   for (const u of world.units) {
-    if (u.team !== unit.team || u.id === unit.id || u.currentHp <= 0) continue;
+    if (!sameSide(u.team, unit.team) || u.id === unit.id || u.currentHp <= 0) continue;
     if (u.derived.attackRange > 1) continue;
     if (chebyshev(u.position, unit.position) !== 1) continue;
     adjacentMelee = true;
@@ -260,7 +260,7 @@ function fleeSwapProposal(
       (u) => u.id !== unit.id && u.currentHp > 0 && u.position.x === c.x && u.position.y === c.y,
     );
     if (partner === undefined) continue;
-    if (partner.team !== unit.team) continue; // never swap with an enemy (or a wall)
+    if (!sameSide(partner.team, unit.team)) continue; // never swap with a foe
     if (!isSwappablePartner(partner, world)) continue; // between actions, unreserved
     if (footprintOf(partner) !== 1) continue;
     if (behaviorFlags(partner.effects).movement === 'flee') continue; // panicker pairs ping-pong

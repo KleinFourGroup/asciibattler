@@ -47,7 +47,7 @@ describe('spawnLayoutNeutrals wires layout rubble onto the board', () => {
     const world = setup();
     const big = world.units.find((u) => u.archetype === RUBBLE_ARCHETYPE_BY_SIZE[2]);
     expect(big).toBeDefined();
-    expect(big!.team).toBe('neutral');
+    expect(big!.team).toBe('scenery');
     expect(big!.position).toEqual({ x: 1, y: 1 }); // the canonical footprint corner
     expect(big!.derived.maxHp).toBe(99); // the per-placement HP override
     const keys = new Set(cellsOccupiedBy(big!).map((c) => `${c.x},${c.y}`));

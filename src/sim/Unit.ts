@@ -9,17 +9,38 @@ import type { Ability } from './abilities/Ability';
 import { deriveStats } from './stats';
 import { foldEffects, cloneEffect, mergeEffectInto } from './statusEffects';
 import type { StatusEffect } from './statusEffects';
+import type { ObjectiveTeam } from './objective';
 
 /** The shared empty return for `expireEffects` when nothing expired, so the
  *  common path allocates nothing. */
 const NO_EFFECTS: readonly StatusEffect[] = [];
 
 /**
- * A unit's side. `neutral` is what belongs to neither team: scenery (walls,
- * half-cover, rubble) and camp members (`campId`). `World.checkBattleEnd`
- * counts no neutral toward either side.
+ * What a unit is on the board. The player's and the enemy's units are the
+ * combatants, the two sides a battle is between (`ObjectiveTeam`); a camp
+ * member (`'camp'`, its camp in `campId`) wanders, fights the teams its camp
+ * is hostile to and earns its killer XP; scenery (`'scenery'`: a wall,
+ * half-cover, rubble) never acts, and every spatial query treats it as a
+ * hard blocker. `World.checkBattleEnd` counts only the combatants.
  */
-export type Team = 'player' | 'enemy' | 'neutral';
+export type Team = ObjectiveTeam | 'camp' | 'scenery';
+
+/** Whether a team is one of the two a battle is between, the player's or the
+ *  enemy's: not a camp member, not scenery. */
+export function isCombatant(team: Team): team is ObjectiveTeam {
+  return team === 'player' || team === 'enemy';
+}
+
+/**
+ * Whether two units stand on one side: the same team, or a camp member and
+ * scenery, which stand together. So a camp member's allies include the walls
+ * around it, as its areas, its heals and its movement have always read them
+ * (a camp's hex leaves rubble whole), and every camp is on one side with
+ * every other.
+ */
+export function sameSide(a: Team, b: Team): boolean {
+  return a === b || (!isCombatant(a) && !isCombatant(b));
+}
 
 /**
  * An archetype id: any id in the unit catalog (`config/units.json`),
@@ -35,26 +56,6 @@ export type Archetype = string;
  *  catalog lacks with the neutral default (targeting `nearest`, a minimum
  *  range of 0, rarity `common`, the id as its name). */
 export type UnitArchetype = Archetype;
-
-/**
- * Whether a unit is a camp member: a neutral with a `campId`, which wanders,
- * aggroes, fights and earns its killer XP. Structural, so a `Unit` and a
- * `UnitSnapshot` both qualify. Only its test calls it; the sim asks
- * `isInertNeutral` or reads `campId`.
- */
-export function isActiveNeutral(unit: { team: Team; campId: number | null }): boolean {
-  return unit.team === 'neutral' && unit.campId !== null;
-}
-
-/**
- * Whether a unit is scenery: a neutral without a `campId` (a wall,
- * half-cover, rubble), which every spatial query treats as a hard blocker.
- * A camp member is not, so its body prices as a moving unit's (a soft
- * cost), not as terrain.
- */
-export function isInertNeutral(unit: { team: Team; campId: number | null }): boolean {
-  return unit.team === 'neutral' && unit.campId === null;
-}
 
 /**
  * A unit's base stats, the values that grow with its level. The battle's
@@ -231,10 +232,9 @@ export class Unit {
    */
   readonly summonedBy: number | null;
   /**
-   * The camp this unit belongs to, or null. A neutral with one is a camp
-   * member, a neutral without one is scenery (`isInertNeutral`). The camp's
-   * own state (hostility, anchor, pending members) lives in the World's
-   * camps, keyed by this id, never on the unit.
+   * Which camp a camp member belongs to; null on every other unit. The
+   * camp's own state (hostility, anchor, pending members) lives in the
+   * World's camps, keyed by this id, never on the unit.
    */
   readonly campId: number | null;
   /**

@@ -9,9 +9,10 @@ import { asFile, bytes, driveRun, replayPlants } from '../journalDrive';
 // hash, to be handed an end whose hash differs, and to see every event. Each
 // is held here against a plant it must catch.
 
-// The rename test needs a battle payload naming the neutral team: seed 14 is
-// the first whose three hops of act 1 carry one (forest boards have no
-// destructible walls to die, so many seeds' do not).
+// The rename test needs a battle payload holding the word 'neutral': seed
+// 14's carry it as an order's target kind (`kind: 'neutral'`, on
+// `command:applied` and `objective:set`); no team is named so since the
+// split into camp and scenery.
 const recorded = driveRun({
   start: { kind: 'seed', seed: 14, dials: 'hops=3&character=soldier' },
   plants: replayPlants(),
@@ -94,8 +95,8 @@ describe('digestReplay: a replay’s events as a few short words', () => {
   });
 
   it('a rename shows in the plain digests, and a mapping back to the old name restores every one', () => {
-    // A tree that emits another name for the neutral team, stood in for by a
-    // mapping that renames it in every payload.
+    // A tree that emits another name for the neutral target kind, stood in
+    // for by a mapping that renames it in every payload.
     const renamed: EventMapping = (_name, payload) =>
       mapValues(payload, (_key, value) => (value === 'neutral' ? 'scenery-planted' : value));
     const back = (to: string): EventMapping => (name, payload) =>

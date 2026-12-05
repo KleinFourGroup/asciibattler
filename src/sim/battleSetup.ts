@@ -27,6 +27,7 @@ import { getCamp } from '../config/camps';
 import { HEALTH } from '../config/health';
 import { createMovementBehavior } from './behaviors/registry';
 import type { Team, UnitTemplate } from './Unit';
+import type { ObjectiveTeam } from './objective';
 import type { BattleEncounter } from '../run/Run';
 import { TERRAIN } from '../config/terrain';
 import { generateTerrain, type GeneratedTerrain } from './terrainGen';
@@ -203,7 +204,7 @@ export function spawnCamps(
       id: i + 1,
       defId: def.id,
       anchor: { x: tile.x, y: tile.y },
-      hostileTo: new Set<Team>(),
+      hostileTo: new Set<ObjectiveTeam>(),
       pending,
       killedBy: null,
     };

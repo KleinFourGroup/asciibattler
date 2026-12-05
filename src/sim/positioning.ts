@@ -53,7 +53,7 @@
  */
 
 import type { GridCoord } from '../core/types';
-import { isInertNeutral, type Unit } from './Unit';
+import { isCombatant, type Unit } from './Unit';
 import type { World } from './World';
 import type { MovementIntent } from './movement';
 // No import from './archetypes' here: `engagementDirective` takes `minRange`
@@ -97,7 +97,7 @@ export const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [
 export function collectLosBlockers(world: World): GridCoord[] {
   const blockers: GridCoord[] = [];
   for (const u of world.units) {
-    if (u.team === 'neutral' && u.blocksLineOfSight) blockers.push(...cellsOccupiedBy(u));
+    if (!isCombatant(u.team) && u.blocksLineOfSight) blockers.push(...cellsOccupiedBy(u));
   }
   return blockers;
 }
@@ -187,7 +187,7 @@ export function engagementDirective(
   const losBlockers: GridCoord[] = [];
   for (const u of world.units) {
     if (u.id === unit.id) continue;
-    if (u.team === 'neutral' && u.blocksLineOfSight) losBlockers.push(...cellsOccupiedBy(u));
+    if (!isCombatant(u.team) && u.blocksLineOfSight) losBlockers.push(...cellsOccupiedBy(u));
   }
 
   const ignoresLos = unitIgnoresLos(unit);
@@ -214,10 +214,10 @@ export function engagementDirective(
     return { kind: 'hold' };
   }
 
-  // Step 2, an inert target only: a camp member is a mobile target and gets
+  // Step 2, a scenery target only: a camp member is a mobile target and gets
   // the firing-cell and kite steps below, so a ranged unit kites a hostile
   // bandit rather than charging its corner as it would rubble's.
-  if (isInertNeutral(target)) {
+  if (target.team === 'scenery') {
     return {
       kind: 'approach',
       intent: {

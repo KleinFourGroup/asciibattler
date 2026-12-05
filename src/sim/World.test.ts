@@ -206,8 +206,8 @@ describe('World battle-end detection', () => {
     const bus = new EventBus<GameEvents>();
     const rng = new RNG(1);
     const w = new World(bus, rng);
-    w.spawnUnit(rollUnit('mercenary', rng), 'neutral', { x: 3, y: 3 });
-    w.spawnUnit(rollUnit('mercenary', rng), 'neutral', { x: 5, y: 5 });
+    w.spawnUnit(rollUnit('mercenary', rng), 'scenery', { x: 3, y: 3 });
+    w.spawnUnit(rollUnit('mercenary', rng), 'scenery', { x: 5, y: 5 });
     const ends: GameEvents['battle:ended'][] = [];
     bus.on('battle:ended', (p) => ends.push(p));
 
@@ -254,7 +254,7 @@ describe('World battle-end detection', () => {
     const w = new World(bus, rng);
     const player = w.spawnUnit(rollUnit('mercenary', rng), 'player', { x: 0, y: 0 }, 0);
     const enemy = w.spawnUnit(rollUnit('mercenary', rng), 'enemy', { x: 5, y: 5 });
-    w.spawnUnit(rollUnit('mercenary', rng), 'neutral', { x: 9, y: 9 });
+    w.spawnUnit(rollUnit('mercenary', rng), 'scenery', { x: 9, y: 9 });
     const ends: GameEvents['battle:ended'][] = [];
     bus.on('battle:ended', (p) => ends.push(p));
 
@@ -275,8 +275,8 @@ describe('World battle-end detection', () => {
     const rng = new RNG(1);
     const w = new World(bus, rng);
     w.spawnUnit(rollUnit('mercenary', rng), 'player', { x: 0, y: 0 }, 0);
-    w.spawnUnit(rollUnit('mercenary', rng), 'neutral', { x: 5, y: 5 });
-    w.spawnUnit(rollUnit('mercenary', rng), 'neutral', { x: 7, y: 7 });
+    w.spawnUnit(rollUnit('mercenary', rng), 'scenery', { x: 5, y: 5 });
+    w.spawnUnit(rollUnit('mercenary', rng), 'scenery', { x: 7, y: 7 });
     const ends: GameEvents['battle:ended'][] = [];
     bus.on('battle:ended', (p) => ends.push(p));
 
@@ -740,7 +740,7 @@ describe('World per-team objective', () => {
     expect(world.objectiveFor('player')).toEqual({ mode: 'atWill' });
     expect(world.objectiveFor('enemy')).toEqual({ mode: 'atWill' });
     // Neutrals never carry one → atWill (defensive).
-    expect(world.objectiveFor('neutral')).toEqual({ mode: 'atWill' });
+    expect(world.objectiveFor('scenery')).toEqual({ mode: 'atWill' });
   });
 
   it('setObjective is applied at the top-of-tick drain and emits objective:set', () => {
@@ -1122,7 +1122,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
 
   it('a neutral\'s death charges nobody (camp members are not a side\'s loss)', () => {
     const { w, ends } = pair();
-    const neutral = w.spawnUnit(rollUnit('mercenary', new RNG(7)), 'neutral', { x: 5, y: 5 });
+    const neutral = w.spawnUnit(rollUnit('mercenary', new RNG(7)), 'scenery', { x: 5, y: 5 });
     neutral.currentHp = 0;
     w.tick(); // reaped; both combatants still stand → no end
     expect(w.ended).toBe(false);
@@ -1265,7 +1265,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     const deaths: GameEvents['unit:died'][] = [];
     bus.on('unit:died', (d) => deaths.push(d));
     const minion = w.spawnSummon('ghoul', 1, 'enemy', { x: 8, y: 8 }, enemy.id);
-    const neutral = w.spawnUnit(rollUnit('mercenary', new RNG(7)), 'neutral', { x: 5, y: 5 });
+    const neutral = w.spawnUnit(rollUnit('mercenary', new RNG(7)), 'scenery', { x: 5, y: 5 });
     w.tick(); // both join
     expect(minion.effectiveStats.power).toBeGreaterThan(0); // the zero below is the stamp, not the table
     minion.currentHp = 0;
@@ -1274,7 +1274,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     expect(w.ended).toBe(false);
     const byId = new Map(deaths.map((d) => [d.unitId, d] as const));
     expect(byId.get(minion.id)).toMatchObject({ team: 'enemy', archetype: 'ghoul', power: 0, summoned: true });
-    expect(byId.get(neutral.id)).toMatchObject({ team: 'neutral', archetype: 'mercenary', power: 0, summoned: false });
+    expect(byId.get(neutral.id)).toMatchObject({ team: 'scenery', archetype: 'mercenary', power: 0, summoned: false });
     w.resolveAsDraw();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: 0 });
   });

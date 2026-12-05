@@ -2,12 +2,12 @@
  * A sprite's base colour. Free of THREE, so the colour logic is tested
  * headless.
  *
- * A combatant wears its team's colour; a neutral the inert stone grey, except
+ * A combatant wears its team's colour; scenery the inert stone grey, except
  * a destructible wall or half-cover, which wears CRACKED_STONE, so a
  * breakable obstacle is told from its indestructible sibling of the same
  * glyph (`#` or `╥`). That shared glyph is why the tell exists.
  *
- * An active neutral (a camp member, `campId !== null`) is the third faction:
+ * A camp member (`'camp'`) is the third faction:
  * TERMINAL_AMBER, the warm "alive but not yours" lane between your green and
  * the enemy's red. No other body's base colour is amber (stone and ochre are
  * scenery's), and a camp's bandit shares the enemy's bandit's glyph, so the
@@ -26,7 +26,7 @@ import { COLORS } from './palette';
 import { isDestructibleNeutral, isAutoTargetNeutral } from '../config/units';
 import type { Team } from '../sim/Unit';
 
-/** The team base color (combatants + the neutral stone fallback). */
+/** The team base color (combatants + the stone fallback). */
 export function colorForTeam(team: Team): string {
   if (team === 'player') return COLORS.TERMINAL_GREEN;
   if (team === 'enemy') return COLORS.NEON_RED;
@@ -43,19 +43,19 @@ export function isDestructibleObstacle(archetype: string): boolean {
   return isDestructibleNeutral(archetype) && !isAutoTargetNeutral(archetype);
 }
 
-/** The base colour of a unit's sprite: the camp's amber for an active
- *  neutral, cracked stone for a destructible wall or cover, else the team's
- *  or stone's. A structural parameter (as `isActiveNeutral` takes), so a
- *  snapshot qualifies, not only a live Unit. */
+/** The base colour of a unit's sprite: the camp's amber for a camp member,
+ *  cracked stone for a destructible wall or cover, else the team's or
+ *  stone's. A structural parameter, so a snapshot qualifies, not only a live
+ *  Unit. */
 export function spriteColorForUnit(unit: {
   team: Team;
   archetype: string;
   campId: number | null;
 }): string {
-  if (unit.team === 'neutral' && unit.campId !== null) {
+  if (unit.team === 'camp') {
     return COLORS.TERMINAL_AMBER;
   }
-  if (unit.team === 'neutral' && isDestructibleObstacle(unit.archetype)) {
+  if (unit.team === 'scenery' && isDestructibleObstacle(unit.archetype)) {
     return COLORS.CRACKED_STONE;
   }
   return colorForTeam(unit.team);

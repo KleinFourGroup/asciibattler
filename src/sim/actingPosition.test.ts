@@ -21,7 +21,7 @@ function mkWorld(w: number, h: number, walls: GridCoord[] = []): World {
     world.placeUnits(
       new Unit({
         id: id++,
-        team: 'neutral',
+        team: 'scenery',
         archetype: 'environment',
         glyph: '#',
         stats: { ...ARCHETYPE_CONFIG.mercenary.baseStats },

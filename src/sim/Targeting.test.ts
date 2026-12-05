@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { findTarget, updateTarget, currentTarget } from './Targeting';
 import { World } from './World';
-import { Unit, type Team, type UnitArchetype, type UnitStats } from './Unit';
+import { Unit, isCombatant, type Team, type UnitArchetype, type UnitStats } from './Unit';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
 import { deriveStats } from './stats';
@@ -117,7 +117,7 @@ describe('Targeting / findTarget', () => {
   it('skips neutral units (walls, env entities) even when closer than enemies', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 0, y: 0 },
-      { id: 2, team: 'neutral', x: 1, y: 1 }, // closer, but inert
+      { id: 2, team: 'scenery', x: 1, y: 1 }, // closer, but inert
       { id: 3, team: 'enemy', x: 5, y: 5 },
     ]);
     expect(findTarget(units[0]!, world)?.id).toBe(3);
@@ -126,8 +126,8 @@ describe('Targeting / findTarget', () => {
   it('returns null when only neutrals are present', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 0, y: 0 },
-      { id: 2, team: 'neutral', x: 1, y: 1 },
-      { id: 3, team: 'neutral', x: 2, y: 2 },
+      { id: 2, team: 'scenery', x: 1, y: 1 },
+      { id: 3, team: 'scenery', x: 2, y: 2 },
     ]);
     expect(findTarget(units[0]!, world)).toBeNull();
   });
@@ -504,7 +504,7 @@ describe('Targeting / destructible-neutral objective', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 2, y: 2 },
       { id: 2, team: 'enemy', x: 3, y: 2 }, // adjacent — the atWill / engage pick
-      { id: 20, team: 'neutral', x: 8, y: 8, archetype: 'rubble_1x1' }, // the ordered rubble
+      { id: 20, team: 'scenery', x: 8, y: 8, archetype: 'rubble_1x1' }, // the ordered rubble
     ]);
     applyObjective(world, 'focus', 20);
     expect(units[0]!.targetId).toBe(20); // ignores the adjacent hostile (focus = full preempt)
@@ -515,7 +515,7 @@ describe('Targeting / destructible-neutral objective', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 2, y: 2 },
       { id: 2, team: 'enemy', x: 9, y: 9 },
-      { id: 30, team: 'neutral', x: 5, y: 5, archetype: 'wall' }, // hp-less → indestructible
+      { id: 30, team: 'scenery', x: 5, y: 5, archetype: 'wall' }, // hp-less → indestructible
     ]);
     applyObjective(world, 'focus', 30);
     // The World reverts the bad order the same tick; the unit falls back to
@@ -528,7 +528,7 @@ describe('Targeting / destructible-neutral objective', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 2, y: 2 },
       { id: 2, team: 'enemy', x: 11, y: 11 }, // far (in-bounds) — keeps the battle alive across both ticks
-      { id: 20, team: 'neutral', x: 8, y: 8, archetype: 'rubble_1x1' },
+      { id: 20, team: 'scenery', x: 8, y: 8, archetype: 'rubble_1x1' },
     ]);
     applyObjective(world, 'focus', 20);
     expect(world.objectiveFor('player').mode).toBe('focus');
@@ -543,7 +543,7 @@ describe('Targeting / destructible-neutral objective', () => {
   it('engage on rubble: commits to the rubble when no hostile is engageable', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 2, y: 2 },
-      { id: 20, team: 'neutral', x: 8, y: 8, archetype: 'rubble_1x1' },
+      { id: 20, team: 'scenery', x: 8, y: 8, archetype: 'rubble_1x1' },
     ]);
     applyObjective(world, 'engage', 20);
     expect(units[0]!.targetId).toBe(20);
@@ -553,7 +553,7 @@ describe('Targeting / destructible-neutral objective', () => {
     const { world, units } = scene([
       { id: 1, team: 'player', x: 2, y: 2 },
       { id: 2, team: 'enemy', x: 3, y: 2 }, // adjacent → engageable, preempts the order
-      { id: 20, team: 'neutral', x: 8, y: 8, archetype: 'rubble_1x1' },
+      { id: 20, team: 'scenery', x: 8, y: 8, archetype: 'rubble_1x1' },
     ]);
     applyObjective(world, 'engage', 20);
     expect(units[0]!.targetId).toBe(2);
@@ -594,7 +594,7 @@ function scene(specs: UnitSpec[]): { world: World; units: Unit[] } {
     const u = new Unit({
       id: s.id,
       team: s.team,
-      archetype: s.archetype ?? (s.team === 'neutral' ? 'environment' : 'mercenary'),
+      archetype: s.archetype ?? (isCombatant(s.team) ? 'mercenary' : 'environment'),
       glyph: 'M',
       stats,
       derived: d,

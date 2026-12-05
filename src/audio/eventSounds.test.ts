@@ -141,8 +141,8 @@ describe('the predicates', () => {
     ({ team, campId }) as GameEvents['unit:died'];
 
   it('audibleDeath: walls stay silent, camp members and both sides cry', () => {
-    expect(audibleDeath(death('neutral', null))).toBe(false);
-    expect(audibleDeath(death('neutral', 3))).toBe(true);
+    expect(audibleDeath(death('scenery', null))).toBe(false);
+    expect(audibleDeath(death('camp', 3))).toBe(true);
     expect(audibleDeath(death('player', null))).toBe(true);
     expect(audibleDeath(death('enemy', null))).toBe(true);
   });
@@ -176,7 +176,7 @@ describe('attachEventSounds', () => {
 
   it('a payload its predicate rejects plays nothing', () => {
     const { bus, plays } = rig();
-    bus.emit('unit:died', { team: 'neutral', campId: null } as GameEvents['unit:died']);
+    bus.emit('unit:died', { team: 'scenery', campId: null } as GameEvents['unit:died']);
     bus.emit('unit:healed', { amount: 0 } as GameEvents['unit:healed']);
     expect(plays).toEqual([]);
   });

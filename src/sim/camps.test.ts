@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { World, type CampInstance } from './World';
-import { isActiveNeutral } from './Unit';
+import { isCombatant, sameSide } from './Unit';
 import { spawnCamps } from './battleSetup';
 import { spawnWall } from './environment';
 import { getCamp } from '../config/camps';
@@ -155,10 +155,10 @@ describe('the portal-drip drain', () => {
     const spawned = world.units.filter((u) => u.campId !== null);
     expect(spawned.length).toBe(1);
     const u = spawned[0]!;
-    expect(u.team).toBe('neutral');
+    expect(u.team).toBe('camp');
     expect(u.campId).toBe(1);
     expect(u.position).toEqual({ x: 5, y: 5 });
-    expect(isActiveNeutral(u)).toBe(true);
+    expect(u.team).toBe('camp');
     // The spawnFromQueue mirror: real stats + behaviors — but NO spawn
     // lockout (instant, exactly like a setup-time team placement).
     expect(u.derived.maxHp).toBeGreaterThan(0);
@@ -209,11 +209,24 @@ describe('the portal-drip drain', () => {
   });
 });
 
-describe('isActiveNeutral (THE widening predicate)', () => {
-  it('true only for a neutral WITH a campId', () => {
-    expect(isActiveNeutral({ team: 'neutral', campId: 1 })).toBe(true);
-    expect(isActiveNeutral({ team: 'neutral', campId: null })).toBe(false);
-    expect(isActiveNeutral({ team: 'player', campId: null })).toBe(false);
-    expect(isActiveNeutral({ team: 'enemy', campId: null })).toBe(false);
+describe('a camp member among the teams (isCombatant, sameSide)', () => {
+  it('the combatants are the player and the enemy alone', () => {
+    expect(isCombatant('player')).toBe(true);
+    expect(isCombatant('enemy')).toBe(true);
+    expect(isCombatant('camp')).toBe(false);
+    expect(isCombatant('scenery')).toBe(false);
+  });
+
+  it('a camp member and scenery stand on one side; each combatant on its own', () => {
+    expect(sameSide('camp', 'scenery')).toBe(true);
+    expect(sameSide('scenery', 'camp')).toBe(true);
+    expect(sameSide('camp', 'camp')).toBe(true);
+    expect(sameSide('scenery', 'scenery')).toBe(true);
+    expect(sameSide('player', 'player')).toBe(true);
+    expect(sameSide('player', 'enemy')).toBe(false);
+    for (const other of ['camp', 'scenery'] as const) {
+      expect(sameSide('player', other)).toBe(false);
+      expect(sameSide(other, 'enemy')).toBe(false);
+    }
   });
 });

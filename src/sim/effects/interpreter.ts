@@ -13,7 +13,7 @@
  */
 
 import type { GridCoord } from '../../core/types';
-import { isInertNeutral, type Archetype, type Unit } from '../Unit';
+import type { Archetype, Unit } from '../Unit';
 import type { World } from '../World';
 import type { OrphanPolicy } from '../Action';
 import { STATS } from '../../config/stats';
@@ -245,7 +245,7 @@ function landBlow(
   });
   if (removed === null) {
     ctx.fireScratch.missed.add(target.id);
-  } else if (removed > 0 && !isInertNeutral(target)) {
+  } else if (removed > 0 && target.team !== 'scenery') {
     ctx.fireScratch.removed += removed;
     ctx.fireScratch.bled.add(target.id);
   }
@@ -280,7 +280,7 @@ function executeHeal(_op: Extract<EffectOp, { kind: 'heal' }>, ctx: OpFireContex
   const amount = ctx.resolution.healAmount ?? 0;
   if (ctx.selector.kind === 'aoe' || ctx.selector.kind === 'board') {
     for (const { unit, mult } of areaVictims(ctx.selector, ctx) ?? []) {
-      if (!isInertNeutral(unit)) mend(ctx, unit, Math.round(amount * mult), { area: true });
+      if (unit.team !== 'scenery') mend(ctx, unit, Math.round(amount * mult), { area: true });
     }
     return;
   }

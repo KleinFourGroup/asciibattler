@@ -22,7 +22,7 @@ import { RNG } from '../../src/core/RNG';
 import type { World } from '../../src/sim/World';
 import { findOverlappingCells } from '../../src/sim/occupancy';
 import type { GameEvents } from '../../src/core/events';
-import type { Team } from '../../src/sim/Unit';
+import { isCombatant, type Team } from '../../src/sim/Unit';
 import type { Archetype } from '../../src/sim/archetypes';
 import { Run } from '../../src/run/Run';
 import { PRE_ROOT_NODE_ID } from '../../src/run/NodeMap';
@@ -582,8 +582,8 @@ function runOneInner(
     // Neutrals (walls / half-cover / rubble — and §75 camp units) never figure
     // in the per-archetype read, so skip them. Team is the durable gate: the
     // old `archetype !== 'environment'` check tested a sentinel retired in
-    // §38d, so inert neutrals had been slipping into the meta map (75-pre).
-    if (telemetry && unit.team !== 'neutral') {
+    // §38d, so scenery had been slipping into the meta map (75-pre).
+    if (telemetry && isCombatant(unit.team)) {
       telemetry.registerUnit(unitId, unit.team, unit.archetype);
     }
   });

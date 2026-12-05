@@ -1,5 +1,5 @@
 import type { GridCoord } from '../core/types';
-import { isInertNeutral, type Unit } from './Unit';
+import { sameSide, type Unit } from './Unit';
 import type { World } from './World';
 import { currentTarget } from './Targeting';
 import { NEIGHBORS, passable } from './positioning';
@@ -35,7 +35,7 @@ import { key, chebyshev } from './movement';
  * Chebyshev: in a funnel the route to an enemy can run away from it in a
  * straight line (back through a gap, then round), and a Chebyshev test reads
  * the gap cell as a retreat and never fires. A distance field from the
- * ally's target, over the inert neutrals' topology and built once per
+ * ally's target, over scenery's topology and built once per
  * target, answers "does stepping here bring me closer" for `h` and every
  * neighbour in one sweep.
  *
@@ -58,7 +58,7 @@ export function blockedAlly(
   const fields = new Map<number, Map<string, number>>(); // target id → dist field
 
   for (const a of world.units) {
-    if (a.team !== unit.team) continue;
+    if (!sameSide(a.team, unit.team)) continue;
     if (a.id === unit.id) continue;
     if (a.currentHp <= 0) continue;
     if (chebyshev(a.position, h) !== 1) continue;
@@ -98,7 +98,7 @@ export function blockedAlly(
 
 /**
  * The step distance from `start` to every cell reachable over the static
- * graph (in bounds, of finite tile cost, not an inert neutral's cell):
+ * graph (in bounds, of finite tile cost, not scenery's cell):
  * eight-way, uniform cost, in the fixed `NEIGHBORS` order, so the field is
  * deterministic. Units other than scenery count as passable: this is the
  * board's topology (does a route pass this cell), not live occupancy, which
@@ -130,7 +130,7 @@ function distanceField(
   return dist;
 }
 
-/** The cell keys of every inert neutral (walls, half cover, rubble), whole
+/** The cell keys of all scenery (walls, half cover, rubble), whole
  *  bodies: the static blockers. A camp member is a mobile body, not
  *  topology, and stays out, as a combatant does. Whole bodies, so the
  *  healer's snap to a navigable cell (`SupportMovementBehavior`) never takes
@@ -138,7 +138,7 @@ function distanceField(
 export function neutralCells(world: World): Set<string> {
   const cells = new Set<string>();
   for (const u of world.units) {
-    if (isInertNeutral(u)) for (const c of cellsOccupiedBy(u)) cells.add(key(c));
+    if (u.team === 'scenery') for (const c of cellsOccupiedBy(u)) cells.add(key(c));
   }
   return cells;
 }

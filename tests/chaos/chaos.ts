@@ -33,6 +33,7 @@ import { Run, type RunPhase, type RunSnapshot } from '../../src/run/Run';
 import { parseRunConfig } from '../../src/run/RunConfig';
 import type { WorldCommand } from '../../src/sim/Command';
 import type { World } from '../../src/sim/World';
+import { isCombatant } from '../../src/sim/Unit';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../../src/sim/battleSetup';
 import { GROUND, findOverlappingCells, planeOf } from '../../src/sim/occupancy';
 
@@ -422,7 +423,7 @@ function randomOrder(w: World, rng: RNG): WorldCommand {
   if (roll < 0.55) return { kind: 'setObjective', team: 'player', objective: { mode: 'hold' } };
   const mode = rng.next() < 0.5 ? 'engage' : 'focus';
   const enemies = w.units.filter((u) => u.team === 'enemy');
-  const neutrals = w.units.filter((u) => u.team === 'neutral');
+  const neutrals = w.units.filter((u) => !isCombatant(u.team));
   const pickFrom = rng.next();
   if (pickFrom < 0.6 && enemies.length > 0) {
     return { kind: 'setObjective', team: 'player', objective: { mode, target: { kind: 'enemy', unitId: enemies[rng.int(0, enemies.length - 1)]!.id } } };

@@ -1,5 +1,5 @@
 import type { GridCoord } from '../core/types';
-import { isInertNeutral, type Unit } from './Unit';
+import type { Unit } from './Unit';
 import type { World } from './World';
 import { cellKey, cellsOccupiedBy, claimedCells, occupiedCells } from './occupancy';
 
@@ -66,7 +66,7 @@ export function blinkLanding(world: World, caster: Unit, target: Unit): GridCoor
  * The cost of walking from every cell to the nearest of `seeds`, as the
  * pather prices a step: the tile cost of each cell entered
  * (`TileGrid.costAt`: 1 on floor, sand 2, hills 3, mud 4), over the eight
- * neighbours, through cells of finite cost that no inert neutral (a wall,
+ * neighbours, through cells of finite cost that no scenery (a wall,
  * cover, rubble) stands on. Bodies are passed, since they move. Infinity
  * where no walk reaches. Indexed `y × gridW + x`.
  *
@@ -79,7 +79,7 @@ export function walkCosts(world: World, seeds: readonly GridCoord[]): Float64Arr
   const cost = new Float64Array(w * h).fill(Infinity);
   const walls = new Set<number>();
   for (const u of world.units) {
-    if (isInertNeutral(u)) for (const c of cellsOccupiedBy(u)) walls.add(c.y * w + c.x);
+    if (u.team === 'scenery') for (const c of cellsOccupiedBy(u)) walls.add(c.y * w + c.x);
   }
   const enter = (i: number): number => {
     if (walls.has(i)) return Infinity;

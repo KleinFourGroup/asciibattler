@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../World';
 import { Unit, type Behavior, type Team, type UnitArchetype, type UnitStats } from '../Unit';
+import type { ObjectiveTeam } from '../objective';
 import { EventBus } from '../../core/EventBus';
 import { RNG } from '../../core/RNG';
 import { deriveStats } from '../stats';
@@ -38,16 +39,16 @@ function makeUnit(team: Team, pos: GridCoord, opts: { archetype?: string; campId
 }
 
 /** A 16×16 board with one of everything, the foes in opposite corners. */
-function setup(hostileTo: Team[] = []) {
+function setup(hostileTo: ObjectiveTeam[] = []) {
   const bus = new EventBus<GameEvents>();
   const world = new World(bus, new RNG(1), 16, 16);
   const units = {
     nearFoe: makeUnit('enemy', { x: 7, y: 8 }),
     ally: makeUnit('player', { x: 0, y: 15 }),
-    rubble: makeUnit('neutral', { x: 12, y: 3 }, { archetype: 'rubble_1x1' }),
+    rubble: makeUnit('scenery', { x: 12, y: 3 }, { archetype: 'rubble_1x1' }),
     caster: makeUnit('player', { x: 8, y: 8 }),
-    wall: makeUnit('neutral', { x: 4, y: 4 }, { archetype: 'wall' }),
-    camper: makeUnit('neutral', { x: 15, y: 15 }, { archetype: 'wolf', campId: 1 }),
+    wall: makeUnit('scenery', { x: 4, y: 4 }, { archetype: 'wall' }),
+    camper: makeUnit('camp', { x: 15, y: 15 }, { archetype: 'wolf', campId: 1 }),
     dead: makeUnit('enemy', { x: 1, y: 1 }),
     farFoe: makeUnit('enemy', { x: 0, y: 0 }),
   };
@@ -105,7 +106,7 @@ describe('the board selector: its victims', () => {
     expect(ids('enemies')).toEqual([w.nearFoe.id, w.rubble.id, w.camper.id, w.farFoe.id]);
     expect(ids('allies')).toEqual([w.ally.id, w.caster.id]);
     expect(ids('all')).toEqual([w.nearFoe.id, w.ally.id, w.rubble.id, w.caster.id, w.camper.id, w.farFoe.id]);
-    // A camp member's own side is the neutral team: the camps and the rubble.
+    // A camp member's own side (`sameSide`): the camps and the rubble.
     expect(resolveBoardVictims(w.world, w.camper, 'allies').map((v) => v.unit.id)).toEqual([w.rubble.id, w.camper.id]);
   });
 

@@ -46,14 +46,13 @@ interface EventSoundCue<K extends GameEventKey> {
 type EventSoundTable = { readonly [K in GameEventKey]?: EventSoundCue<K> };
 
 /**
- * A death cries unless it is scenery's (a neutral with no camp: a wall,
- * half-cover, rubble), since the cry on a crumbling wall would read as a
- * unit dying. A camp member is a unit dying. The payload carries `team` and
- * `campId`, since the dead unit is already out of the world and nothing can
- * look it up.
+ * A death cries unless it is scenery's (a wall, half-cover, rubble), since
+ * the cry on a crumbling wall would read as a unit dying. A camp member is a
+ * unit dying. The payload carries `team`, since the dead unit is already out
+ * of the world and nothing can look it up.
  */
-export function audibleDeath({ team, campId }: GameEvents['unit:died']): boolean {
-  return !(team === 'neutral' && campId === null);
+export function audibleDeath({ team }: GameEvents['unit:died']): boolean {
+  return team !== 'scenery';
 }
 
 /** A leap whooshes here; a blink plays its own cue with its look, in

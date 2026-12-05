@@ -5,7 +5,7 @@
  * included), out of the static topology sets (`neutralCells`,
  * `nearestActingCell`, the bot choke masks), gated out of half-cover,
  * DELIBERATELY kept in the LOS-occluder pool, and afflicted by fire/healing
- * tiles. Inert neutrals (walls / half-cover) pin their unchanged wall
+ * tiles. Scenery (walls / half-cover) pins its unchanged wall
  * semantics alongside — the presence-gated byte-identity exit gate depends on
  * that half staying put.
  */
@@ -65,7 +65,7 @@ function seatMove(world: World, unit: Unit, to: GridCoord, travel: number) {
 }
 
 describe('buildMovementContext (the moving-wall fix)', () => {
-  it('an active neutral is SOFT (otherUnitCells + occupied), never a pathBlocker', () => {
+  it('a camp member is SOFT (otherUnitCells + occupied), never a pathBlocker', () => {
     const world = freshWorld();
     // Camp first: campMemberAt ticks once, and a one-army board would trip
     // checkBattleEnd (a neutral-only board stays silent — combat never began).
@@ -81,7 +81,7 @@ describe('buildMovementContext (the moving-wall fix)', () => {
     expect(ctx.otherUnitCells.has(cellIndex(wall.position, world.gridW))).toBe(false);
   });
 
-  it('excludeUnitId can exclude an active neutral (the pursued camp target)', () => {
+  it('excludeUnitId can exclude a camp member (the pursued camp target)', () => {
     const world = freshWorld();
     const camp = campMemberAt(world, { x: 4, y: 4 });
     const mover = spawnAt(world, 'player', { x: 1, y: 1 });
@@ -93,7 +93,7 @@ describe('buildMovementContext (the moving-wall fix)', () => {
     expect(ctx.occupied.has(cellIndex(camp.position, world.gridW))).toBe(true);
   });
 
-  it('an active neutral mid-move prices by its vacancy ETA like any combatant', () => {
+  it('a camp member mid-move prices by its vacancy ETA like any combatant', () => {
     const world = freshWorld();
     const camp = campMemberAt(world, { x: 4, y: 4 });
     const mover = spawnAt(world, 'player', { x: 1, y: 1 });
@@ -103,7 +103,7 @@ describe('buildMovementContext (the moving-wall fix)', () => {
   });
 });
 
-describe('the static-topology sets exclude active neutrals', () => {
+describe('the static-topology sets exclude camp members', () => {
   it('neutralCells: wall in, camp member out', () => {
     const world = freshWorld();
     const camp = campMemberAt(world, { x: 4, y: 4 });
@@ -184,7 +184,7 @@ describe('the static-topology sets exclude active neutrals', () => {
 });
 
 describe('cover & LOS', () => {
-  it('an active neutral IS an LOS occluder (the deliberate census call)', () => {
+  it('a camp member IS an LOS occluder (the deliberate census call)', () => {
     const world = freshWorld();
     const camp = campMemberAt(world, { x: 4, y: 4 });
     expect(camp.blocksLineOfSight).toBe(true); // spawns like every combatant def
@@ -192,7 +192,7 @@ describe('cover & LOS', () => {
   });
 });
 
-describe('tile statuses reach active neutrals', () => {
+describe('tile statuses reach camp members', () => {
   it('a camp member on a fire tile catches burn; a wall on fire stays clean', () => {
     const world = freshWorld();
     const camp = campMemberAt(world, { x: 4, y: 4 });

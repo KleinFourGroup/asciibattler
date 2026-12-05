@@ -47,9 +47,9 @@ const EVERY_VIEW: readonly View[] = [NORMAL, ...VIEWS];
 const BODIES = [
   ['yours', { team: 'player', archetype: 'mercenary', campId: null }],
   ['enemy', { team: 'enemy', archetype: 'mercenary', campId: null }],
-  ['camp', { team: 'neutral', archetype: 'bandit', campId: 1 }],
-  ['stone', { team: 'neutral', archetype: 'wall', campId: null }],
-  ['cracked', { team: 'neutral', archetype: 'wall_destructible', campId: null }],
+  ['camp', { team: 'camp', archetype: 'bandit', campId: 1 }],
+  ['stone', { team: 'scenery', archetype: 'wall', campId: null }],
+  ['cracked', { team: 'scenery', archetype: 'wall_destructible', campId: null }],
 ] as const;
 
 type Five = ReadonlyArray<readonly [name: string, hex: string]>;

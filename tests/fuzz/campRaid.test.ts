@@ -44,7 +44,7 @@ describe('85d — orderCampRaid (the §75g pull rails, player-side)', () => {
     world.primeCampSpawns();
     const primed = world.units.find((u) => u.campId !== null && u.currentHp > 0);
     expect(primed).toBeDefined(); // the prime materializes instantly (§75h)
-    expect(primed!.team).toBe('neutral');
+    expect(primed!.team).toBe('camp');
     expect(orderCampRaid(world)).toBe(true);
     // The setup-phase door: the order stands IMMEDIATELY (before any tick-0
     // bot decide — the drain-race fix, 85d A/B probe).

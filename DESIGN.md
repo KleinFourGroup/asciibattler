@@ -506,7 +506,7 @@ satisfy the rule through their TEXT channel (the `▲` chip's name), not a
 shape of their own. Team
 identity on the board is the ground mark's since §108 (the next paragraph,
 as built). Of its two residuals, the panic / blind held tints on the camp /
-neutral team colours are answered by the mark's shape (clause 3), and a
+scenery colours are answered by the mark's shape (clause 3), and a
 card-less camp unit's status pip, hue-only until 116g, by the status's
 symbol.
 
@@ -542,9 +542,9 @@ says what it must do:
    §98 audit applied to the sprite layer, and it is the acceptance test.
 2. *Per instance, for every identity.* The channel belongs to the unit
    instance, never to its archetype or glyph (the same glyph fights on
-   both sides), and it separates all FOUR identities the board draws from
-   the sim's three teams: yours, the enemy's, an active camp (a `neutral`
-   with a `campId`) and inert scenery — not only the first two.
+   both sides), and it separates all FOUR identities the board draws, one
+   per team in the sim: yours, the enemy's, a camp member (`'camp'`) and
+   scenery (`'scenery'`) — not only the first two.
 3. *It survives the held tints.* A held status tint recolours a body for
    its duration, and two of them (panic's amber, blind's stone) ARE other
    identities' hues. The channel reads through any held tint, so it is not

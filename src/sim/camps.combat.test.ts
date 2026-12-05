@@ -18,7 +18,6 @@ import { spawnWall } from './environment';
 import { findTarget, updateTarget, currentTarget } from './Targeting';
 import { engagementDirective } from './positioning';
 import { isCombatTargetable } from './effects/targeting';
-import { isInertNeutral } from './Unit';
 import { CampWanderBehavior } from './behaviors/CampWanderBehavior';
 import { statusDef } from '../config/statuses';
 import { SIM } from '../config/sim';
@@ -97,7 +96,7 @@ describe('hostility gates targeting (both directions)', () => {
     expect(currentTarget(player, world)?.id).toBe(camp.id);
   });
 
-  it('confusion admits active neutrals (chaos is chaos), and the mark is honored', () => {
+  it('confusion admits camp members (chaos is chaos), and the mark is honored', () => {
     const { world } = freshWorld();
     const [m1, m2] = dripBoth(world, { x: 4, y: 4 }, { x: 9, y: 9 });
     const player = spawnAt(world, 'player', { x: 4, y: 5 });
@@ -119,7 +118,7 @@ describe('aggro + XP ride the damage chokepoint', () => {
     world.applyDamage(player.id, camp, 5, { crit: false, bypassDefense: true });
     expect(world.campHostileTo(1, 'player')).toBe(true);
     expect(world.campHostileTo(1, 'enemy')).toBe(false);
-    // XP-yes (signed): the ledger credits damage to active neutrals.
+    // XP-yes (signed): the ledger credits damage to camp members.
     expect(world.damageDealtBy(player.id)).toBe(5);
   });
 
@@ -277,10 +276,10 @@ describe('a camp member\'s summon JOINS the camp (the frost-coven ghoul bug)', (
     const { world } = freshWorld();
     const [m1, m2] = dripBoth(world, { x: 4, y: 4 }, { x: 9, y: 9 });
     const ghoul = world.spawnSummon('ghoul', 1, m1.team, { x: 5, y: 5 }, m1.id);
-    expect(ghoul.team).toBe('neutral');
+    expect(ghoul.team).toBe('camp');
     expect(ghoul.campId).toBe(m1.campId);
     expect(ghoul.summonedBy).toBe(m1.id);
-    expect(isInertNeutral(ghoul)).toBe(false); // the renderer's ACTIVE-neutral path (halo, bar, fade)
+    expect(ghoul.team).toBe('camp'); // the renderer's camp-member path (halo, bar, fade)
     expect(ghoul.behaviors[0]).toBeInstanceOf(CampWanderBehavior);
     world.tick(); // the summon lockout elapses like a drip spawn's
     world.clearActiveAction(ghoul);

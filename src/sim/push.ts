@@ -1,6 +1,5 @@
 import type { GridCoord } from '../core/types';
 import type { Unit } from './Unit';
-import { isInertNeutral } from './Unit';
 import type { World } from './World';
 import { cellKey, claimedCells, footprintOf, occupiedCells } from './occupancy';
 
@@ -66,7 +65,7 @@ export function pushLanding(
   opts: PushOptions = {},
 ): PushLanding | null {
   if (cells <= 0) return null;
-  if (isInertNeutral(victim) || footprintOf(victim) > 1) return null;
+  if (victim.team === 'scenery' || footprintOf(victim) > 1) return null;
   if (world.tileGrid.defAt(victim.position).drops === true) return null;
   const { fallback } = opts;
 

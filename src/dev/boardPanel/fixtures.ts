@@ -181,7 +181,7 @@ const fighter = (glyph: string, team: Team, archetype: string): PosedSpec => ({
 });
 const block = (glyph: string, archetype: string): PosedSpec => ({
   glyph,
-  team: 'neutral',
+  team: 'scenery',
   archetype,
   campId: null,
   hp: 0.6,
@@ -230,7 +230,7 @@ const EDGE_GLYPHS: readonly (readonly [string, string])[] = [
  *  bar. */
 const scenery = (glyph: string): PosedSpec => ({
   glyph,
-  team: 'neutral',
+  team: 'scenery',
   archetype: 'wall',
   campId: null,
   hp: 1,

@@ -115,11 +115,18 @@ interface MarkSubject {
   readonly campId: number | null;
 }
 
-/** The side's shape: yours, the enemy's, an active camp, or scenery's plate. */
+/** The side's shape: yours, the enemy's, a camp's, or scenery's plate. */
 export function markShapeOf(subject: MarkSubject): MarkShape {
-  if (subject.team === 'player') return 'circle';
-  if (subject.team === 'enemy') return 'diamond';
-  return subject.campId !== null ? 'triangle' : 'plate';
+  switch (subject.team) {
+    case 'player':
+      return 'circle';
+    case 'enemy':
+      return 'diamond';
+    case 'camp':
+      return 'triangle';
+    case 'scenery':
+      return 'plate';
+  }
 }
 
 /** A destructible wall or cover: the bodies `CRACKED_STONE` tells. Rubble

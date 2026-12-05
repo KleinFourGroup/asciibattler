@@ -6,7 +6,6 @@ import type { GameEvents } from '../../core/events';
 import type { GridCoord } from '../../core/types';
 import type { ActionProposal } from '../Action';
 import type { Behavior, Team, Unit, UnitStats } from '../Unit';
-import { isInertNeutral } from '../Unit';
 import { parseAbilityDef, type AbilityDef } from './schema';
 import { proposeEffectAbility } from './propose';
 import { pushLanding } from '../push';
@@ -172,7 +171,7 @@ describe('a push storm', () => {
     let ticksWithClaims = 0;
     for (let t = 0; t < 300 && !world.ended; t++) {
       if (world.claims.size > 0) ticksWithClaims++;
-      const movable = world.units.filter((u) => !isInertNeutral(u));
+      const movable = world.units.filter((u) => u.team !== 'scenery');
       const victim = movable[Math.floor(draw.next() * movable.length)]!;
       const origin = {
         x: Math.min(15, Math.max(0, victim.position.x + Math.floor(draw.next() * 7) - 3)),

@@ -233,7 +233,7 @@ describe('MarkTable binning', () => {
 });
 
 describe('the mark each body gets', () => {
-  const body = (team: 'player' | 'enemy' | 'neutral', archetype: string, campId: number | null = null) => ({
+  const body = (team: 'player' | 'enemy' | 'camp' | 'scenery', archetype: string, campId: number | null = null) => ({
     team,
     archetype,
     campId,
@@ -242,17 +242,17 @@ describe('the mark each body gets', () => {
   it('separates the four identities by shape', () => {
     expect(markShapeOf(body('player', 'mercenary'))).toBe('circle');
     expect(markShapeOf(body('enemy', 'mercenary'))).toBe('diamond');
-    expect(markShapeOf(body('neutral', 'bandit', 3))).toBe('triangle');
-    expect(markShapeOf(body('neutral', 'wall'))).toBe('plate');
+    expect(markShapeOf(body('camp', 'bandit', 3))).toBe('triangle');
+    expect(markShapeOf(body('scenery', 'wall'))).toBe('plate');
   });
 
   it('dashes the frame of a destructible wall or cover only', () => {
-    expect(isDashedPlate(body('neutral', 'wall_destructible'))).toBe(true);
-    expect(isDashedPlate(body('neutral', 'half_cover_destructible'))).toBe(true);
+    expect(isDashedPlate(body('scenery', 'wall_destructible'))).toBe(true);
+    expect(isDashedPlate(body('scenery', 'half_cover_destructible'))).toBe(true);
     for (const archetype of ['wall', 'half_cover', 'rubble_1x1', 'rubble_2x2', 'rubble_3x3']) {
-      expect(isDashedPlate(body('neutral', archetype)), archetype).toBe(false);
+      expect(isDashedPlate(body('scenery', archetype)), archetype).toBe(false);
     }
-    expect(isDashedPlate(body('neutral', 'wall_destructible', 1))).toBe(false); // a camp member is a combatant
+    expect(isDashedPlate(body('camp', 'wall_destructible', 1))).toBe(false); // a camp member is a combatant
   });
 
   it('sizes a contact mark by its footprint and a plate by its footprint less the inset', () => {

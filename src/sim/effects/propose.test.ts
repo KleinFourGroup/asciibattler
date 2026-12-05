@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { World } from '../World';
 import { Unit, type Team, type UnitArchetype, type UnitStats } from '../Unit';
+import type { ObjectiveTeam } from '../objective';
 import { EventBus } from '../../core/EventBus';
 import { RNG } from '../../core/RNG';
 import { deriveStats, inertDerived } from '../stats';
@@ -83,9 +84,9 @@ function caster(id: string, pos: GridCoord, extra: MakeOpts = {}): Unit {
   return makeUnit('player', pos, { range: abilityDef(id).rangeCells, ...extra });
 }
 
-const wall = (pos: GridCoord): Unit => makeUnit('neutral', pos, { archetype: 'environment' });
+const wall = (pos: GridCoord): Unit => makeUnit('scenery', pos, { archetype: 'environment' });
 const halfCover = (pos: GridCoord): Unit =>
-  makeUnit('neutral', pos, { archetype: 'environment', blocksLos: false });
+  makeUnit('scenery', pos, { archetype: 'environment', blocksLos: false });
 
 describe('proposeEffectAbility — enemyInRange strike (sword)', () => {
   it('proposes in range, with the def score + cooldownKey', () => {
@@ -352,7 +353,7 @@ describe('proposeEffectAbility — multi-tile neutral footprints (43-pre-b)', ()
   const rubble2x2 = (corner: GridCoord): Unit =>
     new Unit({
       id: 900,
-      team: 'neutral',
+      team: 'scenery',
       archetype: 'rubble_2x2',
       glyph: '#',
       stats: STATS,
@@ -391,7 +392,7 @@ describe('proposeEffectAbility — footprint firing band (44-pre-c)', () => {
   const rubble = (corner: GridCoord, archetype: UnitArchetype = 'rubble_2x2'): Unit =>
     new Unit({
       id: 900,
-      team: 'neutral',
+      team: 'scenery',
       archetype,
       glyph: '#',
       stats: STATS,
@@ -550,9 +551,9 @@ describe('the caster-anchored blast propose arm (aoe anchor:caster)', () => {
   // Scenery and a passive camp are hit when the burst fires but never set it
   // off: the caster's foe is elsewhere, so it walks on rather than standing
   // at the rubble. The caster's own target is the exception.
-  const rubble = (pos: GridCoord): Unit => makeUnit('neutral', pos, { archetype: 'rubble_1x1' });
-  const campMember = (pos: GridCoord): Unit => makeUnit('neutral', pos, { archetype: 'wolf', campId: 1 });
-  function withCamp(units: Unit[], hostileTo: Team[] = []): World {
+  const rubble = (pos: GridCoord): Unit => makeUnit('scenery', pos, { archetype: 'rubble_1x1' });
+  const campMember = (pos: GridCoord): Unit => makeUnit('camp', pos, { archetype: 'wolf', campId: 1 });
+  function withCamp(units: Unit[], hostileTo: ObjectiveTeam[] = []): World {
     const w = world(units);
     w.installCamps(
       [{ id: 1, defId: 'test-den', anchor: { x: 0, y: 0 }, hostileTo: new Set(hostileTo), pending: [], killedBy: null }],

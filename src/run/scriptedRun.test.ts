@@ -13,7 +13,6 @@ import { Run } from './Run';
 import { parseRunConfig, type RunConfig } from './RunConfig';
 import type { ScriptEntry } from './RunScript';
 import { battleWorld, spawnEncounter } from '../sim/battleSetup';
-import { isActiveNeutral } from '../sim/Unit';
 import campsJson from '../../config/camps.json';
 import layoutsJson from '../../config/layouts.json';
 import terrainJson from '../../config/terrain.json';
@@ -144,7 +143,7 @@ describe('a theme', () => {
     const e = run.currentEncounter!;
     const world = battleWorld(new EventBus<GameEvents>(), e);
     spawnEncounter(world, e);
-    return { theme: e.theme, camps: world.units.filter(isActiveNeutral).map((u) => u.archetype) };
+    return { theme: e.theme, camps: world.units.filter((u) => u.team === 'camp').map((u) => u.archetype) };
   };
 
   it('is a procedural board\'s, its tiles and its camps', () => {

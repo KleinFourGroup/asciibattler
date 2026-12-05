@@ -73,13 +73,13 @@ describe('squareCells', () => {
 describe('affectsMatch — the friendly-fire filter (seam: enemies = not caster team)', () => {
   it('enemies = any team other than the caster (neutral included at THIS layer)', () => {
     expect(affectsMatch('enemies', 'enemy', 'player')).toBe(true);
-    expect(affectsMatch('enemies', 'neutral', 'player')).toBe(true); // the Cluster-2 seam
+    expect(affectsMatch('enemies', 'scenery', 'player')).toBe(true); // the Cluster-2 seam
     expect(affectsMatch('enemies', 'player', 'player')).toBe(false);
   });
   it('allies = caster team; all = everyone', () => {
     expect(affectsMatch('allies', 'player', 'player')).toBe(true);
     expect(affectsMatch('allies', 'enemy', 'player')).toBe(false);
-    expect(affectsMatch('all', 'neutral', 'player')).toBe(true);
+    expect(affectsMatch('all', 'scenery', 'player')).toBe(true);
   });
 });
 
@@ -101,7 +101,7 @@ describe('resolveAreaVictims — reproduces the MagicBolt blast set', () => {
   it('spares the caster team, INDESTRUCTIBLE (hp-less) neutrals, the dead, and out-of-radius units', () => {
     const caster = makeUnit('player', { x: 5, y: 5 }, 'mage'); // dead-center, same team
     const ally = makeUnit('player', { x: 5, y: 6 });
-    const wall = makeUnit('neutral', { x: 6, y: 5 }, 'wall'); // hp-less = indestructible
+    const wall = makeUnit('scenery', { x: 6, y: 5 }, 'wall'); // hp-less = indestructible
     const corpse = makeUnit('enemy', { x: 4, y: 5 });
     corpse.currentHp = 0;
     const outside = makeUnit('enemy', { x: 5, y: 7 }); // chebyshev 2
@@ -114,8 +114,8 @@ describe('resolveAreaVictims — reproduces the MagicBolt blast set', () => {
   it('a DESTRUCTIBLE neutral (rubble) IS caught by an affects:enemies blast', () => {
     const caster = makeUnit('player', { x: 0, y: 0 }, 'mage');
     const enemy = makeUnit('enemy', { x: 5, y: 5 }); // center
-    const rubble = makeUnit('neutral', { x: 6, y: 5 }, 'rubble_1x1'); // ring, hp-present
-    const wall = makeUnit('neutral', { x: 4, y: 5 }, 'wall'); // ring, hp-less = spared
+    const rubble = makeUnit('scenery', { x: 6, y: 5 }, 'rubble_1x1'); // ring, hp-present
+    const wall = makeUnit('scenery', { x: 4, y: 5 }, 'wall'); // ring, hp-less = spared
     const w = world([caster, enemy, rubble, wall]);
     const victims = resolveAreaVictims(w, caster, { x: 5, y: 5 }, params);
     // The blast chews the enemy AND the destructible rubble; the indestructible
@@ -139,7 +139,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
   const CORNER = { x: 5, y: 5 };
 
   it('unitsInCells catches a rubble by a BODY cell when its corner is outside the set', () => {
-    const rubble = makeUnit('neutral', CORNER, 'rubble_2x2');
+    const rubble = makeUnit('scenery', CORNER, 'rubble_2x2');
     const w = world([rubble]);
     expect(unitsInCells(w, [{ x: 6, y: 6 }])).toEqual([rubble]); // body, not corner
     expect(unitsInCells(w, [{ x: 7, y: 7 }])).toEqual([]); // off the body entirely
@@ -147,7 +147,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
 
   it('a blast covering only BODY cells (corner outside) hits the rubble at ring mult', () => {
     const caster = makeUnit('player', { x: 0, y: 0 }, 'mage');
-    const rubble = makeUnit('neutral', CORNER, 'rubble_2x2');
+    const rubble = makeUnit('scenery', CORNER, 'rubble_2x2');
     const w = world([caster, rubble]);
     // Radius-1 square at (7,7) covers x∈[6,8] y∈[6,8] → body cell (6,6) only;
     // the corner (5,5) is outside. Corner-only this blast missed entirely.
@@ -159,7 +159,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
 
   it('a blast centered ON a body cell gives the rubble the center mult (best covered cell)', () => {
     const caster = makeUnit('player', { x: 0, y: 0 }, 'mage');
-    const rubble = makeUnit('neutral', CORNER, 'rubble_2x2');
+    const rubble = makeUnit('scenery', CORNER, 'rubble_2x2');
     const w = world([caster, rubble]);
     // Center (6,6) is a body cell — corner-only the rubble was caught (its
     // corner sits in the radius-1 square) but read as RING (mult 0.5).
@@ -170,7 +170,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
   });
 
   it('a chain hop reaches a rubble whose BODY is in range but corner is not', () => {
-    const rubble = makeUnit('neutral', CORNER, 'rubble_2x2');
+    const rubble = makeUnit('scenery', CORNER, 'rubble_2x2');
     const w = world([rubble]);
     // From (8,6), range 2: corner (5,5) is Chebyshev 3 (corner-only: no hop);
     // body cell (6,6) is 2 → in range.
@@ -179,7 +179,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
   });
 
   it('hop ranking uses body distance — a near body outranks a nearer-cornered 1×1', () => {
-    const rubble = makeUnit('neutral', CORNER, 'rubble_2x2'); // body cell (6,6)
+    const rubble = makeUnit('scenery', CORNER, 'rubble_2x2'); // body cell (6,6)
     const enemy = makeUnit('enemy', { x: 8, y: 8 });
     const w = world([rubble, enemy]);
     // From (7,7): rubble body (6,6) is 1, enemy (8,8) is 1 — tie goes to
@@ -199,16 +199,16 @@ describe('isCombatTargetable — HP-presence', () => {
   });
 
   it('a DESTRUCTIBLE neutral (rubble, hp-present) is targetable; hp-less wall/cover are not', () => {
-    const rubble = makeUnit('neutral', { x: 0, y: 0 }, 'rubble_1x1');
-    const wall = makeUnit('neutral', { x: 1, y: 1 }, 'wall');
-    const cover = makeUnit('neutral', { x: 2, y: 2 }, 'half_cover');
+    const rubble = makeUnit('scenery', { x: 0, y: 0 }, 'rubble_1x1');
+    const wall = makeUnit('scenery', { x: 1, y: 1 }, 'wall');
+    const cover = makeUnit('scenery', { x: 2, y: 2 }, 'half_cover');
     expect(isCombatTargetable(rubble)).toBe(true);
     expect(isCombatTargetable(wall)).toBe(false);
     expect(isCombatTargetable(cover)).toBe(false);
   });
 
   it('a destructible neutral at 0 HP is not targetable (already reaped)', () => {
-    const rubble = makeUnit('neutral', { x: 0, y: 0 }, 'rubble_1x1');
+    const rubble = makeUnit('scenery', { x: 0, y: 0 }, 'rubble_1x1');
     rubble.currentHp = 0;
     expect(isCombatTargetable(rubble)).toBe(false);
   });

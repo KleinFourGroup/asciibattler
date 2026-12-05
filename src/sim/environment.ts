@@ -68,7 +68,7 @@ export function spawnTree(world: World, position: GridCoord, archetype: TreeArch
  * carries an `hp`, and walls are unbreakable by default.
  *
  * A destructible wall that dies is reaped as any unit is (`World.reapUnit`):
- * `unit:died` with `team: 'neutral'`, which the renderer fades out, and no
+ * `unit:died` with `team: 'scenery'`, which the renderer fades out, and no
  * death sound for scenery (`audibleDeath`, `eventSounds.ts`).
  *
  * Both wall defs block line of sight.

@@ -75,11 +75,11 @@ describe('TelemetryAccumulator', () => {
   });
 
   it('a neutral-team unit never moves a tally (75-pre defense-in-depth)', () => {
-    // The §75 camp shape: a combatant archetype on team 'neutral'. The harness
+    // The §75 camp shape: a combatant archetype off the two teams. The harness
     // filters these at the subscription; this pins the accumulator's own team
     // gate so a neutral that slipped past the caller still contributes nothing.
     const acc = new TelemetryAccumulator();
-    acc.registerUnit(1, 'neutral', 'mercenary');
+    acc.registerUnit(1, 'scenery', 'mercenary');
     acc.recordAttack(1, 12);
     acc.recordDamageTaken(1, 8);
     acc.recordHeal(1, 5);

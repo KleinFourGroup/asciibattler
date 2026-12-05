@@ -6717,7 +6717,7 @@ describe('the fallen ledger (Run-owned, in the snapshot)', () => {
     expect(run.phase).toBe('battle');
     bus.emit('unit:died', death({ unitId: 1, team: 'player', archetype: 'archer', level: 4, power: 2, tick: 12 }));
     bus.emit('unit:died', death({ unitId: 2, team: 'enemy', archetype: 'bandit', level: 2, power: 1, tick: 30 }));
-    bus.emit('unit:died', death({ unitId: 3, team: 'neutral', archetype: 'wall', power: 0 }));
+    bus.emit('unit:died', death({ unitId: 3, team: 'scenery', archetype: 'wall', power: 0 }));
     bus.emit('unit:died', death({ unitId: 4, team: 'enemy', archetype: 'ghoul', power: 0, summoned: true }));
     const where = {
       sector: run.toJSON().sectorIndex,

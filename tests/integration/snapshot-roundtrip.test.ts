@@ -15,7 +15,8 @@
 
 import { describe, it, expect } from 'vitest';
 import { World } from '../../src/sim/World';
-import { Unit, type Team } from '../../src/sim/Unit';
+import { Unit, isCombatant, type Team } from '../../src/sim/Unit';
+import type { ObjectiveTeam } from '../../src/sim/objective';
 import { MovementBehavior } from '../../src/sim/behaviors/MovementBehavior';
 import { SupportMovementBehavior } from '../../src/sim/behaviors/SupportMovementBehavior';
 import { AbilityBehavior } from '../../src/sim/behaviors/AbilityBehavior';
@@ -222,7 +223,7 @@ describe('A2 round-trip: World', () => {
     // resume identically; a v23 save (no `effects` field) is rejected outright.
     const { world } = freshBattle(13579);
     for (let i = 0; i < 5; i++) world.tick();
-    const u = world.units.find((x) => x.team !== 'neutral')!;
+    const u = world.units.find((x) => isCombatant(x.team))!;
     u.addEffect({
       key: 'empowered',
       magnitude: 3,
@@ -493,7 +494,7 @@ describe('A2 round-trip: World', () => {
     for (let i = 0; i < 5; i++) world.tick();
 
     const wallCoordsBefore = world.units
-      .filter((u) => u.team === 'neutral')
+      .filter((u) => !isCombatant(u.team))
       .map((u) => ({ ...u.position }));
     const tileSnapBefore = world.tileGrid.toJSON();
     expect(wallCoordsBefore.length).toBeGreaterThan(0);
@@ -502,7 +503,7 @@ describe('A2 round-trip: World', () => {
     const restored = World.fromJSON(wire, new EventBus<GameEvents>());
 
     const wallCoordsAfter = restored.units
-      .filter((u) => u.team === 'neutral')
+      .filter((u) => !isCombatant(u.team))
       .map((u) => ({ ...u.position }));
     expect(wallCoordsAfter).toEqual(wallCoordsBefore);
     expect(restored.tileGrid.toJSON()).toEqual(tileSnapBefore);
@@ -965,14 +966,14 @@ describe('§75b — the camp registry round-trip (WorldSnapshot v35)', () => {
    *  next commit; the serialization contract is what's under test here). */
   function campWire(): ReturnType<World['toJSON']> {
     const { world } = freshBattle(75075);
-    const member = world.spawnUnit(rollUnit('bandit', new RNG(3)), 'neutral', { x: 6, y: 6 });
+    const member = world.spawnUnit(rollUnit('bandit', new RNG(3)), 'camp', { x: 6, y: 6 });
     world.installCamps(
       [
         {
           id: 1,
           defId: 'bandit-squatters',
           anchor: { x: 6, y: 6 },
-          hostileTo: new Set<Team>(['player']),
+          hostileTo: new Set<ObjectiveTeam>(['player']),
           pending: [{ archetype: 'bandit', level: 2 }],
           killedBy: null,
         },
@@ -980,7 +981,7 @@ describe('§75b — the camp registry round-trip (WorldSnapshot v35)', () => {
           id: 2,
           defId: 'ghoul-nest',
           anchor: { x: 1, y: 1 },
-          hostileTo: new Set<Team>(),
+          hostileTo: new Set<ObjectiveTeam>(),
           pending: [],
           killedBy: 'enemy',
         },
@@ -1012,9 +1013,9 @@ describe('§75b — the camp registry round-trip (WorldSnapshot v35)', () => {
     expect(restored.campById(1)?.pending).toEqual([{ archetype: 'bandit', level: 2 }]);
     expect(restored.campById(2)?.killedBy).toBe('enemy');
     expect(restored.campRng).not.toBeNull();
-    // The member unit carries its campId (the active-neutral signal).
+    // The member unit carries its team and its camp.
     const member = restored.units.find((u) => u.campId !== null)!;
-    expect(member.team).toBe('neutral');
+    expect(member.team).toBe('camp');
     expect(member.campId).toBe(1);
     // Byte-faithful: re-serializing reproduces the wire exactly.
     expect(JSON.parse(JSON.stringify(restored.toJSON()))).toEqual(wire);
@@ -1138,7 +1139,7 @@ describe('§91a1 — the fallen-power ledger round-trip (WorldSnapshot v36)', ()
   it('serializes fallenPower and round-trips byte-faithful', () => {
     const { world, fallen } = ledgerWire();
     const wire = JSON.parse(JSON.stringify(world.toJSON())) as ReturnType<World['toJSON']>;
-    expect(wire.schemaVersion).toBe(44);
+    expect(wire.schemaVersion).toBe(45);
     expect(wire.fallenPower).toEqual({ player: fallen, enemy: 0 });
     const restored = World.fromJSON(wire, new EventBus<GameEvents>());
     expect(JSON.stringify(restored.toJSON())).toBe(JSON.stringify(world.toJSON()));

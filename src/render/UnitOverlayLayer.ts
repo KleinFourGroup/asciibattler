@@ -168,7 +168,7 @@ export class UnitOverlayLayer {
    * The caller seeds HP and position on the same tick, as with `add`.
    */
   addDestructible(footprint: number): UnitOverlayHandle {
-    const handle = this.add('neutral', 1, 1);
+    const handle = this.add('scenery', 1, 1);
     handle.destructible = true;
     handle.levelBadge.hidden = true;
     handle.hpBar.hidden = true;

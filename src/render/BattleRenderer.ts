@@ -11,7 +11,7 @@ import { RING_LIFT, RING_MOTES, RING_MOTE_BLOOM, RING_MOTE_SIZE, ringMote } from
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
 import type { ObjectiveTarget } from '../sim/objective';
-import { isInertNeutral, type Unit } from '../sim/Unit';
+import type { Unit } from '../sim/Unit';
 import type { SpriteHandle, SpriteRenderer } from './SpriteRenderer';
 import { t } from '../i18n/ui';
 import { aboveAnchor } from './anchor';
@@ -922,7 +922,7 @@ export class BattleRenderer {
     // per-instance `size`); a 1×1 keeps the default.
     if (footprint !== 1) this.sprites.updateSprite(handle, { size: footprint });
 
-    // Inert neutrals (walls, scenery) are background: no halo. An
+    // Scenery (walls, cover, rubble) is background: no halo. An
     // indestructible wall gets no overlay either, since an HP bar it could
     // never move would be noise. A destructible neutral (rubble, a breakable
     // wall or cover) gets one, so its chipping shows; its bar hides until
@@ -932,7 +932,7 @@ export class BattleRenderer {
     // neutral (a camp member) skips this return and takes the combatant path
     // below: natural bloom, the level badge and HP bar, and the fade-in, since
     // the portal drip spawns with `instant: false`.
-    if (isInertNeutral(unit)) {
+    if (unit.team === 'scenery') {
       this.sprites.updateSprite(handle, { bloomIntensity: 0 });
       if (isDestructibleNeutral(unit.archetype)) {
         const overlay = this.overlays.addDestructible(footprint);
@@ -952,7 +952,7 @@ export class BattleRenderer {
     // pre-battle countdown is the reaction window. A mid-battle spawn
     // (`instant: false`: an overflow spawn, a summon, a camp's portal drip)
     // fades alpha 0 → 1 over the SpawnAction lockout, so the fade and the
-    // lockout end together. Walls and other inert neutrals returned above, and
+    // lockout end together. Walls and other scenery returned above, and
     // pop.
     const overlay = this.overlays.add(unit.team, unit.level, instant ? 1 : 0);
     const pct = Math.max(0, unit.currentHp) / unit.derived.maxHp;

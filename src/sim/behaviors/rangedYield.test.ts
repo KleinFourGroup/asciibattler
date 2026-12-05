@@ -65,7 +65,7 @@ function addWalls(world: World, cells: Array<{ x: number; y: number }>) {
     world.placeUnits(
       new Unit({
         id: nextWallId++,
-        team: 'neutral',
+        team: 'scenery',
         archetype: 'mercenary',
         glyph: '#',
         stats: WALL_STATS,

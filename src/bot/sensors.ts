@@ -18,7 +18,7 @@
  */
 
 import type { World } from '../sim/World';
-import { isInertNeutral, type Unit } from '../sim/Unit';
+import type { Unit } from '../sim/Unit';
 import type { ObjectiveTeam } from '../sim/objective';
 import type { GridCoord } from '../core/types';
 import type { Archetype } from '../sim/archetypes';
@@ -322,7 +322,7 @@ export function rallyCells(
  * The passable grid's articulation cells (the cut vertices of the 8-way
  * passability graph): cells whose loss disconnects some pair of passable
  * cells, such as corridors, isthmuses and doorways. Passable means a
- * passable tile not held by a living inert neutral: walls, half-cover and
+ * passable tile not held by a living piece of scenery: walls, half-cover and
  * rubble are neutral units, not tiles (`battleSetup` spawns them), so a
  * read of the tiles alone would see every walled corridor as an open
  * field. Mobile units do not count, combatants or a camp's members: bodies
@@ -334,11 +334,10 @@ export function chokeCells(world: World): GridCoord[] {
   const w = world.gridW;
   const h = world.gridH;
   const idx = (x: number, y: number) => y * w + x;
-  // Inert neutrals only: an active neutral (a camp member) is a mobile
-  // body, and bodies move.
+  // Scenery only: a camp member is a mobile body, and bodies move.
   const neutralBlocked = new Set<string>();
   for (const u of world.units) {
-    if (!isInertNeutral(u) || u.currentHp <= 0) continue;
+    if (u.team !== 'scenery' || u.currentHp <= 0) continue;
     for (const c of cellsOccupiedBy(u)) neutralBlocked.add(cellKey(c));
   }
   const passable: boolean[] = new Array<boolean>(w * h);
@@ -427,7 +426,7 @@ export function chokeCells(world: World): GridCoord[] {
  * an in and an out with capacity 1, and the 8-way adjacency carries ∞. A
  * cell any living unit holds carries ∞ too (a body, not geometry), so the
  * cut lands only on free cells, the ones a holder could stand on; the
- * inert neutrals are impassable, as in `chokeCells`. The flow augments by
+ * scenery is impassable, as in `chokeCells`. The flow augments by
  * BFS from the enemy's cells toward ours and stops once it passes
  * `maxCut`; the cut is read from what the source still reaches in the
  * residual. Deterministic (the cells in row-major order, no RNG),
@@ -443,11 +442,11 @@ export function armyMinCut(
   const n = w * h;
   const idx = (x: number, y: number) => y * w + x;
 
-  // The passability mask, as `chokeCells` builds it: inert neutrals only,
-  // for the same reason.
+  // The passability mask, as `chokeCells` builds it: scenery only, for the
+  // same reason.
   const neutralBlocked = new Set<string>();
   for (const u of world.units) {
-    if (!isInertNeutral(u) || u.currentHp <= 0) continue;
+    if (u.team !== 'scenery' || u.currentHp <= 0) continue;
     for (const c of cellsOccupiedBy(u)) neutralBlocked.add(cellKey(c));
   }
   const passable = new Array<boolean>(n).fill(false);

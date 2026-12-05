@@ -136,3 +136,34 @@ whether 175c keeps scenery and camp members on one side: that rests on
 `sameSide`'s definition and its unit test, and 175d reports it. 175c's
 controls are planted where the proofs do see: a camp member's spawn and
 its legality as a target.
+
+### 175c — the split (2026-12-04)
+
+The change is the commit's. The proofs, on the split tree before it:
+
+- **The suite**, 4291 in 302 files (4290 before: the predicate pair's
+  describe became `isCombatant`'s and `sameSide`'s, one test more);
+  typecheck clean.
+- **The mapped replay**, 34 of 34 equal to the baseline, end hashes
+  among what it compares, 107 team values mapped. Unmapped, 21 of 34
+  equal: the words move, in the 13 journals whose payloads name a camp
+  member's or scenery's team.
+- **The fuzz diff** (`scripts/perf-oracle.sh 4917e0a1`), byte-identical
+  on both shapes.
+- **The planted controls** (`scratch/175c/plant.py`, each applied to the
+  live tree and restored byte for byte, `plants.txt`): a camp member
+  spawned as `'scenery'` (the camp spawn in `World.ts`), which the
+  mapping cannot hide since both words map to `'neutral'`: the mapped
+  replay 18 of 34, the fuzz diff 3 of its 5 compared files differing
+  (`plant-camp-as-scenery-fuzz.log`). Camp members dropped from
+  `isCombatTargetable`: the mapped replay 28 of 34. `sameSide` as
+  `a === b`, scenery and camp members on two sides: both proofs miss it
+  (34 of 34, byte-identical), as 175b found; `sameSide`'s unit test in
+  `camps.test.ts` fails on it (1 of 14).
+
+**One test said more than its payload.** The rename test in
+`journal-replay-options.test.ts` picked seed 14 as a journal "naming the
+neutral team"; seed 14's payloads hold `'neutral'` only as an order's
+target kind (`kind: 'neutral'`, on `command:applied` and
+`objective:set`, two of each; `scratch/175c/seed14-words.ts`). The test
+stands on that and its comment now says so.

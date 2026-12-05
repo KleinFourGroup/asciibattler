@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { AbilityBehavior } from './AbilityBehavior';
 import { World } from '../World';
-import { Unit, type Team, type UnitStats, type UnitTemplate } from '../Unit';
+import { Unit, isCombatant, type Team, type UnitStats, type UnitTemplate } from '../Unit';
 import { EventBus } from '../../core/EventBus';
 import { RNG } from '../../core/RNG';
 import { spawnHalfCover, spawnWall } from '../environment';
@@ -403,7 +403,7 @@ class ConfigurableStrike implements Ability {
     this.duration = opts.duration ?? 1;
   }
   propose(unit: Unit, world: World): ActionProposal | null {
-    const target = world.units.find((u) => u.team !== unit.team && u.team !== 'neutral');
+    const target = world.units.find((u) => u.team !== unit.team && isCombatant(u.team));
     if (!target) return null;
     return {
       action: new TestStrike(target, this.damage),

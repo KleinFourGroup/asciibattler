@@ -49,7 +49,7 @@ describe('the glyph sampler', () => {
       ['W', 'enemy', 7, 7],
       ['w', 'player', 6, 6],
       ['W', 'player', 7, 6],
-      ['#', 'neutral', 7, 5],
+      ['#', 'scenery', 7, 5],
     ]);
     expect(placements[4]!.spec.destructible).toBe(false);
   });

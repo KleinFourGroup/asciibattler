@@ -56,6 +56,7 @@ import type { EventBus } from '../../src/core/EventBus';
 import type { GameEvents } from '../../src/core/events';
 import type { GridCoord } from '../../src/core/types';
 import type { World } from '../../src/sim/World';
+import { isCombatant } from '../../src/sim/Unit';
 import { MOVE_DECISION_KINDS, type MoveDecisionKind } from '../../src/sim/moveDecision';
 import { pathfindingStats } from '../../src/sim/Pathfinding';
 
@@ -213,7 +214,7 @@ export class MovementMetricsCollector {
   private register(unitId: number): void {
     if (this.units.has(unitId)) return;
     const u = this.world.units.find((w) => w.id === unitId);
-    if (u === undefined || u.team === 'neutral') return;
+    if (u === undefined || !isCombatant(u.team)) return;
     this.units.set(unitId, {
       team: u.team,
       position: { ...u.position },

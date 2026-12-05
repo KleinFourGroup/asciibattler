@@ -61,7 +61,7 @@ verdict, kept or reverted under the signed bar, a `stop`. **Cut signed
 - ☑ **175c — the split** (`none`): four values, the helpers, the
   predicates gone, World v45; the suite, the mapped replay and the fuzz
   diff, each with its control; then the corpus rebaselined.
-- ☐ **175d — the after-picture and the verdict** (`stop`): kept or
+- ◐ **175d — the after-picture and the verdict** (`stop`): kept or
   reverted, the user's under the signed bar.
 
 ## Phase 176 — `affects` as flags

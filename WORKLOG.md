@@ -167,3 +167,71 @@ neutral team"; seed 14's payloads hold `'neutral'` only as an order's
 target kind (`kind: 'neutral'`, on `command:applied` and
 `objective:set`, two of each; `scratch/175c/seed14-words.ts`). The test
 stands on that and its comment now says so.
+
+### 175d — the after-picture, and the verdict put (2026-12-04)
+
+**The sites** (`scratch/175d/`: 175a's lister with the split's words
+added, run on both trees and tagged; `sites-after.md`), a line with two
+tags counting under each. On `4917e0a1` the lister finds 175a's 102
+lines and a behaviour key, `CampWanderBehavior.kind = 'camp'`.
+
+| question | before | after |
+|---|---|---|
+| scenery? | 25 | 25 |
+| a camp member? | 10 | 8 |
+| which camp? | 4 | 4 |
+| any neutral (after: a combatant?) | 23 | 23 |
+| one unit's team against another's | 23 | 24 |
+| a team against a side given by its type | 2 | 2 |
+| a team value written | 5 | 5 |
+| a type's member | 2 | 1 |
+| a predicate's or helper's head | 2 | 2 |
+| the objective target's kind (not a team) | 8 | 8 |
+| lines | 103 | 99 |
+
+The counts barely move; how the questions are answered does. Before,
+all 35 scenery and camp-member lines went through `campId`: 14 read it,
+21 called a predicate that reads it. After, all 33 test the team word.
+`campId` is read only for which camp (4 lines; `World.ts:724` tests it
+non-null to mark that camp hostile, which needs the id).
+
+**The bar, clause by clause.**
+
+1. Met. The mapped replay 34 of 34 with end hashes, the fuzz diff
+   byte-identical, each with a planted control at a split site that it
+   caught (175c). Its limit is the blind pair: neither proof sees
+   scenery and a camp member compared by side, so `sameSide`'s second
+   clause is held by its unit test alone.
+2. Lines, free to grow: src and tools without tests +234 −231 in 35
+   files; tests +228 −211 in 40.
+3. Met, by reading the diff: no parameter whose job is to tell the
+   halves apart. The team is where the difference lives; `campById` and
+   `campHostileTo` take a null id (which camp, not which half);
+   chokeHold's inert bit went into its team code; the test helpers take
+   the team word.
+4. Met. The two predicates are deleted, and the rule "a neutral with a
+   `campId` is a camp member" is in no reader (35 answers through
+   `campId` before, none after). What a reader needs in its place is one
+   function: `sameSide`, that camp and scenery are one side, which the
+   shared `'neutral'` gave for free; it is named, documented and
+   unit-tested.
+5. The sites are above; the verdict is the user's.
+
+**The cold-read probe** (beside the bar; `scratch/175a/cold-read.md`):
+all four runs right on all three parts. Before, 44,776 and 46,329
+tokens, 3 and 4 tool uses; after, 47,356 and 45,223, 7 and 3. The probe
+does not tell the trees apart: the predicates' names served a cold
+reader before as the team's words do after.
+
+**Findings for after the trial.**
+
+- The blind pair (175b): no proof sees a team comparison between
+  scenery and a camp member. A journal or fuzz shape with the two side
+  by side at a yield, swap, heal or chain would.
+- Of Round 13's seven sites, the flee swap's partner test
+  (`MovementBehavior.ts:263`) is reached by no proof, and the chain
+  victim's scan (`effects/targeting.ts:109`) by the corpus only.
+
+**The verdict, put to the user:** kept, or reverted (a revert of
+`90e4fa01` and `f697ba01`). The session's lean: kept, as 1, 3 and 4
+hold and the cold-read is level.

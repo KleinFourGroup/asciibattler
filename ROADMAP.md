@@ -48,7 +48,19 @@ against four kinds. **Risk:** medium-high (every reader of a team, the
 render, the UI and the audio among them). **Predicted:** World v44 →
 v45, which no player save holds; no Run bump; no stream. **Reads,
 foreseen:** the oracle `none`; the sites before and after and the
-verdict, kept or reverted under the signed bar, a `stop`.
+verdict, kept or reverted under the signed bar, a `stop`. **Cut signed
+2026-12-04** (WORKLOG §175):
+
+- ☐ **175a — the before-picture** (`none`): every site by its question,
+  the seven's reach, the Run's save read for a team, the cold-read probe
+  on today's tree.
+- ☐ **175b — the mapped replay** (`none`): the 34 journals under the
+  declared mapping, 34 of 34 equal today, with a planted failing control.
+- ☐ **175c — the split** (`none`): four values, the helpers, the
+  predicates gone, World v45; the suite, the mapped replay and the fuzz
+  diff, each with its control; then the corpus rebaselined.
+- ☐ **175d — the after-picture and the verdict** (`stop`): kept or
+  reverted, the user's under the signed bar.
 
 ## Phase 176 — `affects` as flags
 

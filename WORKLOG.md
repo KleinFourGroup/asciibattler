@@ -76,3 +76,8 @@ no player save holds; no Run bump (175a checks); no stream; the smoke at
 else (the mapped replay shows it before the rebaseline). The cold-read
 probe is four Explore runs at about 45 to 52 thousand tokens each (its
 pilot's figure). The stretch from the sign runs to 175d's stop.
+
+### The cut signed (2026-12-04)
+
+"Signed! 😁": 175a to 175d with their reads, as above; the ROADMAP holds
+them. The stretch runs to 175d's stop.

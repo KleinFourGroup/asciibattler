@@ -283,3 +283,34 @@ DEF 1. In the fight the officer shows no Inspired pip of its own and the
 units near it do; likewise the commissar and Driven. Wrong is a card with
 the old numbers, the commissar at MOB 5, or a carrier pipped by its own
 aura. Not watched in play by me.
+
+### 177b — the aura healer's name and glyph, put (2026-12-05)
+
+One page of the sampler, each candidate first in its row and then the
+shipped glyphs it could be taken for:
+`?bp=board-open15_pose-sampler&glyphs=D,U+E021,B,P;E,F,L;e,a,c;w,U+E001,W;p,U+E003,P`.
+Every candidate is a plain letter the shipped faces carry, so no trial
+face was built. The page drew all fifteen glyphs, on the board and in its
+rows, with nothing refused (the Browser pane, at 1280 × 720); the read
+at board size is the user's.
+
+The rule that bears on it: a drawn glyph's letter is its unit's initial
+(§144). The name picks the letter, so each candidate is a name:
+
+- **The druid, `D`** (the lean): a healer of beasts as much as people,
+  which fits mending neutrals: three of the eight camps are beasts (the
+  wolves', the rats' and the puma's), the rest bandits, the dead and
+  mages. Free in both cases as a plain letter. Its look-alikes:
+  the officers' epauletted `O`, which is rounder and carries its marks,
+  and the bandit's `B` and the prodigy's `P`, both open on one side where
+  `D` is closed.
+- **The elder, `E`**, or **the friar, `F`**: an elder for a village's
+  keeper, a friar for a hedge-priest. `E` and `F` are each other's
+  nearest look-alike and the luminant's `L` is near both, so only one
+  could ship.
+- **The elder, `e`**: the same name in the lower case, beside the
+  archer's `a` and the catapult's `c`, which share its round body.
+- **The warden, `w`**: a keeper of the wood, beside the wolf's eared `w`
+  and the warlock's `W`. Told from the wolf by its ears alone.
+- **The pilgrim, `p`**: a wanderer who mends, beside the puma's eared `p`
+  and the prodigy's `P`. Told from the puma by its ears alone.

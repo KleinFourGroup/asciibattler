@@ -52,27 +52,18 @@ verdict, kept (`archive/worklog-phase-175.md` §175).
 - ☑ **175d — the after-picture and the verdict**: every scenery and
   camp-member answer by the team word; kept.
 
-## Phase 176 — `affects` as flags
+## Phase 176 — `affects` as flags ✅ (closed 2026-12-05)
 
-A list of four names, `hostiles`, `neutrals`, `allies` and `self`, in
-place of the three words, every shipped ability migrated, exact for
-every caster under the camps-as-one-side reading signed at §173 (each
-`'allies'` and `'all'` given `self`); the filter told the unit and the
-caster, not their teams; the attack editor; the camp-anchor revert cut.
-**Risk:** medium. **Predicted:** no snapshot bump (no save holds an
-`affects`, 174a); the corpus unchanged by the migration, moved by the
-revert's cut only if a journal reaches it. **Reads, foreseen:** the seam
-`none`; the editor `batch`; the revert's cut `batch`.
+`affects` a list of `hostiles`, `neutrals`, `allies` and `self`, every
+shipped value migrated exactly, the filter told the unit and the caster;
+the camp-anchor revert cut. No snapshot bump, the corpus 0 of 34 at both
+steps (`archive/worklog-phase-176.md`).
 
-The cut, signed 2026-12-05 (WORKLOG §176: the audit, the exits, the five
-leans). The seam and the editor are one step, since `tsc` and the
-formatter's byte-faithful test tie them to one commit:
-
-- ☐ **176a — the flags** (`batch`, the editor): the four names, the
-  filter told the unit, the caster and the world, the 13 values migrated,
-  the editor's checkboxes; the corpus 0 of 34, with the plant battery.
-- ☐ **176b — the camp-anchor revert cut** (`batch`): the branch out and
-  its test flipped; the corpus 0 of 34 (no proof reaches the revert).
+- ◐ **176a — the flags** (`batch`, the editor) — read at §177's cut; the
+  fuzz diff identical, 13 plants caught, four blind to both proofs and held
+  by `affects.test.ts`; 176a-post, the heal refusal's words.
+- ◐ **176b — the camp-anchor revert cut** (`batch`) — read at §177's cut;
+  its flipped test's control caught.
 
 ## Phase 177 — the aura healer
 

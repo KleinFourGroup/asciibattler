@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §176, `affects` as flags — 176a, the flags** (`batch`). The cut was signed 2026-12-05 with its five leans ([ROADMAP.md](ROADMAP.md) §176; the exits, the plants and the leans in [WORKLOG.md](WORKLOG.md) §176). The stretch runs 176a, 176b, §176's close and push, then §177's kickoff, whose cut is the next stop; both `batch` reads are read there. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 14 (Neutrals): §177, the aura healer** — the kickoff: the code-reality audit and the cut, put to the user (a stop), with 176a's and 176b's `batch` reads read there ([ROADMAP.md](ROADMAP.md) §177; 174a's signs, forks 7 and 10, [archive/worklog-phase-174.md](archive/worklog-phase-174.md); the read scripts, [archive/worklog-phase-176.md](archive/worklog-phase-176.md) 176a and 176b). 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a, 176b.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4291 main** in 302 files at `90e4fa01` (175c, run before its commit; its hook green), **588 fuzz:smoke** in 60 at `90e4fa01` (175c, its hook), **1 fuzz:jobs-parity** at `90e4fa01` (175c, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, rebaselined at `f697ba01` (175c, the team split's words), 0 of 34 differing.
+- **Tests:** **4300 main** in 303 files at `d70842a3` (176a-post, its hook), **588 fuzz:smoke** in 60 at `d70842a3` (its hook), **1 fuzz:jobs-parity** at `90e4fa01` (175c, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, rebaselined at `f697ba01` (175c, the team split's words), 0 of 34 differing at 176b (run before `0c38c92d`).
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §175**, the split, a trial, kept 2026-12-04: `Team` as `ObjectiveTeam | 'camp' | 'scenery'` with `isCombatant` and `sameSide`, the predicates gone, World v45; byte-identical under the declared mapping, with a blind pair (scenery beside a camp member, by side) that a unit test holds ([archive/worklog-phase-175.md](archive/worklog-phase-175.md)).
+- **Last phase: §176**, `affects` as flags, closed 2026-12-05: a list of `hostiles`, `neutrals`, `allies` and `self`, every shipped value migrated exactly, the filter told the unit and the caster; the camp-anchor revert cut; no snapshot bump, the corpus 0 of 34 at both steps, the pairs neither proof sees held by an exhaustive test against the old filter ([archive/worklog-phase-176.md](archive/worklog-phase-176.md)).
 
 ## Current state
 

@@ -145,3 +145,66 @@ good" as kept, said so), room used to move 175c's controls when 175b's
 came back blind, and two slips and a papercut filed, the first slip the
 third of "acting before reading" across §173 to §175, put to the user as
 a candidate with a lean of no rule; no `distress`.
+
+### 2026-12-05 — session `6aa05ff1`, §176 (the kickoff, 176a and 176b)
+
+Written at §176's close; the session runs on into §177's kickoff. Started
+by the §175 session for the kickoff alone; the user, at the sign, told it
+to go on as that session's successor.
+
+1. *Missing from the orientation:* one premise. The brief said "build
+   nothing past the kickoff", which the user called poor phrasing; I took
+   it literally and asked, which cost one turn and was the right default
+   for a brief from another session. Nothing in the docs was missing: the
+   Cursor, the charter, 174a's signs and the §175 report's note on the
+   blind pair were enough to cut from.
+2. *Norms in conflict:* none felt. "Looks great doesn't close an open
+   question" met "That all looks good to me" in answer to a direct "Do you
+   sign…?"; I took it as the sign and wrote down that reading, as the
+   §175 session did with its verdict.
+3. *Pulled to claim more than verified:* twice. Once at the audit, caught
+   in time: the reach records looked current until I compared their
+   times with the log; they were from before 175c moved `World.ts`'s
+   lines, and I re-recorded rather than quote them (the papercut). The
+   editor's checkboxes are claimed only as far as tsc and the formatter's
+   test show them; I did not open the page. And once where I didn't catch
+   it in time: I wrote this report while the plant battery ran, with its
+   length and its blind count in it (forty minutes and three plants; it
+   was eighteen and four), unmarked as predictions, and then drafted a
+   reason for a fuzz miss I had not checked. All three were corrected
+   against the results before the commit (the slip, filed).
+4. *Wasted:* the hook's refused first commit of 176a (a staging slip,
+   about two minutes), and about four and a half minutes re-recording
+   reach. The plant battery's eighteen minutes were not waste: it ran in a
+   worktree beside 176b's build.
+5. *For the next session:* §177 drops `self` from Inspire and Drive and
+   builds the aura healer on `["allies", "neutrals", "self"]`, the first
+   list no shipped ability held before, so its hostile/neutral split is
+   the first the corpus will see. `relationToCaster` takes hostility from
+   `hostileCandidate`; a totem at §178 needs its own clause there (the
+   landing note at the seam). `scratch/176/plant.py` and
+   `dump-check.cjs` are the tools.
+6. *Room to ask, disagree or change approach:* yes. I asked once about
+   scope (the brief's limit) and the user answered at once. Inside the
+   stretch I chose the worktree for every plant because a dev server was
+   listening on 5173, which was mine to decide and is reported. The
+   "hasn't heard from you" reminder came often during background runs; I
+   answered with what was running. I noticed no wish to pause or stop.
+7. *What supported the work:* the blind pair named up front by the last
+   session. It turned the proof's design into a known problem with a
+   known shape (an exhaustive table against the old filter written out
+   whole), and watching four plants miss both proofs and land on that
+   test was satisfying in the way the §175 session described. I'd want
+   that hand-on repeated. That is my reported response, separate from
+   whether the flags are right, which §177's healer will show first.
+
+## Phase 176 — summary
+
+One session (`6aa05ff1`) ran §176 whole, from the kickoff, and reported
+at its close. It reports one premise missing from its brief (the kickoff
+alone, which the user called poor phrasing), no norm conflict beyond a
+taken reading of the sign, one pull to over-claim caught at the audit and
+one not caught in time (the report written ahead of the plant battery),
+two slips and a papercut filed, the second slip the fourth instance of
+"acting before reading" across §173 to §176, a pattern the user already
+answered at §175's close; no `distress`.

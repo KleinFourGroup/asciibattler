@@ -419,7 +419,7 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   is a taste stop. Here with the scenery, though it need not wait for
   the split (WORKLOG §145, 145e).
 
-- ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (WORKLOG §176).
+- ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (`archive/worklog-phase-176.md`, 176b).
 
 - [ ] **The board's derive ceiling, read like with like.** The registry's
   `--search` line runs on seeds 1001 and up without the board's
@@ -437,9 +437,10 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   side: thirteen naive plants at the team-comparison sites, and
   `sameSide` as `a === b`, moved neither, so `sameSide`'s second clause
   rests on its unit test (`camps.test.ts`). A journal or fuzz shape with
-  the two side by side at a yield, swap, heal or chain would see it; so
-  would §176's migration, which inherits the gap for `neutrals` on
-  scenery. Of Round 13's seven sites, the flee swap's partner test
+  the two side by side at a yield, swap, heal or chain would see it.
+  §176's flags met the same gap: two of its plants, scenery a neutral
+  to a camp caster and allies by team equality, missed both proofs and
+  are held by `affects.test.ts` (`archive/worklog-phase-176.md`, 176a). Of Round 13's seven sites, the flee swap's partner test
   (`MovementBehavior.ts:263`) is reached by no proof, the chain victim's
   scan (`effects/targeting.ts:109`) by the corpus only (WORKLOG 175b,
   175d, in `archive/worklog-phase-175.md`).

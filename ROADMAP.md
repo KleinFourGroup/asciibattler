@@ -58,7 +58,7 @@ verdict, kept or reverted under the signed bar, a `stop`. **Cut signed
   declared mapping, 34 of 34 equal today, with a planted failing control.
   Finding: neither proof sees scenery and a camp member compared by side
   (WORKLOG 175b).
-- ☐ **175c — the split** (`none`): four values, the helpers, the
+- ☑ **175c — the split** (`none`): four values, the helpers, the
   predicates gone, World v45; the suite, the mapped replay and the fuzz
   diff, each with its control; then the corpus rebaselined.
 - ☐ **175d — the after-picture and the verdict** (`stop`): kept or

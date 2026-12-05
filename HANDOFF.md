@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §177, the aura healer** — the kickoff: the code-reality audit and the cut, put to the user (a stop), with 176a's and 176b's `batch` reads read there ([ROADMAP.md](ROADMAP.md) §177; 174a's signs, forks 7 and 10, [archive/worklog-phase-174.md](archive/worklog-phase-174.md); the read scripts, [archive/worklog-phase-176.md](archive/worklog-phase-176.md) 176a and 176b). 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a, 176b.
+- **NEXT — ROUND 14 (Neutrals): §177, the aura healer** — the kickoff's stop: the audit and the cut (177a to 177d, with five leans) put to the user, and 176a's and 176b's `batch` reads read there ([WORKLOG.md](WORKLOG.md) §177; [ROADMAP.md](ROADMAP.md) §177; the read scripts, [archive/worklog-phase-176.md](archive/worklog-phase-176.md) 176a and 176b). On the sign: the cut into the ROADMAP, then 177a and 177b's stop. 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a, 176b.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

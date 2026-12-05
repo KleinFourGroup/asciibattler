@@ -18,3 +18,61 @@ The kickoff's inputs, by pointer: the ROADMAP's §175; the spec's A
 tranche A); the five sites Round 13 added for the split,
 `archive/worklog-phase-172.md`, 172a; `process/planning.md` "Phase
 kickoff"; `process/oracles.md` for the byte-identity proof.
+
+### The kickoff: the audit and the cut, put to the user (2026-12-04)
+
+**The audit.** 174a's step zero read the split's surfaces at `cc546816`;
+nothing under `src`, `tools`, `config`, `tests` or `scripts` changed
+since (`git diff --stat cc546816..HEAD`, empty), so it stands, with one
+addition: `'neutral'` is on 48 lines in 19 `.ts` files of `src` and
+`tools`, tests excluded, as 174a counted, and on two more lines outside
+TypeScript, `tools/camp-editor/index.html` and its README, which the
+split touches too. Two premises for the proof, read now:
+
+- *The end hash* is the `snapshotHash` of the Run as a replay leaves it
+  (`replayDigest.ts`), so it holds a team string only if the Run's save
+  does; 174a found none, and 175a reads it again.
+- *The mapped replay.* The corpus CLI takes no mapping: `digestReplay`
+  takes a `map` (`EventMapping`, `mapValues`), and a replay under one is
+  a script, as `scratch/160.5/digest-without-boss.ts` was. `corpus.ts`
+  names the procedure for a rename of what events carry: replay under a
+  mapping back to the old names first, then `--rebaseline`.
+
+**The cut** (each step's intent, exit, commit and read):
+
+- **175a — the before-picture** (`none`). Every site by its question
+  (scenery; a camp member, and which camp; any neutral; one unit's team
+  against another's), with Round 13's five readers and the camp
+  editor's, file and line in `scratch/175a/`, the counts here with
+  their derivation; `npm run oracle -- reach` on each of the seven; the
+  Run's save read for a team string; the cold-read probe on today's
+  tree, two runs, 174a's question. Docs only; no smoke.
+- **175b — the mapped replay and its control** (`none`). A script in
+  `scratch/175b/` that replays the 34 journals under the declared
+  mapping (`'camp'` and `'scenery'` back to `'neutral'`) and holds them
+  against the baseline: 34 of 34 equal on today's tree, where the
+  mapping changes nothing, and a planted edit at one of the seven sites
+  must make it differ. No commit beyond its WORKLOG line.
+- **175c — the split** (`none`). `Team` as `ObjectiveTeam | 'camp' |
+  'scenery'`, set at spawn; every site the type checker lists, through
+  `isCombatant`, `sameSide` and what else the code wants; the two
+  predicates deleted; `hostileTo` as `ObjectiveTeam`; the render, UI,
+  audio, dev and tools readers; WorldSnapshot v44 → v45; ARCHITECTURE,
+  DESIGN and GOTCHAS honest in the same commit. Proven by the suite, the
+  mapped replay (34 of 34, end hashes equal) and the fuzz diff
+  (`scripts/perf-oracle.sh` against the pre-split ref, byte-identical),
+  each with a planted failing control at a split site; then the corpus
+  `--rebaseline`d in a commit of its own. The smoke fires.
+- **175d — the after-picture and the verdict** (`stop`). The sites after
+  beside the before; clause 3 and clause 4 by count and by reading; the
+  cold-read probe on the new tree, two runs; a seven that a run reaches
+  listed as a finding for after the trial. The decision that goes back:
+  kept, or reverted (a revert of 175c and its rebaseline), the user's
+  under the signed bar; a failure of 1, 3 or 4 reverts whatever the read.
+
+*Predicted:* WorldSnapshot v44 → v45 at 175c (`team`'s values), which
+no player save holds; no Run bump (175a checks); no stream; the smoke at
+175c only; the corpus's digests move with the new words and nothing
+else (the mapped replay shows it before the rebaseline). The cold-read
+probe is four Explore runs at about 45 to 52 thousand tokens each (its
+pilot's figure). The stretch from the sign runs to 175d's stop.

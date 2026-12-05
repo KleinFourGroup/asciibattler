@@ -83,7 +83,7 @@ and the play a `stop`.
 The cut, signed 2026-12-05 with its five leans (WORKLOG §177: the audit,
 the exits, the leans):
 
-- ☐ **177a — Inspire and Drive without `self`** (`batch`, read at 177b):
+- ◐ **177a — Inspire and Drive without `self`** (`batch`, read at 177b):
   both auras on allies; the officer and the generalissimo MOB 5 DEF 2,
   the commissar SPD 8 with MOB 3 DEF 1 given; every moved journal holds
   a fighting carrier, the corpus rebaselined.

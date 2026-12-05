@@ -221,3 +221,65 @@ ending at 637 on Inspire, the grenade and the Mending Rite, one line
 each; at 400 px they wrap to two lines and end at 334 inside 369. The
 measurement before the change is the failing control. Chromium only;
 the user reads it again at 177b's stop.
+
+### 177a — Inspire and Drive without `self` (2026-12-05)
+
+The change is the commit's (`6969e4f8`): both auras on `["allies"]`; the officer and
+the generalissimo MOB 5 and DEF 2; the commissar SPD 8, giving MOB 3 and
+DEF 1 in his own record; DESIGN's aura paragraph, its §176 line and the
+commissar's sentence. Step zero found what the audit did: no test pins
+the commissar's stats, and the generalissimo's reskin test (his body
+equal to the officer's but `ranged`) holds with both raised.
+
+**The proofs**, on the tree before the commit, against `b4b86327`:
+
+- *The suite*, 4303 in 304 files, and typecheck. `carriers.test.ts` is
+  new, three tests: both auras on allies alone; a lone carrier, each of
+  the three at levels 1 and 5, without its own status and at its base;
+  two officers in range each at a lone officer's numbers plus the other's
+  Inspire. Their expectations come from the config. *The control:* in a
+  worktree at `b4b86327`, all three fail. The step-code guard refused a
+  "§177" in the new comments first; reworded.
+- *The lone carrier, old against new* (`scratch/177/lone.ts`, run in both
+  trees): each carrier at scaled levels 1 to 8 and rolled at level 4 on
+  five seeds, 39 cases. After each of three ticks the effective stats are
+  equal in all 39; before the first tick they differ in all 39, the new
+  numbers being the old ones after it. That is the first-tick finding,
+  measured. A planted mismatch in one case was reported as that case.
+- *The config dump*: 28 differences, the two auras' `self` and the raised
+  stats in each export; the commissar's merged mobility and defense are
+  not among them, so the raise doesn't reach him.
+- *The corpus*: 10 of 34 moved. `scratch/177/events.ts` dumped every event
+  of the ten, and of one that didn't move (player-7), in both trees, and
+  found each one's first difference:
+  - 7 at a recruit offer that names a carrier, its stats now the raised
+    ones (player-1, player-3, player-5, player-3-gambler, chaos-3,
+    chaos-3-procedural, chaos-4-gambler);
+  - 3 at a move in a battle that fields a carrier, a step taking 33 ticks
+    in place of 42, or 10 in place of 13 (player-1-sectorHops-2,
+    player-2-sectorHops-2-priest, chaos-1-sectorHops-2);
+  - player-7 identical, 23,731 events.
+
+  So every move starts at a carrier, though most start at an offer, not
+  a fight: the exit's "a battle where a carrier fights" was too narrow,
+  since a carrier's stats show wherever its template does. My first dump
+  cut each payload at 300 characters and called chaos-4 identical; with
+  each payload hashed whole, its first difference is an offer naming a
+  carrier past the cut.
+- *The corpus re-recorded* (`npm run corpus -- --record`, as the corpus's
+  own doc says for a change meant to alter behaviour, and as Round 13 did),
+  then 0 of 34 differing. Read as JSON with the config stamp set aside,
+  the 24 journals that hadn't moved are unchanged; 4 of the 10 moved kept
+  their commands (their events moved, not their inputs) and 6 took new
+  ones, since the old ones no longer fit the run.
+- *The fuzz diff* (`scripts/perf-oracle.sh` against `b4b86327`):
+  byte-identical on both shapes (`scratch/177/fuzz-177a.log`). Whether
+  either shape meets a carrier was not checked.
+
+**The read**, at 177b's stop: a roster with an officer and a commissar,
+for example `?roster=officer,commissar,mercenary,archer` on a fight. The
+officer's card reads MOB 5 DEF 2 and the commissar's SPD 8 with MOB 3
+DEF 1. In the fight the officer shows no Inspired pip of its own and the
+units near it do; likewise the commissar and Driven. Wrong is a card with
+the old numbers, the commissar at MOB 5, or a carrier pipped by its own
+aura. Not watched in play by me.

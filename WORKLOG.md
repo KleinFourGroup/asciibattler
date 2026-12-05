@@ -13,3 +13,207 @@ user's signs) and
 a trial: the sites before and after, the mapped replay and its blind
 pair, the verdict kept). Round 13's are `archive/worklog-phase-165.md` to
 `archive/worklog-phase-172.md`.
+
+## Phase 176 — `affects` as flags
+
+The kickoff's inputs, by pointer: the ROADMAP's §176; 174a's signs for
+forks 5 to 8 (`archive/worklog-phase-174.md`, tranche B and fork 7); the
+spec's B (round-14-spec.md); the `08ed7d00` §175 report's note on the
+blind pair (retro/sessions.md); TODO Round 14, "A proof that sees scenery
+beside a camp member"; `process/planning.md` "Phase kickoff".
+
+### The kickoff: the audit and the cut, put to the user (2026-12-05)
+
+**The audit**, read at `369f5dc8`.
+
+- *The word.* `AffectsSchema` (`schema.ts:239`), one of `'enemies'`,
+  `'allies'` and `'all'`, sits on an `aoe` selector, a `board` selector
+  and an aura. A status's `behavior.affects` is a separate
+  `z.literal('all')` (`statusSchema.ts:79`), and only confusion carries
+  one.
+- *The shipped values*, 13: nine areas on `'enemies'` (grenade, repulse,
+  whirlwind, magic_bolt, vial, ice_storm, hex, wail, molotov), the
+  Mending Rite on `'allies'` (the board), Inspire and Drive on `'allies'`
+  (auras, radius 4), and confusion's `'all'` (`config/statuses.json`). No
+  ability says `'all'`.
+- *The filter.* `affectsMatch(affects, unitTeam, casterTeam)`
+  (`targeting.ts:60`) reads `sameSide` alone. It has three callers:
+  `resolveAreaVictims` (`targeting.ts:142`), `resolveBoardVictims`
+  (`:153`) and `World.applyAuraStatuses` (`World.ts:1365`). Each caller
+  already holds the world, the unit and the caster.
+- *The other readers.* `engagementReach` (`archetypes.ts:51`): a
+  caster-anchored area on `'allies'` sets no reach. `reachesOwnSide`
+  (`schema.ts:482`): a heal's area may be anything but `'enemies'`. The
+  confusion override (`interpreter.ts:173`, through `behaviorFlags`,
+  typed `'all' | null` at `statusBehavior.ts:41`). Two pass-throughs
+  change type only (`propose.ts:63`, `:451`). `burstIsFor`,
+  `mendsSomeone` and `nearestChainTarget` compare teams with `sameSide`
+  and never read `affects`, so they stay as they are. Nothing in
+  `src/run`, `src/ui`, `src/render`, `src/bot`, `src/journal` or the
+  test helpers reads `affects`. The UI tests hold it in fixtures only.
+- *The attack editor.* An `AFFECTS` select at three fields (aoe, board,
+  aura: `editor.ts:312`, `:436`, `:439`), defaults at `:98`, `:102` and
+  `:266`, previews at `:729`, `:962` and `:966`, the formatter's three
+  emitters (`format.ts:68`, `:74`, `:219`, each a `JSON.stringify` of a
+  string), and the hint (`index.html:52`). `tsc` covers `tools/`, and
+  `tests/tools/attack-editor.test.ts` requires the formatter to
+  reproduce `config/abilities.json` byte for byte. So the schema, the
+  config, the formatter and the editor's fields can't land in separate
+  commits.
+- *Tests:* 94 lines in 24 test files hold `affects`. Most are fixtures,
+  and the type checker lists them.
+- *No save holds one.* A unit's abilities save by id (`World.ts:2528`),
+  and a status saves by key, with its behaviour read off the def. So
+  there is no snapshot bump (174a's read, read again). The corpus replays
+  past the config stamp (`ignoreConfig`, `tests/fuzz/corpus/corpus.ts:187`),
+  so new config bytes refuse no journal.
+
+**A finding for the filter's inputs.** For a camp member, `hostiles` or
+`neutrals` depends on its camp's hostility (B2, B3; the charter: "a
+neutral is a camp member whose camp is not hostile to the caster's
+team"). That hostility is held on the World (`campHostileTo`,
+`World.ts:565`) and changes mid-fight when a member is struck. So the
+filter needs the world as well as the unit and the caster, where 174a's
+sign named only those two. All three callers have it. A unit summoned by a
+camp member carries its summoner's `campId` (`World.ts:2097`), so it
+classifies with its camp.
+
+**The relation, exact by construction.** Under the signed reading, each
+unit stands in exactly one relation to a caster:
+
+- *self*: the caster itself;
+- *ally*: on its side (`sameSide`), and not the caster;
+- *hostile* or *neutral*:
+  - for a combatant caster: the other team is hostile. A camp member is
+    hostile when its camp fights the caster's team and neutral when it
+    doesn't. Destructible scenery is neutral (fork 6).
+  - for a camp caster: every camp member and all scenery are allies
+    (`sameSide`, B3). A combatant is hostile when the caster's camp
+    fights its team and neutral when it doesn't.
+
+The old `'enemies'` (not `sameSide`) is hostiles and neutrals. The old
+`'allies'` (`sameSide`) is allies and self, since a caster is on its own
+side. `'all'` is all four. A table over every caster team, unit team,
+camp hostility and self case can check every pair.
+
+**What the oracles see.** The reach records were dated before 175c moved
+`World.ts`'s lines, so I re-recorded them (`npm run oracle --
+reach-record corpus fuzz-diff`, at `369f5dc8`):
+
+- the filter: 155,024 calls under the corpus and 6,627 under the fuzz
+  diff. `'enemies'` and `'allies'` are reached by both proofs; `'all'`
+  (confusion's override) by the corpus alone;
+- the area and board calls: both proofs;
+- the aura filter (`World.ts:1363-1368`): the corpus alone, since no
+  fuzz shape carries an aura;
+- `engagementReach`'s area line: both proofs.
+
+Three mistakes are blind by construction. Every shipped list holds both
+`hostiles` and `neutrals`, or neither, and every list with `allies`
+holds `self`. So neither proof can see a hostile swapped with a neutral,
+or the caster read as an ally instead of self. Neither sees scenery
+beside a camp member either (TODO; 175b). Unit tests hold all three: a
+table of the relation itself, and the new filter checked against the old
+one over every case. The old filter is frozen in the test as written at
+HEAD, so the test's expectation comes from a surface the new code does
+not consult. The TODO line stays open for the yield, swap, heal and
+chain sites, which are not §176's.
+
+**The config dump** (`npm run oracle -- config-dump`,
+`scratch/176/config-dump-before.json`) holds `affects` on 39 paths: each
+of the 13 values in three exports (the prose catalogs, the defs,
+`CONFIG_SOURCES`). Derived reach is not in the dump, so an
+`engagementReach` mistake shows in the corpus and its unit test, not
+here.
+
+**The camp-anchor revert** (`World.clearResolvedObjectives`,
+`World.ts:1711-1724`). Both proofs reach the loop and its test, since
+tile engages happen on camp boards. Neither reaches the revert itself
+(`:1721-1722`), so the cut moves no journal and no fuzz shape. Its one
+pin is `camps.economy.test.ts` ("a tile order parked on a camp anchor"),
+which flips. Its comments are at `World.ts:746`, `:1688` and `:1712`,
+and the TODO Round 14 item closes. In play it is reached by a player's
+engage on a camp's centre tile, or by a bot script's tile engage
+(attritionStall, chokeHold, terrainEdgeHold, unjam) landing there.
+
+**The cut** (each step's intent, exit, commit and read):
+
+- **176a — the flags** (`batch`, the editor; the sim proven by oracles).
+  - *The change:*
+    - `affects` becomes a list of `hostiles`, `neutrals`, `allies` and
+      `self`, non-empty and without repeats, on the area, the board, the
+      aura and the status override.
+    - The filter becomes `affectsMatch(affects, unit, caster, world)`,
+      by the relation above, at its three callers.
+    - `engagementReach` and `reachesOwnSide` are re-read (the leans
+      below).
+    - The 13 shipped values are migrated: `'enemies'` to hostiles and
+      neutrals, `'allies'` to allies and self, confusion's to all four.
+    - The formatter changes, and each of the editor's three Affects
+      fields becomes four checkboxes.
+    - Every fixture, comment, DESIGN line (§76 auras, §169 board) and
+      ARCHITECTURE row changes in the same commit.
+  - *Exit:*
+    - the suite is green, with the relation table and the equivalence
+      test;
+    - the config dump differs only on its 39 `affects` paths, each its
+      mapped list;
+    - the corpus shows 0 of 34 differing, with no rebaseline;
+    - the fuzz diff is byte-identical;
+    - a plant at each changed reader is counted by the instrument that
+      catches it, and each plant is restored byte for byte. Three are
+      predicted to move the corpus: `'enemies'` without `neutrals`,
+      `'allies'` without `self`, and confusion without `allies` and
+      `self`. Three are predicted blind to both proofs and caught by a
+      unit test alone: scenery beside a camp member, a hostile swapped
+      with a neutral, and the caster read as an ally.
+  - *Commit:* one, `refactor(176a)`. The smoke fires. No snapshot bump,
+    no stream.
+  - *Read:* open `/tools/attack-editor/`. The grenade shows hostiles and
+    neutrals ticked, the Mending Rite and Inspire show allies and self.
+    Unticking all four makes the validation pane refuse, and unticking
+    one changes the export pane's list. Wrong looks like a box that
+    disagrees with the file, an empty list accepted, or the export
+    changing other lines.
+- **176b — the camp-anchor revert cut** (`batch`).
+  - *The change:* the branch comes out of `clearResolvedObjectives`.
+    The test flips to "an engage on a cleared camp's anchor holds, as
+    every tile order does". The comments change and TODO's item is
+    ticked.
+  - *Exit:* the suite is green. The corpus shows 0 of 34 and the fuzz
+    diff is byte-identical, as the reach predicts. The flipped test fails
+    when the branch is restored (the control).
+  - *Commit:* one. The smoke fires. No bump, no stream.
+  - *Read:* at `?layout=rubbleQuarry`, order your squad to engage the
+    tile at the camp's centre and clear the camp. The squad stays on
+    that tile until it gets another order, where before it went back to
+    acting on its own. Wrong looks like the squad leaving by itself, or
+    the order not landing.
+
+**The leans the cut builds on**, for the sign:
+
+1. The filter takes the world beside the unit and the caster, for the
+   camps' hostility (the finding above).
+2. The editor lands in 176a's commit, because the type and the
+   byte-faithful formatter test force it. So the seam and the editor,
+   which the charter foresaw as a `none` step and a `batch` step, are
+   one step, read `batch`.
+3. Readers re-read exactly, the same for every shipped list:
+   - `engagementReach` sets the radius as reach when the list holds
+     `hostiles`, and none otherwise;
+   - a heal's area must hold `allies` or `self`;
+   - the status override takes the same list as everything else (one
+     form, no shorthand).
+4. The schema accepts the names in any order. The editor and the
+   migration write them as hostiles, neutrals, allies, self.
+5. A scenery caster doesn't exist until §178's totems. The relation
+   follows `sameSide` for one until then, and a landing note at the seam
+   hands the totem's reading (as the enemy's) to §178.
+
+*Predicted:* no snapshot bump and no stream at either step. The smoke
+fires at both. Neither step moves the corpus, so nothing is rebaselined.
+The charter's "moved by the revert's cut only if a journal reaches it"
+resolves to unmoved, since no proof reaches the revert. *The stretch
+from the sign:* 176a, 176b, §176's close and push, then §177's kickoff,
+whose cut is the next stop. 176a's and 176b's `batch` reads are read
+there.

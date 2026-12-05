@@ -270,6 +270,8 @@ user as a candidate. The session's lean is no new rule: step zero and
 "claim only what a tool result shows" already say it, all three are one
 session's, and a guard on the path would have to know which text is a
 claim. The second slip and the papercut have no pair. No `distress`.
+The user, on the candidate: "Agreed; no need for a rule. It's already
+covered." No rule.
 
 **Sessions.** One session (`08ed7d00`) ran §175 whole, after §173 and
 §174, through two compactions; its report is in retro/sessions.md.

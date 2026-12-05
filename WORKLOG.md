@@ -208,3 +208,16 @@ body at radius 3, uncommon, 32, proposed at 177c, and no blacklist with
 fuzz records at 0. 176b's read is good. 176a's read found the Affects
 checkboxes running past their column (the user's screenshot, the aura's
 fields); the fix lands as a `176a-post2` and is read again at 177b's stop.
+
+### 176a-post2 — the Affects row's overrun (2026-12-05)
+
+The four checkboxes sat in one cell of their `field-grid` (two columns of
+280 px at a 1280 px window) as an `inline-flex` that doesn't wrap, so
+the row's 364 px ran 84 px past the grid on Inspire's aura and the
+grenade's area. The row now takes its grid's whole row and wraps
+(`.affects`: `grid-column: 1 / -1; flex-wrap: wrap`, `editor.css`). In
+the Browser pane, at 1280 px the boxes end at 427 px inside a grid
+ending at 637 on Inspire, the grenade and the Mending Rite, one line
+each; at 400 px they wrap to two lines and end at 334 inside 369. The
+measurement before the change is the failing control. Chromium only;
+the user reads it again at 177b's stop.

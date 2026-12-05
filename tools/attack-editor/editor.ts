@@ -1156,7 +1156,8 @@ function selectField(
  * validation pane refuses, as the schema does.
  */
 function affectsField(parent: HTMLElement, value: Affects, onChange: (v: Affects) => void): void {
-  const group = el('span', 'inline');
+  // `affects` spans its grid's row and wraps: four boxes run past one column.
+  const group = el('span', 'inline affects');
   group.append('Affects ');
   const boxes = AFFECTS_NAMES.map((name) => {
     const wrap = document.createElement('label');

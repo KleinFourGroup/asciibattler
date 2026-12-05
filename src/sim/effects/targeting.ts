@@ -13,7 +13,8 @@ import type { World } from '../World';
 import { isCombatant, sameSide, type Unit, type Team } from '../Unit';
 import { isDestructibleNeutral } from '../../config/units';
 import { cellKey, cellUnitDistance, cellsOccupiedBy } from '../occupancy';
-import type { Affects } from './schema';
+import { hostileCandidate } from '../Targeting';
+import type { AffectsName } from './schema';
 
 /**
  * The units whose footprint meets the cell set, in `world.units` order, which
@@ -53,26 +54,41 @@ function cellsForAoeShape(
 }
 
 /**
- * The team filter, relative to the caster. `'enemies'` is every team but the
- * caster's, neutrals included; which neutrals can be hit at all is
- * `isCombatTargetable`'s call, not this filter's.
+ * How `unit` stands to `caster`, the one name of `AFFECTS_NAMES` it answers
+ * to: the caster itself is `self`; a unit on its side (`sameSide`) is one of
+ * its `allies`; any other is a hostile when `hostileCandidate` admits it to
+ * the caster, and a neutral when not. So for a combatant caster a camp member
+ * moves from neutral to hostile the moment its camp turns on the caster's
+ * team, and scenery is a neutral; for a camp caster every camp member and the
+ * scenery are allies.
+ *
+ * Read as a filter fires, so it takes the world for the camps' hostility. A
+ * scenery caster (none casts yet) reads the camps and the scenery as allies
+ * and every combatant as a neutral, through `sameSide` and `hostileCandidate`;
+ * a totem that is to read as the enemy's needs its own clause here.
  */
-export function affectsMatch(affects: Affects, unitTeam: Team, casterTeam: Team): boolean {
-  switch (affects) {
-    case 'enemies':
-      return !sameSide(unitTeam, casterTeam);
-    case 'allies':
-      return sameSide(unitTeam, casterTeam);
-    case 'all':
-      return true;
-  }
+export function relationToCaster(unit: Unit, caster: Unit, world: World): AffectsName {
+  if (unit.id === caster.id) return 'self';
+  if (sameSide(unit.team, caster.team)) return 'allies';
+  return hostileCandidate(caster, unit, world) ? 'hostiles' : 'neutrals';
+}
+
+/**
+ * Whether an `affects` list admits `unit` for `caster`: whether it holds the
+ * unit's `relationToCaster`. Which units can be hit at all is
+ * `isCombatTargetable`'s call, not this filter's. Takes live units, as the
+ * callers pass them: a dead unit is never a hostile (`hostileCandidate`).
+ */
+export function affectsMatch(affects: readonly AffectsName[], unit: Unit, caster: Unit, world: World): boolean {
+  return affects.includes(relationToCaster(unit, caster, world));
 }
 
 /**
  * Whether a unit can be hit: alive, and a combatant, a destructible neutral or
  * a camp member. A neutral is destructible when its catalog entry has an `hp`
- * pool (rubble); a neutral without one (a wall, half cover) is never hit. So an
- * `affects: 'enemies'` blast breaks rubble and leaves walls whole. A combatant
+ * pool (rubble); a neutral without one (a wall, half cover) is never hit. So a
+ * combatant's blast on hostiles and neutrals breaks rubble and leaves walls
+ * whole. A combatant
  * passes on the team check alone, without the catalog.
  */
 export function isCombatTargetable(u: Unit): boolean {
@@ -135,11 +151,11 @@ export function resolveAreaVictims(
   world: World,
   caster: Unit,
   center: GridCoord,
-  params: { shape: 'square' | 'line' | 'cross'; radius: number; ringMultiplier: number; affects: Affects },
+  params: { shape: 'square' | 'line' | 'cross'; radius: number; ringMultiplier: number; affects: readonly AffectsName[] },
 ): AreaVictim[] {
   const cells = cellsForAoeShape(params.shape, center, params.radius);
   return unitsInCells(world, cells)
-    .filter((u) => isCombatTargetable(u) && affectsMatch(params.affects, u.team, caster.team))
+    .filter((u) => isCombatTargetable(u) && affectsMatch(params.affects, u, caster, world))
     .map((u) => ({ unit: u, mult: cellUnitDistance(center, u) === 0 ? 1 : params.ringMultiplier }));
 }
 
@@ -148,8 +164,8 @@ export function resolveAreaVictims(
  * admits, wherever it stands, in `world.units` order, each at the whole effect.
  * It builds no cells, so it costs one pass over the units.
  */
-export function resolveBoardVictims(world: World, caster: Unit, affects: Affects): AreaVictim[] {
+export function resolveBoardVictims(world: World, caster: Unit, affects: readonly AffectsName[]): AreaVictim[] {
   return world.units
-    .filter((u) => isCombatTargetable(u) && affectsMatch(affects, u.team, caster.team))
+    .filter((u) => isCombatTargetable(u) && affectsMatch(affects, u, caster, world))
     .map((unit) => ({ unit, mult: 1 }));
 }

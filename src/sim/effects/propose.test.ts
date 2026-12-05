@@ -507,7 +507,7 @@ describe('the caster-anchored blast propose arm (aoe anchor:caster)', () => {
   function novaDef(over: Record<string, unknown> = {}): AbilityDef {
     return parseAbilityDef({
       id: 'test_nova', name: 'Test Nova', cooldownSeconds: 2, rangeCells: 0,
-      target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies' },
+      target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] },
       timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 'fill' }],
       orphanPolicy: 'commit-at-cast', priority: 10,
       effects: [{
@@ -542,7 +542,7 @@ describe('the caster-anchored blast propose arm (aoe anchor:caster)', () => {
     const u = makeUnit('player', { x: 5, y: 5 });
     const w = world([u]); // utterly alone — still ≥1 victim (itself)
     const def = novaDef({
-      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: 'allies' },
+      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: ['allies', 'self'] },
       effects: [{ phase: 'impact', op: { kind: 'applyStatus', statusId: 'emboldened' } }],
     });
     expect(new EffectAbility(def).propose(u, w)).not.toBeNull();
@@ -656,7 +656,7 @@ describe('engagementReach (the attackRange contribution per ability)', () => {
   it('a nova reaches its RADIUS (the inert rangeCells never strands the unit)', () => {
     const def = parseAbilityDef({
       ...base,
-      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: 'enemies' },
+      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: ['hostiles', 'neutrals'] },
     });
     expect(engagementReach(def)).toBe(2); // radius, not rangeCells 4
   });
@@ -664,7 +664,7 @@ describe('engagementReach (the attackRange contribution per ability)', () => {
   it('an allies-anchored shout and a self leap are non-engaging (null)', () => {
     const shout = parseAbilityDef({
       ...base,
-      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: 'allies' },
+      target: { kind: 'aoe', shape: 'square', radius: 2, anchor: 'caster', affects: ['allies', 'self'] },
     });
     expect(engagementReach(shout)).toBeNull();
     expect(engagementReach(abilityDef('dash'))).toBeNull(); // a leap's range is not reach

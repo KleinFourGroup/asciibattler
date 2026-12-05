@@ -17,6 +17,7 @@
 
 import { STATUS_DEFS } from '../config/statuses';
 import type { StatusEffect } from './statusEffects';
+import type { Affects } from './effects/schema';
 
 /**
  * The overrides on a unit this tick. Each consumer reads the field it owns:
@@ -37,8 +38,9 @@ interface BehaviorFlags {
   targeting: 'random' | null;
   /** The cap on acquisition reach in cells, or `null` for the unit's own. */
   acquisitionRange: number | null;
-  /** `'all'` when the unit's area attacks hit every team, or `null`. */
-  affects: 'all' | null;
+  /** Who the unit's area attacks reach in place of their own `affects`, or
+   *  `null` for their own. */
+  affects: Affects | null;
 }
 
 /** No overrides: the shared, frozen value returned when nothing applies. */
@@ -57,8 +59,10 @@ export { NEUTRAL as NEUTRAL_BEHAVIOR };
  * A unit's effects folded into one `BehaviorFlags`, each effect's block read off
  * `STATUS_DEFS[key]`:
  *
- * - `preventsAttack`, `preventsMove`, `targeting`, `affects` — any contributor
- *   sets them; each has one value.
+ * - `preventsAttack`, `preventsMove`, `targeting` — any contributor sets them;
+ *   each has one value.
+ * - `affects` — any contributor sets it, the last in the effects' order
+ *   winning; confusion is the only status that carries one.
  * - `movement` — `flee` outranks `wander` (fleeing in panic is more urgent than
  *   wandering blind), so the order of the effects does not matter.
  * - `acquisitionRange` — the smallest cap wins; two sources never widen it.

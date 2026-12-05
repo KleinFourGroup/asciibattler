@@ -49,13 +49,13 @@ describe('formatAbilitiesJson', () => {
   it('round-trips a board selector, with whom it affects', () => {
     const def = parseAbilityDef({
       id: 'board_heal', name: 'Board Heal', cooldownSeconds: 12, speedScaled: false, rangeCells: 0,
-      target: { kind: 'board', affects: 'allies' },
+      target: { kind: 'board', affects: ['allies', 'self'] },
       timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 0.3 }],
       orphanPolicy: 'commit-at-cast', priority: 11,
       effects: [{ phase: 'impact', op: { kind: 'heal', scaling: 'magic', might: 6 } }],
     });
     const text = formatAbilitiesJson({ board_heal: def });
-    expect(text).toContain('"target": { "kind": "board", "affects": "allies" }');
+    expect(text).toContain('"target": { "kind": "board", "affects": ["allies", "self"] }');
     expect(parseAbilityDef((JSON.parse(text) as Record<string, unknown>).board_heal)).toEqual(def);
   });
 
@@ -105,25 +105,25 @@ describe('formatAbilitiesJson', () => {
         target: { kind: 'self' },
         timeline: [{ phase: 'recovery', seconds: 'fill' }],
         orphanPolicy: 'commit-at-cast', priority: 0, effects: [],
-        aura: { radius: 3, statusId: 'emboldened', affects: 'allies' },
+        aura: { radius: 3, statusId: 'emboldened', affects: ['allies', 'self'] },
       }),
       radiant_sword: parseAbilityDef({
         ...ABILITY_DEFS.sword!,
         id: 'radiant_sword',
-        aura: { radius: 2, statusId: 'emboldened', affects: 'all' },
+        aura: { radius: 2, statusId: 'emboldened', affects: ['hostiles', 'neutrals', 'allies', 'self'] },
       }),
       board_sword: parseAbilityDef({
         ...ABILITY_DEFS.sword!,
         id: 'board_sword',
-        aura: { radius: 'board', statusId: 'emboldened', affects: 'enemies' },
+        aura: { radius: 'board', statusId: 'emboldened', affects: ['hostiles', 'neutrals'] },
       }),
     };
     const text = formatAbilitiesJson(catalog);
     const FileSchema = z.record(z.string(), AbilityDefSchema);
     expect(FileSchema.parse(JSON.parse(text))).toEqual(catalog);
-    expect(text).toContain('"aura": { "radius": 3, "statusId": "emboldened", "affects": "allies" }');
-    expect(text).toContain('"aura": { "radius": 2, "statusId": "emboldened", "affects": "all" }');
-    expect(text).toContain('"aura": { "radius": "board", "statusId": "emboldened", "affects": "enemies" }');
+    expect(text).toContain('"aura": { "radius": 3, "statusId": "emboldened", "affects": ["allies", "self"] }');
+    expect(text).toContain('"aura": { "radius": 2, "statusId": "emboldened", "affects": ["hostiles", "neutrals", "allies", "self"] }');
+    expect(text).toContain('"aura": { "radius": "board", "statusId": "emboldened", "affects": ["hostiles", "neutrals"] }');
   });
 
   it('round-trips a lifesteal, inline', () => {
@@ -148,7 +148,7 @@ describe('formatAbilitiesJson', () => {
     };
     const catalog: Record<string, AbilityDef> = {
       dodging: parseAbilityDef({ ...passive, id: 'dodging', dodge: { dodges: 2, strikes: 5 } }),
-      radiating: parseAbilityDef({ ...passive, id: 'radiating', aura: { radius: 3, statusId: 'emboldened', affects: 'allies' } }),
+      radiating: parseAbilityDef({ ...passive, id: 'radiating', aura: { radius: 3, statusId: 'emboldened', affects: ['allies', 'self'] } }),
     };
     const text = formatAbilitiesJson(catalog);
     const FileSchema = z.record(z.string(), AbilityDefSchema);

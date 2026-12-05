@@ -304,7 +304,7 @@ describe('the stat-identity roster', () => {
     expect(def.effects).toHaveLength(0); // pure aura — the propose layer skips it
     expect(def.target.kind).toBe('self'); // the schema's attackRange guard shape
     expect(def.aura?.statusId).toBe('inspired');
-    expect(def.aura?.affects).toBe('allies');
+    expect(def.aura?.affects).toEqual(['allies', 'self']);
     // `inspired` is a pure statMod on two axes, mobility and defense (each
     // magnitude is a design number: pin the axes, not the values).
     const inspired = STATUS_DEFS.inspired!;

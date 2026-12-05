@@ -32,10 +32,12 @@ import { TICK_SECONDS } from '../../src/config';
 import { ALL_ARCHETYPES } from '../../src/sim/archetypes';
 import type { UnitStats } from '../../src/sim/Unit';
 import {
+  AFFECTS_NAMES,
   AbilityDefSchema,
   ScalingStatSchema,
   isPassive,
   type AbilityDef,
+  type Affects,
   type EffectOp,
   type ChainInnerOp,
   type ScaledValue,
@@ -62,7 +64,6 @@ const TARGET_KINDS = ['self', 'enemyInRange', 'aoe', 'lowestHpAlly', 'board'] as
 const ANCHOR_KINDS = ['self', 'enemyInRange', 'aoe', 'lowestHpAlly'] as const;
 const AOE_SHAPES = ['square', 'line', 'cross'] as const;
 const AOE_ANCHORS = ['caster', 'targetCell'] as const;
-const AFFECTS = ['enemies', 'allies', 'all'] as const;
 const DAMAGE_SCALING = ['strength', 'ranged', 'magic', 'none'] as const;
 const HEAL_SCALING = ['magic', 'none'] as const;
 const MOVE_MODES = ['advance', 'blink', 'charge', 'retreat'] as const;
@@ -95,11 +96,11 @@ function defaultTarget(kind: TargetKind): TargetSelector {
     case 'enemyInRange':
       return { kind: 'enemyInRange' };
     case 'aoe':
-      return { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies', ringMultiplier: 1 };
+      return { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'], ringMultiplier: 1 };
     case 'lowestHpAlly':
       return { kind: 'lowestHpAlly', rangeCells: 3 };
     case 'board':
-      return { kind: 'board', affects: 'enemies' };
+      return { kind: 'board', affects: ['hostiles', 'neutrals'] };
   }
 }
 
@@ -263,7 +264,7 @@ function attachIdentity(): void {
   // formatter omits it).
   auraEnabledEl.addEventListener('change', () => {
     if (auraEnabledEl.checked) {
-      def().aura = { radius: 3, statusId: STATUS_IDS[0] ?? 'burn', affects: 'allies' };
+      def().aura = { radius: 3, statusId: STATUS_IDS[0] ?? 'burn', affects: ['allies', 'self'] };
     } else {
       delete def().aura;
     }
@@ -309,12 +310,7 @@ function renderAura(): void {
     refreshDerived();
   });
   auraHostEl.appendChild(labelWrap('Status', statusSel));
-  const affectsSel = selectEl(AFFECTS, aura.affects);
-  affectsSel.addEventListener('change', () => {
-    def().aura!.affects = affectsSel.value as (typeof AFFECTS)[number];
-    refreshDerived();
-  });
-  auraHostEl.appendChild(labelWrap('Affects', affectsSel));
+  affectsField(auraHostEl, aura.affects, (v) => (def().aura!.affects = v));
 }
 
 function attachButtons(): void {
@@ -433,10 +429,10 @@ function renderTargetSelector(
     selectField(fields, 'Shape', AOE_SHAPES, t.shape, (v) => (asKind(get(), 'aoe').shape = v as 'square' | 'line' | 'cross'));
     numberField(fields, 'Radius', t.radius, 0, (v) => (asKind(get(), 'aoe').radius = v));
     selectField(fields, 'Anchor', AOE_ANCHORS, t.anchor, (v) => (asKind(get(), 'aoe').anchor = v as 'caster' | 'targetCell'));
-    selectField(fields, 'Affects', AFFECTS, t.affects, (v) => (asKind(get(), 'aoe').affects = v as 'enemies' | 'allies' | 'all'));
+    affectsField(fields, t.affects, (v) => (asKind(get(), 'aoe').affects = v));
     numberField(fields, 'Ring ×', t.ringMultiplier, 0, (v) => (asKind(get(), 'aoe').ringMultiplier = v), true);
   } else if (t.kind === 'board') {
-    selectField(fields, 'Affects', AFFECTS, t.affects, (v) => (asKind(get(), 'board').affects = v as 'enemies' | 'allies' | 'all'));
+    affectsField(fields, t.affects, (v) => (asKind(get(), 'board').affects = v));
   } else {
     const span = el('span', 'hint', t.kind === 'self' ? 'No parameters (the caster).' : 'No parameters (the committed target).');
     fields.appendChild(span);
@@ -726,7 +722,7 @@ function refreshPreview(): void {
   if (d.aura) {
     const sd = STATUS_DEFS[d.aura.statusId as keyof typeof STATUS_DEFS];
     const reach = d.aura.radius === 'board' ? 'whole board' : `r${d.aura.radius}`;
-    addPreview('Aura', `sustains ${sd?.name ?? d.aura.statusId} · ${reach} → ${d.aura.affects}`);
+    addPreview('Aura', `sustains ${sd?.name ?? d.aura.statusId} · ${reach} → ${d.aura.affects.join(', ')}`);
   }
 
   if (d.dodge) addPreview('Dodge', `${d.dodge.dodges} of every ${d.dodge.strikes} evadable strikes`);
@@ -959,11 +955,11 @@ function describeTarget(t: TargetSelector): string {
     case 'enemyInRange':
       return 'enemy in range';
     case 'aoe':
-      return `aoe ${t.shape} r${t.radius} @${t.anchor} → ${t.affects}${t.ringMultiplier !== 1 ? ` (ring ×${t.ringMultiplier})` : ''}`;
+      return `aoe ${t.shape} r${t.radius} @${t.anchor} → ${t.affects.join(', ')}${t.ringMultiplier !== 1 ? ` (ring ×${t.ringMultiplier})` : ''}`;
     case 'lowestHpAlly':
       return `lowest-HP ally within ${t.rangeCells}`;
     case 'board':
-      return `the whole board → ${t.affects}`;
+      return `the whole board → ${t.affects.join(', ')}`;
   }
 }
 
@@ -1152,6 +1148,31 @@ function selectField(
     refreshDerived();
   });
   parent.appendChild(labelWrap(label, sel));
+}
+
+/**
+ * An `affects` list as four checkboxes, one a name. A change writes the ticked
+ * names in `AFFECTS_NAMES`' order; none ticked writes an empty list, which the
+ * validation pane refuses, as the schema does.
+ */
+function affectsField(parent: HTMLElement, value: Affects, onChange: (v: Affects) => void): void {
+  const group = el('span', 'inline');
+  group.append('Affects ');
+  const boxes = AFFECTS_NAMES.map((name) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'inline';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = value.includes(name);
+    cb.addEventListener('change', () => {
+      onChange(AFFECTS_NAMES.filter((_, i) => boxes[i]!.checked));
+      refreshDerived();
+    });
+    wrap.append(cb, ` ${name}`);
+    group.appendChild(wrap);
+    return cb;
+  });
+  parent.appendChild(group);
 }
 
 function checkboxField(parent: HTMLElement, label: string, value: boolean, onChange: (v: boolean) => void): void {

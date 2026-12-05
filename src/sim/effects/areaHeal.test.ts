@@ -65,7 +65,7 @@ const burst = (affects: Affects, over: object = {}): TargetSelector => ({
 
 function ctx(over: Partial<OpFireContext> & Pick<OpFireContext, 'caster' | 'world'>): OpFireContext {
   return {
-    orphanPolicy: 'commit-at-cast', selector: board('allies'), target: undefined, targetCell: undefined,
+    orphanPolicy: 'commit-at-cast', selector: board(['allies', 'self']), target: undefined, targetCell: undefined,
     resolution: {}, phaseTicks: 0, remainingTicks: 0, fireScratch: newFireScratch(), strikesFromLanding: false,
     ...over,
   };
@@ -87,14 +87,14 @@ const hp = (...units: Unit[]): number[] => units.map((u) => u.currentHp);
 describe('a heal on an area or the board: what it mends', () => {
   it('the board: every ally wherever it stands, clamped, and no foe, corpse or scenery', () => {
     const w = setup();
-    w.heal(w.caster, board('allies'));
+    w.heal(w.caster, board(['allies', 'self']));
     expect(hp(w.far, w.near, w.caster, w.full)).toEqual([50, 50, 100, 100]);
     expect(hp(w.foe, w.dead, w.rubble, w.camper)).toEqual([40, 0, 40, 40]);
   });
 
   it('an area: the allies in its cells alone, the ring by its share, rounded', () => {
     const w = setup();
-    w.heal(w.caster, burst('allies', { ringMultiplier: 0.25 }), 10);
+    w.heal(w.caster, burst(['allies', 'self'], { ringMultiplier: 0.25 }), 10);
     // Ten at the centre, clamped at 5; 2.5 on the ring, rounded to 3.
     expect(hp(w.caster, w.near, w.far, w.foe)).toEqual([100, 43, 40, 40]);
   });
@@ -102,7 +102,7 @@ describe('a heal on an area or the board: what it mends', () => {
   it('an area aimed at a cell mends around that cell', () => {
     const w = setup();
     executeOp(HEAL, ctx({
-      caster: w.caster, world: w.world, selector: burst('allies', { anchor: 'targetCell' }),
+      caster: w.caster, world: w.world, selector: burst(['allies', 'self'], { anchor: 'targetCell' }),
       targetCell: { x: 1, y: 14 }, resolution: { healAmount: 10 },
     }));
     expect(hp(w.far, w.near, w.caster)).toEqual([50, 40, 95]);
@@ -110,7 +110,7 @@ describe('a heal on an area or the board: what it mends', () => {
 
   it('a camp member’s mends every camp, and never the rubble its side holds', () => {
     const w = setup();
-    w.heal(w.camper, board('allies'));
+    w.heal(w.camper, board(['allies', 'self']));
     expect(hp(w.camper, w.otherCamp)).toEqual([50, 50]);
     expect(hp(w.rubble, w.near, w.foe)).toEqual([40, 40, 40]);
     expect(w.healed.map((e) => e.unitId)).toEqual([w.camper.id, w.otherCamp.id]);
@@ -120,7 +120,7 @@ describe('a heal on an area or the board: what it mends', () => {
     for (const confused of [false, true]) {
       const w = setup();
       if (confused) w.world.applyStatusEffect(w.caster, statusDef('confusion'), null);
-      w.heal(w.caster, board(confused ? 'allies' : 'all'));
+      w.heal(w.caster, board(confused ? ['allies', 'self'] : ['hostiles', 'neutrals', 'allies', 'self']));
       expect(hp(w.near, w.foe, w.camper, w.rubble), `confused ${confused}`).toEqual([50, 50, 50, 40]);
     }
   });
@@ -135,8 +135,8 @@ describe('a heal on an area or the board: what it mends', () => {
         return next();
       };
     }
-    w.heal(w.caster, board('allies'));
-    w.heal(w.caster, burst('allies'));
+    w.heal(w.caster, board(['allies', 'self']));
+    w.heal(w.caster, burst(['allies', 'self']));
     expect(draws).toBe(0);
   });
 });
@@ -144,7 +144,7 @@ describe('a heal on an area or the board: what it mends', () => {
 describe('a heal on an area or the board: what it tells', () => {
   it('one event a body in the units’ order, marked as an area’s, the full ones at 0', () => {
     const w = setup();
-    w.heal(w.caster, board('allies'));
+    w.heal(w.caster, board(['allies', 'self']));
     const event = (u: Unit, amount: number): GameEvents['unit:healed'] => ({ unitId: u.id, amount, healerId: w.caster.id, area: true });
     expect(w.healed).toEqual([event(w.far, 10), event(w.full, 0), event(w.caster, 5), event(w.near, 10)]);
   });
@@ -161,7 +161,7 @@ describe('a heal on an area or the board: what it tells', () => {
 
   it('books to its caster the HP each body gained', () => {
     const w = setup();
-    w.heal(w.caster, board('allies'));
+    w.heal(w.caster, board(['allies', 'self']));
     expect(w.world.utilityDoneBy(w.caster.id)).toBe(25);
   });
 });
@@ -190,7 +190,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('the board: not with everyone full, and with one hurt ally anywhere, or the caster', () => {
     const w = mended();
-    const def = healDef(board('allies'));
+    const def = healDef(board(['allies', 'self']));
     expect(proposes(def, w.caster, w.world)).toBe(false);
     w.far.currentHp = 99;
     expect(proposes(def, w.caster, w.world)).toBe(true);
@@ -201,7 +201,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('a hurt foe is no reason to cast one that affects all', () => {
     const w = mended();
-    const def = healDef(board('all'));
+    const def = healDef(board(['hostiles', 'neutrals', 'allies', 'self']));
     expect(w.foe.currentHp).toBe(40);
     expect(proposes(def, w.caster, w.world)).toBe(false);
     w.near.currentHp = 99;
@@ -210,7 +210,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('a camp member’s is for a hurt camp, not for hurt rubble', () => {
     const w = setup();
-    const def = healDef(board('allies'));
+    const def = healDef(board(['allies', 'self']));
     w.camper.currentHp = w.otherCamp.currentHp = 100;
     expect(w.rubble.currentHp).toBe(40);
     expect(proposes(def, w.camper, w.world)).toBe(false);
@@ -220,7 +220,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('a blast on its caster: only with a hurt ally in its cells', () => {
     const w = mended();
-    const def = healDef(burst('allies'));
+    const def = healDef(burst(['allies', 'self']));
     w.far.currentHp = 40;
     expect(proposes(def, w.caster, w.world)).toBe(false);
     w.near.currentHp = 40;
@@ -229,7 +229,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('one aimed at its foe: only with a hurt ally in the blast there', () => {
     const w = mended();
-    const def = healDef(burst('allies', { anchor: 'targetCell' }), { rangeCells: 3 });
+    const def = healDef(burst(['allies', 'self'], { anchor: 'targetCell' }), { rangeCells: 3 });
     w.caster.targetId = w.foe.id;
     w.near.currentHp = 40; // two cells from the foe
     expect(proposes(def, w.caster, w.world)).toBe(false);
@@ -239,7 +239,7 @@ describe('a heal on an area or the board: proposing', () => {
 
   it('one with another op beside its heal is not held to a hurt body', () => {
     const w = mended();
-    const def = healDef(board('allies'), {
+    const def = healDef(board(['allies', 'self']), {
       effects: [
         { phase: 'impact', op: HEAL },
         { phase: 'impact', op: { kind: 'applyStatus', statusId: 'emboldened' } },
@@ -251,11 +251,11 @@ describe('a heal on an area or the board: proposing', () => {
   it('captures its amount at cast, no unit and no cell, and mends both corners at its impact', () => {
     const w = mended();
     w.far.currentHp = w.near.currentHp = 40;
-    const p = proposeEffectAbility(healDef(board('allies')), w.caster, w.world)!;
+    const p = proposeEffectAbility(healDef(board(['allies', 'self'])), w.caster, w.world)!;
     const data = (p.action as unknown as { toData(): EffectActionData }).toData();
     expect(data).toEqual({ defId: 'test_heal', targetId: -1, targetCell: undefined, ops: [{ healAmount: 10 }] });
 
-    w.caster.behaviors.push(new CastOnce(healDef(board('allies'))));
+    w.caster.behaviors.push(new CastOnce(healDef(board(['allies', 'self']))));
     const phases: GameEvents['action:phase'][] = [];
     w.bus.on('action:phase', (e) => phases.push(e));
     const seen: number[][] = [];

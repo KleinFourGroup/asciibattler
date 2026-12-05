@@ -25,7 +25,7 @@ interface RawDef {
   cooldownSeconds: number;
   rangeCells: number;
   priority: number;
-  target: { kind: string; radius?: number; anchor?: string; affects?: string };
+  target: { kind: string; radius?: number; anchor?: string; affects?: string[] };
 }
 const raw = abilitiesJson as unknown as Record<string, RawDef>;
 const whirlwind = raw.whirlwind!;
@@ -41,7 +41,7 @@ describe("the ronin's whirlwind", () => {
   it('opens on every foe beside the ronin, none farther, and the katana swings between spins', () => {
     // The premises this layout rests on, from the config: a radius-1 burst on
     // the ronin, outranking the katana and recharging slower.
-    expect(whirlwind.target).toMatchObject({ kind: 'aoe', radius: 1, anchor: 'caster', affects: 'enemies' });
+    expect(whirlwind.target).toMatchObject({ kind: 'aoe', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] });
     expect(whirlwind.priority).toBeGreaterThan(katana.priority);
     expect(whirlwind.cooldownSeconds).toBeGreaterThan(katana.cooldownSeconds);
 

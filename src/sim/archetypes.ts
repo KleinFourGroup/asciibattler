@@ -35,9 +35,9 @@ export function glyphForArchetype(archetype: Archetype): string {
  *   rather than holding at the charge's range like an archer;
  * - a `board` is null, whoever it affects: it reaches from anywhere, so it
  *   sets no distance to fight at;
- * - an aoe anchored on the caster that affects `allies` is null: a buff
- *   shout is support;
- * - an aoe anchored on the caster that hits enemies (a nova) is its
+ * - an aoe anchored on the caster whose `affects` holds no `hostiles` is
+ *   null: a buff shout is support, and a unit closes only on hostiles;
+ * - an aoe anchored on the caster that hits hostiles (a nova) is its
  *   radius, its true reach: `rangeCells` means nothing for a blast with no
  *   aim, and reading it would strand the unit at a stale authored range.
  *
@@ -48,7 +48,7 @@ export function engagementReach(def: AbilityDef): number | null {
   if (def.effects.some((e) => e.op.kind === 'push' && e.op.direction === 'toward')) return null;
   if (def.effects.some((e) => e.op.kind === 'move' && e.op.mode === 'charge')) return null;
   if (def.target.kind === 'aoe' && def.target.anchor === 'caster') {
-    return def.target.affects === 'allies' ? null : def.target.radius;
+    return def.target.affects.includes('hostiles') ? def.target.radius : null;
   }
   return def.rangeCells;
 }

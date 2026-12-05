@@ -71,7 +71,7 @@ describe('the push op', () => {
     // A grenade on its target's cell, the inner victim's: the inner one is
     // on the centre and goes away from the caster, east, as the outer does.
     spawn('player', { x: 4, y: 8 }, new CastOnce(pushDef(
-      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies' },
+      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'] },
       { kind: 'push', cells: 1, direction: 'away', from: 'center' },
     )));
     world.tick();
@@ -83,7 +83,7 @@ describe('the push op', () => {
   it('pushes a burst around its caster outward, and leaves its allies and anyone outside it', () => {
     const { world, spawn } = setup();
     spawn('player', { x: 8, y: 8 }, new CastOnce(pushDef(
-      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies' },
+      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] },
       { kind: 'push', cells: 2, direction: 'away' },
     )));
     const west = spawn('enemy', { x: 7, y: 8 });
@@ -129,7 +129,7 @@ describe('the push op', () => {
     const camp = world.campById(member.campId!)!;
     expect(camp.hostileTo.size).toBe(0);
     spawn('player', { x: 8, y: 8 }, new CastOnce(pushDef(
-      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'all' },
+      { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals', 'allies', 'self'] },
       { kind: 'push', cells: 2, direction: 'away' },
     )));
     world.tick();

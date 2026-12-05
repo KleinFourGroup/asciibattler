@@ -18,7 +18,7 @@ import { deriveStats } from '../stats';
 import { ARCHETYPE_CONFIG } from '../archetypes';
 import { spawnWall } from '../environment';
 import { EffectAbility } from './EffectAbility';
-import { AbilityDefSchema, type AbilityDef } from './schema';
+import { AbilityDefSchema, type AbilityDef, type Affects } from './schema';
 import { StatusDefSchema } from './statusSchema';
 import { STATUS_DEFS, assertStatusRefsResolve } from '../../config/statuses';
 import { ABILITY_DEFS } from '../../config/abilities';
@@ -37,7 +37,7 @@ const EMBOLDENED_TICKS = Math.max(1, secondsToTicks(EMBOLDENED.durationSeconds))
 
 /** A minimal PURE-aura def (no ops → target 'self', per the schema refine). */
 function auraDef(
-  over: Partial<{ radius: number | 'board'; affects: 'enemies' | 'allies' | 'all'; statusId: string }> = {},
+  over: Partial<{ radius: number | 'board'; affects: Affects; statusId: string }> = {},
 ): AbilityDef {
   return AbilityDefSchema.parse({
     id: 'test_aura',
@@ -52,7 +52,7 @@ function auraDef(
     aura: {
       radius: over.radius ?? 3,
       statusId: over.statusId ?? 'emboldened',
-      affects: over.affects ?? 'allies',
+      affects: over.affects ?? ['allies', 'self'],
     },
   });
 }
@@ -77,7 +77,7 @@ function hasStatus(unit: Unit, key: string): boolean {
 }
 
 describe('the aura pass', () => {
-  it("sustains the status on the carrier + allies in radius; out-of-radius and (under 'allies') enemies stay clean", () => {
+  it("sustains the status on the carrier + allies in radius; out-of-radius and (under allies and self) enemies stay clean", () => {
     const world = freshWorld();
     const carrier = makeUnit(world, 1, 'player', { x: 5, y: 5 });
     const near = makeUnit(world, 2, 'player', { x: 7, y: 7 }); // Chebyshev 2 ≤ 3
@@ -107,7 +107,7 @@ describe('the aura pass', () => {
     bus.on('status:applied', (e) => reached.push(e.unitId));
     carrier.abilities.push(new EffectAbility(auraDef({ radius: 'board' })));
     // A burn aura on everyone: a wall's def accepts burn, so only the pass's skip keeps it off.
-    carrier.abilities.push(new EffectAbility(auraDef({ radius: 'board', affects: 'all', statusId: 'burn' })));
+    carrier.abilities.push(new EffectAbility(auraDef({ radius: 'board', affects: ['hostiles', 'neutrals', 'allies', 'self'], statusId: 'burn' })));
     world.tick();
     expect(reached).toEqual([carrier.id, far.id, carrier.id, far.id, foe.id]);
     expect([carrier, far, foe].map((u) => hasStatus(u, 'emboldened'))).toEqual([true, true, false]);
@@ -184,14 +184,14 @@ describe('the aura pass', () => {
     expect(hasStatus(ally, 'emboldened')).toBe(false);
   });
 
-  it("affects 'enemies' reaches the enemy team and skips allies; inert scenery is never a recipient", () => {
+  it('hostiles and neutrals reach the enemy team and skip allies; inert scenery is never a recipient', () => {
     const world = freshWorld();
     const carrier = makeUnit(world, 101, 'player', { x: 5, y: 5 }); // clear of the wall's id, 1
     const ally = makeUnit(world, 2, 'player', { x: 6, y: 5 });
     const enemy = makeUnit(world, 3, 'enemy', { x: 5, y: 6 });
-    const wall = spawnWall(world, { x: 4, y: 5 }); // team 'scenery', not the carrier's side → matches 'enemies'…
+    const wall = spawnWall(world, { x: 4, y: 5 }); // team 'scenery', a neutral to the carrier…
     // A burn aura: a wall's def accepts burn, so only the pass's skip keeps it off.
-    carrier.abilities.push(new EffectAbility(auraDef({ affects: 'enemies', statusId: 'burn' })));
+    carrier.abilities.push(new EffectAbility(auraDef({ affects: ['hostiles', 'neutrals'], statusId: 'burn' })));
 
     world.tick();
 
@@ -229,7 +229,7 @@ describe('schema + boot guards', () => {
     expect(() =>
       AbilityDefSchema.parse({
         ...auraDef(),
-        target: { kind: 'aoe', shape: 'square', radius: 3, anchor: 'caster', affects: 'allies' },
+        target: { kind: 'aoe', shape: 'square', radius: 3, anchor: 'caster', affects: ['allies', 'self'] },
       }),
     ).toThrow(/pure aura/);
   });
@@ -246,7 +246,7 @@ describe('schema + boot guards', () => {
     // Config-derived: the shipped sword def + an aura — the weapon-that-radiates shape.
     const def = AbilityDefSchema.parse({
       ...ABILITY_DEFS.sword!,
-      aura: { radius: 2, statusId: 'emboldened', affects: 'allies' },
+      aura: { radius: 2, statusId: 'emboldened', affects: ['allies', 'self'] },
     });
     expect(def.aura?.radius).toBe(2);
     expect(def.target.kind).toBe('enemyInRange');

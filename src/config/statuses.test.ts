@@ -113,7 +113,7 @@ describe('28 — behavior-status content shape', () => {
   it('confusion picks a random-team target, friendly-fires, and is bounded', () => {
     expect(statusDef('confusion').behavior).toEqual({
       targeting: 'random',
-      affects: 'all',
+      affects: ['hostiles', 'neutrals', 'allies', 'self'],
       acquisitionRange: 5,
     });
   });

@@ -23,7 +23,7 @@ const shippedExplosions = Object.entries(raw).filter(([, d]) =>
 function burstOnSelf(radius: number): AbilityDef {
   return parseAbilityDef({
     id: 'test_burst', name: 'Test Burst', description: 'A test.', cooldownSeconds: 2, rangeCells: 0,
-    target: { kind: 'aoe', shape: 'square', radius, anchor: 'caster', affects: 'enemies' },
+    target: { kind: 'aoe', shape: 'square', radius, anchor: 'caster', affects: ['hostiles', 'neutrals'] },
     timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 'fill' }],
     orphanPolicy: 'commit-at-cast', priority: 10,
     effects: [{ phase: 'impact', op: { kind: 'damage', scaling: 'magic', might: 1, critBase: 0, critable: true, evadable: false, bypassDefense: false } }],

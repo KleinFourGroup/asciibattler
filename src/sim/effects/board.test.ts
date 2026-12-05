@@ -65,7 +65,7 @@ const board = (affects: Affects): TargetSelector => ({ kind: 'board', affects })
 
 function ctx(over: Partial<OpFireContext> & Pick<OpFireContext, 'caster' | 'world'>): OpFireContext {
   return {
-    orphanPolicy: 'commit-at-cast', selector: board('enemies'), target: undefined, targetCell: undefined,
+    orphanPolicy: 'commit-at-cast', selector: board(['hostiles', 'neutrals']), target: undefined, targetCell: undefined,
     resolution: {}, phaseTicks: 0, remainingTicks: 0, fireScratch: newFireScratch(), strikesFromLanding: false,
     ...over,
   };
@@ -103,11 +103,11 @@ describe('the board selector: its victims', () => {
     const w = setup();
     const ids = (affects: Affects): number[] => resolveBoardVictims(w.world, w.caster, affects).map((v) => v.unit.id);
     // The wall has no HP and the dead foe none left: neither is ever taken.
-    expect(ids('enemies')).toEqual([w.nearFoe.id, w.rubble.id, w.camper.id, w.farFoe.id]);
-    expect(ids('allies')).toEqual([w.ally.id, w.caster.id]);
-    expect(ids('all')).toEqual([w.nearFoe.id, w.ally.id, w.rubble.id, w.caster.id, w.camper.id, w.farFoe.id]);
+    expect(ids(['hostiles', 'neutrals'])).toEqual([w.nearFoe.id, w.rubble.id, w.camper.id, w.farFoe.id]);
+    expect(ids(['allies', 'self'])).toEqual([w.ally.id, w.caster.id]);
+    expect(ids(['hostiles', 'neutrals', 'allies', 'self'])).toEqual([w.nearFoe.id, w.ally.id, w.rubble.id, w.caster.id, w.camper.id, w.farFoe.id]);
     // A camp member's own side (`sameSide`): the camps and the rubble.
-    expect(resolveBoardVictims(w.world, w.camper, 'allies').map((v) => v.unit.id)).toEqual([w.rubble.id, w.camper.id]);
+    expect(resolveBoardVictims(w.world, w.camper, ['allies', 'self']).map((v) => v.unit.id)).toEqual([w.rubble.id, w.camper.id]);
   });
 
   it('damage lands whole on each, on one crit roll for them all', () => {
@@ -163,7 +163,7 @@ describe('the board selector: proposing', () => {
   it('proposes with a foe anywhere on the board, and captures no unit and no cell', () => {
     const w = setup();
     w.nearFoe.currentHp = 0; // the one left stands in the far corner
-    const p = propose(boardDef('enemies'), w.caster, w.world);
+    const p = propose(boardDef(['hostiles', 'neutrals']), w.caster, w.world);
     expect(p).not.toBeNull();
     const data = (p!.action as unknown as { toData(): EffectActionData }).toData();
     expect(data.targetId).toBe(-1);
@@ -173,21 +173,21 @@ describe('the board selector: proposing', () => {
   it('abstains with only rubble and a passive camp to take, and proposes once the camp turns on it', () => {
     const passive = setup();
     passive.nearFoe.currentHp = passive.farFoe.currentHp = 0;
-    expect(propose(boardDef('enemies'), passive.caster, passive.world)).toBeNull();
+    expect(propose(boardDef(['hostiles', 'neutrals']), passive.caster, passive.world)).toBeNull();
     const hostile = setup(['player']);
     hostile.nearFoe.currentHp = hostile.farFoe.currentHp = 0;
-    expect(propose(boardDef('enemies'), hostile.caster, hostile.world)).not.toBeNull();
+    expect(propose(boardDef(['hostiles', 'neutrals']), hostile.caster, hostile.world)).not.toBeNull();
   });
 
   it('one for its own side always proposes, its caster among its victims', () => {
     const w = setup();
     w.nearFoe.currentHp = w.farFoe.currentHp = 0; // no foe to propose at
-    expect(propose(boardDef('allies', { kind: 'applyStatus', statusId: 'emboldened' }), w.caster, w.world)).not.toBeNull();
+    expect(propose(boardDef(['allies', 'self'], { kind: 'applyStatus', statusId: 'emboldened' }), w.caster, w.world)).not.toBeNull();
   });
 
   it('cast through a tick, it takes both corners at its impact and surfaces no unit and no cell', () => {
     const w = setup();
-    w.caster.behaviors.push(new CastOnce(boardDef('enemies')));
+    w.caster.behaviors.push(new CastOnce(boardDef(['hostiles', 'neutrals'])));
     const phases: GameEvents['action:phase'][] = [];
     w.bus.on('action:phase', (e) => phases.push(e));
     for (let i = 0; i < 40; i++) w.world.tick();
@@ -199,20 +199,20 @@ describe('the board selector: proposing', () => {
   });
 
   it('surfaces nothing even where its action carries a unit or a cell', () => {
-    const action = new EffectAction(boardDef('enemies'), { targetId: 7, targetCell: { x: 3, y: 3 }, ops: [{}] });
+    const action = new EffectAction(boardDef(['hostiles', 'neutrals']), { targetId: 7, targetCell: { x: 3, y: 3 }, ops: [{}] });
     expect(action.phaseTarget()).toEqual({});
   });
 
   it('sets no reach, whoever it affects', () => {
-    for (const affects of ['enemies', 'allies', 'all'] as const) {
-      expect(engagementReach(boardDef(affects, { kind: 'applyStatus', statusId: 'burn' })), affects).toBeNull();
+    for (const affects of [['hostiles', 'neutrals'], ['allies', 'self'], ['hostiles', 'neutrals', 'allies', 'self']] satisfies Affects[]) {
+      expect(engagementReach(boardDef(affects, { kind: 'applyStatus', statusId: 'burn' })), affects.join()).toBeNull();
     }
   });
 });
 
 describe('the board selector: what the parse refuses on it', () => {
   it('a range or a floor, which would mean nothing and move its carrier', () => {
-    const raw = { ...boardDef('enemies') };
+    const raw = { ...boardDef(['hostiles', 'neutrals']) };
     expect(() => parseAbilityDef(raw)).not.toThrow();
     expect(() => parseAbilityDef({ ...raw, rangeCells: 3 })).toThrow(/reaches everywhere/);
     expect(() => parseAbilityDef({ ...raw, minRangeCells: 1 })).toThrow(/reaches everywhere/);
@@ -220,17 +220,19 @@ describe('the board selector: what the parse refuses on it', () => {
 
   it('a chain, a move, a push from a centre and a heal of the other side', () => {
     const chain = { kind: 'chain', maxJumps: 2, rangeCells: 2, falloff: 1, ops: [DAMAGE] };
-    expect(() => boardDef('enemies', chain)).toThrow(/no primary for a chain/);
-    expect(() => boardDef('allies', { kind: 'move', mode: 'advance' })).toThrow(/no landing for a move/);
-    expect(() => boardDef('enemies', { kind: 'push', cells: 1, direction: 'away', from: 'center' })).toThrow(/needs an 'aoe'/);
+    expect(() => boardDef(['hostiles', 'neutrals'], chain)).toThrow(/no primary for a chain/);
+    expect(() => boardDef(['allies', 'self'], { kind: 'move', mode: 'advance' })).toThrow(/no landing for a move/);
+    expect(() => boardDef(['hostiles', 'neutrals'], { kind: 'push', cells: 1, direction: 'away', from: 'center' })).toThrow(/needs an 'aoe'/);
     const heal = { kind: 'heal', scaling: 'magic', might: 1 };
-    expect(() => boardDef('enemies', heal)).toThrow(/a heal needs a selector/);
-    for (const affects of ['allies', 'all'] as const) expect(() => boardDef(affects, heal), affects).not.toThrow();
+    expect(() => boardDef(['hostiles', 'neutrals'], heal)).toThrow(/a heal needs a selector/);
+    for (const affects of [['allies', 'self'], ['hostiles', 'neutrals', 'allies', 'self'], ['self']] satisfies Affects[]) {
+      expect(() => boardDef(affects, heal), affects.join()).not.toThrow();
+    }
   });
 
   it('as a summon’s anchor, having no place', () => {
     const summon = (at: unknown) => ({ kind: 'summon', summon: { archetype: 'ghoul', maxLive: 1 }, at });
-    expect(() => boardDef('allies', summon({ kind: 'self' }))).not.toThrow();
-    expect(() => boardDef('allies', summon({ kind: 'board', affects: 'allies' }))).toThrow();
+    expect(() => boardDef(['allies', 'self'], summon({ kind: 'self' }))).not.toThrow();
+    expect(() => boardDef(['allies', 'self'], summon({ kind: 'board', affects: ['allies', 'self'] }))).toThrow();
   });
 });

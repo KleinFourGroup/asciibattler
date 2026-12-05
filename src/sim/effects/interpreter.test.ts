@@ -147,7 +147,7 @@ describe('executeOp — damage (fizzle / catapult)', () => {
 });
 
 describe('executeOp — damage (aoe / magic)', () => {
-  const aoe: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies', ringMultiplier: 0.5 };
+  const aoe: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'], ringMultiplier: 0.5 };
 
   it('hits center full + ring scaled, one crit for the blast', () => {
     const { world, events } = setup();
@@ -180,7 +180,7 @@ describe('executeOp — damage (aoe / magic)', () => {
 });
 
 describe('executeOp — aoe anchor:caster (the declared anchor, honoured)', () => {
-  const nova: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies', ringMultiplier: 1 };
+  const nova: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'], ringMultiplier: 1 };
 
   it('detonates around the caster with NO captured centre (targetCell undefined)', () => {
     const { world, events } = setup();
@@ -219,7 +219,7 @@ describe('executeOp — aoe anchor:caster (the declared anchor, honoured)', () =
     const ally = makeUnit('player', { x: 6, y: 5 });
     const enemy = makeUnit('enemy', { x: 4, y: 5 });
     world.placeUnits(caster, ally, enemy);
-    const shout: TargetSelector = { ...nova, affects: 'allies' };
+    const shout: TargetSelector = { ...nova, affects: ['allies', 'self'] };
     const has = (u: Unit): boolean => u.effects.some((e) => e.key === 'emboldened');
     executeOp({ kind: 'applyStatus', statusId: 'emboldened' }, ctx({ caster, world, selector: shout }));
     expect(has(caster)).toBe(true); // the shout includes the shouter
@@ -381,7 +381,7 @@ describe('executeOp — applyStatus (status-on-hit)', () => {
   });
 
   it('an aoe applier lands on every victim in the blast (non-evadable → no miss)', () => {
-    const aoe: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies', ringMultiplier: 0.5 };
+    const aoe: TargetSelector = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'], ringMultiplier: 0.5 };
     const { world } = setup();
     const caster = makeUnit('player', { x: 0, y: 0 });
     const a = makeUnit('enemy', { x: 5, y: 5 });

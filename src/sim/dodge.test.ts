@@ -246,7 +246,7 @@ describe('the damage op', () => {
   for (const [name, over] of [
     ['a single-target strike', {}],
     ['a fizzle shot', { orphanPolicy: 'fizzle' }],
-    ['an area', { selector: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies', ringMultiplier: 1 }, orphanPolicy: 'ground-target' }],
+    ['an area', { selector: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'], ringMultiplier: 1 }, orphanPolicy: 'ground-target' }],
   ] as [string, Partial<OpFireContext>][]) {
     it(`${name} is dodged and recorded as missed when authored evadable, and lands when not`, () => {
       for (const evadable of [true, false]) {
@@ -284,7 +284,7 @@ describe('the damage op', () => {
     const target = dodger(1, 2);
     target.dodgeMeter = 1;
     executeOp(op(true), ctxOf(world, caster, {
-      selector: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies', ringMultiplier: 1 },
+      selector: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'], ringMultiplier: 1 },
       orphanPolicy: 'ground-target', resolution: { baseDamage: 5, critChance: 0 },
     }));
     expect(log.sort()).toEqual([`attacked ${caster.id}>${struck.id} 5`, `missed ${caster.id}>${target.id}`].sort());
@@ -410,7 +410,7 @@ describe("the dodge's seat", () => {
     const hit = { phase: 'impact', op: { kind: 'damage', scaling: 'none', might: 1, critBase: 0, critable: true, evadable: true, bypassDefense: false } };
     const bad: [string, () => unknown][] = [
       ['ops', () => dodgeDef(1, 3, { timeline: [{ phase: 'impact', seconds: 0 }], effects: [hit] })],
-      ['an aura', () => dodgeDef(1, 3, { aura: { radius: 2, statusId: 'inspired', affects: 'allies' } })],
+      ['an aura', () => dodgeDef(1, 3, { aura: { radius: 2, statusId: 'inspired', affects: ['allies', 'self'] } })],
       ['another selector', () => dodgeDef(1, 3, { target: { kind: 'enemyInRange' } })],
       ['every strike', () => dodgeDef(3, 3)],
       ['more than every strike', () => dodgeDef(4, 3)],

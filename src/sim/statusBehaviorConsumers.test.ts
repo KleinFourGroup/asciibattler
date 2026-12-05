@@ -388,7 +388,7 @@ describe('28 — confusion (targeting)', () => {
 });
 
 describe('28 — confusion (AoE friendly-fire)', () => {
-  // A confused mage forces `affects:'all'`, so its blast hits allies in the
+  // A confused mage's blast takes all four names, so it hits allies in the
   // radius too. The control proves a SANE mage spares its own team.
   function mageScene(confused: boolean) {
     const { world, units } = build([
@@ -413,6 +413,6 @@ describe('28 — confusion (AoE friendly-fire)', () => {
   it('a SANE mage never damages its ally in the same blast (control)', () => {
     const { world, units } = mageScene(false);
     for (let i = 0; i < 80; i++) world.tick();
-    expect((units[1] as Unit).currentHp).toBe(100); // affects:'enemies' spares the ally
+    expect((units[1] as Unit).currentHp).toBe(100); // hostiles and neutrals spare the ally
   });
 });

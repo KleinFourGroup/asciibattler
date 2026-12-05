@@ -25,7 +25,7 @@
 
 import { z } from 'zod';
 import { prose } from '../../i18n/prose';
-import { PeriodicOpSchema } from './schema';
+import { AffectsSchema, PeriodicOpSchema } from './schema';
 import type { StatKey } from '../statusEffects';
 
 /**
@@ -74,9 +74,10 @@ const BehaviorSchema = z
     /** Caps the reach of target acquisition, in cells (Chebyshev), and is the
      *  radius of a `random` pick. Unset, the unit acquires as it normally does. */
     acquisitionRange: z.number().int().nonnegative(),
-    /** The unit's area attacks hit every team, whatever the ability def's own
-     *  `affects` says (`interpreter.ts`). */
-    affects: z.literal('all'),
+    /** Who the unit's area attacks reach, in place of the ability def's own
+     *  `affects` (`interpreter.ts`): a list of the same names. Confusion's
+     *  holds all four, so a confused caster's blast takes in its caster. */
+    affects: AffectsSchema,
   })
   .partial();
 

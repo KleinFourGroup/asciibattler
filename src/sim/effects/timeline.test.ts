@@ -100,7 +100,7 @@ describe('resolvePhases — reproduces the migrated verbs byte-for-byte', () => 
     def({
       cooldownSeconds: cd,
       rangeCells: 5,
-      target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies' },
+      target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'] },
       timeline: [
         { phase: 'windup', seconds: 'fill' },
         { phase: 'release', seconds: 0 },
@@ -164,7 +164,7 @@ describe('resolvePhases — Yb: a speed-scaled fixed phase', () => {
       shape: 'square',
       radius: 1,
       anchor: 'targetCell',
-      affects: 'enemies',
+      affects: ['hostiles', 'neutrals'],
       ringMultiplier: 0.5,
     },
     timeline: [

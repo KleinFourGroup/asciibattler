@@ -57,7 +57,7 @@ describe('abilityDetailParts (every op kind renders a non-blank detail)', () => 
     const knockback = abilityDetailPartsForDef(
       parseAbilityDef({
         id: 'test_knockback', name: 'Test', description: 'A test.', cooldownSeconds: 5, rangeCells: 4,
-        target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies' },
+        target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] },
         timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 'fill' }],
         orphanPolicy: 'ground-target', priority: 10,
         effects: [{ phase: 'impact', op: { kind: 'push', cells: 2, direction: 'away' } }],
@@ -104,7 +104,7 @@ describe('abilityDetailParts (every op kind renders a non-blank detail)', () => 
     const def = (op: unknown) =>
       parseAbilityDef({
         id: 'test_board', name: 'Test', description: 'A test.', cooldownSeconds: 5, rangeCells: 0,
-        target: { kind: 'board', affects: 'all' },
+        target: { kind: 'board', affects: ['hostiles', 'neutrals', 'allies', 'self'] },
         timeline: [{ phase: 'impact', seconds: 0 }, { phase: 'recovery', seconds: 'fill' }],
         orphanPolicy: 'commit-at-cast', priority: 10,
         effects: [{ phase: 'impact', op }],
@@ -160,7 +160,7 @@ describe('abilityDetailPartsForDef (the aura branch)', () => {
     target: { kind: 'self' },
     timeline: [{ phase: 'recovery', seconds: 'fill' }],
     orphanPolicy: 'commit-at-cast', priority: 0, effects: [],
-    aura: { radius: 3, statusId: 'emboldened', affects: 'allies' },
+    aura: { radius: 3, statusId: 'emboldened', affects: ['allies', 'self'] },
   });
 
   it('a pure aura reads as its radiated status + the AURA radius, never "dash"', () => {
@@ -178,7 +178,7 @@ describe('abilityDetailPartsForDef (the aura branch)', () => {
   it('a weapon that also radiates keeps its profile and gains the aura rider', () => {
     const radiantSword = parseAbilityDef({
       ...ABILITY_DEFS.sword!,
-      aura: { radius: 2, statusId: 'emboldened', affects: 'allies' },
+      aura: { radius: 2, statusId: 'emboldened', affects: ['allies', 'self'] },
     });
     const text = abilityDetailPartsForDef(radiantSword, stats).join(' · ');
     expect(text).toMatch(/\d+ dmg/);

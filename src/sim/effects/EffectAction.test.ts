@@ -46,7 +46,7 @@ const strikeDef: AbilityDef = parseAbilityDef({
 
 const magicDef: AbilityDef = parseAbilityDef({
   id: 'magic_bolt', name: 'Bolt', cooldownSeconds: 2.5, rangeCells: 5,
-  target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies', ringMultiplier: 0.5 },
+  target: { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'], ringMultiplier: 0.5 },
   timeline: [{ phase: 'windup', seconds: 'fill' }, { phase: 'release', seconds: 0 }, { phase: 'travel', seconds: 0.35 }, { phase: 'impact', seconds: 0 }],
   orphanPolicy: 'ground-target', priority: 10,
   effects: [{ phase: 'impact', op: DMG }],

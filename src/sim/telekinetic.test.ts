@@ -27,7 +27,7 @@ interface RawRepulse {
   rangeCells: number;
   cooldownSeconds: number;
   priority: number;
-  target: { kind: string; radius: number; anchor: string; affects: string };
+  target: { kind: string; radius: number; anchor: string; affects: string[] };
   timeline: { phase: string; seconds: number | string }[];
   effects: { op: { kind: string; scaling?: string } }[];
 }
@@ -52,7 +52,7 @@ describe('the telekinetic', () => {
   it('throws every foe beside it away, and leaves itself, its ally and a farther foe be', () => {
     // The config's shape this layout assumes: a radius-1 burst on the caster
     // that hits enemies and pushes them 2 cells away from it.
-    expect(repulse.target).toMatchObject({ kind: 'aoe', radius: 1, anchor: 'caster', affects: 'enemies' });
+    expect(repulse.target).toMatchObject({ kind: 'aoe', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] });
     expect(push).toMatchObject({ cells: 2, direction: 'away' });
     expect(push.from ?? 'caster').toBe('caster');
 

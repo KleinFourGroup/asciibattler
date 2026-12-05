@@ -229,14 +229,35 @@ export const PeriodicOpSchema = z.discriminatedUnion('kind', [DamageOpSchema, He
 /* -------------------------------------------------------------------------- */
 
 /**
- * Which teams an `aoe`, a `board` or an aura touches, relative to the caster
- * (as `affectsMatch` reads it):
+ * The names an `affects` list is made of: how a unit stands to the caster
+ * (`relationToCaster`, `targeting.ts`), each unit standing in exactly one.
  *
- * - `enemies` — every team but the caster's, neutrals included.
- * - `allies` — the caster's team.
- * - `all` — every team; a confused caster's blasts are forced to it.
+ * - `hostiles` — for a combatant caster, the other team and every camp member
+ *   whose camp fights the caster's team; for a camp caster, each combatant
+ *   team its camp fights (`hostileCandidate`).
+ * - `neutrals` — for a combatant caster, every camp member whose camp does
+ *   not fight the caster's team, and scenery; for a camp caster, each
+ *   combatant team its camp does not fight.
+ * - `allies` — the caster's side (`sameSide`) but the caster: for a camp
+ *   caster every camp member on the board and the scenery.
+ * - `self` — the caster.
+ *
+ * Written in this order by the attack editor.
  */
-const AffectsSchema = z.enum(['enemies', 'allies', 'all']);
+export const AFFECTS_NAMES = ['hostiles', 'neutrals', 'allies', 'self'] as const;
+
+/**
+ * Who an `aoe`, a `board`, an aura or a status's override reaches: a list of
+ * `AFFECTS_NAMES`, at least one and none twice, in any order. Which units can
+ * be hit at all is `isCombatTargetable`'s call, and a heal or an aura skips
+ * scenery by op, whatever the list says.
+ */
+export const AffectsSchema = z
+  .array(z.enum(AFFECTS_NAMES))
+  .min(1)
+  .refine((names) => new Set(names).size === names.length, {
+    message: 'an `affects` list names each of hostiles, neutrals, allies and self at most once',
+  });
 
 /**
  * The caster, for a move, a summon or a passive. A `self` def with ops must
@@ -277,8 +298,8 @@ const LowestHpAllySelectorSchema = z.object({
  * range, so its def's `rangeCells` and floor are 0, and it carries no op that
  * needs a primary or a landing (refined below). It sets no reach
  * (`engagementReach`) and surfaces no cell and no unit, so no burst is drawn.
- * `enemies` takes scenery that can be broken and every camp member, as an
- * `aoe`'s does.
+ * For a combatant caster, hostiles and neutrals take scenery that can be
+ * broken and every camp member, as an `aoe`'s do.
  */
 const BoardSelectorSchema = z.object({ kind: z.literal('board'), affects: AffectsSchema });
 
@@ -434,7 +455,7 @@ const FxSchema = z
  * `applyTileStatuses` is), not by the ability pipeline, so the carrier radiates
  * every tick while doing whatever else it does. Each tick the pass sustains
  * `statusId` on every live unit within `radius` (Chebyshev to the footprint,
- * the carrier included when `affects` admits its team), or with `'board'` on
+ * the carrier included when `affects` holds `self`), or with `'board'` on
  * every one wherever it stands, so the effect lingers
  * after a unit leaves for the status's own `durationSeconds`, and the same
  * status never stacks from the aura, whatever its `merge` (`aura.test.ts`).
@@ -479,7 +500,7 @@ function reachesOwnSide(sel: z.infer<typeof TargetSelectorSchema>): boolean {
       return true;
     case 'aoe':
     case 'board':
-      return sel.affects !== 'enemies';
+      return sel.affects.includes('allies') || sel.affects.includes('self');
     case 'self':
     case 'enemyInRange':
       return false;
@@ -647,6 +668,7 @@ export const AbilityDefSchema = z
 export type DamageScaling = z.infer<typeof DamageScalingSchema>;
 export type ScaledValue = z.infer<typeof ScaledValueSchema>;
 export type Affects = z.infer<typeof AffectsSchema>;
+export type AffectsName = (typeof AFFECTS_NAMES)[number];
 export type EffectOp = z.infer<typeof EffectOpSchema>;
 export type DamageOp = z.infer<typeof DamageOpSchema>;
 export type HealOp = z.infer<typeof HealOpSchema>;

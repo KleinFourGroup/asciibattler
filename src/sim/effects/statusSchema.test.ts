@@ -151,10 +151,10 @@ describe('StatusDef schema — the behavior axis', () => {
       name: 'Confusion',
       durationSeconds: 4,
       merge: 'refresh',
-      behavior: { targeting: 'random', affects: 'all' },
+      behavior: { targeting: 'random', affects: ['hostiles', 'neutrals', 'allies', 'self'] },
     });
     expect(confusion.behavior?.targeting).toBe('random');
-    expect(confusion.behavior?.affects).toBe('all');
+    expect(confusion.behavior?.affects).toEqual(['hostiles', 'neutrals', 'allies', 'self']);
   });
 
   it('a status may carry behavior with no periodic block', () => {
@@ -178,13 +178,15 @@ describe('StatusDef schema — the behavior axis', () => {
     ).toThrow();
   });
 
-  it('rejects a non-"all" affects override (the only authored value)', () => {
-    expect(() =>
-      parseStatusDef({
-        ...(validBurnDef() as object),
-        behavior: { affects: 'enemies' },
-      }),
-    ).toThrow();
+  it('takes an affects override as the abilities do: a list of the four names, none twice', () => {
+    const withAffects = (affects: unknown) => () =>
+      parseStatusDef({ ...(validBurnDef() as object), behavior: { affects } });
+    expect(withAffects(['hostiles', 'neutrals'])).not.toThrow();
+    expect(withAffects(['self'])).not.toThrow();
+    expect(withAffects([])).toThrow();
+    expect(withAffects(['allies', 'allies'])).toThrow(/at most once/);
+    expect(withAffects('all')).toThrow();
+    expect(withAffects(['enemies'])).toThrow();
   });
 
   it('rejects a non-integer acquisition range', () => {

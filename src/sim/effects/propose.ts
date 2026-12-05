@@ -398,7 +398,7 @@ function proposeAreaBlast(
 
 /**
  * Whether a victim of a burst on its caster is reason to cast it: one of the
- * caster's own side (the blast affects allies), a hostile (`hostileCandidate`:
+ * caster's own side (the blast holds `allies` or `self`), a hostile (`hostileCandidate`:
  * a foe, or a camp turned hostile), or the caster's own target
  * (`currentTarget`: the rubble the overlay chose, an ordered focus on a
  * passive camp). Destructible scenery and a passive camp's members otherwise
@@ -431,9 +431,9 @@ function mendsSomeone(victims: readonly AreaVictim[], caster: Unit): boolean {
  * A blast anchored on the caster (an `aoe` selector with `anchor: 'caster'`).
  * No target, no band and no line of sight; the one gate is whether the blast
  * would touch someone it is for now (`proposeBurst`), among the
- * `resolveAreaVictims` the interpreter runs when it fires. An
- * `affects: 'allies'` or `'all'` blast always finds the caster, whose footprint
- * covers the centre, so unless it only heals it fires on every cooldown.
+ * `resolveAreaVictims` the interpreter runs when it fires. A blast whose
+ * `affects` holds `self` always finds the caster, whose footprint covers the
+ * centre, so unless it only heals it fires on every cooldown.
  * Nothing is captured as the centre: the interpreter's `aoeCenter` reads the
  * caster's live cell when it fires, so a push during the wind-up moves the
  * blast with the body.

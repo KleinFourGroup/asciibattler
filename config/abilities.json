@@ -158,7 +158,7 @@
     "cooldownSeconds": 3.5,
     "rangeCells": 4,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies", "ringMultiplier": 0.5 },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"], "ringMultiplier": 0.5 },
     "timeline": [
       { "phase": "windup", "seconds": 0.3 },
       { "phase": "release", "seconds": 0 },
@@ -268,7 +268,7 @@
     "description": "A burst of force that hurls back every foe beside it.",
     "cooldownSeconds": 3,
     "rangeCells": 0,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "caster", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "caster", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "windup", "seconds": 0.4 },
       { "phase": "impact", "seconds": 0 },
@@ -303,7 +303,7 @@
     "cooldownSeconds": 5,
     "speedScaled": false,
     "rangeCells": 0,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "caster", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "caster", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "windup", "seconds": 0.2 },
       { "phase": "impact", "seconds": 0 },
@@ -605,7 +605,7 @@
     "cooldownSeconds": 2.5,
     "rangeCells": 5,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies", "ringMultiplier": 0.5 },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"], "ringMultiplier": 0.5 },
     "timeline": [
       { "phase": "windup", "seconds": 1.5, "scalesWithSpeed": true },
       { "phase": "release", "seconds": 0 },
@@ -706,7 +706,7 @@
     "cooldownSeconds": 2.5,
     "rangeCells": 5,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "release", "seconds": 0 },
       { "phase": "travel", "seconds": 0.5 },
@@ -743,7 +743,7 @@
     "speedScaled": false,
     "rangeCells": 5,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "impact", "seconds": 0 },
       { "phase": "recovery", "seconds": 0.3 }
@@ -778,7 +778,7 @@
     "speedScaled": false,
     "rangeCells": 5,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "windup", "seconds": 0.15 },
       { "phase": "release", "seconds": 0 },
@@ -837,7 +837,7 @@
     "cooldownSeconds": 6,
     "speedScaled": false,
     "rangeCells": 0,
-    "target": { "kind": "aoe", "shape": "square", "radius": 2, "anchor": "caster", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 2, "anchor": "caster", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "windup", "seconds": 0.2 },
       { "phase": "impact", "seconds": 0 },
@@ -921,7 +921,7 @@
     "cooldownSeconds": 12,
     "speedScaled": false,
     "rangeCells": 0,
-    "target": { "kind": "board", "affects": "allies" },
+    "target": { "kind": "board", "affects": ["allies", "self"] },
     "timeline": [
       { "phase": "windup", "seconds": 0.5 },
       { "phase": "impact", "seconds": 0 },
@@ -973,7 +973,7 @@
     "cooldownSeconds": 2.5,
     "rangeCells": 4,
     "minRangeCells": 2,
-    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": "enemies" },
+    "target": { "kind": "aoe", "shape": "square", "radius": 1, "anchor": "targetCell", "affects": ["hostiles", "neutrals"] },
     "timeline": [
       { "phase": "release", "seconds": 0 },
       { "phase": "travel", "seconds": 0.5 },
@@ -1133,7 +1133,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 4, "statusId": "inspired", "affects": "allies" }
+    "aura": { "radius": 4, "statusId": "inspired", "affects": ["allies", "self"] }
   },
   "drive": {
     "id": "drive",
@@ -1148,7 +1148,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 4, "statusId": "driven", "affects": "allies" }
+    "aura": { "radius": 4, "statusId": "driven", "affects": ["allies", "self"] }
   },
   "call_up": {
     "id": "call_up",

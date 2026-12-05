@@ -161,8 +161,8 @@ function aoeCenter(
 /**
  * The victims of an area (`aoe`) or of the `board` as the op fires, in
  * `world.units` order, or null when the area has no centre. A confused
- * caster's takes its own side too: the status's `affects: 'all'` overrides the
- * def's filter. It is read off the caster's effects as the op fires, as
+ * caster's takes its own side too: a status's `affects` overrides the def's,
+ * and confusion's holds all four names. It is read off the caster's effects as the op fires, as
  * `affects` itself is, so nothing is captured; the confused random target pick
  * set an aimed blast's centre.
  */

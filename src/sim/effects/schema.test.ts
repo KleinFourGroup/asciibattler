@@ -85,14 +85,14 @@ describe('AbilityDef schema — valid shapes', () => {
       shape: 'square',
       radius: 1,
       anchor: 'targetCell',
-      affects: 'enemies',
+      affects: ['hostiles', 'neutrals'],
     });
     expect(sel).toEqual({
       kind: 'aoe',
       shape: 'square',
       radius: 1,
       anchor: 'targetCell',
-      affects: 'enemies',
+      affects: ['hostiles', 'neutrals'],
       ringMultiplier: 1,
     });
   });
@@ -212,7 +212,7 @@ describe('AbilityDef schema — rejects malformed shapes', () => {
       { phase: 'recovery', seconds: 'fill' },
     ];
     aoe.releaseGate = { reaimSeconds: 1 };
-    aoe.target = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: 'enemies' };
+    aoe.target = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'targetCell', affects: ['hostiles', 'neutrals'] };
     aoe.effects = [];
     expect(() => parseAbilityDef(aoe)).toThrow(/enemyInRange/);
     // A zero re-aim window is a free instant retry — parse-illegal.
@@ -318,7 +318,7 @@ describe('AbilityDef schema — rejects malformed shapes', () => {
   });
 
   it("rejects a heal on a selector that does not reach the caster's side", () => {
-    const area = (affects: string) => ({ kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects });
+    const area = (affects: string[]) => ({ kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects });
     // A leap carries its foe as the action's target, so its heal would mend
     // the foe: a move beside the heal is not enough, nor is a summon.
     const wrong: [unknown, unknown[]][] = [
@@ -327,16 +327,39 @@ describe('AbilityDef schema — rejects malformed shapes', () => {
       [{ kind: 'self' }, [SUMMON, HEAL]],
       [{ kind: 'enemyInRange' }, [HEAL]],
       [{ kind: 'enemyInRange' }, [DAMAGE, HEAL]],
-      [area('enemies'), [HEAL]],
+      [area(['hostiles', 'neutrals']), [HEAL]],
+      [area(['neutrals']), [HEAL]],
+      [area(['hostiles']), [HEAL]],
     ];
     for (const [target, ops] of wrong) {
       expect(() => parseAbilityDef(withOps(target, ops)), JSON.stringify([target, ops])).toThrow(/a heal needs a selector/);
     }
-    for (const target of [{ kind: 'lowestHpAlly', rangeCells: 3 }, area('allies'), area('all')]) {
+    const right = [
+      { kind: 'lowestHpAlly', rangeCells: 3 },
+      area(['allies', 'self']),
+      area(['hostiles', 'neutrals', 'allies', 'self']),
+      area(['allies']),
+      area(['self']),
+      area(['neutrals', 'allies']),
+    ];
+    for (const target of right) {
       expect(() => parseAbilityDef(withOps(target, [HEAL])), JSON.stringify(target)).not.toThrow();
     }
     // The rule is the heal's alone.
-    expect(() => parseAbilityDef(withOps(area('enemies'), [DAMAGE]))).not.toThrow();
+    expect(() => parseAbilityDef(withOps(area(['hostiles', 'neutrals']), [DAMAGE]))).not.toThrow();
+  });
+
+  it('takes affects as a list of the four names, at least one, none twice, in any order', () => {
+    const area = (affects: unknown) => ({ kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects });
+    const parse = (affects: unknown) => () => parseAbilityDef(withOps(area(affects), [DAMAGE]));
+    expect(parse(['hostiles'])).not.toThrow();
+    expect(parse(['self', 'neutrals', 'hostiles', 'allies'])).not.toThrow();
+    expect(parse([])).toThrow();
+    expect(parse(['hostiles', 'hostiles'])).toThrow(/at most once/);
+    expect(parse(['foes'])).toThrow();
+    // The three words it replaced, bare or listed, are refused.
+    for (const old of ['enemies', 'allies', 'all']) expect(parse(old), old).toThrow();
+    expect(parse(['enemies'])).toThrow();
   });
 
   it('rejects a summon as a chain-inner op (top-level op only)', () => {

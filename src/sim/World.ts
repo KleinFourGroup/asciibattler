@@ -1340,17 +1340,19 @@ export class World {
   /**
    * The auras: every live carrier (`Ability.aura`) sustains its aura's status
    * on every live unit within `aura.radius` by `unitDistance`, or on every
-   * live one where the radius is `'board'`, filtered by `affects` relative to
-   * the carrier's team; scenery is skipped. The carrier itself is in range when
-   * `affects` admits its team. A unit that leaves keeps the status until its
+   * live one where the radius is `'board'`, that its `affects` admits
+   * (`affectsMatch`, by how the unit stands to the carrier); scenery is
+   * skipped. The carrier itself is in range, and covered when `affects` holds
+   * `self`. A unit that leaves keeps the status until its
    * own `durationSeconds` runs out, and two auras of one status don't stack,
    * since a sustain only tops up (`sustainStatus`; `aura.test.ts` pins it).
    *
    * In `units` order for both loops. Overlapping auras of one status top up
    * to the same `expiresAtTick`, so the carriers' order changes nothing.
    *
-   * Not filtered by camp: `affects` knows teams only, so a camp member's
-   * `allies` aura would reach every neutral. No camp unit carries an aura.
+   * A camp member's allies are every camp member on the board, whichever its
+   * camp, since the camps stand on one side (`sameSide`). No camp unit
+   * carries an aura.
    */
   private applyAuraStatuses(): void {
     for (const carrier of this.units) {
@@ -1362,7 +1364,7 @@ export class World {
         for (const unit of this.units) {
           if (unit.currentHp <= 0) continue;
           if (unit.team === 'scenery') continue;
-          if (!affectsMatch(aura.affects, unit.team, carrier.team)) continue;
+          if (!affectsMatch(aura.affects, unit, carrier, this)) continue;
           if (aura.radius !== 'board' && unitDistance(carrier, unit) > aura.radius) continue;
           this.sustainStatus(unit, def, carrier.id);
         }

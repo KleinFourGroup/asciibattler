@@ -37,6 +37,8 @@ import type {
 /** A finite number as JSON text (`2.0` → `2`, `0.5` → `0.5`). */
 const n = (x: number): string => String(x);
 const s = (x: string): string => JSON.stringify(x);
+/** An `affects` list, inline, its names in the order given. */
+const names = (xs: readonly string[]): string => `[${xs.map(s).join(', ')}]`;
 
 /** §31 — a `ScalarOrScaled`: a bare number stays a number; a `ScaledValue` emits
  *  as a compact inline object in the canonical field order (base/stat/perPoint/
@@ -65,13 +67,13 @@ function fmtTarget(t: TargetSelector): string {
         `"shape": ${s(t.shape)}`,
         `"radius": ${n(t.radius)}`,
         `"anchor": ${s(t.anchor)}`,
-        `"affects": ${s(t.affects)}`,
+        `"affects": ${names(t.affects)}`,
       ];
       if (t.ringMultiplier !== 1) pairs.push(`"ringMultiplier": ${n(t.ringMultiplier)}`);
       return `{ ${pairs.join(', ')} }`;
     }
     case 'board':
-      return `{ "kind": "board", "affects": ${s(t.affects)} }`;
+      return `{ "kind": "board", "affects": ${names(t.affects)} }`;
   }
 }
 
@@ -216,7 +218,7 @@ export function formatAbilitiesJson(config: Record<string, AbilityDef>): string 
       const a = def.aura;
       const radius = a.radius === 'board' ? s(a.radius) : n(a.radius);
       lines.push(
-        `${F}"aura": { "radius": ${radius}, "statusId": ${s(a.statusId)}, "affects": ${s(a.affects)} }`,
+        `${F}"aura": { "radius": ${radius}, "statusId": ${s(a.statusId)}, "affects": ${names(a.affects)} }`,
       );
     }
     // The dodge (true-optional, inline, after the aura as in the schema).

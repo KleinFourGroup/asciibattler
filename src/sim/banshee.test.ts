@@ -26,7 +26,7 @@ interface RawWail {
   rangeCells: number;
   cooldownSeconds: number;
   priority: number;
-  target: { kind: string; radius: number; anchor: string; affects: string };
+  target: { kind: string; radius: number; anchor: string; affects: string[] };
   timeline: { phase: string; seconds: number | string }[];
   effects: { op: { kind: string; statusId?: string; scaling?: string } }[];
 }
@@ -43,7 +43,7 @@ describe("the banshee's Wail", () => {
   });
 
   it('panics every foe within its radius of the banshee, none beyond it, and no ally', () => {
-    expect(wail.target).toMatchObject({ kind: 'aoe', anchor: 'caster', affects: 'enemies' });
+    expect(wail.target).toMatchObject({ kind: 'aoe', anchor: 'caster', affects: ['hostiles', 'neutrals'] });
     const r = wail.target.radius;
     expect(r).toBeGreaterThanOrEqual(2);
 

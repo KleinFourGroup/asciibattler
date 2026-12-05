@@ -17,7 +17,7 @@ const FIXTURES = {
   t_panic: { durationSeconds: 3, merge: 'refresh', behavior: { preventsAttack: true, movement: 'flee' as const } },
   t_blind: { durationSeconds: 4, merge: 'refresh', behavior: { movement: 'wander' as const, acquisitionRange: 1 } },
   t_blind_wide: { durationSeconds: 4, merge: 'refresh', behavior: { movement: 'wander' as const, acquisitionRange: 3 } },
-  t_confusion: { durationSeconds: 4, merge: 'refresh', behavior: { targeting: 'random' as const, affects: 'all' as const } },
+  t_confusion: { durationSeconds: 4, merge: 'refresh', behavior: { targeting: 'random' as const, affects: ['hostiles', 'neutrals', 'allies', 'self'] as const } },
   // A periodic-only status (a DoT) — a real STATUS_DEFS entry with NO behavior,
   // to prove it contributes nothing to the fold.
   t_burn: {
@@ -83,7 +83,7 @@ describe('behaviorFlags — the four statuses in isolation', () => {
   it('confusion forces random targeting and all-affects', () => {
     const f = behaviorFlags([effect('t_confusion')]);
     expect(f.targeting).toBe('random');
-    expect(f.affects).toBe('all');
+    expect(f.affects).toEqual(['hostiles', 'neutrals', 'allies', 'self']);
   });
 });
 

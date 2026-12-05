@@ -10,7 +10,6 @@ import {
   unitsInCells,
   squareCells,
   resolveAreaVictims,
-  affectsMatch,
   isCombatTargetable,
   nearestChainTarget,
 } from './targeting';
@@ -70,21 +69,8 @@ describe('squareCells', () => {
   });
 });
 
-describe('affectsMatch — the friendly-fire filter (seam: enemies = not caster team)', () => {
-  it('enemies = any team other than the caster (neutral included at THIS layer)', () => {
-    expect(affectsMatch('enemies', 'enemy', 'player')).toBe(true);
-    expect(affectsMatch('enemies', 'scenery', 'player')).toBe(true); // the Cluster-2 seam
-    expect(affectsMatch('enemies', 'player', 'player')).toBe(false);
-  });
-  it('allies = caster team; all = everyone', () => {
-    expect(affectsMatch('allies', 'player', 'player')).toBe(true);
-    expect(affectsMatch('allies', 'enemy', 'player')).toBe(false);
-    expect(affectsMatch('all', 'scenery', 'player')).toBe(true);
-  });
-});
-
 describe('resolveAreaVictims — reproduces the MagicBolt blast set', () => {
-  const params = { shape: 'square' as const, radius: 1, ringMultiplier: 0.5, affects: 'enemies' as const };
+  const params = { shape: 'square' as const, radius: 1, ringMultiplier: 0.5, affects: ['hostiles', 'neutrals'] as const };
 
   it('center victim gets mult 1, ring victims get ringMultiplier', () => {
     const caster = makeUnit('player', { x: 0, y: 0 }, 'mage');
@@ -111,7 +97,7 @@ describe('resolveAreaVictims — reproduces the MagicBolt blast set', () => {
     expect(victims.map((v) => v.unit)).toEqual([enemy]); // only the live enemy in radius
   });
 
-  it('a DESTRUCTIBLE neutral (rubble) IS caught by an affects:enemies blast', () => {
+  it('a DESTRUCTIBLE neutral (rubble) IS caught by a blast on hostiles and neutrals', () => {
     const caster = makeUnit('player', { x: 0, y: 0 }, 'mage');
     const enemy = makeUnit('enemy', { x: 5, y: 5 }); // center
     const rubble = makeUnit('scenery', { x: 6, y: 5 }, 'rubble_1x1'); // ring, hp-present
@@ -152,7 +138,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
     // Radius-1 square at (7,7) covers x∈[6,8] y∈[6,8] → body cell (6,6) only;
     // the corner (5,5) is outside. Corner-only this blast missed entirely.
     const victims = resolveAreaVictims(w, caster, { x: 7, y: 7 }, {
-      shape: 'square', radius: 1, ringMultiplier: 0.5, affects: 'enemies',
+      shape: 'square', radius: 1, ringMultiplier: 0.5, affects: ['hostiles', 'neutrals'],
     });
     expect(victims).toEqual([{ unit: rubble, mult: 0.5 }]);
   });
@@ -164,7 +150,7 @@ describe('effects targeting — multi-tile footprints (44-pre-b)', () => {
     // Center (6,6) is a body cell — corner-only the rubble was caught (its
     // corner sits in the radius-1 square) but read as RING (mult 0.5).
     const victims = resolveAreaVictims(w, caster, { x: 6, y: 6 }, {
-      shape: 'square', radius: 1, ringMultiplier: 0.5, affects: 'enemies',
+      shape: 'square', radius: 1, ringMultiplier: 0.5, affects: ['hostiles', 'neutrals'],
     });
     expect(victims).toEqual([{ unit: rubble, mult: 1 }]);
   });

@@ -75,7 +75,7 @@ const def = (effects: unknown, over: Record<string, unknown> = {}): AbilityDef =
     orphanPolicy: 'commit-at-cast', priority: 10, effects, ...over,
   });
 
-const BLAST = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: 'enemies' };
+const BLAST = { kind: 'aoe', shape: 'square', radius: 1, anchor: 'caster', affects: ['hostiles', 'neutrals'] };
 const blast = (effects: unknown, over: Record<string, unknown> = {}): AbilityDef =>
   def(effects, { target: BLAST, orphanPolicy: 'ground-target', ...over });
 

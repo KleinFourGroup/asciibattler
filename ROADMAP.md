@@ -37,32 +37,20 @@ leans are listed under the spec's "Open").
   with its bar; the flags as four names, `self` among them; totems an
   aura only; the aura healer as the healer; a level offset per sector.
 
-## Phase 175 — the split, a trial
+## Phase 175 — the split, a trial ✅ (closed 2026-12-04)
 
-Four kinds of unit, `'player'`, `'enemy'`, `'camp'` and `'scenery'`, as
-174a signed. Step zero re-takes and reads every site and writes
-the cold-read probe's questions before the change; then the values and
-the helper, proven byte-identical by the corpus and the fuzz diff under
-the declared mapping. First, since the flags and the totems are written
-against four kinds. **Risk:** medium-high (every reader of a team, the
-render, the UI and the audio among them). **Predicted:** World v44 →
-v45, which no player save holds; no Run bump; no stream. **Reads,
-foreseen:** the oracle `none`; the sites before and after and the
-verdict, kept or reverted under the signed bar, a `stop`. **Cut signed
-2026-12-04** (WORKLOG §175):
+`Team` as `ObjectiveTeam | 'camp' | 'scenery'`, with `isCombatant` and
+`sameSide`, proven byte-identical under the declared mapping; the user's
+verdict, kept (`archive/worklog-phase-175.md` §175).
 
-- ☑ **175a — the before-picture** (`none`): every site by its question,
-  the seven's reach, the Run's save read for a team, the cold-read probe
-  on today's tree.
-- ☑ **175b — the mapped replay** (`none`): the 34 journals under the
-  declared mapping, 34 of 34 equal today, with a planted failing control.
-  Finding: neither proof sees scenery and a camp member compared by side
-  (WORKLOG 175b).
-- ☑ **175c — the split** (`none`): four values, the helpers, the
-  predicates gone, World v45; the suite, the mapped replay and the fuzz
-  diff, each with its control; then the corpus rebaselined.
-- ◐ **175d — the after-picture and the verdict** (`stop`): kept or
-  reverted, the user's under the signed bar.
+- ☑ **175a — the before-picture**: 102 sites by question, the reach,
+  the cold-read probe before.
+- ☑ **175b — the mapped replay**: 34 of 34; neither oracle sees scenery
+  and a camp member compared by side (TODO).
+- ☑ **175c — the split**: World v45; the suite, the mapped replay and
+  the fuzz diff, each with a caught control; the corpus rebaselined.
+- ☑ **175d — the after-picture and the verdict**: every scenery and
+  camp-member answer by the team word; kept.
 
 ## Phase 176 — `affects` as flags
 

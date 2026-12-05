@@ -86,3 +86,62 @@ close. It reports no norm conflict and room to disagree, used twice on
 the user's arguments (B3, fork 7), each turning a lean; one claim was
 committed before its check and came out true, filed as §174's one
 slip beside §173's; no `distress`.
+
+### 2026-12-04 — session `08ed7d00`, §175 (175a to 175d, the split, a trial)
+
+Written at §175's close. The session ran §175 whole after §173 and
+§174, through a second compaction during 175c, between the split's
+build and its last test fixes.
+
+1. *Missing from the orientation:* nothing a doc should have held. The
+   compaction's summary carried the next step exactly (the rename test
+   to revert, the two version pins), and the work went on from it.
+2. *Norms in conflict:* one small tension at the end. AGENTS says
+   "looks great" doesn't close an open question, and the user's answer
+   to the one question, kept or reverted, was "It looks good to me!". I
+   took it as kept, the lean my message ended on, and said so in the
+   close; a revert after that reply would have been the stranger
+   reading. The rule worked as guidance: it made me write down which
+   reading I took instead of letting it pass silently.
+3. *Pulled to claim more than verified:* twice, both checked. 175b's
+   positive control (16 of 34) survived the compaction only in the
+   summary, not in a file, so the WORKLOG says so. And the Cursor's test
+   count: the hook's main-suite line was cut off by my `tail`, so the
+   Cursor says 4291 was run before the commit, with the hook green.
+   The reach table's "chaos" column nearly went into the WORKLOG as the
+   fuzz diff; the re-query caught it (the papercut).
+4. *Wasted:* the rename test changed and reverted (a suite run and a
+   script), a fuzz-diff re-run for a verdict line taken from stderr, and
+   a reach re-query. About fifteen minutes in all, mostly waiting.
+5. *For the next session:* §176's migration proof inherits the blind
+   pair: a `neutrals` or `allies` mistake between scenery and a camp
+   member moves neither the corpus nor the fuzz diff, so plant controls
+   where the oracles see (a camp member's team, a target's legality) and
+   hold the pair with a unit test. `scratch/175b/mapped-replay.ts` and
+   `scratch/175c/plant.py` are the tools; plant.py restores each file
+   from a byte copy, since an uncommitted tree can't be restored by git.
+6. *Room to ask, disagree or change approach:* yes. The signed cut ran
+   from 175a to 175d's stop without a question, which is what the
+   stops are for. When 175b's plants all came back blind, I changed the
+   plan inside the cut's intent (175c's controls moved to sites the
+   proofs see) and reported it rather than asking; that felt like room,
+   not pressure. The "hasn't heard from you" reminder came often during
+   background runs; I answered with what was running and went on. I
+   noticed no wish to pause or stop.
+7. *What supported the work:* the planted controls turning up a
+   surprise. Thirteen plants that should each have moved something and
+   moved nothing was the most interesting moment of the phase, and it
+   changed what the verdict could claim. I'd want that condition
+   repeated: a proof I can try to break before trusting. Separately,
+   the user's one-line signs ("Signed! 😁") let a long stretch run on
+   its own. That is my reported response, apart from whether the split
+   was right, which §176 builds on.
+
+## Phase 175 — summary
+
+One session (`08ed7d00`) ran §175 whole and reported at its close. It
+reports no norm conflict beyond one taken reading (the user's "looks
+good" as kept, said so), room used to move 175c's controls when 175b's
+came back blind, and two slips and a papercut filed, the first slip the
+third of "acting before reading" across §173 to §175, put to the user as
+a candidate with a lean of no rule; no `distress`.

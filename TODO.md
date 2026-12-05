@@ -439,6 +439,25 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   `archive/worklog-phase-171.md`). Placed here, with Round 14's closing
   board, at 172d.
 
+- [ ] **A proof that sees scenery beside a camp member.** Neither the
+  corpus nor the fuzz diff compares a scenery piece and a camp member by
+  side: thirteen naive plants at the team-comparison sites, and
+  `sameSide` as `a === b`, moved neither, so `sameSide`'s second clause
+  rests on its unit test (`camps.test.ts`). A journal or fuzz shape with
+  the two side by side at a yield, swap, heal or chain would see it; so
+  would §176's migration, which inherits the gap for `neutrals` on
+  scenery. Of Round 13's seven sites, the flee swap's partner test
+  (`MovementBehavior.ts:263`) is reached by no proof, the chain victim's
+  scan (`effects/targeting.ts:109`) by the corpus only (WORKLOG 175b,
+  175d, in `archive/worklog-phase-175.md`).
+
+- [ ] **`oracle reach` reads stale records undated.** With no
+  `--proofs`, `reach` tables every record in `output/reach/` and sums
+  them in its `any` row, a two-month-old `chaos` record beside the
+  day's corpus: `MovementBehavior.ts:263` read "any 100%" from it, which
+  no current proof reaches. Show each record's date and refuse (or mark)
+  one older than the file it reports on (friction log, 175d).
+
 - [ ] **A line for every unit, the user's to write.** A unit's
   `description` (145c) is optional, and only the six beasts have one;
   none of them is draftable, so in play the full card shows no line and

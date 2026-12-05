@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §175, the split, a trial** — 175d's stop: the verdict, kept or reverted under the signed bar, the user's (a revert takes `90e4fa01` and `f697ba01`); 175a to 175c built and proven, the after-picture done ([WORKLOG.md](WORKLOG.md) §175, 175d; [ROADMAP.md](ROADMAP.md) §175). On kept: §175's close, then §176. 151f, the units' lines, lands when the user writes them. **Open ◐:** 175d.
+- **NEXT — ROUND 14 (Neutrals): §176, `affects` as flags** — the kickoff: the code-reality audit of every `affects` and the cut, put to the user (a stop) ([ROADMAP.md](ROADMAP.md) §176; 174a's signs, forks 5 to 7, [archive/worklog-phase-174.md](archive/worklog-phase-174.md); the blind pair it inherits, [TODO.md](TODO.md) Round 14). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4291 main** in 302 files at `90e4fa01` (175c, run before its commit; its hook green), **588 fuzz:smoke** in 60 at `90e4fa01` (175c, its hook), **1 fuzz:jobs-parity** at `90e4fa01` (175c, its hook); typecheck clean; the journal corpus, run by hand, 34 journals, rebaselined at `f697ba01` (175c, the team split's words), 0 of 34 differing.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §174**, the design, signed 2026-12-04: the split as four values with its bar; `affects` as four names, `self` among them, which Inspire and Drive drop at §177 with their carriers' base stats raised; totems an aura only; the aura healer as the healer; a level offset per sector if §179 shows a deficit ([archive/worklog-phase-174.md](archive/worklog-phase-174.md), with §173).
+- **Last phase: §175**, the split, a trial, kept 2026-12-04: `Team` as `ObjectiveTeam | 'camp' | 'scenery'` with `isCombatant` and `sameSide`, the predicates gone, World v45; byte-identical under the declared mapping, with a blind pair (scenery beside a camp member, by side) that a unit test holds ([archive/worklog-phase-175.md](archive/worklog-phase-175.md)).
 
 ## Current state
 

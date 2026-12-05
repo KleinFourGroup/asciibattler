@@ -742,9 +742,8 @@ export class World {
 
   /**
    * A camp is cleared when nothing is pending and no member lives, so there
-   * is no credit while members are still dripping in. Read by the kill stamp,
-   * the turn-end gate (`hasUnclearedHostileCamp`) and the camp-pull revert in
-   * `clearResolvedObjectives`.
+   * is no credit while members are still dripping in. Read by the kill stamp
+   * and the turn-end gate (`hasUnclearedHostileCamp`).
    */
   private campCleared(camp: CampInstance): boolean {
     if (camp.pending.length > 0) return false;
@@ -1686,12 +1685,11 @@ export class World {
    *   died, was removed, or the id was never valid);
    * - a `neutral` target Targeting no longer admits
    *   (`validNeutralObjectiveTarget`): destroyed, or no longer destructible
-   *   or a camp's;
-   * - an `engage` on a camp's anchor tile, once that camp is cleared.
+   *   or a camp's.
    *
-   * Any other tile target holds until replaced. Both teams are scanned, and
-   * the test is relative to the objective's team. `setObjectiveAtWill`
-   * keeps a second revert silent.
+   * A tile target holds until replaced, a cleared camp's anchor tile among
+   * them. Both teams are scanned, and the test is relative to the
+   * objective's team. `setObjectiveAtWill` keeps a second revert silent.
    */
   private clearResolvedObjectives(): void {
     for (const team of OBJECTIVE_TEAMS) {
@@ -1709,20 +1707,6 @@ export class World {
       } else if (obj.target.kind === 'neutral') {
         if (validNeutralObjectiveTarget(this, obj.target.unitId) === null) {
           this.setObjectiveAtWill(team);
-        }
-      } else if (obj.mode === 'engage' && this.camps.size > 0) {
-        // An `engage` on a camp's anchor, the order that pulls a team into
-        // the camp, reverts once the camp is cleared, so the team doesn't
-        // guard the remains for the rest of the battle.
-        for (const camp of this.camps.values()) {
-          if (
-            camp.anchor.x === obj.target.cell.x &&
-            camp.anchor.y === obj.target.cell.y &&
-            this.campCleared(camp)
-          ) {
-            this.setObjectiveAtWill(team);
-            break;
-          }
         }
       }
     }

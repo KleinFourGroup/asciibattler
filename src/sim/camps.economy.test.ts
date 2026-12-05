@@ -107,8 +107,8 @@ describe('the campKills payload', () => {
 });
 
 describe('a tile order parked on a camp anchor, once the camp is cleared', () => {
-  // `clearResolvedObjectives` reverts an ENGAGE tile on a cleared camp's anchor;
-  // a FOCUS tile there persists, as every tile focus does.
+  // A tile order holds until replaced, on a cleared camp's anchor as anywhere:
+  // `clearResolvedObjectives` reverts only a target that is gone.
   function clearedAnchor(objective: TeamObjective): World {
     const { world } = freshWorld();
     spawnCamps(world, [ANCHOR], [{ campId: 'bandit-squatters' }], 42, 1);
@@ -124,9 +124,9 @@ describe('a tile order parked on a camp anchor, once the camp is cleared', () =>
     return world;
   }
 
-  it('reverts an engage tile', () => {
-    const world = clearedAnchor({ mode: 'engage', target: { kind: 'tile', cell: ANCHOR } });
-    expect(world.objectiveFor('player')).toEqual({ mode: 'atWill' });
+  it('keeps an engage tile', () => {
+    const objective: TeamObjective = { mode: 'engage', target: { kind: 'tile', cell: ANCHOR } };
+    expect(clearedAnchor(objective).objectiveFor('player')).toEqual(objective);
   });
 
   it('keeps a focus tile', () => {

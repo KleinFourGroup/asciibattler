@@ -419,14 +419,7 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   is a taste stop. Here with the scenery, though it need not wait for
   the split (WORKLOG §145, 145e).
 
-- [ ] **The camp-anchor revert, kept or cut.** `World.clearResolvedObjectives`
-  reverts an engage order on a tile that is a camp's anchor once the camp is
-  cleared. Its one producer, the enemy pull's tile order, was retired at
-  §75j2; a player's manual engage on an anchor cell still reaches it, so
-  cutting it changes what that order does, and Round 8.5 changes no
-  behaviour. Decide beside "Camp-aware aura `affects`", which reworks how
-  camps and teams meet. Pinned by `camps.economy.test.ts`, "a tile order
-  parked on a camp anchor". From §122's kickoff (`archive/post-118-worklog.md` §122).
+- ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (WORKLOG §176).
 
 - [ ] **The board's derive ceiling, read like with like.** The registry's
   `--search` line runs on seeds 1001 and up without the board's

@@ -51,11 +51,13 @@ foreseen:** the oracle `none`; the sites before and after and the
 verdict, kept or reverted under the signed bar, a `stop`. **Cut signed
 2026-12-04** (WORKLOG §175):
 
-- ☐ **175a — the before-picture** (`none`): every site by its question,
+- ☑ **175a — the before-picture** (`none`): every site by its question,
   the seven's reach, the Run's save read for a team, the cold-read probe
   on today's tree.
-- ☐ **175b — the mapped replay** (`none`): the 34 journals under the
+- ☑ **175b — the mapped replay** (`none`): the 34 journals under the
   declared mapping, 34 of 34 equal today, with a planted failing control.
+  Finding: neither proof sees scenery and a camp member compared by side
+  (WORKLOG 175b).
 - ☐ **175c — the split** (`none`): four values, the helpers, the
   predicates gone, World v45; the suite, the mapped replay and the fuzz
   diff, each with its control; then the corpus rebaselined.

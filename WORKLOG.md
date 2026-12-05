@@ -81,3 +81,58 @@ pilot's figure). The stretch from the sign runs to 175d's stop.
 
 "Signed! 😁": 175a to 175d with their reads, as above; the ROADMAP holds
 them. The stretch runs to 175d's stop.
+
+### 175a — the before-picture (2026-12-04)
+
+**The sites.** `scratch/175a/sites.mjs` lists every line of `src` and
+`tools`, tests and comments excluded, holding the `'neutral'` literal,
+either predicate, a `campId` null-test, a team compared with a team, or
+`affectsMatch(`: 102 lines at `4917e0a1` (`raw-before.tsv`). Each was
+tagged by hand with the question it asks (`tags-before.json`, the table
+in `sites-before.md`; a line with two tags counts under each): scenery?
+25; a camp member? 10; which camp? 4; any neutral? 23; one unit's team
+against another's 23; a team against a side given by its type 2; a team
+value written 5; a type's member 2; a predicate's head 2; the objective
+target's kind (not a team) 8; a tool's text 1; an import 1.
+
+**Reach** (`npm run oracle -- reach-record corpus fuzz-diff`, then
+`reach --at=` on each of Round 13's seven team-comparison sites and the
+others that compare teams): the corpus reaches every one but the
+flee swap's partner test (`MovementBehavior.ts:263`, in
+`fleeSwapProposal`, which neither proof calls); the fuzz diff misses that
+one too, and the chain-victim scan (`effects/targeting.ts:109`,
+`nearestChainTarget`, 128 calls under the corpus, 0 under the fuzz).
+
+**The Run's save** holds no team: nothing under `src/run`, `src/journal`
+or `src/store` imports `Team` or `WorldSnapshot`, so the end hash (the
+Run's `snapshotHash`) cannot see the words, and there is no Run bump.
+
+**The cold-read probe, before** (`scratch/175a/cold-read.md`: the
+prompt, the key fixed before the runs, the readouts). Two Explore runs on
+`4917e0a1`, 44,776 and 46,329 tokens, 3 and 4 tool uses: both right on
+all three parts, both from `Unit.ts` and grep lines; both named
+`Targeting.ts:626` for part 3, and run B named three readers besides.
+
+### 175b — the mapped replay and its controls (2026-12-04)
+
+`scratch/175b/mapped-replay.ts` replays the 34 journals as the corpus's
+`replayReach` does, with a `map` that sends a `team` of `'camp'` or
+`'scenery'` to `'neutral'` before the digest, and holds each against the
+stored baseline (`reachDifferences`: digests, events, commands, end
+hash); a replay that throws counts as a difference. On `4917e0a1`: 34 of
+34 equal, 0 values mapped.
+
+**The controls, and a finding.** Thirteen naive plants
+(`scratch/175b/plants.json`), one at each team-comparison site, each the
+mistake a split could make there: treating scenery and a camp member as
+different sides where `'neutral'` held them as one. Each, alone, left
+the mapped replay at 34 of 34 (`plants-result.txt`); all thirteen at
+once left it at 34 of 34 and the fuzz diff byte-identical
+(`plants-all.txt`). A positive control at the same yield site, the test
+inverted, made 16 of 34 differ (this session's output; not kept in a
+file), so the replay sees the site; what it never sees is a scenery
+piece and a camp member compared by side. Neither proof can tell
+whether 175c keeps scenery and camp members on one side: that rests on
+`sameSide`'s definition and its unit test, and 175d reports it. 175c's
+controls are planted where the proofs do see: a camp member's spawn and
+its legality as a target.

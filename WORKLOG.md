@@ -226,3 +226,116 @@ and 176b with their reads and the five leans?". I read it as the sign:
 no stop after 176b, so the stretch stands as written: 176a, 176b, §176's
 close and push, then §177's kickoff, whose cut is the next stop, where
 both `batch` reads are read. The ROADMAP holds the cut lines.
+
+### The stretch, run in the kickoff's session (2026-12-05)
+
+The kickoff's brief, from the session that started this one, said to
+build nothing past the kickoff. The user, on the sign: "that was poor
+phrasing from the prior session 😅 You are the successor to that
+session; please continue!" So this session runs the stretch.
+
+### 176a — the flags (2026-12-05)
+
+The change is the commit's (`060a99dc`). Step zero held the audit: the
+tree under `src`, `tools`, `config` and `tests` was as read at
+`369f5dc8`. Hostility for the relation comes from `hostileCandidate`
+(`Targeting.ts`), which already says when a camp member and a combatant
+are hostiles, with no import cycle from `effects/targeting.ts`. So the
+relation has one definition of hostility, shared with targeting.
+
+**The proofs**, on the tree before the commit:
+
+- *The suite*, 4300 in 303 files (4291 in 302 before): `affects.test.ts`
+  is new, with ten tests; the old filter's two tests in
+  `targeting.test.ts` went with its signature; `schema.test.ts` gained the
+  list's shape. Typecheck clean. The hook ran the suite and the smoke
+  (588 in 60) green on the commit.
+- *The relation table* (`affects.test.ts`): every unit's relation to each
+  of five casters (the player, the enemy, and a member of each of three
+  camps, one fighting the player, one the enemy, one neither), written by
+  hand, so it reads no code it checks; and a camp turning hostile moves
+  its member from neutral to hostile for the struck team alone.
+- *The equivalence* (`affects.test.ts`): the three-word filter, its side
+  test written out with it, against the new filter on the migrated lists,
+  for 8 casters, 8 units and 3 words under three hostility settings,
+  576 checks in all, scenery and the camps as casters and as units. This
+  is the test that holds the pair neither proof sees.
+- *The config dump* (`scratch/176/config-dump-*.json`): 39 differences,
+  all `affects` paths, and `scratch/176/dump-check.cjs` finds each the
+  mapped list of its word and no other path differing. Its control, one
+  list shortened and a `SIM` number moved in a copy of the dump, was
+  caught as one wrong and one other path.
+- *The corpus*: 0 of 34 differing (`scratch/176/corpus-176a.log`).
+- *The fuzz diff* (`scripts/perf-oracle.sh` against `d9362ac4`):
+  byte-identical on both shapes (`scratch/176/fuzz-176a.log`).
+
+**The plant battery** (`scratch/176/plant.py`, 18 minutes in a worktree
+of 176a's tree, each file restored byte for byte and asserted;
+`scratch/176/plants.txt`, a log per run in `plant-logs/`). Thirteen
+plants, one edit each at a changed reader; "tests" is the 43 files that
+read `affects`, and a dash is a proof not run:
+
+| Plant | Tests | Corpus | Fuzz |
+|---|---|---|---|
+| `'enemies'` mapped to hostiles alone (9 values) | caught, 3 files | 17 of 34 | caught |
+| `'allies'` mapped to allies alone (3 values) | caught, 1 | 7 of 34 | missed |
+| confusion's override as hostiles and neutrals | caught, 4 | 2 of 34 | — |
+| scenery a neutral to a camp caster | caught, 2 | missed | missed |
+| hostile and neutral swapped | caught, 1 | missed | missed |
+| the caster read as an ally | caught, 1 | missed | missed |
+| allies by team equality, not `sameSide` | caught, 2 | missed | missed |
+| only the list's first name counted | caught, 9 | 22 of 34 | — |
+| the reach read inverted (`archetypes.ts`) | caught, 2 | 1 of 34 | — |
+| an own-side heal refused (`schema.ts`) | caught, 32 | — | — |
+| confusion's `affects` dropped in the fold | caught, 4 | 2 of 34 | — |
+| the formatter's list unspaced | caught, 1 | — | — |
+
+The three predicted to move the corpus moved it, and the three predicted
+blind to both proofs missed both and were caught by `affects.test.ts`.
+A fourth missed both that I had not predicted: allies by team equality.
+`sameSide` differs from `===` only between a camp member and scenery, so
+that plant is the blind pair again, from the other side; `affects.test.ts`
+and `board.test.ts` caught it. Why the `'allies'` plant missed the fuzz
+diff was not checked; the corpus caught it. An own-side heal refused
+fails 32 files because the schema then refuses the shipped Mending Rite
+as the config loads (its log names `mending_rite`).
+
+**176a-post, a stale message.** That log showed the heal refusal still
+saying "an area or the board affecting allies or all"; it now says
+"allies or self" (`schema.ts`). A grep of `src`, `tools`, `tests`,
+`config` and the reference docs for the old words in text found no other,
+its control the old words that `affects.test.ts` and the schema tests
+keep on purpose.
+
+**The read**, for §177's stop: open `/tools/attack-editor/`. The grenade
+shows hostiles and neutrals ticked, and the Mending Rite and Inspire show
+allies and self. Unticking all four makes the validation pane refuse, and
+unticking one changes the export pane's list. Wrong looks like a box that
+disagrees with the file, an empty list accepted, or the export changing
+other lines. Not checked in a browser by me: the editor's page is checked
+here only by tsc and the formatter's byte-faithful test.
+
+**One slip, filed.** The first commit attempt staged by a folder list that
+left out `tests/`, and the hook, running on the staged copy, refused it
+on the editor test's three old expectations. Re-staged, it passed.
+
+### 176b — the camp-anchor revert cut (2026-12-05)
+
+The change is the commit's. The proofs, on the tree before it, against
+`060a99dc`:
+
+- *The suite* and typecheck, with `camps.economy.test.ts`'s "reverts an
+  engage tile" flipped to "keeps an engage tile".
+- *The control*: in a worktree at `060a99dc`, which still holds the
+  revert, the flipped test alone fails ("expected { mode: 'atWill' } to
+  deeply equal { mode: 'engage', … }"), so the test sees the cut.
+- *The corpus*: 0 of 34 differing (`scratch/176/corpus-176b.log`), as the
+  reach predicted: no journal reached the revert.
+- *The fuzz diff* (`scripts/perf-oracle.sh` against `060a99dc`): byte-identical
+  on both shapes (`scratch/176/fuzz-176b.log`).
+
+**The read**, for §177's stop: at `?layout=rubbleQuarry`, order your
+squad to engage the tile at the camp's centre and clear the camp. The
+squad stays on that tile until it gets another order, where before it
+went back to acting on its own. Wrong looks like the squad leaving by
+itself, or the order not landing. Not watched in play by me.

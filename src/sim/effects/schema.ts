@@ -603,7 +603,7 @@ export const AbilityDefSchema = z
   )
   .refine((def) => reachesOwnSide(def.target) || def.effects.every((e) => e.op.kind !== 'heal'), {
     message:
-      "a heal needs a selector that reaches its caster's side: 'lowestHpAlly', or an area or the board affecting allies or all",
+      "a heal needs a selector that reaches its caster's side: 'lowestHpAlly', or an area or the board affecting allies or self",
     path: ['effects'],
   })
   .refine((def) => def.target.kind !== 'board' || (def.rangeCells === 0 && def.minRangeCells === 0), {

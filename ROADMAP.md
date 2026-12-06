@@ -87,8 +87,9 @@ the exits, the leans):
   both auras on allies; the officer and the generalissimo MOB 5 DEF 2,
   the commissar SPD 8 with MOB 3 DEF 1 given; every moved journal holds
   a fighting carrier, the corpus rebaselined.
-- ◐ **177b — the aura healer's name and glyph** (`stop`): the druid,
-  signed 2026-12-06; its glyph waits on the magic-radical question.
+- ☑ **177b — the aura healer's name and glyph** (`stop`): the druid,
+  a plain `D`, signed 2026-12-06; a magic radical parked in TODO with
+  its triggers (WORKLOG 177b).
 - ☐ **177c — the aura healer** (`batch`, read at 177d): the record, its
   aura (`rejuvenate` on allies, neutrals and self, `rangeCells` its
   radius), the checklist; the corpus rebaselined.

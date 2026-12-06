@@ -323,3 +323,14 @@ aura healer is the druid. Its glyph waits on the user's question, put
 with this entry: "we're starting to have a lot of magical units. Do you
 think a 'magic' radical might be warranted?" `D` stays plain unless the
 answer brings a mark.
+
+My answer: not yet. The radicals so far tell apart glyphs that would
+otherwise share a letter or a shape (the officers' `O`s, the beasts'
+lower-case letters), and the druid's `D` is free as a plain letter
+(177b's sampler, above). A radical on casters would be a
+pass over all of them at once, since one on some and not others reads
+as a broken rule, and it wants a sampler trial before it. So the druid
+ships a plain `D`, and a TODO line holds two triggers: a new caster
+whose initial collides, or play that shows casters hard to pick out
+(TODO, Round 24, "The feel sweep"). The user: "Plain D with a TODO line
+sounds good to me!" 177b is signed: the druid, `D`.

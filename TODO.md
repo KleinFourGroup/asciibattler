@@ -778,6 +778,17 @@ META-ROADMAP §"Round 24 — Onboarding & Feel" names each group (the old Round 
 
 ### The feel sweep
 
+- [ ] **A magic radical, if casters blur.** The user asked at 177b
+  (2026-12-06) whether the growing count of magic users warrants a radical
+  of their own, beside the officers' epaulettes and the beasts' ears; the
+  druid shipped a plain `D` instead. Revisit when a new caster's initial
+  collides with a shipped glyph, or when play shows casters hard to pick
+  out from the rest. It would be a pass over every caster at once, since a
+  radical on some and not others reads as a rule broken, with a sampler
+  trial first (`?bp=board-open15_pose-sampler&glyphs=…`). It comes forward
+  from this round at either trigger (WORKLOG §177, 177b, in
+  `archive/worklog-phase-177.md` once §177 closes).
+
 - [ ] **Audio tell for the catapult hold-fire (82e rider,
   2026-08-17).** The release gate ships SILENT visually-speaking
   beyond the amber drain bar (user call at the 82e shape-lock) — a

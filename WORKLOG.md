@@ -314,3 +314,12 @@ The rule that bears on it: a drawn glyph's letter is its unit's initial
   and the warlock's `W`. Told from the wolf by its ears alone.
 - **The pilgrim, `p`**: a wanderer who mends, beside the puma's eared `p`
   and the prodigy's `P`. Told from the puma by its ears alone.
+
+### 177b — the druid, and the reads (2026-12-06)
+
+The user: "The read was good, and I am on-board with the druid!" So
+176a-post2's Affects row and 177a's cards and pips read good, and the
+aura healer is the druid. Its glyph waits on the user's question, put
+with this entry: "we're starting to have a lot of magical units. Do you
+think a 'magic' radical might be warranted?" `D` stays plain unless the
+answer brings a mark.

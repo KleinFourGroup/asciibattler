@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177b's stop** (taste): the aura healer's name and glyph, five candidates in the sampler, the druid `D` the lean ([WORKLOG.md](WORKLOG.md) §177, 177b); read there too: 176a-post2 (the Affects row) and 177a (the carriers' cards and pips). On the user's pick: 177c, the aura healer. 151f, the units' lines, lands when the user writes them. **Open ◐:** 176a, 177a.
+- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177b, the druid's glyph**: the druid signed 2026-12-06; the user's question, whether a magic radical is warranted, answered and awaiting their call, which decides whether `D` ships plain ([WORKLOG.md](WORKLOG.md) §177, 177b). Then 177c, the druid. 151f, the units' lines, lands when the user writes them. **Open ◐:** 177b.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

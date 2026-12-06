@@ -59,9 +59,9 @@ shipped value migrated exactly, the filter told the unit and the caster;
 the camp-anchor revert cut. No snapshot bump, the corpus 0 of 34 at both
 steps (`archive/worklog-phase-176.md`).
 
-- ◐ **176a — the flags** (`batch`, the editor) — read at §177's cut: the
-  Affects checkboxes overran their column, fixed in 176a-post2 and read
-  again at 177b's stop; the fuzz diff identical, 13 plants caught, four
+- ☑ **176a — the flags** (`batch`, the editor) — read at §177's cut: the
+  Affects checkboxes overran their column, fixed in 176a-post2, read good
+  at 177b's stop; the fuzz diff identical, 13 plants caught, four
   blind to both proofs and held by `affects.test.ts`; 176a-post, the heal
   refusal's words.
 - ☑ **176b — the camp-anchor revert cut** (`batch`) — read at §177's cut,
@@ -83,12 +83,12 @@ and the play a `stop`.
 The cut, signed 2026-12-05 with its five leans (WORKLOG §177: the audit,
 the exits, the leans):
 
-- ◐ **177a — Inspire and Drive without `self`** (`batch`, read at 177b):
+- ☑ **177a — Inspire and Drive without `self`** (`batch`, read good at 177b):
   both auras on allies; the officer and the generalissimo MOB 5 DEF 2,
   the commissar SPD 8 with MOB 3 DEF 1 given; every moved journal holds
   a fighting carrier, the corpus rebaselined.
-- ☐ **177b — the aura healer's name and glyph** (`stop`): the candidates
-  in the sampler; the druid `D` the lean.
+- ◐ **177b — the aura healer's name and glyph** (`stop`): the druid,
+  signed 2026-12-06; its glyph waits on the magic-radical question.
 - ☐ **177c — the aura healer** (`batch`, read at 177d): the record, its
   aura (`rejuvenate` on allies, neutrals and self, `rangeCells` its
   radius), the checklist; the corpus rebaselined.

@@ -95,7 +95,7 @@ describe('formatAbilitiesJson', () => {
   });
 
   it('§76a — round-trips the aura field byte-faithfully (no silent drop on Save)', () => {
-    // One shipped def carries an aura (`inspire`, a pure one) and no shipped
+    // Every shipped aura is a pure one on `self` (`inspire`, `drive`, `verdure`), and no shipped
     // weapon radiates one, so this pins the formatter arm on synthetic defs,
     // both shapes: the audit flagged a hand-written
     // emitter silently DROPPING a new field as the failure mode.

@@ -104,6 +104,7 @@ const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['chain_lightning', 'its arcs fire off the chain event, as chain_arc'],
   ['inspire', 'an aura: the ring and the wavefront are the aura renderer'],
   ['drive', 'an aura, as inspire'],
+  ['verdure', "an aura, as inspire; each mend is rejuvenate's tick"],
   ['dodge', 'a passive: a dodged strike is drawn and heard off unit:missed by BattleRenderer (dodgeLooks.ts)'],
   ['sidestep', 'a dodge, as above'],
 ]);

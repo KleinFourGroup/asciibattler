@@ -49,6 +49,7 @@ const DEMO_ABILITY_IDS = [
   'sidearm',
   'inspire',
   'drive',
+  'verdure',
   'call_up',
 ] as const;
 

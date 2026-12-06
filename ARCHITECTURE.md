@@ -886,6 +886,7 @@ newcomer like any other.
 | With a new summon | The summoned archetypes in `src/config/units.test.ts` (the power table) | That test |
 | With a new status | Its row in `config/statuses.json` and its name in `locales/en/statuses.json`; its hue and a symbol no other holds in `src/render/statusDisplay.ts`; a hue new to the palette in `palette.ts`, mirrored in `ui.css`'s `:root`, and the palette's name count | `src/render/statusDisplay.test.ts`, `src/config/statuses.test.ts`, `tests/ui-tokens.test.ts`, `tests/palette-colourblind.test.ts` |
 | With the Sword, a reskin's inherited one too | The Sword's wielders in `tests/tools/stat-sheet.test.ts` | That test |
+| Draftable, reading none of strength, ranged and magic | The skipped list in `tests/fuzz/empowerPolicy.test.ts` | That test, on the smoke |
 | Placed before the catapult in the file | The inactive list in `tests/fuzz/sweepReport.test.ts`, in catalog order | That test, on the smoke |
 | Named by literal in game code | `REQUIRED_UNIT_IDS` in `src/config/units.ts` | Nothing: the list is the check, at load |
 

@@ -886,6 +886,36 @@
       "mobility": 0.26
     }
   },
+  "druid": {
+    "name": "Druid",
+    "glyph": "D",
+    "abilities": ["verdure"],
+    "targeting": "nearest",
+    "rarity": "uncommon",
+    "movementBehavior": "support",
+    "statusImmunities": ["panic"],
+    "baseStats": {
+      "constitution": 16,
+      "strength": 0,
+      "ranged": 0,
+      "magic": 0,
+      "luck": 3,
+      "defense": 0,
+      "speed": 6,
+      "mobility": 2,
+      "power": 1
+    },
+    "growthRates": {
+      "constitution": 0.5,
+      "strength": 0,
+      "ranged": 0,
+      "magic": 0,
+      "luck": 0.3,
+      "defense": 0.1,
+      "speed": 0.4,
+      "mobility": 0.2
+    }
+  },
   "wolf": {
     "name": "Wolf",
     "description": "Hunts in packs, and is never alone for long.",

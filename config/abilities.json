@@ -1426,5 +1426,20 @@
       }
     ],
     "fx": { "impact": "melee_swing" }
+  },
+  "verdure": {
+    "id": "verdure",
+    "name": "Verdure",
+    "description": "Slowly mends everyone nearby but its foes, itself included.",
+    "cooldownSeconds": 1,
+    "rangeCells": 3,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "aura": { "radius": 3, "statusId": "rejuvenate", "affects": ["allies", "neutrals", "self"] }
   }
 }

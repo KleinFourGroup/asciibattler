@@ -38,7 +38,8 @@
     "draftee": 0,
     "generalissimo": 0,
     "commissar": 0,
-    "vampire": 0
+    "vampire": 0,
+    "druid": 0
   },
   "composition": {
     "mercenary": 0,
@@ -78,7 +79,8 @@
     "draftee": 0,
     "generalissimo": 0,
     "commissar": 0,
-    "vampire": 0
+    "vampire": 0,
+    "druid": 0
   },
   "compWeight": 0,
   "level": 0,

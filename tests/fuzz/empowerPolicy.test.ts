@@ -204,10 +204,10 @@ describe('the level policy spends a buff on a card that uses it', () => {
     expect(selectEmpowerPosition([card('mercenary', 2), card('archer', 4)], AVAIL, LEVEL_HI, rng(), buffOf({ magic: { add: 8 } }))).toBe(1);
   });
 
-  it('under the three-stat buff, only a pick of a card that reads none of them moves: the corrupter and the rioter', () => {
+  it('under the three-stat buff, only a pick of a card that reads none of them moves: the corrupter, the druid and the rioter', () => {
     const raw = rawScalingStats();
     const skipped = DRAFTABLE_ARCHETYPES.filter((a) => !['strength', 'ranged', 'magic'].some((s) => raw.get(a)!.has(s)));
-    expect([...skipped].sort()).toEqual(['corrupter', 'rioter']);
+    expect([...skipped].sort()).toEqual(['corrupter', 'druid', 'rioter']);
     for (const archetype of DRAFTABLE_ARCHETYPES) {
       const hand = [card(archetype, 5), card('mercenary', 3)];
       const moved = selectEmpowerPosition(hand, AVAIL, LEVEL_HI, rng(), THREE_STATS) !== selectEmpowerPosition(hand, AVAIL, LEVEL_HI, rng());

@@ -7806,3 +7806,56 @@ deltas. The pre-X H7c→O log lives at
   WARN, 12 in all (`scratch/171/171g-report-162c.txt`). Integrity reads
   one WARN on each, the measurement HEAD against this tree's, which the
   re-pin answers by citing `8eac10f5`.
+
+- **2026-12-06 — the druid, a local probe** (§177, 177d). At `4464f36a`,
+  the druid as shipped at 177c and four levers patched over it in its own
+  process (`scratch/177/druid-probe.ts` and `druid-probe2.ts`; the bar in
+  `probe-bar.md`, written before each run; outputs `probe-177d.log` and
+  `probe2-177d.log`). One forced fight a run from a fresh start, on
+  §167's shape: three mercenaries, two archers and the sixth under study,
+  each at the fight's level, the soldier, no daemon, seeds 1 to 40, every
+  arm on the same seeds, the five fights (brigands and the wolfpack at
+  level 3, deserters and the Elemental Trio at 6, the Miscreants at 9;
+  200 runs a row). Its checks: a patch that changes nothing (radius 3 in
+  the first run; the body patch path with rejuvenate in the second)
+  replays the shipped druid event for event on all 200; no druid tick
+  lands on the enemy team; a flat arm's tick never passes its might. The
+  numbers are the player's pool lost, paired on the seeds ± one standard
+  error, and the HP the sixth mended a turn.
+
+  *The first run, the radius* (1,200 fights, 535 s):
+
+  | the sixth | pool lost | against a mercenary | against the healer | the sixth died | mended a turn |
+  |---|---|---|---|---|---|
+  | a mercenary | 9.48 | | +2.10 ± 0.39 | 0 % | 0 |
+  | the healer | 7.38 | −2.10 ± 0.39 | | 27 % | 48.2 |
+  | the druid, radius 3 | 9.84 | +0.35 ± 0.40 | +2.46 ± 0.30 | 39 % | 25.9 |
+  | radius 2 | 10.13 | +0.64 ± 0.44 | +2.75 ± 0.32 | 40 % | 22.3 |
+  | radius 4 | 9.57 | +0.09 ± 0.44 | +2.19 ± 0.31 | 38 % | 27.9 |
+
+  *The second run, the heal* (1,400 fights, 602 s): Verdure, at radius 3,
+  pointed at a status of its own with rejuvenate's duration and merge and
+  its own tick: 2 a second, flat; or the druid's magic every 2 or 3
+  seconds, the druid on the healer's magic 4 and growth 0.4.
+
+  | the sixth | pool lost | against a mercenary | against the healer | the sixth died | mended a turn |
+  |---|---|---|---|---|---|
+  | the druid as shipped | 9.84 | +0.35 ± 0.40 | +2.46 ± 0.30 | 39 % | 25.9 |
+  | flat 2 | 7.95 | −1.54 ± 0.42 | +0.56 ± 0.28 | 32 % | 44.8 |
+  | magic every 2 s | 7.25 | −2.23 ± 0.43 | −0.13 ± 0.21 | 28 % | 50.3 |
+  | magic every 3 s | 8.88 | −0.60 ± 0.42 | +1.50 ± 0.24 | 35 % | 35.8 |
+
+  Against the healer, fight by fight (brigands · wolfpack · deserters ·
+  Elemental Trio · Miscreants):
+
+  | the sixth | act 1 | act 1 | act 2 | act 2 | act 3 |
+  |---|---|---|---|---|---|
+  | as shipped | +3.48 ± 0.50 | +0.28 ± 0.27 | +1.93 ± 0.47 | +2.38 ± 0.52 | +4.22 ± 1.10 |
+  | flat 2 | +1.82 ± 0.60 | −0.68 ± 0.25 | +0.15 ± 0.25 | −0.07 ± 0.53 | +1.60 ± 1.08 |
+  | magic every 2 s | +0.55 ± 0.43 | −0.45 ± 0.23 | −0.15 ± 0.23 | −0.60 ± 0.51 | +0.03 ± 0.78 |
+  | magic every 3 s | +2.42 ± 0.51 | −0.15 ± 0.22 | +0.75 ± 0.35 | +1.07 ± 0.42 | +3.40 ± 0.84 |
+
+  The camps took 311 HP of the shipped druid's mending over the 200
+  fights (555 under magic every 2 s), so the neutral reach works in these
+  fights. Read with no daemon and one fight from a full pool, so the
+  sizes are not a run's; the rarity's protocol read is §180's.

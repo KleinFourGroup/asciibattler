@@ -334,3 +334,127 @@ ships a plain `D`, and a TODO line holds two triggers: a new caster
 whose initial collides, or play that shows casters hard to pick out
 (TODO, Round 24, "The feel sweep"). The user: "Plain D with a TODO line
 sounds good to me!" 177b is signed: the druid, `D`.
+
+### 177c — the druid (2026-12-06)
+
+*Step zero.* ARCHITECTURE's "A new archetype", re-read, and the premise
+against the code: a passive ability (no ops) never proposes (`isPassive`);
+the support hold reads `derived.attackRange`, which for a unit with no
+engaging ability is the largest `rangeCells` among its abilities
+(`rangeForArchetype`); the hold measures anchor to anchor and the aura
+footprint to footprint, so whoever the hold sees in range the aura
+reaches. Magic and luck feed only scaled ops and crits
+(`resolveScalars`), so both are inert on the druid. One finding: the
+draftee's `d` is the druid's `D` in the other case, a pair 177b's put
+missed when it called `D` "free in both cases" (friction log, a slip).
+Eight such pairs ship (a/A, b/B, c/C, g/G, h/H, m/M, r/R, v/V), so it goes
+into the read rather than back to a stop.
+
+*The change* (`4ae9d12a`): the record, after the vampire in the catalog,
+so the sweep report's inactive list is untouched: the healer's body
+(CON 16, MOB 2, DEF 0, power 1, its luck, speed and growths), support
+movement, panic-immune, uncommon, draftable, in no encounter, with magic
+0 and its growth 0, my call, since nothing the druid does scales on it
+and a card should show what its unit fights with. Its ability,
+**Verdure**, "Slowly mends everyone nearby but its foes, itself
+included.": a pure aura on `self`, `rangeCells` 3, `aura: { radius: 3,
+statusId: "rejuvenate", affects: ["allies", "neutrals", "self"] }`; the
+name and the line are mine, read at 177d. Base price 32, so 48 at a port
+at level 1 under uncommon's ×1.5. The checklist's places: both
+fuzz-strategy records and the five vectors at 0, the locale lines, the
+registry, the fx exemption ("an aura, as inspire"), PENDING rows in the
+prior and roster tables, DESIGN's aura paragraphs and roster line, and
+the aura schema's comment on a pure aura's `rangeCells`. Two test comments
+that said one shipped def carries an aura now name the three.
+
+*The proofs*:
+
+- *The suite*, 4307 in 305 files, and typecheck. `druid.test.ts`, three
+  tests: the record and the aura as built; the reach, with an ally, a
+  member of a neutral camp and the druid mended, and an enemy, a member
+  of a camp that fights the player, rubble, a scenery piece with no
+  susceptibility list and an ally one cell past the radius not; the hold,
+  the druid at full health, a wounded ally at the radius and an enemy
+  beside it, three seconds, the druid still three cells off, and with
+  `rangeCells` 0 (the control, in the test) closer.
+- *The plants*, each a run of `druid.test.ts`: four `affects` lists
+  (without `neutrals`, with `hostiles`, without `allies`, without `self`)
+  each fail the reach test on the units, not only on the record's pin.
+  The aura pass's skip of scenery, deleted, passed at first: every
+  shipped scenery def takes burn and frozen alone
+  (`statusSusceptibility`), which keeps rejuvenate off the rubble by
+  itself. The bare scenery piece was added for it, and the plant then
+  failed on that piece alone.
+- *The smoke* refused the first commit: `empowerPolicy.test.ts` pins the
+  draftables that read none of strength, ranged and magic (the corrupter
+  and the rioter), and the druid is one. Its list takes the druid, and
+  ARCHITECTURE's checklist takes the row it lacked.
+- *The corpus*: 11 of 34 moved (player-1, player-5, player-2-hops-3-
+  character-priest, player-4-hops-3-layout-procedural, chaos-31,
+  chaos-4-character-gambler-bits-300, chaos-1, chaos-1-character-gambler-
+  bits-300, chaos-2-character-gambler-bits-300, chaos-16,
+  chaos-64-character-gambler-bits-300). With the druid `draftable: false`
+  in the tree, 0 of 34, so the whole move is the draft's. Re-recorded
+  (`4464f36a`), 0 of 34 after.
+- *The fuzz diff* against `b1946fd4`: the scored shape moved (summary and
+  rosters), the ARM shape byte-identical (`scratch/177/fuzz-177c.log`).
+  Why the ARM shape didn't move was not checked.
+- *In the Browser pane* (`?seed=3&roster=druid:3,mercenary:3,mercenary:3,
+  archer:3&layout=procedural&daemon=none&character=soldier`, a forest
+  board with a bandit camp of two): the druid drawn `D`, its ring in
+  rejuvenate's green, a "+1" over it, the allies' cards carrying
+  Rejuvenate +1/s, and no enemy with the status. At the one reading I
+  took (tick 203) the camp's two bandits stood four and five cells off,
+  and the fight ended before a second, so the neutral reach was not seen
+  in the pane; the reach test holds it.
+
+*A plan line.* §180's line named the prior table's rebuild alone. The
+druid's roster-table PENDING row clears from the same board's cohort, as
+§171's board rebuilt both, so the line now names the two.
+
+*The read*, at 177d: the URL above, or any roster with `druid` in it. The
+ring is green and three cells out; the allies and the druid tick "+1"
+inside it, and a camp's members do while the player hasn't struck their
+camp. Wrong is an enemy ticking green, a camp the player struck still
+mended after its four seconds run out, or the druid walking into melee
+rather than holding three cells off. Beside it: the name Verdure and its
+line, and `D` beside the draftee's `d`.
+
+### 177d — the probe, and the numbers put (2026-12-06)
+
+The tables are BALANCE's ("2026-12-06 — the druid, a local probe"); the
+bars are in `scratch/177/probe-bar.md`, each written before its run.
+
+*The first bar*: the druid at radius 3 **holds** (radius 3, uncommon, base
+32) if it loses no more pool than the healer within two standard errors,
+since uncommon is offered half as often and costs half again as much;
+**under**, radius 4 if that closes the gap, else common; **over**, radius
+2, else rare.
+
+*The first run*: **under**. Pooled, the druid loses 2.46 ± 0.30 more than
+the healer, a mercenary's worth (+0.35 ± 0.40 against one); radius 4
+closes 0.27 of it. It mends about half what the healer does a turn (25.9
+against 48.2): 1 a second to each unit in its radius, against the
+healer's magic (5 at level 3, 7 at 9) on one unit, on a 2-second cooldown
+its speed shortens. Neither of the bar's remedies meets that, which the
+arithmetic would have said before the run (friction log, a slip).
+
+*The second bar and run*: the levers that can, Verdure at radius 3 on a
+status of its own, patched. A candidate lands within two standard errors
+of the healer, pooled; of the candidates the flattest by act. **Magic
+every 2 s** is the one: a heal of the druid's magic every 2 seconds to
+each unit in range, the druid on the healer's magic 4 and growth 0.4,
+−0.13 ± 0.21 against the healer pooled, and within 1.3 standard errors of
+it in every fight but the wolfpack, where it is 0.45 ± 0.23 better. Flat
+2 sits at the bar's edge (+0.56 ± 0.28) and lags the healer in the
+brigands (+1.82 ± 0.60) and the Miscreants (+1.60 ± 1.08); every 3
+seconds is under (+1.50 ± 0.24).
+
+*Put to the user*, since both levers change what the signed cut intends
+(rejuvenate, flat): the druid's aura on a status of its own that heals
+its magic every 2 seconds, with the druid's magic back at the healer's 4
+and 0.4. With it the rest of the numbers stand by the first bar: radius
+3, uncommon, base price 32 (48 at a port). The status would be named for
+the ability as Inspired is for Inspire: Verdure's, **Verdant**. The other
+arms: flat 2 on a status of its own, or rejuvenate raised to 2 for every
+source, which doubles the healing tiles too.

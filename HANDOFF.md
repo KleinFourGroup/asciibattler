@@ -6,11 +6,11 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177c, the druid**: the druid signed 2026-12-06 as a plain `D`, a magic radical parked in TODO ([WORKLOG.md](WORKLOG.md) §177, 177b). 177c builds the druid (`batch`, read at 177d); 177d, the numbers and the play, is the next stop. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177d's stop, the druid's numbers and the play**: 177c built the druid `D` and its aura Verdure (`4ae9d12a`, the corpus `4464f36a`); 177d's probe found it mending about half what the healer does, under the bar, and measured the levers that would close it; the user picks one, then the play ([WORKLOG.md](WORKLOG.md) §177, 177c and 177d). 151f, the units' lines, lands when the user writes them. **Open ◐:** 177c (read at 177d).
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
-- **Tests:** **4303 main** in 304 files at `ad787c31` (177a's corpus, its hook), **588 fuzz:smoke** in 60 at `ad787c31` (its hook), **1 fuzz:jobs-parity** at `ad787c31` (its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at `ad787c31` (177a, the carriers' raised stats), 0 of 34 differing.
+- **Tests:** **4307 main** in 305 files at `4464f36a` (177c's corpus, its hook), **588 fuzz:smoke** in 60 at `4464f36a` (its hook), **1 fuzz:jobs-parity** at `4464f36a` (its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at `4464f36a` (177c, the druid in the draft), 0 of 34 differing.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §176**, `affects` as flags, closed 2026-12-05: a list of `hostiles`, `neutrals`, `allies` and `self`, every shipped value migrated exactly, the filter told the unit and the caster; the camp-anchor revert cut; no snapshot bump, the corpus 0 of 34 at both steps, the pairs neither proof sees held by an exhaustive test against the old filter ([archive/worklog-phase-176.md](archive/worklog-phase-176.md)).
 

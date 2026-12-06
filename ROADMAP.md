@@ -90,9 +90,9 @@ the exits, the leans):
 - ☑ **177b — the aura healer's name and glyph** (`stop`): the druid,
   a plain `D`, signed 2026-12-06; a magic radical parked in TODO with
   its triggers (WORKLOG 177b).
-- ☐ **177c — the aura healer** (`batch`, read at 177d): the record, its
-  aura (`rejuvenate` on allies, neutrals and self, `rangeCells` its
-  radius), the checklist; the corpus rebaselined.
+- ◐ **177c — the aura healer** (`batch`, read at 177d): the druid `D`
+  and Verdure (`rejuvenate` on allies, neutrals and self, `rangeCells` its
+  radius), the checklist; the corpus rebaselined (WORKLOG 177c).
 - ☐ **177d — the numbers and the play** (`stop`): the radius, stats,
   rarity and price with a local probe; the user's play.
 
@@ -119,7 +119,8 @@ past act 1. **Reads, foreseen:** the probe `none`; the deficit read a
 
 ## Phase 180 — the closing board
 
-The derive ceiling's like-with-like run (TODO); the prior table rebuilt;
+The derive ceiling's like-with-like run (TODO); the prior table and the
+roster table rebuilt, clearing the druid's PENDING rows (WORKLOG 177c);
 the rarity protocol's desk read; the board line for line against §171's,
 paired on its seeds; the current system's last full reading before
 Round 15's balance audit. **Risk:** medium (sized at its kickoff).

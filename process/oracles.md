@@ -75,6 +75,10 @@ values as written, without resolving `var()`.
   result exactly before it reads new data. Better, give it a case it must
   catch: a planted defect, a value known to be out of range. A trusted
   negative rests on one of these.
+- **Estimate before naming remedies.** Before a probe's bar says what to
+  change if it fails, work out at the desk, from numbers already in hand,
+  which of those changes could move the measure far enough. A remedy that
+  can't close the gap makes the run decide nothing.
 - **A forcing flag is a request**, so count the forced thing in the output
   before naming a result after it.
 - **Pool with a script that prints its arm count**, never by reading the

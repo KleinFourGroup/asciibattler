@@ -599,5 +599,9 @@ after a desk estimate, from numbers already in hand, of which lever can
 move the measure. The 177a slip is the known-answer check working, and
 has no pair. No `distress`.
 
+*Answered 2026-12-07*: the user signed it ("Fully signing that extra
+line!"). It is in `process/oracles.md`, "Probes and instruments", as
+"Estimate before naming remedies".
+
 **Sessions.** One session (`6aa05ff1`) ran §177 whole, after §176,
 through two compactions; its report is in retro/sessions.md.

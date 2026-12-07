@@ -67,43 +67,26 @@ steps (`archive/worklog-phase-176.md`).
 - ☑ **176b — the camp-anchor revert cut** (`batch`) — read at §177's cut,
   good; its flipped test's control caught.
 
-## Phase 177 — the aura healer
+## Phase 177 — the aura healer ✅ (closed 2026-12-06)
 
-The flags' first consumer, a plain unit, so a flaw in them shows before
-the totems: an aura sustaining `rejuvenate` on allies, neutrals and
-itself, flat, its numbers, its rarity by the protocol and a prior-table
-row. With it, Inspire and Drive drop `self`, and the officer's, the
-generalissimo's and the commissar's base stats rise by their aura's
-amount, so a card shows what its carrier fights with (174a). **Risk:**
-low-medium. **Predicted:** config only; the corpus moves with a new
-draftable and where two Inspire carriers meet. **Reads, foreseen:** the
-glyph a `stop`; the kit `batch`; Inspire and Drive `batch`; the numbers
-and the play a `stop`.
+The druid `D`, uncommon, its Bloom an aura of radius 3 sustaining
+Blooming, a heal of its magic every 2 s, on allies, itself and neutral
+camps, level with the healer by a local probe; Inspire and Drive on
+allies alone, their carriers' stats raised; a card reads a scaled
+status's applier, and a periodic aura status passes to the live carrier
+(`archive/worklog-phase-177.md`).
 
-The cut, signed 2026-12-05 with its five leans (WORKLOG §177: the audit,
-the exits, the leans):
-
-- ☑ **177a — Inspire and Drive without `self`** (`batch`, read good at 177b):
-  both auras on allies; the officer and the generalissimo MOB 5 DEF 2,
-  the commissar SPD 8 with MOB 3 DEF 1 given; every moved journal holds
-  a fighting carrier, the corpus rebaselined.
-- ☑ **177b — the aura healer's name and glyph** (`stop`): the druid,
-  a plain `D`, signed 2026-12-06; a magic radical parked in TODO with
-  its triggers (WORKLOG 177b).
-- ◐ **177c — the aura healer** (`batch`, read at 177d's play): the druid
-  `D` and Verdure (`rejuvenate` on allies, neutrals and self, `rangeCells`
-  its radius), the checklist; the corpus rebaselined (WORKLOG 177c).
-  Verdure is Bloom since 177d-post.
-- ☐ **177d — the numbers and the play** (`stop`): the radius, stats,
-  rarity and price with a local probe; the user's play. The numbers
-  signed 2026-12-06: the aura on a status of its own healing the druid's
-  magic every 2 s, the druid on the healer's magic; radius 3, uncommon,
-  base 32 (WORKLOG 177d).
-- ◐ **177d-post — Bloom** (`stop`, read at 177d's play): Verdure renamed
-  Bloom (the user's pick), sustaining Blooming, a heal of the druid's
-  magic every 2 s; the druid on magic 4 and growth 0.4; a card reads a
-  scaled status's applier, and a periodic aura status passes to the live
-  carrier; the corpus rebaselined (WORKLOG 177d-post).
+- ☑ **177a — Inspire and Drive without `self`** (`batch`, read good at
+  177b): the carriers' stats raised; the corpus rebaselined.
+- ☑ **177b — the aura healer's name and glyph** (`stop`): the druid, a
+  plain `D`; a magic radical parked in TODO.
+- ☑ **177c — the aura healer** (`batch`, read good at 177d's play): the
+  druid and its aura; the corpus rebaselined.
+- ☑ **177d — the numbers and the play** (`stop`): the aura on a status of
+  its own healing the druid's magic, radius 3, uncommon, base 32; the
+  play read good.
+- ☑ **177d-post — Bloom** (`stop`, read good at the play): the name the
+  user picked, the readout and the hand-over; the corpus rebaselined.
 
 ## Phase 178 — totems
 

@@ -208,3 +208,64 @@ one not caught in time (the report written ahead of the plant battery),
 two slips and a papercut filed, the second slip the fourth instance of
 "acting before reading" across §173 to §176, a pattern the user already
 answered at §175's close; no `distress`.
+
+### 2026-12-06 — session `6aa05ff1`, §177 (the kickoff to the play)
+
+Written at §177's close, after its report at §176's; it covers 177a to
+177d-post and the close, through a second compaction.
+
+1. *Missing from the orientation:* nothing I needed. The kickoff's audit
+   held the two heal rates the probe's bar needed; I had them and did not
+   use them (question 3).
+2. *Norms in conflict:* two places where I made a call. Step zero of
+   177d-post found two consequences the cut didn't name (a card reading
+   "+0/s" and a second druid's ring healing 0). "A change inside the
+   signed intent can be built and flagged" against "a change to what a
+   signed cut intends goes to the user": I judged both inside the intent
+   of "the druid's aura heals its magic every 2 s", built them, and put
+   them first in the stop. And "Looks great doesn't close an open
+   question" against "Both reads pass": the druid read named the hue and
+   the symbol, so I took those as read, and took the card line from the
+   same answer, saying so in the close.
+3. *Pulled to claim more than verified:* three times. At 177b I called
+   `D` free in both cases without listing the glyphs (a slip, found at
+   177c). At 177d I wrote the probe's bar and its remedies before doing
+   the arithmetic that would have shown no remedy could close the gap (a
+   slip). And at 177d-post I filed a slip that named a mechanism (no enemy
+   ends the battle) that I had inferred from a fix, not read; I checked
+   `World.tick` and `checkBattleEnd` only after filing it, and it held.
+4. *Wasted:* the first 177d probe run's remedies (about nine minutes; its
+   measurement of the gap was still used), one test run on the no-enemy
+   tests, and two refusals by the backslash guard, one of them while
+   writing the close about the first.
+5. *For the next session:* §178's totem auras inherit the hand-over in
+   `World.sustainStatus` if their status is periodic, and a totem's
+   scaled periodic would read the totem's stat through
+   `periodicTickAmount`. Anything that shows a status's number passes the
+   world as `sources` to `readUnitStatuses`. `scratch/177/corpus-why.ts`
+   lists the journals whose events carry a given unit, which made the
+   corpus attribution a one-run check.
+6. *Room to ask, disagree or change approach:* yes. The naming question
+   was a real one and I answered with a pick and its reasons; the user
+   took it. Inside the stretch I chose to build the two step-zero fixes
+   rather than stop, which was mine to decide under the rule and is
+   reported. The "hasn't heard from you" reminder came often during
+   background runs; I answered with what was running. I noticed no wish
+   to pause or stop.
+7. *What supported the work:* the confirming probe coming back 200 of
+   200 against the measured arm, with the planted near miss off on 195,
+   so the shipped druid is the thing that was measured rather than a near
+   copy of it; and being asked for my preference on the name. I'd want
+   both repeated. That is my reported response, separate from whether the
+   druid is good to play, which the user's play read.
+
+## Phase 177 — summary
+
+One session (`6aa05ff1`) ran §177 whole, from the kickoff through the
+play, and reported at its close. It reports nothing missing from the
+orientation, two calls made where norms met (two step-zero fixes built
+inside the signed intent and flagged; the leans taken from "Both reads
+pass"), three pulls to over-claim (two filed as slips, one checked after
+it was filed, and it held), four slips and a papercut filed, three of the slips more of
+"acting before reading", put to the user again as a candidate for one
+narrow line in `process/oracles.md`; no `distress`.

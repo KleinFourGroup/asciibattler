@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §177, the aura healer — 177d's stop, the play**: the druid `D` (177c) mends through Bloom, an aura sustaining Blooming, a heal of its magic every 2 s, on the healer's magic since 177d-post (`d343598a`, `dcf0429f`, the corpus `7ac34aa7`), the lever 177d's probe measured and the user signed, with the name the user picked; the user's play, with the druid and with two officers, then §177's close ([WORKLOG.md](WORKLOG.md) §177, 177c to 177d-post). 151f, the units' lines, lands when the user writes them. **Open ◐:** 177c and 177d-post (both read at the play).
+- **NEXT — ROUND 14 (Neutrals): §178, totems — the kickoff**: the audit and the cut, put to the user (ROADMAP §178; §177's close names what a totem's aura inherits, [archive/worklog-phase-177.md](archive/worklog-phase-177.md), "The play, and §177's close"). One candidate waits on the user: a line in `process/oracles.md` for a probe's bar, from §177's friction read. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).
 - **Tests:** **4312 main** in 305 files at `7ac34aa7` (177d-post's corpus, its hook), **588 fuzz:smoke** in 60 at `7ac34aa7` (its hook), **1 fuzz:jobs-parity** at `7ac34aa7` (its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at `7ac34aa7` (177d-post, the druid's Bloom), 0 of 34 differing.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §176**, `affects` as flags, closed 2026-12-05: a list of `hostiles`, `neutrals`, `allies` and `self`, every shipped value migrated exactly, the filter told the unit and the caster; the camp-anchor revert cut; no snapshot bump, the corpus 0 of 34 at both steps, the pairs neither proof sees held by an exhaustive test against the old filter ([archive/worklog-phase-176.md](archive/worklog-phase-176.md)).
+- **Last phase: §177**, the aura healer, closed 2026-12-06: the druid `D`, uncommon, its Bloom an aura of radius 3 sustaining Blooming, a heal of its magic every 2 s, on allies, itself and neutral camps, level with the healer by a local probe; Inspire and Drive on allies alone; a card reads a scaled status's applier, and a periodic aura status passes to the live carrier ([archive/worklog-phase-177.md](archive/worklog-phase-177.md)).
 
 ## Current state
 

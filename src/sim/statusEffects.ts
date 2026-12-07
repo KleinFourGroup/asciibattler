@@ -137,6 +137,23 @@ export function foldEffects(base: UnitStats, effects: readonly StatusEffect[]): 
 }
 
 /**
+ * What one tick of a periodic status deals or heals: the op's `might`, plus
+ * the source's stat when the op scales on one, times the effect's magnitude,
+ * rounded. With no source stats (an environmental source, or a source no
+ * longer in the world) a scaled op adds nothing to its `might`. The periodic
+ * pass (`World.applyPeriodicEffects`) and the status readout both call this,
+ * so the number a card shows is the tick's.
+ */
+export function periodicTickAmount(
+  op: { might: number; scaling: 'strength' | 'ranged' | 'magic' | 'none' },
+  magnitude: number,
+  sourceStats: Readonly<UnitStats> | undefined,
+): number {
+  const stat = op.scaling === 'none' || sourceStats === undefined ? 0 : sourceStats[op.scaling];
+  return Math.round((op.might + stat) * magnitude);
+}
+
+/**
  * Combine an existing instance's magnitude with an incoming one per the merge
  * policy. `mergeEffectInto` never calls it for `independent` or `ignore`;
  * those cases return a value only so the switch is exhaustive.

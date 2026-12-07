@@ -35,7 +35,7 @@ import type { WorldCommand } from './Command';
 import { AT_WILL } from './objective';
 import type { ObjectiveTeam, TeamObjective } from './objective';
 import type { StatusEffect } from './statusEffects';
-import { cloneEffect } from './statusEffects';
+import { cloneEffect, periodicTickAmount } from './statusEffects';
 import { STATUS_DEFS, statusDef } from '../config/statuses';
 import type { StatusDef } from './effects/statusSchema';
 import { buildStatusEffect } from './effects/statusRuntime';
@@ -1243,20 +1243,6 @@ export class World {
   }
 
   /**
-   * A periodic op's base: `might`, plus the applier's scaling stat, read live,
-   * when the op scales and the applier is still in `units`. Every shipped
-   * periodic op is `scaling: 'none'`.
-   */
-  private periodicOpBase(
-    op: { might: number; scaling: 'strength' | 'ranged' | 'magic' | 'none' },
-    sourceUnitId: number | null | undefined,
-  ): number {
-    if (op.scaling === 'none') return op.might;
-    const source = sourceUnitId != null ? this.findUnit(sourceUnitId) : undefined;
-    return op.might + (source ? source.effectiveStats[op.scaling] : 0);
-  }
-
-  /**
    * Queues a chain hop for a later tick; the interpreter's chain pushes here
    * and `processChainHops` fires the due ones. The queue is plain data, and
    * the firing stays in the interpreter.
@@ -1286,8 +1272,13 @@ export class World {
         if (effect.nextTickAt === undefined || this.tickCount < effect.nextTickAt) continue;
 
         const op = def.periodic.op;
-        const base = this.periodicOpBase(op, effect.sourceUnitId);
-        const magnitude = Math.round(base * effect.magnitude);
+        // A scaled op reads its applier's stat live, while the applier is
+        // still in `units`.
+        const applier =
+          op.scaling !== 'none' && effect.sourceUnitId != null
+            ? this.findUnit(effect.sourceUnitId)
+            : undefined;
+        const magnitude = periodicTickAmount(op, effect.magnitude, applier?.effectiveStats);
         let amount = 0;
         if (op.kind === 'damage') {
           if (magnitude > 0) {

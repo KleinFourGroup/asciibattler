@@ -917,7 +917,10 @@ export class HUD {
     this.statusTick = world.currentTick;
     for (const [unitId, card] of this.cards) {
       const unit = world.findUnit(unitId);
-      updateCardStatusRow(card, unit ? readUnitStatuses(unit.effects, world.currentTick) : []);
+      updateCardStatusRow(
+        card,
+        unit ? readUnitStatuses(unit.effects, world.currentTick, { sources: world }) : [],
+      );
       // The empower markers ride the same gate: the stat buffs
       // `readUnitStatuses` skips, those in EMPOWER_DISPLAY (one table gives a
       // marker its colour and decides whether it shows). A reaped unit

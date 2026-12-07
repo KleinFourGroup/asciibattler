@@ -2224,7 +2224,10 @@ export class BattleRenderer {
       // recomputes at most once a tick per unit, not every frame.
       if (overlay.statusTick !== world.currentTick) {
         overlay.statusTick = world.currentTick;
-        this.overlays.updateStatuses(overlay, readUnitStatuses(unit.effects, world.currentTick));
+        this.overlays.updateStatuses(
+          overlay,
+          readUnitStatuses(unit.effects, world.currentTick, { sources: world }),
+        );
       }
     }
   }

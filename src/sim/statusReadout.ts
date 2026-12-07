@@ -7,18 +7,23 @@
  *
  * Only an effect with a catalog def surfaces. A plain stat effect with no def
  * (empower, fatigue) is skipped; the cards show those already. The defs are an
- * argument (`STATUS_DEFS` by default), so a test can pass its own.
+ * option (`STATUS_DEFS` by default), so a test can pass its own.
  *
- * A periodic status's output per tick is `op.might × magnitude`, which covers
- * both stacking (under `add` the magnitude is the stack count) and a magnitude
- * scaled at cast (under `refresh` it is the scaled value), so `potencyPerSec`
- * shows the number either way.
+ * A periodic status's output per tick is `periodicTickAmount`'s, the periodic
+ * pass's own arithmetic: `might`, plus the applier's stat when the op scales
+ * on one, times the magnitude, rounded. The magnitude covers both stacking
+ * (under `add` it is the stack count) and a magnitude scaled at cast (under
+ * `refresh` it is the scaled value). The applier's stat needs the world, so a
+ * caller that wants a scaled op's number passes it as `sources`; without one
+ * a scaled op reads its `might` alone, as the periodic pass does once the
+ * applier has left the world.
  */
 
 import { TICK_SECONDS } from '../config';
 import { STATUS_DEFS } from '../config/statuses';
 import type { StatusDef, StatusMerge } from './effects/statusSchema';
-import type { StatusEffect } from './statusEffects';
+import { periodicTickAmount, type StatusEffect } from './statusEffects';
+import type { UnitStats } from './Unit';
 
 /** One active status with a catalog def, for display. The renderer and the UI
  *  map `statusId` to a colour and an icon. */
@@ -51,6 +56,19 @@ export interface StatusReadout {
   potencyPerSec: number | null;
 }
 
+/** Where a scaled periodic op finds its applier's stats: the `World`, or
+ *  anything that finds a unit by id. */
+export interface StatusSources {
+  findUnit(id: number): { readonly effectiveStats: Readonly<UnitStats> } | undefined;
+}
+
+export interface ReadStatusOptions {
+  /** The catalog; `STATUS_DEFS` by default. */
+  defs?: Record<string, StatusDef>;
+  /** The applier lookup for a scaled op's stat; none by default. */
+  sources?: StatusSources;
+}
+
 /**
  * A unit's statuses with a catalog def, in the order of `defs` (the config's
  * order), so a status always takes the same slot in the pips and the row
@@ -59,7 +77,7 @@ export interface StatusReadout {
 export function readUnitStatuses(
   effects: readonly StatusEffect[],
   currentTick: number,
-  defs: Record<string, StatusDef> = STATUS_DEFS,
+  { defs = STATUS_DEFS, sources }: ReadStatusOptions = {},
 ): StatusReadout[] {
   const out: StatusReadout[] = [];
   for (const effect of effects) {
@@ -82,7 +100,13 @@ export function readUnitStatuses(
           ? 1
           : Math.max(0, Math.min(1, remainingSeconds / def.durationSeconds)),
       potencyPerSec: periodic
-        ? (periodic.op.might * effect.magnitude) / periodic.everySeconds
+        ? periodicTickAmount(
+            periodic.op,
+            effect.magnitude,
+            periodic.op.scaling !== 'none' && effect.sourceUnitId != null
+              ? sources?.findUnit(effect.sourceUnitId)?.effectiveStats
+              : undefined,
+          ) / periodic.everySeconds
         : null,
     });
   }

@@ -22,3 +22,195 @@ readout and the hand-over a scaled status needed, the carriers without
 `archive/worklog-phase-172.md`.
 
 ## Phase 178 — totems
+
+### The kickoff: the audit and the cut, put to the user (2026-12-07)
+
+**The audit**, read at `2dbec594`.
+
+- *The def and the spawn.* The neutral def (`NeutralUnitDefSchema`,
+  `src/config/units.ts:179`, strict) has no `abilities`, and
+  `spawnEnvironment` (`World.ts:2130`) gives scenery `ZERO_STATS`, no
+  behaviours and no abilities. The union tells its arms apart by
+  `baseStats` (`isNeutralUnitDef`), so a neutral with `abilities` still
+  parses as a neutral. The wire form keeps every unit's ability ids
+  (`World.ts:151`, written at `:2514`) and the load rebuilds them for any
+  unit (`:2397`), so a totem's aura saves with no snapshot bump.
+- *The aura pass* (`World.ts:1347`) runs every live carrier, scenery
+  included, and skips scenery only as a receiver; a `'board'` radius
+  reaches every unit. §177's hand-over (`sustainStatus`, `:1385`) applies
+  to any periodic aura status with a second live carrier; `rejuvenate` is
+  periodic and unscaled, so for a totem it moves only the credit. A
+  totem's heals enter the utility ledger, which only a roster unit turns
+  into XP (`src/sim/xp.ts`), so a totem earns nothing.
+- *Its side as a caster.* `relationToCaster` (`effects/targeting.ts:70`)
+  reads, for a scenery caster, the camps and the scenery as allies and
+  every combatant as a neutral, and its comment says a totem that is to
+  read as the enemy's needs its own clause there. That clause is the
+  seam's one rule change.
+- *Its side as a receiver.* Scenery is a neutral to every combatant
+  caster, so every damaging area (all ship on hostiles and neutrals), a
+  board ability and the chain's next hop (`nearestChainTarget`, `:114`,
+  which compares teams) reach a destructible totem, the enemy's casters'
+  included; a camp caster's areas leave it whole, since the camps and the
+  scenery are one side. The sites: the chain's scan, `areaVictims` and
+  the board selector's filter, all in `effects/targeting.ts`.
+- *What attacks it.* No unit's own scan admits scenery
+  (`hostileCandidate`), and `autoTarget` false keeps it off the rubble
+  chip. A player's engage or focus on it works today:
+  `validNeutralObjectiveTarget` (`Targeting.ts:413`) admits any
+  destructible neutral, and the board's click targets are built from it
+  (`BattleRenderer.ts:807`). So C1 (hit by an order or an area alone)
+  needs no code.
+- *Its look today.* A destructible neutral without `autoTarget` wears
+  CRACKED_STONE, the destructible wall's tell (`spriteColor.ts`), with
+  no bloom, scenery's ground plate and an HP bar hidden until damaged; the
+  HUD gives scenery no card (`HUD.ts:771`). The ring and the pulse draw
+  for any live carrier with a sprite (`BattleRenderer.ts:485`), so a
+  radius totem is predicted to get the druid's ring with no code (checked
+  at 178b); a `'board'` aura draws nothing (`:503`).
+- *Layouts.* Scenery is three lists (`walls`, `halfCovers`, `rubble`),
+  none naming an archetype; the overlap check keeps neutrals one to a
+  cell. Of the 11 authored layouts, three fix their regions to a side:
+  `river`, `junctionAmbush` (the player ringed by four enemy tunnels) and
+  `desertFortress` (the enemy in a hill fort, the player entering from
+  the south). All three sectors pool the same 11 at weight 1 beside
+  procedural at 2, so one layout is about one roll in 13 in each act,
+  where the fight fits it; boss fights roll from the same pool.
+- *The bots.* The board drives battles with the audition searcher
+  (BALANCE's consumption table, `--searcher --audition`); the traffic
+  scripts are a niche arm. The searcher stands aside while an order it
+  did not issue stands (`RolloutSearchDriver.ts`'s header), and a focus
+  whose target is gone reverts to `atWill`. Its rollouts look 8 s ahead,
+  which sees a totem focus's cost (the walk, the hits taken) and little
+  of its payoff (the heals denied over the fight). Nothing under
+  `src/journal`, `tests/chaos` or `tests/fuzz/corpus` imports `src/bot`
+  (by grep), so a bot rule cannot move the corpus.
+- *The forest's windows.* A procedural board's half covers are bare
+  coords spawned as `half_cover` (`battleSetup.ts:305`); the trees are the
+  precedent, a def by a hash of the cell (`treeAt`). A drawn glyph is a
+  row in `assets/fonts/asciibattler-glyphs/glyphs.json` and its radicals,
+  built by `npm run gen:font`.
+- *The editors.* The archetype editor edits neutrals (HP, sight,
+  susceptibility) and has no abilities control for one, so its formatter
+  must keep a neutral's `abilities` or a save from it strips a totem's
+  aura. The layout editor's list entities (rubble, camp spawns) are the
+  model for a totem tool.
+- *The hook.* The fuzz smoke fires when `src/(sim|run|core|config|bot)/`,
+  `config/` or `tests/fuzz/` is staged.
+
+**The cut** (each step's intent, exit, commit and read):
+
+- **178a — the seam** (`none`).
+  - *The change:* the neutral def takes `abilities`, aura abilities
+    only (a boot check refuses any other), and `spawnEnvironment`
+    attaches them; a totem's side as leans 1 and 2 have it; the two
+    totems' defs and abilities (each with its `description`), at
+    placeholder glyphs and numbers, on no layout; the archetype editor's
+    formatter keeps a neutral's `abilities`.
+  - *Exit:* the suite green, with tests that a radius totem heals the
+    enemy in range and not the player, a camp member or itself; that the
+    board totem heals every enemy unit; that the side's clauses hold,
+    each with a planted failure caught; that the boot check refuses a
+    planted active ability on a neutral; and that the formatter
+    round-trips a neutral with abilities. The corpus 0 of 34 and the fuzz
+    diff identical, since no layout carries a totem.
+  - *Commit:* `feat(178a)`; the smoke fires; no snapshot bump, no stream.
+- **178b — the totems' look and the forest's half cover** (`stop`,
+  taste). In the glyph sampler, candidates for the two totems and for
+  the forest's window (one glyph, or several by a hash as the trees), each
+  beside the glyphs it could be taken for; on a dev board, the totem's
+  colour (cracked stone as today, the enemy's red, or its status's hue),
+  its bloom and its ground mark. Commit: the WORKLOG entry, a trial face
+  under `scratch/178/` if a candidate is drawn.
+- **178c — the board aura's look** (`stop`, taste). Arms behind a dev
+  switch on a dev board with the board totem: a slow wave from the totem
+  across the whole board; motes running from the totem to each recipient;
+  a pulse on the totem alone, the recipients' pips carrying the reach.
+  Built with 178b, and both calls put at one stop.
+- **178d — totems on layouts, and the editors** (`batch`, the editors).
+  - *The change:* a layout's `totems` list, `{x, y, archetype}`, the
+    archetype a neutral def that carries an aura, clear of every other
+    neutral and every spawn tile, connectivity held, spawned after the
+    rubble; the layout editor's totem tool; the archetype editor's
+    Abilities field for a neutral.
+  - *Exit:* schema tests, each refused plant caught; the corpus 0 of 34,
+    since no layout uses the list yet.
+  - *Commit:* `feat(178d)`; the smoke fires.
+  - *Read:* the layout editor places, moves and erases a totem of each
+    kind and saves it; the archetype editor shows a totem's aura. Wrong
+    is a totem accepted on a wall or a spawn tile, or a save that drops a
+    totem or its aura.
+- **178e — the forest's half cover** (`batch`).
+  - *The change:* the glyph picked at 178b on a procedural forest
+    board's windows, by a hash, as the trees.
+  - *Exit:* a test that a forest board's units equal the plain board's
+    but for the archetype; the corpus moves on journals with a
+    procedural forest battle, every move the archetype alone (by a
+    mapped replay), then rebaselined.
+  - *Commit:* `feat(178e)`, the corpus in `test(178e)`; the smoke fires.
+  - *Read:* a procedural act 1 board: the windows in the tree lines
+    wear the new glyph and still play as cover, shot over and walked
+    around. Wrong is a `╥` left in a forest window, or the new piece on a
+    board that isn't a procedural forest.
+- **178f — the healing totem on its layout** (`batch`).
+  - *The change:* the radius totem placed by the session in
+    `desertFortress`'s centre column, its radius over the enemy's posts.
+  - *Exit:* the corpus moves on journals that roll `desertFortress`,
+    each listed, then rebaselined; the fuzz diff read and reported.
+  - *Commit:* `feat(178f)`, the corpus in `test(178f)`; the smoke fires.
+  - *Read* (a URL at the step): the ring shows round the totem; the
+    enemy's units inside it tick green and the player's don't; a focus
+    order breaks it, and the ticking stops about 4 s later. Wrong is a
+    player's unit healed, the totem struck with no order, or it still
+    healing after it falls.
+- **178g — the board totem on its layout** (`batch`). As 178f, on
+  `river`, on the enemy's bank. *Read:* every enemy unit ticks green
+  wherever it stands, under 178c's look; none of the player's does;
+  breaking it stops the ticking board-wide. Wrong as 178f.
+- **178h — the bots' totem rule** (`none`).
+  - *The change:* a layer ahead of the searcher and the scripts: while
+    an enemy totem stands, the player's team focuses the nearest (to the
+    team's centroid, ties in unit order); when none stands, the drivers
+    run as before.
+  - *Exit:* a headless pin on a world with two totems (the nearer
+    focused, then the other, then the searcher's turn); the fuzz diff
+    identical on totem-free layouts, with a planted control (the rule
+    firing with no totem) caught; the corpus untouched.
+  - *Commit:* `feat(178h)`; the smoke fires.
+- **178i — the numbers and the play** (`stop`). Each totem's HP, the
+  healing radius, and the board totem's heal (`rejuvenate`'s 1 a second,
+  or a weaker status of its own): a desk estimate first, then a local
+  paired probe (each totem layout with and without its totem on the
+  same seeds, under the rule), its bar written before it runs; then the
+  user's play on both layouts, a boss among the fights if one rolls.
+
+**The leans, to sign with the cut:**
+
+1. *Its side as a caster.* Every scenery caster reads as the enemy's,
+   one clause in `relationToCaster`. The other arm is a `side` key on the
+   neutral def, a dial with one value until a player's totem exists.
+2. *Its side as a receiver.* The enemy's casters leave their totem
+   whole: to an enemy caster a totem is an ally, at the three receiver
+   sites; to the player's and the camps' casters it stays scenery, as
+   today. The other arm is scenery exact to today, where the enemy's
+   grenades and ice storms, aimed at the player's units gathered on the
+   totem, break it for them. The lean is the first, since a player reads
+   the totem as the enemy's healer.
+3. *Who places them, and where.* The session, on two of the three
+   layouts whose regions are fixed (178f, 178g), each a `batch` read the
+   user can move in the editor. New layouts would grow every sector's
+   pool and move every run's layout roll.
+4. *The rule's mechanism.* Pre-emption ahead of the searcher, the
+   signed "first", rather than a nomination the searcher auditions, which
+   its 8 s horizon would seldom pick; on whenever a driver steers the
+   player's battle orders.
+5. *No readout for a totem this phase.* No card, the HUD's gate kept;
+   the board's look and the pips on the enemy's cards carry it. A TODO
+   row if the play shows a player can't tell what a totem does.
+
+*Predicted:* no snapshot bump (the abilities are on the wire already);
+no stream (a totem is placed, not drawn; the half cover by a hash). The
+smoke fires at 178a, 178d to 178h, and at 178b only if it changes a def.
+The corpus 0 of 34 at 178a and 178d; it moves at 178e, 178f and 178g;
+178h cannot move it. The stretch the cut opens: 178a, then 178b and 178c
+built to their arms, one stop for both calls.

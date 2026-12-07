@@ -150,7 +150,7 @@ describe('abilityDetailParts (every op kind renders a non-blank detail)', () => 
 });
 
 describe('abilityDetailPartsForDef (the aura branch)', () => {
-  // Every shipped aura is a pure one on `self` (`inspire`, `drive`, `verdure`), and no shipped
+  // Every shipped aura is a pure one on `self` (`inspire`, `drive`, `bloom`), and no shipped
   // weapon radiates one, so these author synthetic parsed defs via the
   // def-taking core (the reason it was split out).
   const stats = rollUnit('mercenary', new RNG(1)).stats;

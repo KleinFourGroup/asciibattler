@@ -274,6 +274,14 @@ export const FX_REGISTRY = {
     hitsplat: { kind: 'heal' },
     sound: 'healtick',
   },
+  // The druid's aura heal shows and sounds as rejuvenate's does: a heal reads
+  // as a heal whoever gives it, and the status's own hue is on its pip and
+  // the aura's ring.
+  blooming_tick: {
+    sparkle: { color: COLORS.FLOURESCENT_BLUE },
+    hitsplat: { kind: 'heal' },
+    sound: 'healtick',
+  },
 
   // The behavior statuses' held body tint, put on the glyph on apply and taken
   // off on expiry (FxOverlay).

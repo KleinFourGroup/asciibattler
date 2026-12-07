@@ -71,6 +71,21 @@
     },
     "fx": { "ticked": "rejuvenate_tick" }
   },
+  "blooming": {
+    "id": "blooming",
+    "name": "Blooming",
+    "durationSeconds": 4,
+    "merge": "refresh",
+    "periodic": {
+      "everySeconds": 2,
+      "op": {
+        "kind": "heal",
+        "scaling": "magic",
+        "might": 0
+      }
+    },
+    "fx": { "ticked": "blooming_tick" }
+  },
   "frozen": {
     "id": "frozen",
     "name": "Frozen",

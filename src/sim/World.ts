@@ -1376,6 +1376,11 @@ export class World {
    * The top-up ignores the merge policy and the def's gates: only the first
    * apply is gated, and a unit gated out never carries the status to top up.
    * So a sustained status never stacks, whatever its `merge`.
+   *
+   * A periodic status keeps its first applier, whose stat a scaled op reads
+   * and who takes the credit. When that applier has died or left the world
+   * and a live carrier still sustains the status, the carrier takes it over,
+   * so a second carrier's aura keeps healing after the first carrier falls.
    */
   private sustainStatus(unit: Unit, def: StatusDef, sourceUnitId: number | null = null): void {
     const existing = unit.effects.find((e) => e.key === def.id);
@@ -1384,6 +1389,10 @@ export class World {
         kind: 'ticks',
         expiresAtTick: this.tickCount + Math.max(1, secondsToTicks(def.durationSeconds)),
       };
+      if (def.periodic && sourceUnitId !== null && existing.sourceUnitId != null && existing.sourceUnitId !== sourceUnitId) {
+        const applier = this.findUnit(existing.sourceUnitId);
+        if (!applier || applier.currentHp <= 0) existing.sourceUnitId = sourceUnitId;
+      }
     } else {
       this.applyStatusEffect(unit, def, sourceUnitId);
     }

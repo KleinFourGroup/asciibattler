@@ -4,17 +4,18 @@ import { parseAbilityDef, type AbilityDef } from '../sim/effects/schema';
 import { parseStatusDef, type StatusDef } from '../sim/effects/statusSchema';
 
 /**
- * The four periodic statuses (burn / bleed / poison / rejuvenate)
+ * The periodic statuses (burn / bleed / poison / rejuvenate / blooming)
  * authored in `config/statuses.json`. These tests read the SHIPPED catalog (the
  * content is now real). The `assertStatusRefsResolve` boot-check tests below
  * still build literal fixtures (they probe the check, not the catalog).
  */
 
 describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () => {
-  it('ships the four periodic + five behavior statuses + the statMods buffs (emboldened, inspired, driven)', () => {
+  it('ships the five periodic + five behavior statuses + the statMods buffs (emboldened, inspired, driven)', () => {
     expect(Object.keys(STATUS_DEFS).sort()).toEqual([
       'bleed',
       'blind',
+      'blooming',
       'burn',
       'confusion',
       'driven',

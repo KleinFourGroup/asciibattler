@@ -466,7 +466,7 @@ const FxSchema = z
  * `derived.attackRange` never grows to the aura's radius, and it never proposes
  * (`proposeEffectAbility`). A unit with no engaging ability holds at the
  * largest `rangeCells` among its abilities (`rangeForArchetype`), so an
- * aura-only support writes its aura's radius there, as the druid's `verdure`
+ * aura-only support writes its aura's radius there, as the druid's `bloom`
  * does.
  */
 const AuraSchema = z.object({

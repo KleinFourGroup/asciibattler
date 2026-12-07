@@ -144,7 +144,8 @@ describe('selectEmpowerPosition', () => {
 
 /** The stats each archetype's abilities read, from the raw config files
  *  (not the parsed catalog `scalingStatsOf` walks): an op's `scaling` and a
- *  scaled value's `stat`, `none` and `level` aside. A child that names
+ *  scaled value's `stat`, `none` and `level` aside, and the `scaling` of a
+ *  named status's periodic op, which reads its applier's. A child that names
  *  `extends` and no kit of its own has its parent's, read here from the raw
  *  file rather than through the catalog's merge. */
 function rawScalingStats(): Map<string, Set<string>> {
@@ -153,6 +154,7 @@ function rawScalingStats(): Map<string, Set<string>> {
   const units: Record<string, { abilities?: string[]; extends?: string }> = JSON.parse(
     readFileSync('config/units.json', 'utf8'),
   );
+  const statuses: Record<string, { periodic?: unknown }> = JSON.parse(readFileSync('config/statuses.json', 'utf8'));
   const out = new Map<string, Set<string>>();
   for (const [id, raw] of Object.entries(units)) {
     const def = { abilities: raw.abilities ?? (raw.extends === undefined ? undefined : units[raw.extends]?.abilities) };
@@ -164,6 +166,7 @@ function rawScalingStats(): Map<string, Set<string>> {
       const rec = node as Record<string, unknown>;
       if (typeof rec.scaling === 'string' && rec.scaling !== 'none') found.add(rec.scaling);
       if (typeof rec.stat === 'string' && typeof rec.perPoint === 'number' && rec.stat !== 'level') found.add(rec.stat);
+      if (typeof rec.statusId === 'string') walk(statuses[rec.statusId]?.periodic);
       Object.values(rec).forEach(walk);
     };
     for (const ability of def.abilities) walk(abilities[ability]);
@@ -188,6 +191,8 @@ describe('the level policy spends a buff on a card that uses it', () => {
     }
     expect([...scalingStatsOf('archer')]).toEqual(['ranged']);
     expect([...scalingStatsOf('healer')]).toEqual(['magic']);
+    // The druid's one ability is an aura whose status heals by its magic.
+    expect([...scalingStatsOf('druid')]).toEqual(['magic']);
     expect([...scalingStatsOf('corrupter')]).toEqual([]);
   });
 
@@ -204,10 +209,10 @@ describe('the level policy spends a buff on a card that uses it', () => {
     expect(selectEmpowerPosition([card('mercenary', 2), card('archer', 4)], AVAIL, LEVEL_HI, rng(), buffOf({ magic: { add: 8 } }))).toBe(1);
   });
 
-  it('under the three-stat buff, only a pick of a card that reads none of them moves: the corrupter, the druid and the rioter', () => {
+  it('under the three-stat buff, only a pick of a card that reads none of them moves: the corrupter and the rioter', () => {
     const raw = rawScalingStats();
     const skipped = DRAFTABLE_ARCHETYPES.filter((a) => !['strength', 'ranged', 'magic'].some((s) => raw.get(a)!.has(s)));
-    expect([...skipped].sort()).toEqual(['corrupter', 'druid', 'rioter']);
+    expect([...skipped].sort()).toEqual(['corrupter', 'rioter']);
     for (const archetype of DRAFTABLE_ARCHETYPES) {
       const hand = [card(archetype, 5), card('mercenary', 3)];
       const moved = selectEmpowerPosition(hand, AVAIL, LEVEL_HI, rng(), THREE_STATS) !== selectEmpowerPosition(hand, AVAIL, LEVEL_HI, rng());

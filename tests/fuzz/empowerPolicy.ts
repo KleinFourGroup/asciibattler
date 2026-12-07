@@ -37,6 +37,7 @@ import type { UnitTemplate } from '../../src/sim/Unit';
 import type { EmpowerAvailability } from '../../src/run/empower';
 import type { EmpowerConfig } from '../../src/config/empower';
 import { abilityDef } from '../../src/config/abilities';
+import { STATUS_DEFS } from '../../src/config/statuses';
 import { abilityIdsForArchetype, type Archetype } from '../../src/sim/archetypes';
 import type { StatKey } from '../../src/sim/statusEffects';
 import { ScoredCardWeightsSchema, type ScoredCardWeights } from './redrawPolicy';
@@ -116,10 +117,13 @@ const scalingStatsCache = new Map<Archetype, ReadonlySet<StatKey>>();
 /**
  * The stats an archetype's abilities read: every op's `scaling` and every
  * scaled value's `stat` (a `{ stat, perPoint }` anywhere in the def), with
- * `none` and `level` left out. Walked over the parsed defs rather than
- * listed by op kind, so a new op or a scaled field is read without an edit
- * here. A unit whose attack scales on nothing a buff raises (the corrupter's
- * vial, the rioter's molotov, which reads luck) gains nothing from it.
+ * `none` and `level` left out, and the `scaling` of the periodic op of any
+ * status the def names (`statusId`), which reads its applier's stat: the
+ * druid's aura status heals by the druid's magic. Walked over the parsed defs
+ * rather than listed by op kind, so a new op or a scaled field is read
+ * without an edit here. A unit whose attack scales on nothing a buff raises
+ * (the corrupter's vial, the rioter's molotov, which reads luck) gains
+ * nothing from it.
  */
 export function scalingStatsOf(archetype: Archetype): ReadonlySet<StatKey> {
   const cached = scalingStatsCache.get(archetype);
@@ -136,6 +140,7 @@ export function scalingStatsOf(archetype: Archetype): ReadonlySet<StatKey> {
     if (typeof rec['stat'] === 'string' && typeof rec['perPoint'] === 'number' && rec['stat'] !== 'level') {
       stats.add(rec['stat'] as StatKey);
     }
+    if (typeof rec['statusId'] === 'string') walk(STATUS_DEFS[rec['statusId']]?.periodic);
     for (const value of Object.values(rec)) walk(value);
   };
   for (const id of abilityIdsForArchetype(archetype)) walk(abilityDef(id));

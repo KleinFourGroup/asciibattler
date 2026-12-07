@@ -9,7 +9,9 @@
  * - the four behavior statuses wear their held body tints' exact hues
  *   (fxRegistry's `_active` keys), so a unit's pip and its tint read as one
  *   status;
- * - the four DoT and HoT statuses get hues of their own.
+ * - the DoT and HoT statuses get hues of their own, but for blooming, which
+ *   wears rejuvenate's green: both heal, so the shared hue says so, and the
+ *   symbol tells them apart.
  * The two closest pairs, burn and panic on the warm side and poison and
  * rejuvenate on the green, are the ones to retune if they read ambiguously in
  * the native browser.
@@ -55,6 +57,8 @@ export const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   bleed: { color: COLORS.BLOOD_CRIMSON, symbol: '‡' },
   poison: { color: COLORS.TOXIC_GREEN, symbol: '☠' },
   rejuvenate: { color: COLORS.REGEN_GREEN, symbol: '+' },
+  // The Druid's Bloom aura (a heal of its magic every 2 seconds): a florette.
+  blooming: { color: COLORS.REGEN_GREEN, symbol: '✿' },
   // The behavior statuses, in their held tints' hues.
   frozen: { color: COLORS.FLOURESCENT_BLUE, symbol: '*' },
   panic: { color: COLORS.TERMINAL_AMBER, symbol: '!' },

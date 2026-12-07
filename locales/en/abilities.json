@@ -48,7 +48,7 @@
   "abilities.rake.name": "Rake",
   "abilities.maul.name": "Maul",
   "abilities.bite.name": "Bite",
-  "abilities.verdure.name": "Verdure",
+  "abilities.bloom.name": "Bloom",
   "abilities.sword.description": "A plain blade.",
   "abilities.club.description": "A heavy club.",
   "abilities.katana.description": "A curved blade, keen at the edge.",
@@ -98,5 +98,5 @@
   "abilities.rake.description": "Raking claws; the wounds bleed.",
   "abilities.maul.description": "A crushing blow.",
   "abilities.bite.description": "Drinks back all the health it takes.",
-  "abilities.verdure.description": "Slowly mends everyone nearby but its foes, itself included."
+  "abilities.bloom.description": "Mends everyone nearby but its foes, itself included."
 }

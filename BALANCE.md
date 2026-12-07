@@ -7859,3 +7859,16 @@ deltas. The pre-X H7c→O log lives at
   fights (555 under magic every 2 s), so the neutral reach works in these
   fights. Read with no daemon and one fight from a full pool, so the
   sizes are not a run's; the rarity's protocol read is §180's.
+
+- **2026-12-06 — the druid's Bloom, confirmed** (§177, 177d-post). At
+  `7ac34aa7`, the druid as shipped (Bloom sustaining Blooming, a heal of its
+  magic every 2 seconds; magic 4 and growth 0.4) on the run above's shape
+  and seeds, beside the second run's "magic every 2 s" arm patched in the
+  same process and a planted near miss, that arm with might 1
+  (`scratch/177/druid-probe3.ts`, output `probe3-177d-post.log`; 1,000
+  fights, 423 s). The shipped druid replays the patched arm event for event
+  on 200 of 200 (the probe's status id read as `blooming`), and the near
+  miss differs on 195. So its numbers are that row's: 7.25 pool lost
+  pooled, −0.13 ± 0.21 against the healer, 28 % of druids dead, 50.3
+  mended a turn, 555 HP to the camps; the healer's and the mercenary's
+  rows are unchanged (7.38, 9.48).

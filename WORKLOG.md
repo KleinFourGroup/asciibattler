@@ -458,3 +458,86 @@ and 0.4. With it the rest of the numbers stand by the first bar: radius
 the ability as Inspired is for Inspire: Verdure's, **Verdant**. The other
 arms: flat 2 on a status of its own, or rejuvenate raised to 2 for every
 source, which doubles the healing tiles too.
+
+### 177d-post — Bloom, a heal of the druid's magic (2026-12-06)
+
+*Signed.* The user approved 177d's lever: "Alright, Claude, I like your plan
+for the druid. Only issue is the name: verdure is way too obscure a word for
+the average gamer, no?" I offered Bloom → Blooming (my pick), Renewal →
+Renewed and Soothe → Soothed; the user: "Oooh, I like blooming! Let's go with
+that 😁".
+
+*Step zero* found two things the cut didn't name, both consequences of the
+first shipped status whose periodic op scales on its applier:
+
+- The status readout computed a periodic status's number as `might ×
+  magnitude`, so Blooming (might 0, scaling magic) would have read "+0/s" on
+  every card, and a fractional magnitude read unrounded where the tick
+  rounds.
+- A sustained status keeps its first applier (`sustainStatus` only tops up),
+  so a unit in two druids' rings would read the first druid's magic, 0 once
+  that druid was reaped, while the second still sustained it.
+
+The fuzz bot's empower policy (`scalingStatsOf`) read a unit's stats from its
+abilities' ops alone, so it saw the druid read nothing; found when the
+druid's magic stopped being inert.
+
+*The changes*:
+
+- `d343598a`: one helper, `periodicTickAmount`, is the tick's arithmetic,
+  called by the periodic pass and the readout; the readout takes `{ defs,
+  sources }`, and the board pips and the HUD cards pass the world. Proof: the
+  corpus 0 of 34 with the World change in the tree; the readout's new tests
+  fail on the sources test with the lookup planted out. One expectation
+  moved: rejuvenate at magnitude 2.5 reads 4/s (the round(7.5) = 8 a tick
+  heals), not 3.75; no shipped status op sets a magnitude, so no number a
+  player sees today moves.
+- `dcf0429f`: the ability renamed Bloom; Blooming, its own status (heal,
+  scaling magic, might 0, every 2 s; rejuvenate's 4 s and refresh), on
+  rejuvenate's green with a florette `✿`, its tick shown and sounded as
+  rejuvenate's; the druid on magic 4 and growth 0.4; the card line drops
+  "Slowly"; a periodic status passes to the live carrier when its applier
+  has died or left the world; the empower policy follows a `statusId` to its
+  periodic op. Proof: druid.test.ts's heal test (three ticks of the druid's
+  magic at levels 1 and 9, 2 s apart, the card reading magic ÷ 2) and
+  hand-over test; three plants, each failing (blooming unscaled: reach, heal
+  and hand-over; the hand-over removed: its test; the policy's follow
+  removed: the raw-config mirror and the skipped list on the druid).
+- *The corpus* (`7ac34aa7`): 4 of 34 moved against `dcf0429f` (player-5
+  parted at battle 16; player-4-hops-3-layout-procedural,
+  chaos-4-character-gambler-bits-300 and chaos-64-character-gambler-bits-300
+  outside battles), exactly the four whose events carry the druid
+  (`scratch/177/corpus-why.ts`; the other 30 carry none). In each it is a
+  recruit offer, whose druid now rolls magic from 4; player-5 also recruits
+  two druids whose recorded templates (magic 0) match no offer now.
+  Re-recorded, 0 of 34 after.
+- *The fuzz diff* against `602c3e6c`: byte-identical on both shapes
+  (`scratch/177/fuzz-177d-post.log`). The fuzz strategies weight the druid
+  0, so the bot never drafts it; the same instrument caught 177c's move.
+- *In the Browser pane* (the 177c read's URL, a forest board with a puma
+  camp): the four player units carry Blooming from the druid (magic 4 at
+  level 3, as rolled), the pips draw `✿`, and a card's row reads "✿
+  Blooming +2/s · 4.0s", the druid's 4 every 2 seconds.
+- *The confirming probe* (BALANCE, "the druid's Bloom, confirmed"): the
+  shipped druid replays 177d's "magic every 2 s" arm event for event on
+  200 of 200, and a near miss planted beside it (might 1) differs on 195;
+  so its numbers are that arm's, −0.13 ± 0.21 against the healer pooled.
+
+*Leans, at the stop*: Blooming's hue is rejuvenate's green, not a hue of its
+own (both heal; a new hue means a palette name in both palettes and a
+re-pick); its tick looks and sounds as rejuvenate's; the line without
+"Slowly".
+
+*The read*, the play at 177d's stop, taking 177c's read with it:
+
+- The druid: `?seed=3&roster=druid:3,mercenary:3,mercenary:3,archer:3&layout=procedural&daemon=none&character=soldier`
+  (a forest board with a puma camp), or any roster with `druid`. Its ring
+  is green and three cells out; the allies and the druid carry `✿`
+  Blooming and tick "+N" every 2 seconds, N the druid's magic (4 there),
+  and a camp's members do while the player hasn't struck their camp.
+  Wrong is an enemy carrying `✿`, a card reading "+0/s", or the druid
+  walking into melee rather than holding three cells off.
+- Two officers: `?seed=3&roster=officer:3,officer:3,mercenary:3,archer:3&daemon=none&character=soldier`.
+  Each officer near the other carries the other's Inspired, so each is
+  at MOB 7 and DEF 3 in effect (177a's signed consequence), and neither
+  carries its own.

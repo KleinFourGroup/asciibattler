@@ -90,11 +90,20 @@ the exits, the leans):
 - ☑ **177b — the aura healer's name and glyph** (`stop`): the druid,
   a plain `D`, signed 2026-12-06; a magic radical parked in TODO with
   its triggers (WORKLOG 177b).
-- ◐ **177c — the aura healer** (`batch`, read at 177d): the druid `D`
-  and Verdure (`rejuvenate` on allies, neutrals and self, `rangeCells` its
-  radius), the checklist; the corpus rebaselined (WORKLOG 177c).
+- ◐ **177c — the aura healer** (`batch`, read at 177d's play): the druid
+  `D` and Verdure (`rejuvenate` on allies, neutrals and self, `rangeCells`
+  its radius), the checklist; the corpus rebaselined (WORKLOG 177c).
+  Verdure is Bloom since 177d-post.
 - ☐ **177d — the numbers and the play** (`stop`): the radius, stats,
-  rarity and price with a local probe; the user's play.
+  rarity and price with a local probe; the user's play. The numbers
+  signed 2026-12-06: the aura on a status of its own healing the druid's
+  magic every 2 s, the druid on the healer's magic; radius 3, uncommon,
+  base 32 (WORKLOG 177d).
+- ◐ **177d-post — Bloom** (`stop`, read at 177d's play): Verdure renamed
+  Bloom (the user's pick), sustaining Blooming, a heal of the druid's
+  magic every 2 s; the druid on magic 4 and growth 0.4; a card reads a
+  scaled status's applier, and a periodic aura status passes to the live
+  carrier; the corpus rebaselined (WORKLOG 177d-post).
 
 ## Phase 178 — totems
 

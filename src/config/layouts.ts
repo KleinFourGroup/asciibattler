@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { prose } from '../i18n/prose';
 import { loadProse } from '../i18n/locale';
 import layoutsJson from '../../config/layouts.json';
+import { isTotemArchetype } from './units';
 
 const CoordSchema = z.object({
   x: z.number().int().nonnegative(),
@@ -49,6 +50,15 @@ const RUBBLE_MAX_SIZE = 3;
 const RubbleCoordSchema = CoordSchema.extend({
   size: z.number().int().min(RUBBLE_MIN_SIZE).max(RUBBLE_MAX_SIZE).optional(),
   hp: z.number().int().positive().max(999).optional(),
+});
+
+/**
+ * A totem placement: its cell and its archetype, which must be a totem (a
+ * neutral def that carries an aura, `isTotemArchetype`). The archetype and
+ * the cell are checked in `LayoutSchema.superRefine`.
+ */
+const TotemCoordSchema = CoordSchema.extend({
+  archetype: z.string().min(1),
 });
 
 /** Hand-authored layouts pick their own grid size in this range. */
@@ -174,6 +184,10 @@ const LayoutSchema = z
      *  `battleSetup.applyTerrain`. Its whole block refuses spawns, since a
      *  unit cannot stand on rubble. */
     rubble: z.array(RubbleCoordSchema).optional(),
+    /** Totems (`TotemCoordSchema`), one cell each, spawned after the rubble
+     *  by `battleSetup.spawnLayoutNeutrals`. Each stands clear of every
+     *  other neutral and every spawn tile, on ground a unit can stand on. */
+    totems: z.array(TotemCoordSchema).optional(),
     /** Single-tile camp spawn points. Each spawns a camp rolled from `camps`
      *  at battle setup; its units appear on the tile and wander off within
      *  the leash. A spawn tile must be a cell a unit can occupy, as in a
@@ -356,17 +370,58 @@ const LayoutSchema = z
       }
     });
 
+    // Totems, one cell each: a totem's archetype, in bounds, clear of every
+    // other neutral (walls, half-cover, rubble, other totems), and not on a
+    // chasm or deep water, where no unit stands. A spawn tile or camp spawn
+    // on a totem is refused below, with the other occupied cells.
+    const impassable = new Set<string>(
+      [...(layout.chasms ?? []), ...(layout.deepWater ?? [])].map((c) => `${c.x},${c.y}`),
+    );
+    (layout.totems ?? []).forEach((t, idx) => {
+      const k = `${t.x},${t.y}`;
+      if (!isTotemArchetype(t.archetype)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['totems', idx, 'archetype'],
+          message: `"${t.archetype}" is not a totem (a neutral that carries an aura)`,
+        });
+      }
+      if (t.x >= layout.gridW || t.y >= layout.gridH) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['totems', idx],
+          message: `totem (${t.x},${t.y}) out of bounds for ${layout.gridW}x${layout.gridH}`,
+        });
+      }
+      if (neutralBlocked.has(k)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['totems', idx],
+          message: `totem (${t.x},${t.y}) overlaps a wall, half-cover, rubble, or another totem`,
+        });
+      }
+      if (impassable.has(k)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['totems', idx],
+          message: `totem (${t.x},${t.y}) sits on a chasm or deep water`,
+        });
+      }
+      neutralBlocked.add(k);
+    });
+
     // A spawn region may sit on any passable tile (water, fire, healing, hills,
     // ice, sand, mud): a unit can stand and fight there, with the tile's combat
     // mods and wading cost applied live (`defAt(position)`), so an author can
     // seat a team on chosen ground. Only cells a unit cannot occupy are refused:
     // impassable tiles (chasm, deep water) and neutral cells (wall, half-cover,
-    // rubble), the set the connectivity check treats as blockers.
+    // rubble, totem), the set the connectivity check treats as blockers.
     const spawnBlocked = new Set<string>();
     for (const w of layout.walls) spawnBlocked.add(`${w.x},${w.y}`);
     for (const hc of layout.halfCovers ?? []) spawnBlocked.add(`${hc.x},${hc.y}`);
     for (const ch of layout.chasms ?? []) spawnBlocked.add(`${ch.x},${ch.y}`);
     for (const dw of layout.deepWater ?? []) spawnBlocked.add(`${dw.x},${dw.y}`);
+    for (const t of layout.totems ?? []) spawnBlocked.add(`${t.x},${t.y}`);
     // A rubble block occupies its whole footprint.
     for (const r of layout.rubble ?? []) {
       const size = r.size ?? 1;
@@ -393,7 +448,7 @@ const LayoutSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['campSpawns', idx],
-          message: `camp spawn (${t.x},${t.y}) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, or rubble)`,
+          message: `camp spawn (${t.x},${t.y}) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, rubble, or totem)`,
         });
       }
       if (seenCampSpawns.has(k)) {
@@ -437,7 +492,7 @@ const LayoutSchema = z
           ctx.addIssue({
             code: 'custom',
             path: ['spawns', regionIdx, 'tiles', tileIdx],
-            message: `spawn tile (${t.x},${t.y}) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, or rubble)`,
+            message: `spawn tile (${t.x},${t.y}) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, rubble, or totem)`,
           });
         }
       });

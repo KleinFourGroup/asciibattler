@@ -8,7 +8,7 @@
  *
  * Canonical shape (mirrors the committed file post-M5 normalization): 2-space
  * indent, the `id / name / description / gridW / gridH / theme / walls /
- * [water] / [halfCovers] / [rubble] / [campSpawns] / [camps] / [chasms] /
+ * [water] / [halfCovers] / [rubble] / [totems] / [campSpawns] / [camps] / [chasms] /
  * [fires] / [healings] / [deepWater] / [hills] / [ice] / [sand] / [mud] /
  * spawns` key order,
  * `walls` always present (empty → an open+close bracket pair), the optional
@@ -115,6 +115,16 @@ export function formatLayoutLines(layout: LayoutDef, indent = 0): string[] {
   // §40d — rubble, grouped with the other neutral obstacles (after half-cover).
   if (layout.rubble && layout.rubble.length > 0)
     parts.push(`${pad}  "rubble": [`, ...formatRubbleCoords(layout.rubble, pad), `${pad}  ],`);
+  // The totems, after the other neutrals: one per line, its archetype after
+  // its cell.
+  if (layout.totems && layout.totems.length > 0) {
+    parts.push(`${pad}  "totems": [`);
+    layout.totems.forEach((t, i) => {
+      const sep = i === layout.totems!.length - 1 ? '' : ',';
+      parts.push(`${pad}    { "x": ${t.x}, "y": ${t.y}, "archetype": ${JSON.stringify(t.archetype)} }${sep}`);
+    });
+    parts.push(`${pad}  ],`);
+  }
   // §75i — the 75a camp seams, in the schema's declaration order (after rubble,
   // before chasms). `campSpawns` is a plain coord array; each `camps` ref is a
   // leaf on one line, `weight` emitted only when present (omitted = 1, the

@@ -75,6 +75,8 @@ import {
 // direction camps → layouts is cycle-free (layouts.ts never imports camps.ts),
 // so this page loading camps.ts alongside layouts.ts is safe.
 import { CAMP_IDS } from '../../src/config/camps';
+// The totems the brush offers, and each one's glyph for the cell badge.
+import { NEUTRAL_DEFS, TOTEM_IDS } from '../../src/config/units';
 // §40g-2 — footprint geometry (39a/39c), pure + World-free so the editor imports
 // them straight (no sim-world runtime dep). `footprintCells` drives rubble
 // placement fit + render; `anchorFootprint` drives the §39e spawn-room deploy-fit
@@ -121,11 +123,18 @@ type NeutralKind = 'wall' | 'halfCover';
  *  picks the layer; this radio picks which neutral it paints: a 1×1 wall/
  *  half-cover (into the overlay grid) or a footprinted `rubble` block (into the
  *  `rubble` list). */
-type NeutralTool = 'wall' | 'halfCover' | 'rubble';
+type NeutralTool = 'wall' | 'halfCover' | 'rubble' | 'totem';
 /** §40g-2 — a destructible rubble placement authored in the editor: its footprint
  *  MIN corner `{x,y}` + `size` (1..3). `hp` is the optional per-instance pool
  *  override (absent ⇒ the catalog default for the size). Mirrors
  *  `RubbleCoordSchema`; emitted to the layout's `rubble` array. */
+/** A totem placed in the editor: one cell and its archetype (`TOTEM_IDS`).
+ *  Emitted to the layout's `totems` array. */
+interface TotemPlacement {
+  x: number;
+  y: number;
+  archetype: string;
+}
 interface RubblePlacement {
   x: number;
   y: number;
@@ -219,6 +228,10 @@ let activeRubbleHp: number | null = null;
 /** §75i — authored camp-spawn tiles (single cells, unique — the click-once list
  *  model rubble established). Emitted to the layout's `campSpawns` array. */
 let campSpawns: Coord[] = [];
+/** The totems placed, one to a cell (a list, as the camp spawns). */
+let totems: TotemPlacement[] = [];
+/** The totem the brush places. */
+let activeTotemKind: string = TOTEM_IDS[0] ?? '';
 /** §75i — the weighted `camps` list the spawn tiles roll from (weight omitted =
  *  1, the sector-pool convention). Edited via the camps-layer row panel;
  *  emitted to the layout's `camps` array. */
@@ -308,6 +321,9 @@ const rubbleHpInputEl = mustQuery<HTMLInputElement>('#rubble-hp');
 // §40g-3 — the wall/half-cover HP control, shown only while a wall/half-cover (not
 // rubble) is the active neutral sub-tool.
 const wallHpControlsEl = mustQuery<HTMLDivElement>('#wall-hp-controls');
+// The totem brush's kind, shown only while the totem sub-tool is active.
+const totemControlsEl = mustQuery<HTMLDivElement>('#totem-controls');
+const totemKindSelectEl = mustQuery<HTMLSelectElement>('#totem-kind');
 const wallHpInputEl = mustQuery<HTMLInputElement>('#wall-hp');
 const terrainRowEl = mustQuery<HTMLDivElement>('#terrain-row');
 const terrainKindRadioEls = Array.from(
@@ -345,6 +361,7 @@ attachLayerWatchers();
 attachTerrainKindWatchers();
 attachNeutralKindWatchers();
 attachRubbleControls();
+attachTotemControls();
 attachWallHpControls();
 attachRegionControls();
 attachCampControls();
@@ -510,6 +527,9 @@ function resizeGridData(newW: number, newH: number): number {
   const keptCampSpawns = campSpawns.filter((s) => s.x < newW && s.y < newH);
   clipped += campSpawns.length - keptCampSpawns.length;
   campSpawns = keptCampSpawns;
+  const keptTotems = totems.filter((t) => t.x < newW && t.y < newH);
+  clipped += totems.length - keptTotems.length;
+  totems = keptTotems;
   // Spawn regions are tied to specific tiles + the arena's dimensions;
   // resizing may push them out of bounds. Reset to the procedural
   // default so the export stays valid. (Possible refinement later:
@@ -590,6 +610,9 @@ type StrokeKind =
   // §75i — camp spawns are single-tile list entities (the rubble model).
   | 'paint-campSpawn'
   | 'erase-campSpawn'
+  // A totem is a single-tile list entity, as a camp spawn.
+  | 'paint-totem'
+  | 'erase-totem'
   | 'paint-region'
   | 'erase-region'
   | 'noop';
@@ -657,6 +680,9 @@ function strokeFromMouseEvent(e: MouseEvent): StrokeKind {
       if (activeNeutralKind === 'rubble') {
         return erasing ? 'erase-rubble' : 'paint-rubble';
       }
+      if (activeNeutralKind === 'totem') {
+        return erasing ? 'erase-totem' : 'paint-totem';
+      }
       if (activeNeutralKind === 'halfCover') {
         return erasing ? 'erase-halfCover' : 'paint-halfCover';
       }
@@ -695,6 +721,10 @@ function applyStrokeTo(c: Coord): void {
     case 'paint-campSpawn':
     case 'erase-campSpawn':
       applyCampSpawnStroke(c);
+      return;
+    case 'paint-totem':
+    case 'erase-totem':
+      applyTotemStroke(c);
       return;
     case 'paint-water':
     case 'paint-chasm':
@@ -823,6 +853,8 @@ function applyNeutralStroke(c: Coord): void {
   // §40g-2 — don't paint a 1×1 neutral onto a rubble footprint cell (neutrals are
   // mutex; the schema would reject the overlap). Erasing (next === null) is fine.
   if (next !== null && rubbleIndexAt(c.x, c.y) >= 0) return;
+  // Nor onto a totem, which is a neutral too.
+  if (next !== null && totemIndexAt(c.x, c.y) >= 0) return;
   // §40g-3 — a paint stroke also stamps the active destructibility HP; an erase
   // clears it. Re-apply when EITHER the kind OR the HP changes, so re-painting the
   // same wall kind with a new HP (blank→value, or a different value) takes effect.
@@ -847,7 +879,7 @@ function rubbleIndexAt(x: number, y: number): number {
 /** §40g-2 — true if any NEUTRAL (a 1×1 wall/half-cover OR a rubble footprint)
  *  already occupies `(x,y)`. The mutex a rubble placement must clear. */
 function cellHasNeutral(x: number, y: number): boolean {
-  return neutrals[y]![x] !== null || rubbleIndexAt(x, y) >= 0;
+  return neutrals[y]![x] !== null || rubbleIndexAt(x, y) >= 0 || totemIndexAt(x, y) >= 0;
 }
 
 /**
@@ -946,9 +978,54 @@ function campSpawnBlockedAt(c: Coord): boolean {
   return (
     neutrals[c.y]![c.x] !== null ||
     rubbleIndexAt(c.x, c.y) >= 0 ||
+    totemIndexAt(c.x, c.y) >= 0 ||
     terrain === 'chasm' ||
     terrain === 'deepWater'
   );
+}
+
+// ---- totem placement (the camp spawns' list model) ----
+
+/** The index of the totem at `(x,y)`, or −1. */
+function totemIndexAt(x: number, y: number): number {
+  return totems.findIndex((t) => t.x === x && t.y === y);
+}
+
+/** Whether a totem may not stand at `(x,y)`: the schema's rule. Another
+ *  neutral (wall, half cover, rubble), a chasm or deep water, a spawn
+ *  region's tile or a camp spawn. Mirrors `LayoutSchema.superRefine`. */
+function totemBlockedAt(c: Coord): boolean {
+  const terrain = grid[c.y]![c.x]!;
+  return (
+    neutrals[c.y]![c.x] !== null ||
+    rubbleIndexAt(c.x, c.y) >= 0 ||
+    terrain === 'chasm' ||
+    terrain === 'deepWater' ||
+    campSpawnIndexAt(c.x, c.y) >= 0 ||
+    spawns.some((r) => r.tiles.some((t) => t.x === c.x && t.y === c.y))
+  );
+}
+
+/** Places (or erases) one totem per visited cell. Painting a totem of
+ *  another kind changes its kind; the brush refuses a cell the schema
+ *  would, so a totem is never placed on a wall or a spawn tile. Moving one
+ *  is an erase and a place. */
+function applyTotemStroke(c: Coord): void {
+  const idx = totemIndexAt(c.x, c.y);
+  if (activeStroke === 'paint-totem') {
+    if (idx >= 0) {
+      if (totems[idx]!.archetype === activeTotemKind) return;
+      totems[idx]!.archetype = activeTotemKind;
+    } else {
+      if (activeTotemKind === '' || totemBlockedAt(c)) return;
+      totems.push({ x: c.x, y: c.y, archetype: activeTotemKind });
+    }
+  } else {
+    if (idx < 0) return;
+    totems.splice(idx, 1);
+  }
+  strokeDirty = true;
+  refreshCell(c);
 }
 
 /** §75i — place (or erase) one camp-spawn tile per visited cell. The brush
@@ -985,6 +1062,7 @@ function refreshCell(c: Coord): void {
     'mud',
     'rubble',
     'campSpawn',
+    'totem',
     'destructible',
     'invalid',
     'active-region-0',
@@ -1038,6 +1116,16 @@ function refreshCell(c: Coord): void {
   if (campSpawnIndexAt(c.x, c.y) >= 0) {
     el.classList.add('campSpawn');
     el.title = 'camp spawn — a rolled camp drips through this tile at battle setup';
+  }
+  // A totem: its glyph on the badge, its archetype in the title.
+  const tIdx = totemIndexAt(c.x, c.y);
+  if (tIdx >= 0) {
+    const t = totems[tIdx]!;
+    el.classList.add('totem');
+    el.dataset.totemGlyph = NEUTRAL_DEFS[t.archetype]?.glyph ?? '?';
+    el.title = `totem: ${t.archetype}`;
+  } else {
+    delete el.dataset.totemGlyph;
   }
 
   // Tear down any prior region tags + outline. Rebuilt below based
@@ -1132,7 +1220,7 @@ function validate(): ValidationItem[] {
     chasms.length === 0 && fires.length === 0 && healings.length === 0 &&
     deepWater.length === 0 && hills.length === 0 && ice.length === 0 &&
     sand.length === 0 && mud.length === 0 && rubble.length === 0 &&
-    campSpawns.length === 0
+    campSpawns.length === 0 && totems.length === 0
   ) {
     items.push({ level: 'ok', text: 'Empty grid — paint something.' });
   }
@@ -1182,6 +1270,8 @@ function validate(): ValidationItem[] {
   for (const t of deepWater) spawnBlockedSet.add(`${t.x},${t.y}`);
   // §40g-2 — a rubble block occupies its whole footprint; spawns can't sit on it.
   for (const c of rubbleCells) spawnBlockedSet.add(`${c.x},${c.y}`);
+  // A totem stands on its cell; spawns can't sit on it either.
+  for (const t of totems) spawnBlockedSet.add(`${t.x},${t.y}`);
   let spawnOverlap = 0;
   for (const region of spawns) {
     for (const t of region.tiles) {
@@ -1191,7 +1281,7 @@ function validate(): ValidationItem[] {
   if (spawnOverlap > 0) {
     items.push({
       level: 'error',
-      text: `${spawnOverlap} spawn tile(s) sit on impassable / occupied cells (wall, half-cover, chasm, deep water, or rubble) — paint to move them.`,
+      text: `${spawnOverlap} spawn tile(s) sit on impassable / occupied cells (wall, half-cover, chasm, deep water, rubble, or totem) — paint to move them.`,
     });
   }
 
@@ -1204,7 +1294,19 @@ function validate(): ValidationItem[] {
   if (buriedCampSpawns > 0) {
     items.push({
       level: 'error',
-      text: `${buriedCampSpawns} camp spawn(s) sit on impassable or occupied cells (wall, half-cover, chasm, deep water, or rubble) — erase the blocker or move the spawn.`,
+      text: `${buriedCampSpawns} camp spawn(s) sit on impassable or occupied cells (wall, half-cover, chasm, deep water, rubble, or totem) — erase the blocker or move the spawn.`,
+    });
+  }
+  // A totem under a chasm or deep water painted later (the brushes refuse
+  // the other overlaps), mirroring the schema.
+  const sunkTotems = totems.filter((t) => {
+    const terrain = grid[t.y]![t.x]!;
+    return terrain === 'chasm' || terrain === 'deepWater';
+  }).length;
+  if (sunkTotems > 0) {
+    items.push({
+      level: 'error',
+      text: `${sunkTotems} totem(s) sit on a chasm or deep water — erase the tile or move the totem.`,
     });
   }
   if (campSpawns.length > 0 && campList.length === 0) {
@@ -1320,6 +1422,24 @@ function validate(): ValidationItem[] {
     ...halfCovers.filter((hc) => hc.hp != null),
   ];
   const tier = classifyConnectivity({ gridW, gridH, spawns, hardBlockers, destructibleBlockers });
+  // A totem is a destructible blocker the AI never breaks unprompted, and a
+  // layout's totems must leave the route as it was (the shipped guard in
+  // layouts.test.ts), so one that closes the way is an error.
+  if (totems.length > 0) {
+    const withTotems = classifyConnectivity({
+      gridW,
+      gridH,
+      spawns,
+      hardBlockers,
+      destructibleBlockers: [...destructibleBlockers, ...totems],
+    });
+    if (withTotems !== tier) {
+      items.push({
+        level: 'error',
+        text: 'A totem closes the way between the first two spawn regions — move it off the route.',
+      });
+    }
+  }
   if (tier === 'severed') {
     items.push({
       level: 'error',
@@ -1339,6 +1459,7 @@ function validate(): ValidationItem[] {
     if (healings.length > 0) extras.push(`${healings.length} healing`);
     if (rubble.length > 0) extras.push(`${rubble.length} rubble`);
     if (campSpawns.length > 0) extras.push(`${campSpawns.length} camp spawn(s)`);
+    if (totems.length > 0) extras.push(`${totems.length} totem(s)`);
     const extrasText = extras.length > 0 ? `, ${extras.join(', ')}` : '';
     items.push({
       level: 'ok',
@@ -1432,6 +1553,9 @@ function buildCurrentLayout(): LayoutDef {
   // §75i — the camp seams, each emitted only when non-empty (a camp-free
   // layout carries neither key — presence-gating stays byte-visible). A ref's
   // `weight` is emitted only when set (omitted = 1).
+  if (totems.length > 0) {
+    payload.totems = totems.map((t) => ({ x: t.x, y: t.y, archetype: t.archetype }));
+  }
   if (campSpawns.length > 0) payload.campSpawns = campSpawns.map((s) => ({ x: s.x, y: s.y }));
   if (campList.length > 0) {
     payload.camps = campList.map((ref) => ({
@@ -1737,6 +1861,7 @@ function loadLayout(id: string): void {
   // §75i — the camp seams load into their own lists (deep-copied; a bare ref
   // stays weight-less so it re-exports bare).
   campSpawns = (found.campSpawns ?? []).map((s) => ({ x: s.x, y: s.y }));
+  totems = (found.totems ?? []).map((t) => ({ x: t.x, y: t.y, archetype: t.archetype }));
   campList = (found.camps ?? []).map((ref) => ({
     campId: ref.campId,
     ...(ref.weight !== undefined ? { weight: ref.weight } : {}),
@@ -1767,6 +1892,7 @@ function clearGrid(): void {
   neutralHp = makeEmptyNeutralHp(gridW, gridH);
   rubble = [];
   campSpawns = [];
+  totems = [];
   campList = [];
   spawns = defaultSpawns(gridW, gridH);
   activeRegionIdx = 0;
@@ -1874,11 +2000,29 @@ function attachNeutralKindWatchers(): void {
 function syncNeutralSubToolControls(): void {
   const onNeutral = activeLayer === 'neutral-units';
   rubbleControlsEl.hidden = !onNeutral || activeNeutralKind !== 'rubble';
-  wallHpControlsEl.hidden = !onNeutral || activeNeutralKind === 'rubble';
+  wallHpControlsEl.hidden =
+    !onNeutral || activeNeutralKind === 'rubble' || activeNeutralKind === 'totem';
+  totemControlsEl.hidden = !onNeutral || activeNeutralKind !== 'totem';
 }
 
 /** §40g-2 — read the rubble size selector + HP input into the active brush state.
  *  A blank / non-positive HP means "use the size's catalog default" (null). */
+/** Fills the totem kind select from the catalog (`TOTEM_IDS`) and reads it
+ *  into the brush. */
+function attachTotemControls(): void {
+  totemKindSelectEl.innerHTML = '';
+  for (const id of TOTEM_IDS) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = `${NEUTRAL_DEFS[id]?.glyph ?? '?'} ${id}`;
+    totemKindSelectEl.appendChild(option);
+  }
+  totemKindSelectEl.value = activeTotemKind;
+  totemKindSelectEl.addEventListener('change', () => {
+    activeTotemKind = totemKindSelectEl.value;
+  });
+}
+
 function attachRubbleControls(): void {
   rubbleSizeSelectEl.addEventListener('change', () => {
     activeRubbleSize = Number(rubbleSizeSelectEl.value);

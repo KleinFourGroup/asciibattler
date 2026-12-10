@@ -20,6 +20,50 @@ import type { BattleEncounter } from '../run/Run';
  * environment.test; this covers the glue that turns a `LayoutDef`'s `rubble` array
  * into spawned units — schema (`generateFromLayout`) through spawn (`spawnLayoutNeutrals`).
  */
+describe('spawnLayoutNeutrals spawns a layout\'s totems', () => {
+  const fixture: LayoutDef = {
+    id: 'totems-fixture',
+    name: 'Totems Fixture',
+    description: 'a wall, a rubble block and two totems, for the spawn order',
+    gridW: 10,
+    gridH: 10,
+    theme: 'grassland',
+    walls: [{ x: 0, y: 5 }],
+    rubble: [{ x: 6, y: 6 }],
+    totems: [
+      { x: 4, y: 4, archetype: 'totem_frailty' },
+      { x: 2, y: 7, archetype: 'totem_wellspring' },
+    ],
+    spawns: [
+      { availability: 'player', tiles: [{ x: 0, y: 0 }] },
+      { availability: 'enemy', tiles: [{ x: 9, y: 9 }] },
+    ],
+  };
+
+  it('spawns each totem as scenery carrying its aura, after the rubble, in list order', () => {
+    const world = new World(new EventBus<GameEvents>(), new RNG(1), 10, 10);
+    spawnLayoutNeutrals(world, generateFromLayout(fixture, 10, 10));
+    expect(world.units.map((u) => [u.archetype, u.position])).toEqual([
+      [WALL_ARCHETYPE, { x: 0, y: 5 }],
+      [RUBBLE_ARCHETYPE_BY_SIZE[1], { x: 6, y: 6 }],
+      ['totem_frailty', { x: 4, y: 4 }],
+      ['totem_wellspring', { x: 2, y: 7 }],
+    ]);
+    const totems = world.units.slice(2);
+    for (const totem of totems) {
+      expect(totem.team).toBe('scenery');
+      expect(totem.abilities.map((a) => a.id)).toEqual(NEUTRAL_DEFS[totem.archetype]!.abilities);
+    }
+  });
+
+  it('a layout without totems spawns no more than its other scenery', () => {
+    const world = new World(new EventBus<GameEvents>(), new RNG(1), 10, 10);
+    const { totems: _gone, ...bare } = fixture;
+    spawnLayoutNeutrals(world, generateFromLayout(bare, 10, 10));
+    expect(world.units.map((u) => u.archetype)).toEqual([WALL_ARCHETYPE, RUBBLE_ARCHETYPE_BY_SIZE[1]]);
+  });
+});
+
 describe('spawnLayoutNeutrals wires layout rubble onto the board', () => {
   const fixture: LayoutDef = {
     id: 'neutrals-fixture',

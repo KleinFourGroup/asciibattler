@@ -56,6 +56,10 @@ type RubbleCoord = GridCoord & {
   readonly hp?: number | undefined;
 };
 
+/** A totem placement: its cell and its archetype, a neutral that carries an
+ *  aura (the layout schema checks it). Layouts only. */
+type TotemCoord = GridCoord & { readonly archetype: string };
+
 export interface GeneratedTerrain {
   /** Every tile's kind, chasm, fire and healing tiles among them: a layout
    *  declares them, and a procedural board scatters fire when its theme
@@ -69,6 +73,10 @@ export interface GeneratedTerrain {
   /** Destructible rubble, spawned as neutrals with an N×N footprint
    *  (`battleSetup.spawnLayoutNeutrals`). Empty on a procedural board. */
   readonly rubble: readonly RubbleCoord[];
+  /** Totems, an aura-carrying neutral on one cell each, spawned after the
+   *  rubble (`battleSetup.spawnLayoutNeutrals`). A layout places them; a
+   *  procedural board has none. */
+  readonly totems: readonly TotemCoord[];
   /** Single-tile camp spawn points; each rolls one camp from `camps`
    *  (`battleSetup.spawnCamps`). A layout declares them; a procedural board
    *  rolls sites from `procedural.camps`. */
@@ -108,7 +116,7 @@ export function generateTerrain(
  * nothing: the procedural path's connectivity carve doesn't run here, as a
  * layout's route is checked where it is authored (the editor and
  * `layouts.test.ts`, through `layoutConnectivity.ts`). The schema refuses a
- * spawn tile on a wall, half cover, rubble, chasm or deep water when the
+ * spawn tile on a wall, half cover, rubble, totem, chasm or deep water when the
  * file loads (`src/config/layouts.ts`), so this doesn't check again.
  *
  * Exported so a test can resolve a `LayoutDef` fixture without registering
@@ -158,6 +166,7 @@ export function generateFromLayout(
     walls: layout.walls.slice(),
     halfCovers: layout.halfCovers ? layout.halfCovers.slice() : [],
     rubble: layout.rubble ? layout.rubble.slice() : [],
+    totems: layout.totems ? layout.totems.slice() : [],
     campSpawns: layout.campSpawns ? layout.campSpawns.slice() : [],
     camps: layout.camps ? layout.camps.slice() : [],
     spawnRegions: layout.spawns,
@@ -168,7 +177,7 @@ export function generateFromLayout(
  * The procedural path: samples the board's knobs from the `procedural`
  * envelope and the theme's `themeTiles` entry, then builds the board
  * (`proceduralMap.ts`). Both stages draw on the caller's stream in turn. A
- * procedural board has no chasm, healing tile or rubble.
+ * procedural board has no chasm, healing tile, rubble or totem.
  */
 function generateProcedural(
   rng: RNG,
@@ -194,6 +203,7 @@ function generateProcedural(
     walls,
     halfCovers,
     rubble: [],
+    totems: [],
     campSpawns,
     camps: campPool,
     spawnRegions,

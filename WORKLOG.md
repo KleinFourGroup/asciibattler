@@ -447,3 +447,46 @@ tick; with the clamp planted back, both tests fail. The corpus 0 of 34;
 the fuzz diff byte-identical to `11f15e2e`, since no layout places
 frailty yet.
 
+### 178d — totems on layouts, and the editors (2026-12-10)
+
+**Step zero.** The premises held. A layout's neutrals are checked one
+to a cell (`neutralBlocked`) and a spawn tile refused on an occupied
+one (`spawnBlocked`); `spawnLayoutNeutrals` spawns walls, half cover,
+then rubble. The route check (`classifyConnectivity`) passes rubble,
+since the AI chips it unprompted, and counts a destructible wall as a
+blocker only an order opens. A totem is the second kind: the AI never
+seeks one.
+
+**Two readings inside the cut's intent, flagged.** "Connectivity
+held": a layout's totems must leave the route between the regions as it
+was (the tier with them counted as blockers equals the tier without),
+stricter than the shipped guard's "not severed", so a totem is never the
+only way through. And a totem is refused on a chasm or deep water as
+well, where no unit stands, as a spawn tile is.
+
+**Built:** `totems` on the layout schema, `{x, y, archetype}`: a totem
+archetype (`TOTEM_IDS`, the neutrals carrying an aura), in bounds,
+clear of every other neutral and every spawn tile and camp spawn, not on
+a chasm or deep water. `GeneratedTerrain.totems` (a procedural board
+has none); `spawnTotem`, after the rubble, so a layout without totems
+keeps its ids. The shipped guard's new row: each layout's totems leave
+its route as it was. The layout editor's totem brush on the neutral
+layer: a kind from the catalog, refusing what the schema refuses, a
+totem of another kind painted over one changing it, an error when a
+totem closes the way, the formatter writing `totems` after the rubble.
+The archetype editor's Auras field on a neutral, offering only what a
+neutral may carry (`isNeutralAura`, now exported).
+
+**Checked:** each refusal pinned by its message, and each of the seven
+checks planted out in turn (the archetype, bounds, overlap, chasm,
+spawn tile, the spawn loop and the terrain copy), each caught by its
+test; the formatter's round trip, caught with its block planted out; the
+route check telling a totem in a wall's one gap from one beside it. In
+the pane, the layout editor: a totem of each kind placed, refused on a
+wall and on a spawn tile, its kind changed, erased and placed again, a
+wall refused onto it, the export holding each at its cell, the route
+error shown with a totem in a wall's gap and gone when it was erased.
+The archetype editor: each totem's aura ticked, none on a wall, the
+field hidden on a combatant. The corpus 0 of 34; the fuzz diff
+byte-identical to `888e6fb7`.
+

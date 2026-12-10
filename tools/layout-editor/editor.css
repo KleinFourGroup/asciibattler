@@ -789,6 +789,31 @@ body {
   opacity: 0.5;
 }
 
+/* A totem: its own glyph (the cell's data-totem-glyph) on a violet badge,
+   apart from the stone neutrals and the amber camp spawns. Dimmed off the
+   neutral layer, as the camp spawns are off theirs. */
+.cell.totem::before {
+  content: attr(data-totem-glyph);
+  position: absolute;
+  inset: 12%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 2;
+  background: #2a2140;
+  color: #c9b6ff;
+}
+
+.grid:not([data-active-layer='neutral-units']) .cell.totem::before {
+  opacity: 0.5;
+}
+
+.swatch.totem {
+  background: #2a2140;
+}
+
 /* The legend swatch for spawn regions uses the first region color. */
 .swatch.region-0 {
   background: var(--region-color-0);

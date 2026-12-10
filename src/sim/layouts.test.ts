@@ -15,6 +15,30 @@ import { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
 import { TERRAIN, type TerrainConfig } from '../config/terrain';
 
+/**
+ * The route between the first two regions as the totems leave it: the
+ * connectivity tier with the totems counted as destructible blockers (the
+ * AI never breaks one unprompted) against the tier without them. A layout's
+ * totems must leave it as it was.
+ */
+function routeWithAndWithoutTotems(layout: LayoutDef): { with: string; without: string } {
+  const hardBlockers = [
+    ...layout.walls.filter((w) => w.hp == null),
+    ...(layout.halfCovers ?? []).filter((hc) => hc.hp == null),
+    ...(layout.chasms ?? []),
+    ...(layout.deepWater ?? []),
+  ];
+  const destructible = [
+    ...layout.walls.filter((w) => w.hp != null),
+    ...(layout.halfCovers ?? []).filter((hc) => hc.hp != null),
+  ];
+  const query = { gridW: layout.gridW, gridH: layout.gridH, spawns: layout.spawns, hardBlockers };
+  return {
+    with: classifyConnectivity({ ...query, destructibleBlockers: [...destructible, ...(layout.totems ?? [])] }),
+    without: classifyConnectivity({ ...query, destructibleBlockers: destructible }),
+  };
+}
+
 const BASE: TerrainConfig = {
   proceduralMinSize: 10,
   proceduralMaxSize: 20,
@@ -123,6 +147,11 @@ describe('layouts library', () => {
             destructibleBlockers,
           }),
         ).not.toBe('severed');
+      });
+
+      it('its totems leave the route between the regions as it was', () => {
+        const route = routeWithAndWithoutTotems(layout);
+        expect(route.with).toBe(route.without);
       });
 
       it('resolves through generateTerrain at the layout\'s own dimensions', () => {
@@ -479,6 +508,103 @@ describe('rubble in layouts (destructible multi-tile neutrals)', () => {
         layoutWith({ rubble: [{ x: 3, y: 3, size: 2 }, { x: 6, y: 1 }] }),
       ]).success,
     ).toBe(true);
+  });
+});
+
+describe('totems in layouts', () => {
+  // A minimal valid 8×8 layout; callers drop in the totems and what they
+  // stand beside.
+  const layoutWith = (patch: Record<string, unknown>): Record<string, unknown> => ({
+    id: 'totem-layout',
+    name: 'Totem Layout',
+    description: 'a layout carrying totems',
+    gridW: 8,
+    gridH: 8,
+    theme: 'grassland',
+    walls: [],
+    spawns: [
+      { availability: 'player', tiles: [{ x: 0, y: 0 }] },
+      { availability: 'enemy', tiles: [{ x: 7, y: 7 }] },
+    ],
+    ...patch,
+  });
+  /** The schema's messages for a layout, empty when it parses. */
+  const refusals = (patch: Record<string, unknown>): string[] => {
+    const result = LayoutsSchema.safeParse([layoutWith(patch)]);
+    return result.success ? [] : result.error.issues.map((i) => i.message);
+  };
+
+  it('accepts a totem of each kind clear of everything, its archetype kept', () => {
+    const totems = [
+      { x: 3, y: 3, archetype: 'totem_healing' },
+      { x: 4, y: 3, archetype: 'totem_wellspring' },
+      { x: 3, y: 4, archetype: 'totem_frailty' },
+    ];
+    expect(refusals({ totems })).toEqual([]);
+    expect(LayoutsSchema.parse([layoutWith({ totems })])[0]!.totems).toEqual(totems);
+  });
+
+  it('refuses an archetype that is not a totem: a wall, or no def at all', () => {
+    expect(refusals({ totems: [{ x: 3, y: 3, archetype: 'wall' }] })).toEqual([
+      '"wall" is not a totem (a neutral that carries an aura)',
+    ]);
+    expect(refusals({ totems: [{ x: 3, y: 3, archetype: 'totem_nope' }] })).toEqual([
+      '"totem_nope" is not a totem (a neutral that carries an aura)',
+    ]);
+  });
+
+  it('refuses a totem off the grid', () => {
+    expect(refusals({ totems: [{ x: 8, y: 3, archetype: 'totem_healing' }] })).toEqual([
+      'totem (8,3) out of bounds for 8x8',
+    ]);
+  });
+
+  it('refuses a totem on a wall, a half cover, a rubble block or another totem', () => {
+    const overlap = 'totem (4,4) overlaps a wall, half-cover, rubble, or another totem';
+    const at = { x: 4, y: 4, archetype: 'totem_healing' };
+    expect(refusals({ walls: [{ x: 4, y: 4 }], totems: [at] })).toEqual([overlap]);
+    expect(refusals({ halfCovers: [{ x: 4, y: 4, hp: 20 }], totems: [at] })).toEqual([overlap]);
+    expect(refusals({ rubble: [{ x: 3, y: 3, size: 2 }], totems: [at] })).toEqual([overlap]);
+    expect(refusals({ totems: [at, { ...at, archetype: 'totem_frailty' }] })).toEqual([overlap]);
+  });
+
+  it('refuses a totem on a chasm or deep water', () => {
+    const at = { x: 4, y: 4, archetype: 'totem_wellspring' };
+    expect(refusals({ chasms: [{ x: 4, y: 4 }], totems: [at] })).toEqual([
+      'totem (4,4) sits on a chasm or deep water',
+    ]);
+    expect(refusals({ deepWater: [{ x: 4, y: 4 }], totems: [at] })).toEqual([
+      'totem (4,4) sits on a chasm or deep water',
+    ]);
+  });
+
+  it('refuses a totem on a spawn tile or a camp spawn', () => {
+    expect(refusals({ totems: [{ x: 7, y: 7, archetype: 'totem_frailty' }] })).toEqual([
+      'spawn tile (7,7) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, rubble, or totem)',
+    ]);
+    expect(
+      refusals({
+        campSpawns: [{ x: 4, y: 4 }],
+        camps: [{ campId: 'bandit-squatters' }],
+        totems: [{ x: 4, y: 4, archetype: 'totem_frailty' }],
+      }),
+    ).toEqual([
+      'camp spawn (4,4) sits on an impassable or occupied cell (wall, half-cover, chasm, deep water, rubble, or totem)',
+    ]);
+  });
+
+  it('the route check tells a totem that closes the only way through', () => {
+    // A wall across the board with one gap at (4,3), the totem in the gap.
+    const walls = [0, 1, 2, 3, 5, 6, 7].map((x) => ({ x, y: 3 }));
+    const layout = (totems: { x: number; y: number; archetype: string }[]): LayoutDef =>
+      LayoutsSchema.parse([layoutWith({ walls, totems })])[0]!;
+    expect(routeWithAndWithoutTotems(layout([{ x: 4, y: 3, archetype: 'totem_healing' }]))).toEqual({
+      with: 'destructible-dependent',
+      without: 'connected',
+    });
+    // Beside the gap, the way stays open.
+    const beside = routeWithAndWithoutTotems(layout([{ x: 4, y: 5, archetype: 'totem_healing' }]));
+    expect(beside.with).toBe(beside.without);
   });
 });
 

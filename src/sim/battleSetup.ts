@@ -31,7 +31,7 @@ import type { ObjectiveTeam } from './objective';
 import type { BattleEncounter } from '../run/Run';
 import { TERRAIN } from '../config/terrain';
 import { generateTerrain, type GeneratedTerrain } from './terrainGen';
-import { spawnHalfCover, spawnRubble, spawnTree, spawnWall, treeAt } from './environment';
+import { spawnHalfCover, spawnRubble, spawnTotem, spawnTree, spawnWall, treeAt } from './environment';
 import type { SpawnRegion, CampRef } from './layouts';
 import { SIM } from '../config/sim';
 
@@ -285,7 +285,7 @@ function weightedCampRef(refs: readonly CampRef[], rng: RNG): CampRef {
  */
 export function spawnLayoutNeutrals(
   world: World,
-  terrain: Pick<GeneratedTerrain, 'walls' | 'halfCovers' | 'rubble'>,
+  terrain: Pick<GeneratedTerrain, 'walls' | 'halfCovers' | 'rubble' | 'totems'>,
   treeSeed?: number,
 ): void {
   // A coord may carry more keys (`hp`, a rubble's `size`); the position is a
@@ -309,6 +309,11 @@ export function spawnLayoutNeutrals(
   for (const coord of terrain.rubble) {
     const size = coord.size === 2 ? 2 : coord.size === 3 ? 3 : 1;
     spawnRubble(world, { x: coord.x, y: coord.y }, size, coord.hp);
+  }
+  // Last, so a layout without totems spawns its scenery with the ids it
+  // had before there were any.
+  for (const totem of terrain.totems) {
+    spawnTotem(world, { x: totem.x, y: totem.y }, totem.archetype);
   }
 }
 

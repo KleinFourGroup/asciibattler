@@ -119,9 +119,14 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   inserted at the stop, so frailty reaches a unit at 0 defense; every
   reader of defense measured first. The strike its one reader; the
   corpus 0 of 34, the fuzz diff identical.
-- ☐ **178d — totems on layouts, and the editors** (`batch`, the
+- ◐ **178d — totems on layouts, and the editors** (`batch`, the
   editors): a layout's `totems`; the layout editor's tool; the archetype
-  editor's Abilities for a neutral.
+  editor's Abilities for a neutral. *Read,* at `/tools/layout-editor/`,
+  Neutral units, "totem": place, move and erase a totem of each kind
+  and save (a save writes `config/layouts.json`; revert it after); at
+  `/tools/archetype-editor/`, a totem's tab ticks its aura under Auras.
+  Wrong is a totem accepted on a wall or a spawn tile, or a save that
+  drops a totem or its aura.
 - ☐ **178e — the forest's half cover** (`batch`): a procedural forest
   board's windows, by a hash.
 - ☐ **178f — the healing totem on `desertFortress`** (`batch`).

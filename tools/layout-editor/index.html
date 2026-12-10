@@ -66,6 +66,7 @@
               <label class="inline"><input type="radio" name="neutral-kind" value="wall" checked /> wall (#)</label>
               <label class="inline"><input type="radio" name="neutral-kind" value="halfCover" /> half-cover (&#x2565;)</label>
               <label class="inline"><input type="radio" name="neutral-kind" value="rubble" /> rubble (&#x2584;)</label>
+              <label class="inline"><input type="radio" name="neutral-kind" value="totem" /> totem</label>
             </div>
             <div id="rubble-controls" class="rubble-controls" hidden>
               <label class="inline">
@@ -81,13 +82,19 @@
                 <input id="rubble-hp" type="number" min="1" step="1" placeholder="default" />
               </label>
             </div>
+            <div id="totem-controls" class="rubble-controls" hidden>
+              <label class="inline">
+                Kind
+                <select id="totem-kind"></select>
+              </label>
+            </div>
             <div id="wall-hp-controls" class="rubble-controls">
               <label class="inline">
                 HP
                 <input id="wall-hp" type="number" min="1" step="1" placeholder="indestructible" />
               </label>
             </div>
-            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Rubble is a destructible N&times;N block (click places its top-left corner, extending right/down); HP blank uses the size&rsquo;s default. May sit on terrain.</span>
+            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Rubble is a destructible N&times;N block (click places its top-left corner, extending right/down); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
           </div>
           <div id="region-row" class="region-row" hidden>
             <div class="region-row-line">
@@ -132,6 +139,7 @@
             <li><span class="swatch cracked"></span> Ochre wall/cover — destructible (has HP)</li>
             <li><span class="swatch rubble"></span> Rubble (&#x2584;) — destructible N&times;N block</li>
             <li><span class="swatch campSpawn"></span> Camp spawn (&#x2302;) — drips a rolled neutral camp at battle setup</li>
+            <li><span class="swatch totem"></span> Totem — scenery with an aura, its glyph on the badge</li>
             <li><span class="swatch erase"></span> Right-click — erases active layer at the cell</li>
             <li><span class="swatch region-0"></span> Spawn regions — color-coded by index</li>
           </ul>

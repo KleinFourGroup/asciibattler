@@ -98,6 +98,15 @@ export function spawnHalfCover(world: World, position: GridCoord, hp?: number): 
 }
 
 /**
+ * Spawns a totem, an aura-carrying neutral (`isTotemArchetype`), at
+ * `position`; `spawnEnvironment` attaches its aura. The layout schema has
+ * checked the archetype and the cell.
+ */
+export function spawnTotem(world: World, position: GridCoord, archetype: string): Unit {
+  return world.spawnEnvironment({ archetype, position });
+}
+
+/**
  * The rubble defs by footprint side, 1 to 3. A footprint is the def's
  * (`footprintOf` reads it by archetype), so each size has its own id, and
  * `spawnRubble` binds a size to its id here.

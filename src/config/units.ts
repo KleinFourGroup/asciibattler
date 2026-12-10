@@ -105,9 +105,10 @@ const AbilityIdSchema = z.string().refine((id) => ABILITY_IDS.includes(id), {
  * Whether an ability is one a neutral may carry: a pure aura, on its carrier
  * (`self`) with no effects, whose `affects` leaves out `self`. Scenery has no
  * behaviours, so an ability that acts would never fire, and the aura pass
- * never covers scenery, so `self` would reach no one.
+ * never covers scenery, so `self` would reach no one. The archetype
+ * editor offers a neutral only these.
  */
-const isNeutralAura = (id: string): boolean => {
+export const isNeutralAura = (id: string): boolean => {
   const def = ABILITY_DEFS[id];
   return (
     def?.aura !== undefined &&
@@ -385,6 +386,20 @@ export function isDestructibleNeutral(archetype: string): boolean {
 export function neutralAuraStatus(archetype: string): string | null {
   const id = NEUTRAL_DEFS[archetype]?.abilities?.[0];
   return (id !== undefined && ABILITY_DEFS[id]?.aura?.statusId) || null;
+}
+
+/**
+ * The totems: the neutrals that carry an aura, in the catalog's order. A
+ * layout's `totems` list places one of these; a neutral may carry nothing
+ * but a pure aura (the schema's refine), so carrying any ability is the test.
+ */
+export const TOTEM_IDS: readonly string[] = Object.keys(NEUTRAL_DEFS).filter(
+  (id) => (NEUTRAL_DEFS[id]!.abilities?.length ?? 0) > 0,
+);
+
+/** Whether an archetype is a totem (`TOTEM_IDS`). */
+export function isTotemArchetype(archetype: string): boolean {
+  return TOTEM_IDS.includes(archetype);
 }
 
 /**

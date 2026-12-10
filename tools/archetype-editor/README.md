@@ -3,8 +3,9 @@
 Dev-only tool for authoring [`config/units.json`](../../config/units.json) — the
 whole §38 `UnitDef` catalog. For a **combatant** archetype that's the glyph,
 abilities, targeting policy, `draftable` flag, `baseStats`, and `growthRates`;
-for a **neutral** (wall / half-cover / future rubble) it's the glyph, a flat
-`hp` pool, `blocksLineOfSight`, and the `statusSusceptibility` allow-filter.
+for a **neutral** (wall / half-cover / rubble / totem) it's the glyph, a flat
+`hp` pool, `blocksLineOfSight`, the `statusSusceptibility` allow-filter, and
+a totem's auras (the abilities a neutral may carry, `isNeutralAura`).
 Built for Phase I5's by-feel subclass tuning (Mercenary / Adventurer / Ronin /
 Bandit); §30d added **create / delete**, and §38e made creating a unit **pure
 data — no code edit** (the closed-union wire-up panel is gone).

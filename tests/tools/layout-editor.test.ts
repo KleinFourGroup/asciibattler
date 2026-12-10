@@ -124,6 +124,43 @@ describe('§75i — camp spawns + the weighted camps list', () => {
   });
 });
 
+describe('totems', () => {
+  // A layout with a totem of each kind, round-tripped through the editor's
+  // formatter and the game's schema: the editor's Save path for totems.
+  const band = (y: number): { x: number; y: number }[] =>
+    Array.from({ length: 8 }, (_, x) => ({ x, y }));
+  const withTotems: LayoutDef = {
+    id: 'totem-roundtrip',
+    name: 'Totem Roundtrip',
+    description: 'fixture with a totem of each kind',
+    gridW: 8,
+    gridH: 8,
+    theme: 'grassland',
+    walls: [{ x: 4, y: 2 }],
+    rubble: [{ x: 6, y: 3 }],
+    totems: [
+      { x: 2, y: 3, archetype: 'totem_healing' },
+      { x: 5, y: 4, archetype: 'totem_wellspring' },
+      { x: 1, y: 5, archetype: 'totem_frailty' },
+    ],
+    spawns: [
+      { availability: 'player', tiles: band(0) },
+      { availability: 'enemy', tiles: band(7) },
+    ],
+  };
+
+  it('formats and re-parses to an equal layout, every totem and its kind kept', () => {
+    const reparsed = LayoutsSchema.parse(JSON.parse(formatLayoutsJson([withTotems])));
+    expect(reparsed).toEqual([withTotems]);
+  });
+
+  it('writes a totem on one line, after the rubble', () => {
+    const json = formatLayoutsJson([withTotems]);
+    expect(json).toContain('{ "x": 5, "y": 4, "archetype": "totem_wellspring" }');
+    expect(json.indexOf('"totems": [')).toBeGreaterThan(json.indexOf('"rubble": ['));
+  });
+});
+
 describe('§40g-3 — wall/half-cover destructibility hp', () => {
   // A hand-built layout mixing a destructible wall (hp set), a bare indestructible
   // wall (no hp), and a destructible half-cover. Round-tripping through the editor

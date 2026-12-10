@@ -48,6 +48,7 @@ import {
   RARITY_TIERS,
   UnitDefSchema,
   isNeutralUnitDef,
+  isNeutralAura,
   isUnitChild,
   type CombatantUnitDef,
   type GrowthRates,
@@ -152,6 +153,7 @@ const targetingEl = mustQuery<HTMLDivElement>('#targeting');
 // §38e — neutral-only controls.
 const neutralHpEl = mustQuery<HTMLInputElement>('#neutral-hp');
 const neutralLosEl = mustQuery<HTMLInputElement>('#neutral-los');
+const neutralAurasEl = mustQuery<HTMLDivElement>('#neutral-auras');
 const restrictSusEl = mustQuery<HTMLInputElement>('#restrict-sus');
 const susceptibilityEl = mustQuery<HTMLDivElement>('#susceptibility');
 const immunitiesEl = mustQuery<HTMLDivElement>('#immunities');
@@ -173,6 +175,8 @@ const growthInputs = new Map<keyof GrowthRates, HTMLInputElement>();
 const abilityChecks = new Map<string, HTMLInputElement>();
 const targetingRadios = new Map<string, HTMLInputElement>();
 const susChecks = new Map<string, HTMLInputElement>();
+/** A neutral's aura checkboxes: the abilities the catalog lets a neutral carry. */
+const neutralAuraChecks = new Map<string, HTMLInputElement>();
 const immChecks = new Map<string, HTMLInputElement>();
 // The form block of each key a child may give, and of each stat (keyed
 // `baseStats.<stat>` / `growthRates.<stat>`), marked inherited or the child's
@@ -247,6 +251,7 @@ function setStat(block: 'baseStats' | 'growthRates', stat: string, value: number
 buildTabs();
 buildStatInputs();
 buildAbilityChecks();
+buildNeutralAuraChecks();
 buildTargetingRadios();
 buildSusceptibilityChecks();
 buildImmunityChecks();
@@ -321,6 +326,31 @@ function buildAbilityChecks(): void {
     label.title = id;
     abilitiesEl.appendChild(label);
     abilityChecks.set(id, cb);
+  }
+}
+
+/** One checkbox per ability a neutral may carry (`isNeutralAura`, the
+ *  catalog's own rule), so the editor can't offer one the schema refuses. */
+function buildNeutralAuraChecks(): void {
+  neutralAurasEl.innerHTML = '';
+  for (const id of ABILITY_IDS.filter(isNeutralAura)) {
+    const label = document.createElement('label');
+    label.className = 'inline';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = id;
+    cb.addEventListener('change', () => {
+      const ids = [...neutralAuraChecks].filter(([, box]) => box.checked).map(([key]) => key);
+      const a = activeNeutral();
+      if (ids.length > 0) a.abilities = ids;
+      else delete a.abilities;
+      refreshDerived();
+    });
+    label.appendChild(cb);
+    label.append(` ${abilityDef(id).name}`);
+    label.title = id;
+    neutralAurasEl.appendChild(label);
+    neutralAuraChecks.set(id, cb);
   }
 }
 
@@ -672,6 +702,7 @@ function syncForm(): void {
     restrictSusEl.checked = restrict;
     editorRoot.classList.toggle('sus-restricted', restrict);
     for (const [id, cb] of susChecks) cb.checked = restrict && a.statusSusceptibility!.includes(id);
+    for (const [id, cb] of neutralAuraChecks) cb.checked = (a.abilities ?? []).includes(id);
     return;
   }
 

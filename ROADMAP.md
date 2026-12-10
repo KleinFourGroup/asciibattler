@@ -160,8 +160,10 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   focused, nearest first, gating the driver while one stands; identical
   on totem-free boards for the searcher and the scripts, with a planted
   control (WORKLOG 178i).
-- ☐ **178j — the numbers and the play** (`stop`): a desk estimate, a
-  local paired probe, the user's play.
+- ◐ **178j — the numbers and the play** (`stop`): the desk estimate
+  and the paired probe done, with five variants (WORKLOG 178j, BALANCE
+  2026-12-10); put to the user 2026-12-10, waiting on their calls and
+  their play.
 
 ## Phase 179 — camps by level
 

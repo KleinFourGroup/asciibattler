@@ -7909,3 +7909,38 @@ deltas. The pre-X H7c→O log lives at
   0 → 0.67 a wave; isthmus, after it in the run, 5 of 5 → 4 of 5 won;
   the run completes both times, its player deaths 7 → 12. One run; 178j's
   probe is the read.
+
+- **2026-12-10 — the three totems, the paired probe** (§178, 178j). At
+  `146466c8`, `scratch/178/totem-probe.ts` (logs `probe-<layout>.log`):
+  each totem on its layout against the same layout with its totems
+  stripped in the process; seeds 1 to 40 × five fights (brigands and
+  wolfpack at act 1 level 3, deserters and elementalTrio at act 2 level
+  6, miscreants at act 3 level 9), a roster of four mercenaries and two
+  archers, no daemon; 2,400 fights, one process a layout (56, 149 and 173 s). `none
+  again` replays `none` on 600 of 600; every totem fight differs from
+  its stripped twin. Pool lost a fight (pool 40), fights won of 200:
+
+  | Totem, layout | none | at will | the rule | at will − none | rule − at will | break, rule |
+  |---|---|---|---|---|---|---|
+  | Mend, desertFortress | 11.32 (189) | 12.28 (186) | 16.07 (162) | +0.95 ± 0.30 | +3.79 ± 0.56 | 10.0 s |
+  | Wellspring, river | 6.92 (200) | 10.16 (198) | 31.16 (98) | +3.25 ± 0.32 | +20.99 ± 0.76 | 11.7 s |
+  | Frailty, junctionAmbush | 10.09 (189) | 15.39 (172) | 16.46 (162) | +5.31 ± 0.33 | +1.06 ± 0.39 | 2.2 s |
+
+  Healed by the totem a fight at will: Mend 80.9, Wellspring 130.1. Strikes
+  on a frail unit of the player's a fight: 128.1 at will, 95.8 under the
+  rule. The bar and its reading: WORKLOG 178j.
+
+  **Variants**, the same probe with one dial patched in the process (the
+  probe's `AT`, `RADIUS`, `LINGER`, `EVERY`; logs `var-*.log`), five
+  processes at once:
+
+  | Variant | none | at will | the rule | at will − none | rule − at will | break, rule |
+  |---|---|---|---|---|---|---|
+  | Frailty at (7,2), the top tunnel | 10.09 (189) | 12.12 (188) | 25.92 (151) | +2.04 ± 0.22 | +13.80 ± 0.68 | 4.6 s |
+  | Frailty, radius 2 | 10.09 (189) | 13.37 (181) | 15.29 (163) | +3.29 ± 0.28 | +1.92 ± 0.38 | 2.2 s |
+  | Frailty, lingering 1 s | 10.09 (189) | 13.76 (174) | 13.78 (163) | +3.67 ± 0.30 | +0.01 ± 0.40 | 2.2 s |
+  | Mend, radius 4 | 11.32 (189) | 12.53 (187) | 16.13 (162) | +1.21 ± 0.32 | +3.60 ± 0.54 | 10.0 s |
+  | Wellspring, a heal every 2 s | 6.92 (200) | 8.23 (198) | 30.99 (93) | +1.31 ± 0.23 | +22.75 ± 0.79 | 11.7 s |
+
+  Mend at radius 4 heals 88.5 a fight at will (80.9 at 3); the Wellspring
+  every 2 s heals 57.4 (130.1 every second).

@@ -711,3 +711,55 @@ ahead of at will). Pooled per totem, paired by seed:
 
 A miss is a finding for the stop, not a change made here.
 
+### 178j — the probe against its bar (2026-12-10)
+
+The numbers are BALANCE's (2026-12-10, the three totems). **A slip in
+the bar:** its "a normal fight is about 3" is X3's band at a pool of 20,
+superseded by 10 % of 40 on 2026-11-05. The bar stands as written; each
+weight is also given as a share of the stripped arm's own loss, which is
+the bar's stated intent (8 % to 50 %).
+
+0. **The instrument holds:** `none again` replays `none` on 600 of
+   600, and every totem fight differs from its stripped twin.
+1. **Weight at will.** Mend +0.95 ± 0.30, inside (+8 %, at the floor).
+   The Wellspring +3.25 ± 0.32, over the bar's +1.5 (+47 %, inside the
+   share). Frailty +5.31 ± 0.33, over both (+53 %; 172 fights won of 200
+   against 189).
+2. **Breaking it first misses on all three:** rule − at will is +3.79
+   for Mend, +20.99 for the Wellspring (98 fights won of 200, against
+   198 at will) and +1.06 for frailty. On the river the team crosses into
+   the enemy's whole line; on the fortress the courtyard lies under the
+   towers; at the junction the totem falls in 2.2 s, and frailty still
+   lingers 4 s on every unit it reached. So the two single fights of 178g
+   and 178h were the rule, not luck.
+3. **Break time:** Mend 10.0 s (over 8), the Wellspring 11.7 s (inside
+   15), frailty 2.2 s.
+
+**Against the desk estimate.** It ordered the weights Wellspring,
+frailty, Mend; measured, frailty leads. The likely reason, inferred and
+not measured: at act 1 a strike barely clears the target's defense
+(`max(minDamage, raw − defense)`, minDamage 1), so a point less
+defense is a large share of each hit. Nor does the weight fall by act 3
+as the estimate said: miscreants at level 9 lose 32.42 bare and 38.33
+under frailty, though that fight is near a full pool lost either way.
+
+**Five variants** (BALANCE, the same entry), each one dial patched in
+the probe's process:
+
+- *Frailty in the top tunnel, (7,2)*, four from the spawn's top row:
+  +2.04 ± 0.22 at will (+20 %), 188 fights won of 200 against 189 bare.
+  It becomes a place to fight around; walking in to break it is ruinous
+  (+13.80).
+- *Frailty at radius 2* (+3.29) and *lingering 1 s* (+3.67) stay heavy;
+  at 1 s, breaking it first breaks even (+0.01 ± 0.40), the one variant
+  where the rule doesn't lose.
+- *Mend at radius 4*, the towers inside: +1.21 ± 0.32 against +0.95,
+  88.5 healed against 80.9. The radius finding of 178f matters little,
+  plausibly because the enemy leaves its posts to fight.
+- *The Wellspring healing every 2 s*: +1.31 ± 0.23 (+19 %), inside the
+  bar. Rejuvenate serves both healing totems, so this wants a status of
+  the Wellspring's own, leaving Mend at 1 a second.
+
+The rule loses in every variant but the 1 s frailty. These go to the
+user at the stop with the green finding, the batch reads and the play.
+

@@ -590,3 +590,31 @@ here: sent across the river after a board totem, the team fights the
 whole enemy line on its bank. 178i's step zero measures the rule paired
 against at will on each totem layout before building it.
 
+### 178h — the frailty totem on junctionAmbush (2026-12-10)
+
+**Placed** at (5,5), the junction's corner beside the player's spawn:
+all nine spawn cells lie within 3 of it, so every fight on the layout
+opens under frailty, and breaking it is a short walk, the opposite of
+river's far bank. A tunnel cell would hold it out of the fight unless
+the player walks in, and the ambush reads as a trap sprung at the start.
+
+**Checked:** the schema, the route guard and the deadlock play-through
+pass. The corpus: 8 of 34 diverge, each at its first junction battle,
+the eight journals that reach the junction (chaos-13 replays clean);
+re-recorded, those eight differ beyond the config stamp, the other 26
+in the stamp alone, and the new corpus replays 0 of 34. The fuzz diff
+against `d1fcdf14`: the scored shape identical (its runs never roll the
+junction), the arm shape's one run moved (BALANCE, 2026-12-10).
+
+**In the pane** (`?seed=11&layout=junctionAmbush&character=soldier`,
+the first fight): at tick 20 all six of the player's units carry frailty
+and their defense is one lower (mercenaries 2 → 1, archers 1 → 0); no
+enemy ever does (0 of 333 samples). A unit that steps out keeps it for
+the status's 4 s, as a sustained status does. The same fight three ways:
+with the totem removed at tick 0, won with 2 of 6 standing (tick 186);
+with it, at will, lost with 3 enemies left (tick 189); with a focus
+order at tick 20, lost with 7 left (tick 181) and the totem whole. One
+close fight, so frailty's point can tip it, and breaking it first cost
+more than it saved here: with 178g's river fight, a second case for
+178j against "always first".
+

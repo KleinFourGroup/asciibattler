@@ -7896,3 +7896,15 @@ deltas. The pre-X H7c→O log lives at
   0.667 player wins → 8 waves at 0.375 (the run went on to more river
   fights), player deaths 5.0 → 6.6, enemy deaths 4.7 → 3.0; every other
   row identical. No bot breaks a totem yet; 178j's probe is the read.
+
+- **2026-12-10 — the frailty totem on junctionAmbush, the fuzz diff
+  read** (§178, 178h). The frailty totem at (5,5), within 3 of every
+  player spawn cell: frailty (defense −1, 4 s) on the player's units, HP
+  60, placeholders until 178j. `perf-oracle.sh d1fcdf14`: the scored
+  shape identical (its runs never roll the junction); the arm shape's
+  summary, decisions and rosters moved. Its one run rerun with
+  `--per-layout` on both files (`scratch/178/fzh-arm-base`,
+  `fzh-arm-cand`): the junction's 3 waves won both times, player deaths
+  0 → 0.67 a wave; isthmus, after it in the run, 5 of 5 → 4 of 5 won;
+  the run completes both times, its player deaths 7 → 12. One run; 178j's
+  probe is the read.

@@ -322,6 +322,62 @@ board-aura line, ARCHITECTURE's three lines.
 - *The fuzz diff* (`scripts/perf-oracle.sh` against `667f2cc8`):
   byte-identical on both shapes, run before the glyph swap, which
   changes only an unplaced def's glyph. *The corpus:* 0 of 34.
+- *The hook* caught two more on the commit: a step address in a test
+  comment (the ceiling, `tests/comment-codes.test.ts`), and the empower
+  policy's raw-config reader in the fuzz smoke, which took every unit with
+  abilities for an archetype and counted 42 against 39; it now skips a
+  neutral def.
 
 *Not checked:* nothing places a totem, so nothing in play; the look is
 178b's and 178c's.
+
+### 178b and 178c — the look's arms, built (2026-12-10)
+
+**Built**, for one read with both calls:
+
+- *The glyphs*, in the sampler with no code: five scenery rows, each
+  candidate beside what it could be taken for. The healing totem: `⚕ ☤ ♆
+  ⚚` beside the placeholders `¥ † ‡`. The wellspring: `☥ ⍑ ⊤ ∏ ⚱ ¤`
+  beside `‡`. Frailty: `☨ ♰ ♱ ☦` beside `†`, poison's `☠` and `⚰`.
+  The forest window: `♧ ♤ ❦ ⚘ " ∩` beside today's `╥`, with the trees
+  (`♣` and the two drawn ones), the wall and rubble. Every candidate is
+  in a shipped face by the generator's rule (a script over the faces'
+  character maps, `scratch/178/glyphcheck.ts`), most of them DejaVu Sans
+  Mono's symbols; `Ψ ⛩ ※ ω` are not and were dropped. Nothing drawn, so
+  no trial face.
+- *The dev board*, `bp=board-totems`: open15's battle with the three
+  totems stood up by the panel once the battle is on screen, the healing
+  totem by the enemy, frailty by the player, the wellspring at the
+  centre (`placeTotems`, tested on the real board with a control).
+  Outside the journal, since no layout places a totem until 178d.
+- *The totem's look*, three panel dials written each frame
+  (`totemLook.ts`): its colour (`stone` as built, `red`, or its
+  status's hue), its bloom (0 as built; a unit's is 0.15), and its mark
+  (the dashed plate as built, a solid plate, the enemy's diamond, or
+  none).
+- *The board aura's look*, a switch in `auraFx.ts` the `boardAura` dial
+  sets, `none` by default: `wave`, a square wave from the carrier to
+  the board's farthest edge over 2.6 s every 3 s, its motes spaced as a
+  radius aura's and gone at the board's edge; `motes`, every 1.2 s one
+  from the carrier to each unit the aura reaches, by the aura pass's own
+  rule; `pulse`, a radius-1 wave on the carrier alone.
+
+**Checked in the Browser pane** (wiring; the look is the user's read):
+the board opens with the three totems drawn. A radius totem gets the
+druid's ring and pulse with no code, as the audit predicted: the healing
+totem's at reach 3.5 in rejuvenate's green, frailty's in its placeholder
+cracked stone. The board aura sheds nothing at `none` and after a
+return to it; `wave` sheds a clipped wave from the wellspring at reach
+7.5, 9 motes a side; `pulse` at reach 1.5; `motes` sent one to each of
+the 5 enemy units and none to the player's 6. The totem dials write
+nothing untouched, write each arm when moved (red with bloom 0.6 and a
+diamond; the status hue; no mark, then a solid plate), and set back
+restore the built look's colour, bloom and mark exactly. The sampler
+drew all 34 candidates and refused none.
+
+**Found:** the healing totem stands on the board's edge (row 0, the
+enemy's centre), and its ring's motes fall off the board on that side,
+as a druid's would at an edge; the wave arm clips at the edge and the
+radius ring does not. Frailty's status hue is the cracked-stone
+placeholder, so its `status` arm is its `stone` arm.
+

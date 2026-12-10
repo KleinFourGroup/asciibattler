@@ -103,9 +103,9 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   the spawn attaches them, a totem reads its aura from the player's side;
   three totems' defs and the frailty status at placeholders, on no
   layout; the corpus 0 of 34, the fuzz diff identical.
-- ☐ **178b — the totems' look and the forest's half cover** (`stop`):
+- ◐ **178b — the totems' look and the forest's half cover** (`stop`):
   the glyphs, the colour, the bloom and the mark.
-- ☐ **178c — the board aura's look** (`stop`, read with 178b): arms
+- ◐ **178c — the board aura's look** (`stop`, read with 178b): arms
   behind a dev switch.
 - ☐ **178d — totems on layouts, and the editors** (`batch`, the
   editors): a layout's `totems`; the layout editor's tool; the archetype

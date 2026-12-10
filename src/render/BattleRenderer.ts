@@ -44,11 +44,13 @@ import { SPAWN_ACTION_ID } from '../sim/actions/SpawnAction';
 import { FORCED_MOVE_ACTION_ID } from '../sim/actions/ForcedMoveAction';
 import { footprintOf } from '../sim/occupancy';
 import { validNeutralObjectiveTarget } from '../sim/Targeting';
+import { affectsMatch } from '../sim/effects/targeting';
+import type { Affects } from '../sim/effects/schema';
 import { isDestructibleNeutral } from '../config/units';
 import { readUnitStatuses } from '../sim/statusReadout';
 import { SIM } from '../config/sim';
 import { statusColor } from './statusDisplay';
-import { auraFxMode } from './auraFx';
+import { auraFxMode, boardAuraFxMode, type BoardAuraFxMode } from './auraFx';
 import { footprintCentre, slabAnchor, slabGroundOf, slabViewOf } from './slabAnchor';
 import { isDashedPlate, markExtent, markShapeOf, type MarkShape } from './groundMarks';
 
@@ -181,6 +183,9 @@ interface AuraPulseParticle {
   /** Full boundary offset (world units, XZ) — position lerps along it. */
   readonly dx: number;
   readonly dz: number;
+  /** The board's half extents (world units): a mote past them goes. Null
+   *  for a radius aura's wave, which may run past the board's edge. */
+  readonly clip: { readonly halfW: number; readonly halfH: number } | null;
 }
 
 /**
@@ -236,6 +241,9 @@ export class BattleRenderer {
   /** Gates the aura's pulse (the expanding wavefront), apart from the ring's
    *  clock so the two cadences tune separately. */
   private auraPulseClock = 0;
+  /** The board aura's shed clock (`boardAuraFxMode`), its own since each
+   *  arm sheds at its own interval. */
+  private boardAuraClock = 0;
   /** The `track` mode's carrier-tracked pulse motes: each frame's position
    *  comes from the live sprite, so they can't live in `explosions`, whose
    *  from and to are fixed at spawn. Swept by `detach`. */
@@ -471,8 +479,9 @@ export class BattleRenderer {
    *   circle, and the lane's ease-out is a wave losing energy at its edge.
    *
    * In `fill` mode the ring samples the whole area and there is no pulse. An
-   * aura over the whole board has no edge, so it draws neither: its look is
-   * the totems' to settle, the first to carry one (META-ROADMAP, Round 14).
+   * aura over the whole board has no edge, so it draws neither: it draws
+   * the arm `boardAuraFxMode` names, on its own clock (`shedBoardAura`),
+   * nothing by default, while the totems' look is read.
    * Y hugs the carrier's own ground plane, with no terrain sampling per
    * mote, so on a slope the far edge floats or sinks a touch. Both clocks
    * advance by the speed-scaled `dt`: faster at fast-forward, frozen at
@@ -495,17 +504,32 @@ export class BattleRenderer {
     if (this.auraPulseClock >= AURA_PULSE_INTERVAL_SECONDS) {
       this.auraPulseClock %= AURA_PULSE_INTERVAL_SECONDS;
     }
-    if (!shedRing && !shedPulse) return;
+    const boardMode = boardAuraFxMode();
+    let shedBoard = false;
+    if (boardMode === 'none') {
+      this.boardAuraClock = 0;
+    } else {
+      this.boardAuraClock += dt;
+      const interval = BOARD_AURA_INTERVAL_SECONDS[boardMode];
+      shedBoard = this.boardAuraClock >= interval;
+      if (shedBoard) this.boardAuraClock %= interval;
+    }
+    if (!shedRing && !shedPulse && !shedBoard) return;
     for (const carrier of this.world.units) {
       if (carrier.currentHp <= 0) continue;
       for (const ability of carrier.abilities) {
         const aura = ability.aura;
-        if (!aura || aura.radius === 'board') continue;
+        if (!aura) continue;
+        if (aura.radius === 'board' && !shedBoard) continue;
         const handle = this.handles.get(carrier.id);
         if (!handle) continue;
         const center = this.sprites.getPosition(handle, this.scratchPos);
         if (!center) continue;
         const color = statusColor(aura.statusId);
+        if (aura.radius === 'board') {
+          if (boardMode !== 'none') this.shedBoardAura(boardMode, carrier, aura.affects, center, color);
+          continue;
+        }
         const reach = aura.radius + AURA_RING_EDGE;
         if (shedRing) {
           if (mode === 'fill') this.shedAuraFill(center, reach, color);
@@ -513,6 +537,61 @@ export class BattleRenderer {
         }
         if (shedPulse) this.shedAuraPulseTracked(carrier.id, center, reach, color);
       }
+    }
+  }
+
+  /**
+   * An aura over the whole board, as `boardAuraFxMode` says (./auraFx.ts):
+   * `wave`, a slow square wave from the carrier to the board's farthest
+   * edge, its motes spaced as a radius aura's and gone at the board's edge;
+   * `motes`, one from the carrier to each unit the aura reaches, by the aura
+   * pass's own rule (`World.applyAuraStatuses`: alive, not scenery, its
+   * `affects`); `pulse`, a radius-1 wave on the carrier alone.
+   */
+  private shedBoardAura(
+    mode: Exclude<BoardAuraFxMode, 'none'>,
+    carrier: Unit,
+    affects: Affects,
+    center: THREE.Vector3,
+    color: string,
+  ): void {
+    const world = this.world!;
+    if (mode === 'pulse') {
+      this.shedAuraPulseTracked(carrier.id, center, 1 + AURA_RING_EDGE, color);
+      return;
+    }
+    if (mode === 'wave') {
+      const { x, y } = carrier.position;
+      const reach =
+        Math.max(x, world.gridW - 1 - x, y, world.gridH - 1 - y) + AURA_RING_EDGE;
+      // A radius aura's spacing: its side of 2 × (3 + edge) holds the samples.
+      const spacing = (2 * (3 + AURA_RING_EDGE)) / AURA_PULSE_SAMPLES_PER_SIDE;
+      const n = Math.ceil((2 * reach) / spacing);
+      const clip = { halfW: world.gridW / 2, halfH: world.gridH / 2 };
+      this.shedAuraPulseTracked(carrier.id, center, reach, color, n, BOARD_AURA_WAVE_SECONDS, clip);
+      return;
+    }
+    const from = center.clone();
+    from.y += AURA_RING_Y_OFFSET;
+    for (const unit of world.units) {
+      if (unit.currentHp <= 0 || unit.team === 'scenery') continue;
+      if (!affectsMatch(affects, unit, carrier, world)) continue;
+      const handle = this.handles.get(unit.id);
+      const at = handle ? this.sprites.getPosition(handle, this.auraScratch) : null;
+      if (!at) continue;
+      const to = at.clone();
+      to.y += AURA_RING_Y_OFFSET;
+      this.addExplosionParticle(
+        from,
+        to,
+        AURA_RING_GLYPH,
+        color,
+        AURA_PULSE_SIZE,
+        AURA_PULSE_SIZE,
+        BOARD_AURA_MOTE_SECONDS,
+        AURA_PULSE_BLOOM,
+        AURA_PULSE_ALPHA,
+      );
     }
   }
 
@@ -553,8 +632,10 @@ export class BattleRenderer {
     center: THREE.Vector3,
     reach: number,
     color: string,
+    n = AURA_PULSE_SAMPLES_PER_SIDE,
+    duration = AURA_PULSE_SECONDS,
+    clip: AuraPulseParticle['clip'] = null,
   ): void {
-    const n = AURA_PULSE_SAMPLES_PER_SIDE;
     for (let side = 0; side < 4; side++) {
       for (let k = 0; k < n; k++) {
         const t = ((k + 0.5) / n - 0.5) * 2 * reach;
@@ -573,10 +654,11 @@ export class BattleRenderer {
         this.auraPulses.push({
           handle,
           elapsed: 0,
-          duration: AURA_PULSE_SECONDS,
+          duration,
           unitId,
           dx,
           dz,
+          clip,
         });
       }
     }
@@ -608,6 +690,11 @@ export class BattleRenderer {
         center.y + AURA_RING_Y_OFFSET,
         center.z + p.dz * scale,
       );
+      if (p.clip && (Math.abs(pos.x) > p.clip.halfW || Math.abs(pos.z) > p.clip.halfH)) {
+        this.sprites.removeSprite(p.handle);
+        this.auraPulses.splice(i, 1);
+        continue;
+      }
       this.sprites.updateSprite(p.handle, {
         position: pos,
         alpha: (1 - t) * AURA_PULSE_ALPHA,
@@ -864,6 +951,7 @@ export class BattleRenderer {
     // clocks so the next battle starts on fresh intervals.
     this.auraRingClock = 0;
     this.auraPulseClock = 0;
+    this.boardAuraClock = 0;
     // The tracked pulse's motes have their own lane; sweep it.
     for (const p of this.auraPulses) this.sprites.removeSprite(p.handle);
     this.auraPulses.length = 0;
@@ -2459,6 +2547,15 @@ const AURA_PULSE_ALPHA = 0.7;
  *  instead of the boundary. Higher than AURA_RING_MOTES because the area
  *  (~(2r)² cells) dilutes density that the perimeter (~8r) concentrated. */
 const AURA_FILL_MOTES = 8;
+/** The board aura's arms (`boardAuraFxMode`): each one's shed interval, the
+ *  wave's crossing and a mote's flight, seconds. */
+const BOARD_AURA_INTERVAL_SECONDS: Record<Exclude<BoardAuraFxMode, 'none'>, number> = {
+  wave: 3,
+  motes: 1.2,
+  pulse: AURA_PULSE_INTERVAL_SECONDS,
+};
+const BOARD_AURA_WAVE_SECONDS = 2.6;
+const BOARD_AURA_MOTE_SECONDS = 0.9;
 
 /**
  * The catapult's shot. The boulder arcs CATAPULT_ARC_HEIGHT world units

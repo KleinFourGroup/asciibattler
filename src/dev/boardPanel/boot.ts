@@ -17,7 +17,8 @@
  */
 
 import type { Game } from '../../Game';
-import { BOARDS, fixtureSearch, type BoardId } from './fixtures';
+import { isFree } from '../../sim/occupancy';
+import { BOARDS, fixtureSearch, placeTotems, type BoardId } from './fixtures';
 import { internalsOf, liveBattleOf, seamMoved } from './seams';
 import { BOARD_PANEL_PARAM, parseDials } from './state';
 
@@ -77,6 +78,30 @@ export function enterBoardFixture(game: Game): FixtureReport | null {
     );
   }
 
+  // A fixture's totems, stood up by the panel: no layout places one yet.
+  let stood = '';
+  if (fixture.totems) {
+    const world = battle.world;
+    const placed = placeTotems(
+      {
+        gridW: world.gridW,
+        gridH: world.gridH,
+        cellsOf: (team) => world.units.filter((u) => u.team === team && u.currentHp > 0).map((u) => u.position),
+        isClear: (x, y) =>
+          world.tileGrid.defAt({ x, y }).passable &&
+          !world.tileGrid.kindAt({ x, y }).includes('water') &&
+          isFree(world, { x, y }),
+      },
+      fixture.totems,
+    );
+    const notes = placed.map((p, i) => {
+      if (!p) return `${fixture.totems![i]!.archetype} NO clear cell`;
+      world.spawnEnvironment({ archetype: p.archetype, position: p.cell });
+      return `${p.archetype} (${p.cell.x},${p.cell.y})`;
+    });
+    stood = ` | totems: ${notes.join(', ')}`;
+  }
+
   let parked = '';
   if (fixture.park) {
     // The pane's recipe (process/browser-pane.md): the countdown object is
@@ -94,5 +119,5 @@ export function enterBoardFixture(game: Game): FixtureReport | null {
       parked = ' | NOT parked (seam moved)';
     }
   }
-  return { board, ok: true, text: `fixture ${board}: ${fixture.label}${parked}` };
+  return { board, ok: true, text: `fixture ${board}: ${fixture.label}${stood}${parked}` };
 }

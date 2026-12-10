@@ -21,9 +21,13 @@ import {
   RUN_DIAL_KEYS,
   fixtureSearch,
   placePose,
+  placeTotems,
   type BoardFixture,
   type PoseBoard,
+  type TotemBoard,
 } from './fixtures';
+import { NEUTRAL_DEFS } from '../../config/units';
+import { ABILITY_DEFS } from '../../config/abilities';
 import { DIALS } from './state';
 
 /** What a fixture's run dials OPEN — the real parser and the real `Run`,
@@ -240,5 +244,58 @@ describe('the poses', () => {
 
   it('the control: the seed step zero first picked displaces more than that', () => {
     expect(displaced(BOARDS.open15.run.replace('seed=602', 'seed=6')).length).toBeGreaterThan(1);
+  });
+});
+
+describe('the totems board', () => {
+  /** The real board the fixture opens, as boot.ts reads it for the totems. */
+  const totemBoard = (): TotemBoard => {
+    const config = parseRunConfigFromURL(`?${BOARDS.totems.run}`);
+    const r = new Run(config.seed ?? 0, new EventBus<GameEvents>(), config);
+    r.pauseAtTurnGates = true;
+    r.dispatch({ kind: 'enterNode', nodeId: r.nodeMap.rootId });
+    r.dispatch({ kind: 'advanceTurn' });
+    const e = r.currentEncounter!;
+    const world = battleWorld(new EventBus<GameEvents>(), e);
+    spawnEncounter(world, e);
+    const taken = new Set<string>();
+    for (const unit of world.units) {
+      const n = footprintOf(unit);
+      for (let dx = 0; dx < n; dx++)
+        for (let dy = 0; dy < n; dy++) taken.add(`${unit.position.x + dx},${unit.position.y + dy}`);
+    }
+    return {
+      gridW: e.gridW,
+      gridH: e.gridH,
+      cellsOf: (team) => world.units.filter((u) => u.team === team).map((u) => u.position),
+      isClear: (x, y) =>
+        world.tileGrid.defAt({ x, y }).passable &&
+        !world.tileGrid.kindAt({ x, y }).includes('water') &&
+        !taken.has(`${x},${y}`),
+    };
+  };
+
+  it('stands each totem on its own clear cell, a radius totem within reach of the side it works on', () => {
+    const board = totemBoard();
+    const totems = BOARDS.totems.totems!;
+    const placed = placeTotems(board, totems);
+    expect(placed.map((p) => p?.archetype)).toEqual(totems.map((t) => t.archetype));
+    const cells = placed.map((p) => `${p!.cell.x},${p!.cell.y}`);
+    expect(new Set(cells).size).toBe(totems.length);
+    for (const p of placed) expect(board.isClear(p!.cell.x, p!.cell.y), p!.archetype).toBe(true);
+    totems.forEach((totem, i) => {
+      if (totem.near === 'middle') return;
+      const aura = ABILITY_DEFS[NEUTRAL_DEFS[totem.archetype]!.abilities![0]!]!.aura!;
+      const cell = placed[i]!.cell;
+      const inReach = board
+        .cellsOf(totem.near)
+        .filter((c) => Math.max(Math.abs(c.x - cell.x), Math.abs(c.y - cell.y)) <= (aura.radius as number));
+      expect(inReach.length, totem.archetype).toBeGreaterThan(0);
+    });
+  });
+
+  it('the control: a board with no clear cell stands none, and says so with null', () => {
+    const full: TotemBoard = { ...totemBoard(), isClear: () => false };
+    expect(placeTotems(full, BOARDS.totems.totems!)).toEqual([null, null, null]);
   });
 });

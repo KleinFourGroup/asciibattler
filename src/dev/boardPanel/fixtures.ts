@@ -21,6 +21,9 @@
  *   measures. A pose lands on its ideal cells when they are clear and on the
  *   nearest clear fit otherwise, and says so (`notes`), because a displaced
  *   clump is not the measured one.
+ *
+ * A board may also stand totems up once its battle is on screen
+ * (`placeTotems`), since no layout places one yet.
  */
 
 import type { Team } from '../../sim/Unit';
@@ -28,7 +31,7 @@ import type { SamplerRow } from './sampler';
 
 // --- boards ------------------------------------------------------------------
 
-export const BOARD_IDS = ['open15', 'quarry', 'corridors', 'big24', 'live', 'wade'] as const;
+export const BOARD_IDS = ['open15', 'quarry', 'corridors', 'big24', 'live', 'wade', 'totems'] as const;
 export type BoardId = (typeof BOARD_IDS)[number];
 
 export interface BoardFixture {
@@ -42,6 +45,8 @@ export interface BoardFixture {
     readonly gridW: number;
     readonly gridH: number;
   };
+  /** Totems the boot stands up once the battle is on screen (`placeTotems`). */
+  readonly totems?: readonly FixtureTotem[];
 }
 
 /** `firstNode=elite` makes the root a battle (an unpinned root is the sector's
@@ -102,7 +107,76 @@ export const BOARDS: Record<BoardId, BoardFixture> = {
     park: false,
     expect: { layoutId: 'icebergs', gridW: 16, gridH: 16 },
   },
+  // The totems' look read: open15's battle with the three totems, each
+  // beside the units it works on. No layout places a totem yet, so the boot
+  // spawns them, outside the journal: a replay of this run has none.
+  totems: {
+    label: 'procedural 15x15 with the three totems (spawned by the panel, outside the journal)',
+    run: `seed=602&act=2&layout=procedural&${RUN_BASE}`,
+    park: true,
+    expect: { layoutId: null, gridW: 15, gridH: 15 },
+    totems: [
+      { archetype: 'totem_healing', near: 'enemy' },
+      { archetype: 'totem_frailty', near: 'player' },
+      { archetype: 'totem_wellspring', near: 'middle' },
+    ],
+  },
 };
+
+// --- totems ------------------------------------------------------------------
+
+/** A totem a board fixture stands up: `enemy` at the enemy's centre,
+ *  `player` at the player's, `middle` at the board's. */
+export interface FixtureTotem {
+  readonly archetype: string;
+  readonly near: 'enemy' | 'player' | 'middle';
+}
+
+/** What `placeTotems` reads of a board: its size, each side's cells, and
+ *  whether a cell is clear (passable, dry, unoccupied). */
+export interface TotemBoard {
+  readonly gridW: number;
+  readonly gridH: number;
+  readonly cellsOf: (team: 'player' | 'enemy') => readonly { readonly x: number; readonly y: number }[];
+  readonly isClear: (x: number, y: number) => boolean;
+}
+
+export interface TotemPlacement {
+  readonly archetype: string;
+  readonly cell: { readonly x: number; readonly y: number };
+}
+
+/** Each totem on the clear cell nearest its anchor, one to a cell: rings
+ *  outward, each ring by row then column, so a board always gives the same
+ *  cells. Null for a totem with no clear cell. */
+export function placeTotems(board: TotemBoard, totems: readonly FixtureTotem[]): (TotemPlacement | null)[] {
+  const taken = new Set<string>();
+  return totems.map((totem) => {
+    const anchor = totemAnchor(board, totem.near);
+    for (let r = 0; r <= Math.max(board.gridW, board.gridH); r++) {
+      for (let y = anchor.y - r; y <= anchor.y + r; y++) {
+        for (let x = anchor.x - r; x <= anchor.x + r; x++) {
+          if (Math.max(Math.abs(x - anchor.x), Math.abs(y - anchor.y)) !== r) continue;
+          if (x < 0 || y < 0 || x >= board.gridW || y >= board.gridH) continue;
+          if (taken.has(`${x},${y}`) || !board.isClear(x, y)) continue;
+          taken.add(`${x},${y}`);
+          return { archetype: totem.archetype, cell: { x, y } };
+        }
+      }
+    }
+    return null;
+  });
+}
+
+function totemAnchor(board: TotemBoard, near: FixtureTotem['near']): { x: number; y: number } {
+  const middle = { x: Math.floor(board.gridW / 2), y: Math.floor(board.gridH / 2) };
+  if (near === 'middle') return middle;
+  const cells = board.cellsOf(near);
+  if (cells.length === 0) return middle;
+  const mean = (pick: (c: { x: number; y: number }) => number): number =>
+    Math.round(cells.reduce((sum, c) => sum + pick(c), 0) / cells.length);
+  return { x: mean((c) => c.x), y: mean((c) => c.y) };
+}
 
 /** The run-dial keys a fixture owns (RUN_CONFIG_PARAMS, restated: importing
  *  src/run here would put the run layer in the panel's boot path). Pinned

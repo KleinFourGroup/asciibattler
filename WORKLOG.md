@@ -618,3 +618,96 @@ close fight, so frailty's point can tip it, and breaking it first cost
 more than it saved here: with 178g's river fight, a second case for
 178j against "always first".
 
+### 178i — the bots' totem rule (2026-12-10)
+
+**Step zero.** The harness asks one driver a tick, the scripts or the
+searcher (they are exclusive), and the walker does the same. The
+searcher stands aside for an order it did not issue by its own record,
+`ownStanding`, so a rule that replaced the searcher's order would be
+taken for the searcher's and searched over. So the rule gates the
+driver rather than enqueueing ahead of it: while a totem stands, the
+driver is not asked; when the last falls, the sim reverts the focus to
+`atWill`, which clears both drivers' records. No totem layout has a camp
+today, so the rule never meets a camp raid's order. 178g's and 178h's
+fights, where breaking the totem first lost, don't change the build: the
+signed text calls "always first" a guess for the user's play to check.
+
+**Built:** `src/bot/totemRule.ts`, `decideTotemFocus`: null with no
+totem standing (the driver decides), nothing while a focus on a standing
+totem stands, else a focus on the totem nearest the centroid of the
+player's living units (the larger axis distance; ties to the earlier in
+unit order). `TOTEMS_AGAINST_PLAYER` lists every totem in the config,
+and a test fails when one is added. Wired ahead of the driver in
+`runOne` and the walker, only when a driver runs; a run with no driver
+(the scored shape) never breaks a totem, now a row in BALANCE's
+consumption table.
+
+**Proof.** Seven tests in `src/bot/totemRule.test.ts`, the two-totem
+board among them (the nearer broken, then the other, then null and
+`atWill`); five plants each fail one or two of them (a totem off the
+list, ties to the later, no hold, an empty answer with no totem, the
+farthest totem; `scratch/178/plants-178i.mjs`). The fuzz diff against
+`4a322f17` with an extra shape forced to procedural boards, which have
+no totem, three runs and four hops: identical for the searcher and for
+the scripts; the same searcher shape with the rule planted to answer
+nothing rather than null on a board without a totem fails it, so the
+identity is the rule's. The default shapes: the scored shape identical
+(no driver), the arm shape's run moved (it meets totem layouts). The
+corpus 0 of 34 (nothing under it imports `src/bot`).
+
+**The hook's smoke caught** two parity pins, the scripts' and the
+searcher's: an arm with an empty registry byte-identical to no arm. Seed
+7's run meets a totem layout, and the rule runs ahead of any driver, an
+empty one included, so the empty arm now breaks the totem. The pins'
+contract is that the arm's machinery is inert when it has nothing to
+say, and a standing totem gives it something, so both are restated on
+procedural boards, and a new pin holds that the empty arm still breaks a
+totem on the junction; with the rule disabled, that pin fails.
+
+### 178j — the numbers: the desk estimate (2026-12-10, before the probe)
+
+From the config and the pane's cards at act 1 (the player's level 5, the
+enemy's level 4):
+
+- *Breaking one.* A totem has 60 HP and no defense. A mercenary strikes 7
+  every 1.05 s, an archer 9 every 1.6 s, so six in reach take about 37 a
+  second and four about 25: two or three seconds once in contact. The
+  fortress read: 60 → −4 in about 3 s after a walk of about 3 s.
+- *Mend* (radius 3, 1 HP a second to each enemy in reach, 4 s after
+  leaving). A fight runs about 10 s, so an enemy that holds the ring is
+  given about 10 HP, near 40 % of a 22 to 27 HP unit, but only while
+  wounded.
+- *Wellspring* (the board). 8 or 9 enemies at 1 a second each: 8 to 9 HP
+  a second undone, against the team's 37 a second at full contact, about
+  a quarter while the damage is spread and far less while it is focused.
+  The largest of the three by this estimate.
+- *Frailty* (radius 3, defense −1). The enemy's strikes at level 4 are 5
+  to 9, so one more a strike is 11 to 20 % more damage taken, on every
+  unit of the player's at the junction's spawn.
+- *By act.* The heal and the frailty are flat and the HP is flat, while
+  the units roughly double in HP and damage by act 3 (level 9). So each
+  totem weighs most in act 1, and breaking one is quicker later.
+
+The predicted order of weight: Wellspring, then frailty, then Mend (the
+ring holds few enemies). The probe below measures it.
+
+**The probe's bar, written before its first run**
+(`scratch/178/totem-probe.ts`). Each totem on its layout, against the
+same layout with its totems stripped in the process, on the same seeds
+and five fights (brigands and wolfpack at act 1, deserters and
+elementalTrio at act 2, miscreants at act 3, as §177's druid probe ran);
+arms `none`, `none again`, `at will` and `rule` (the totem rule
+ahead of at will). Pooled per totem, paired by seed:
+
+0. The instrument: `none again` equals `none` event for event on
+   every fight, and `at will` differs from `none` on at least 80 %.
+1. Weight at will, `at will` − `none` in pool lost a fight: +0.25 to
+   +1.5 (a normal fight is about 3 by the signed band, so 8 % to 50 %: a
+   feature that counts, not one that decides).
+2. Breaking it first, `rule` − `at will`: at most +0.25, else "always
+   first" is wrong for that totem where it stands.
+3. Time to break under the rule, from the battle's first tick: under 8 s
+   for Mend and frailty, under 15 s for the Wellspring.
+
+A miss is a finding for the stop, not a change made here.
+

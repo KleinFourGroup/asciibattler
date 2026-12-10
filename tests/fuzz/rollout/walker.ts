@@ -62,6 +62,7 @@ import type { Run } from '../../../src/run/Run';
 import { PRE_ROOT_NODE_ID } from '../../../src/run/NodeMap';
 import { TrafficScriptDriver, TRAFFIC_SCRIPTS } from '../../../src/bot/TrafficScriptDriver';
 import { RolloutSearchDriver, type RolloutSearchConfig } from '../../../src/bot/RolloutSearchDriver';
+import { decideTotemFocus } from '../../../src/bot/totemRule';
 import type { RunRolloutClone } from '../../../src/bot/runRollout';
 import type { UseContext } from '../../../src/config/packets';
 import type { FuzzStrategy } from '../Strategy';
@@ -269,7 +270,11 @@ export function walkToHorizon(clone: RunRolloutClone, options: WalkOptions): Wal
         let battleTicks = 0;
         while (!w.ended && battleTicks < maxTicksPerBattle) {
           const driver = currentDriver as TrafficScriptDriver | RolloutSearchDriver | null;
-          if (driver) {
+          // The bots' totem rule, ahead of the driver, as runOne runs it.
+          const totemOrders = driver ? decideTotemFocus(w) : null;
+          if (totemOrders !== null) {
+            for (const cmd of totemOrders) w.enqueueCommand(cmd);
+          } else if (driver) {
             for (const cmd of driver.decide(w)) w.enqueueCommand(cmd);
           }
           tickTurn(w, maxTicksPerBattle);

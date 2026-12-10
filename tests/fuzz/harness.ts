@@ -40,6 +40,7 @@ import {
   type TrafficScript,
 } from '../../src/bot/TrafficScriptDriver';
 import { RolloutSearchDriver, type RolloutSearchConfig } from '../../src/bot/RolloutSearchDriver';
+import { decideTotemFocus } from '../../src/bot/totemRule';
 import type { RedrawPolicy } from './redrawPolicy';
 import type { EmpowerPolicy } from './empowerPolicy';
 import { buyAtPort, policyGrantChoice, walkGrants } from './gateWalks';
@@ -934,14 +935,20 @@ function runOneInner(
           // enforced above). Same placement contract: decide BEFORE the tick
           // drains, at most one command per dwell window.
           const traffic = currentTraffic as TrafficScriptDriver | null;
-          if (traffic) {
-            for (const cmd of traffic.decide(w)) w.enqueueCommand(cmd);
-          }
           // §57f — or the rollout searcher (mutually exclusive with all
           // three, enforced above). Same placement contract: decide BEFORE
           // the tick drains; at most one command per search point.
           const searcher = currentSearcher as RolloutSearchDriver | null;
-          if (searcher) {
+          // The bots' totem rule, ahead of either driver: while a totem that
+          // works against the player stands, it gives the order and the
+          // driver is not asked; with none standing it answers null and the
+          // driver decides as before (totemRule.ts says why).
+          const totemOrders = traffic || searcher ? decideTotemFocus(w) : null;
+          if (totemOrders !== null) {
+            for (const cmd of totemOrders) w.enqueueCommand(cmd);
+          } else if (traffic) {
+            for (const cmd of traffic.decide(w)) w.enqueueCommand(cmd);
+          } else if (searcher) {
             for (const cmd of searcher.decide(w)) w.enqueueCommand(cmd);
           }
           tickTurn(w, maxTicksPerBattle);

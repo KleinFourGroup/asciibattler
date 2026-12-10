@@ -156,8 +156,10 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   one less defense on its card, no enemy does, and a unit that leaves
   keeps it about 4 s. Wrong is an enemy frail, or a unit of yours frail
   long after leaving.
-- ☐ **178i — the bots' totem rule** (`none`): every standing totem
-  focused, nearest first; byte-identical without one.
+- ☑ **178i — the bots' totem rule** (`none`): every standing totem
+  focused, nearest first, gating the driver while one stands; identical
+  on totem-free boards for the searcher and the scripts, with a planted
+  control (WORKLOG 178i).
 - ☐ **178j — the numbers and the play** (`stop`): a desk estimate, a
   local paired probe, the user's play.
 

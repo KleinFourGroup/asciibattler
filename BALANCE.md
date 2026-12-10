@@ -146,6 +146,7 @@ current consumption story, per mechanism:
 | draw size | `--draw-add=<n>` (the persistent-fold arm) | §65d |
 | daemons (incl. the §64 drafting three) | **forced arms** (`--daemon=<id>`) or `--grant` pairs — the port scorer buys blind BY DESIGN (flat value) | 68 |
 | any acquirable's price/value | `--grant=<id>` paired same-seed arms → realized marginal value | 68b |
+| totems (breaking one) | the bots' totem rule, ahead of `--scripts` or `--searcher` (`src/bot/totemRule.ts`); a run with neither driver never breaks a totem; force a layout with `--layout=<id>` | §178 |
 
 **The realized-value instrument**: `--grant=<id>` (run mode) hands the run
 any daemon/packet/unit free at construction; an inert grant is byte-identical

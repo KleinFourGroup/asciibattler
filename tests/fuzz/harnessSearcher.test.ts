@@ -11,6 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
 import { makeStrategy } from './strategies/registry';
+import { FORCE_PROCEDURAL } from '../../src/run/RunConfig';
 import type { TrafficScript } from '../../src/bot/TrafficScriptDriver';
 
 const strat = () => makeStrategy('greedy')!;
@@ -24,9 +25,12 @@ const HOLD_ALWAYS: TrafficScript = {
 };
 
 describe('harness rollout-searcher arm (57f)', () => {
-  it('an explicit empty nominator registry is byte-identical to no arm at all', () => {
-    const a = runOne(7, strat(), SHORT);
-    const b = runOne(7, strat(), { ...SHORT, rolloutSearch: { scripts: [] } });
+  // On boards with no totem: the bots' totem rule runs ahead of any
+  // driver, an empty one included (harnessTraffic.test.ts pins that).
+  it('an explicit empty nominator registry is byte-identical to no arm at all, on procedural boards', () => {
+    const opts = { runConfig: { hopCount: 4, forcedLayoutId: FORCE_PROCEDURAL } } as const;
+    const a = runOne(7, strat(), opts);
+    const b = runOne(7, strat(), { ...opts, rolloutSearch: { scripts: [] } });
     expect(b).toEqual(a);
   });
 

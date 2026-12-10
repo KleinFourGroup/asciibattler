@@ -90,6 +90,7 @@ src/
     runRollout.ts            #   cloneRunForRollout, the run's clairvoyance guard: the snapshot's `streamRoot` replaced by a derivation of the rollout seed, and the clone on a fresh bus, which the rollout walker drives
     evaluator.ts             #   57e: evaluateCandidate — K CRN rollouts × H ticks → terminal material differential (HP fractions) + dominant WIN_BONUS; winner inferred from terminal state (derived reads only)
     RolloutSearchDriver.ts   #   57f: the portfolio greedy searcher — nominate (evaluate()/nominate?) → CRN-evaluate → commit only past the null arm + ε; cadence + death/contact re-search; dials as ctor options (§57c v2 defaults — the 57g sensitivity seam)
+    totemRule.ts             #   decideTotemFocus: a layer ahead of the scripts and the searcher (harness + walker) — while a totem in TOTEMS_AGAINST_PLAYER stands, focus the one nearest the team's centroid and don't ask the driver; null with none standing, so a totem-free board is driven byte for byte as before
 
   config/                    # A4: zod-validated wrappers around config/*.json
     units.ts                 #   §38 UnitDef catalog (was archetypes.ts): glyph + baseStats + growthRates + abilities/targeting (E1/E3) + inert §38 fields (footprint/layer/susceptibility); attackRange moved to abilities (E5); 29d: assertSummonRefsResolve boot-checks every summon op's archetype id; 166a: resolveExtends runs before the parse, a child (`extends`) its parent but for what it gives, stat blocks merged by stat

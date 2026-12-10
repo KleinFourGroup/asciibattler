@@ -23,7 +23,8 @@
  */
 
 import { COLORS } from './palette';
-import { isDestructibleNeutral, isAutoTargetNeutral } from '../config/units';
+import { isDestructibleNeutral, isAutoTargetNeutral, neutralAuraStatus } from '../config/units';
+import { statusColor } from './statusDisplay';
 import type { Team } from '../sim/Unit';
 
 /** The team base color (combatants + the stone fallback). */
@@ -44,8 +45,8 @@ export function isDestructibleObstacle(archetype: string): boolean {
 }
 
 /** The base colour of a unit's sprite: the camp's amber for a camp member,
- *  cracked stone for a destructible wall or cover, else the team's or
- *  stone's. A structural parameter, so a snapshot qualifies, not only a live
+ *  a totem's aura status's hue, cracked stone for a destructible wall or
+ *  cover, else the team's or stone's. A structural parameter, so a snapshot qualifies, not only a live
  *  Unit. */
 export function spriteColorForUnit(unit: {
   team: Team;
@@ -55,8 +56,11 @@ export function spriteColorForUnit(unit: {
   if (unit.team === 'camp') {
     return COLORS.TERMINAL_AMBER;
   }
-  if (unit.team === 'scenery' && isDestructibleObstacle(unit.archetype)) {
-    return COLORS.CRACKED_STONE;
+  if (unit.team === 'scenery') {
+    // A totem wears the hue of the status its aura gives: what it does.
+    const status = neutralAuraStatus(unit.archetype);
+    if (status !== null) return statusColor(status);
+    if (isDestructibleObstacle(unit.archetype)) return COLORS.CRACKED_STONE;
   }
   return colorForTeam(unit.team);
 }

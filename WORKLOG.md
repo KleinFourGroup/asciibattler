@@ -381,3 +381,50 @@ as a druid's would at an edge; the wave arm clips at the edge and the
 radius ring does not. Frailty's status hue is the cracked-stone
 placeholder, so its `status` arm is its `stone` arm.
 
+### The 178b/c stop, signed as put (2026-12-10)
+
+The user: "I'm on-board with your recommendations unchanged!" So: `⚕`
+the healing totem, `☥` the wellspring, `☨` frailty, `♧` alone for the
+forest's window (178e); the totem in its status's hue, a little bloom
+(0.35, within the 0.3 to 0.4 put), the dashed plate; the board aura's
+motes. With them, the three put beside the calls: frailty's own hue,
+picked by the colour-vision measure; every aura's ring stopped at the
+board's edge, which changes the druid's ring there too; and defense below
+0, with its readers measured first, inserted as 178c.5.
+
+### 178c-post — the signed look landed (2026-12-10)
+
+**Step zero** measured the status hue as a body colour, which the stop
+had not. Rejuvenate's green, which the two healing totems wear, stands
+close to your units' green (`tests/colourVision.ts`'s distance, the
+palette gate's metric, `scratch/178/green.ts`): in the default palette
+0.112 to normal vision and 0.058 at the least (a tritan view); in the
+colourblind palette 0.039 to normal vision, nearly the same colour. The
+body hues' bar is 0.130. Nothing later builds on the colour, so it is
+built as signed and put to the user at 178j, where a totem that works
+against you wearing your green is the thing to read.
+
+**Frailty's hue**, `FRAILTY_INDIGO` `#4646B9`, the same in both
+palettes: of 960 vivid candidates (hue by 6°, four saturations, four
+lightnesses; `scratch/178/frailtyHue.ts`), the one farthest from every
+other status hue and from the five body hues, in every view of both
+palettes: 0.107 and 0.120 at the least. An unbounded search picks
+near-black, which no pip or totem could show.
+
+**Built:** the glyphs; `spriteColorForUnit` gives a totem its aura
+status's hue (`neutralAuraStatus`, from the catalog, so a snapshot
+qualifies); a totem's bloom 0.35, other scenery's still 0; a board aura
+sends motes alone, its switch and the other arms gone with the panel's
+look dials; `onBoard` keeps every ring, fill and wave mote on the
+board.
+
+**Checked:** a totem's colour against hues written out by hand, with the
+totem clause planted out (caught); `onBoard` against the board's
+geometry, with width and height planted swapped (caught). In the pane,
+the `totems` board: the glyphs, the colours as linear values (green
+0.02/0.78/0.19, indigo 0.06/0.06/0.49), bloom 0.35 on each totem and 0
+on a wall, the dashed plates; 124 ring motes and 1908 wave samples over
+3 s with the healing totem on the board's first row, none off the board,
+where at `c26606af` its ring's motes fell off it (screenshot then and
+now); the wellspring's motes, 10 in 3 s, two to each of the 5 enemies.
+

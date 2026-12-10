@@ -103,10 +103,21 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   the spawn attaches them, a totem reads its aura from the player's side;
   three totems' defs and the frailty status at placeholders, on no
   layout; the corpus 0 of 34, the fuzz diff identical.
-- ◐ **178b — the totems' look and the forest's half cover** (`stop`):
-  the glyphs, the colour, the bloom and the mark.
-- ◐ **178c — the board aura's look** (`stop`, read with 178b): arms
-  behind a dev switch.
+- ☑ **178b — the totems' look and the forest's half cover** (`stop`):
+  the glyphs, the colour, the bloom and the mark. Signed as put: `⚕ ☥ ☨`,
+  the forest's `♧`, the status's hue, a little bloom, the dashed plate.
+- ☑ **178c — the board aura's look** (`stop`, read with 178b): arms
+  behind a dev switch. Signed: motes to each unit reached.
+- ◐ **178c-post — the signed look landed** (`batch`), with frailty's
+  own hue and every aura's ring kept on the board, both signed at the
+  stop. *Read,* on `bp=board-totems`: `⚕ ☥ ☨` in their status's hue, a
+  soft glow, dashed plates; the wellspring's motes to each enemy; the
+  healing totem's ring stopping at the board's edge; frailty's pip
+  indigo. Wrong is a totem in cracked stone, a ring past the edge, or a
+  mote to your units.
+- ☐ **178c.5 — defense below 0** (`none`, seen at 178h's read):
+  inserted at the stop, so frailty reaches a unit at 0 defense; every
+  reader of defense measured first.
 - ☐ **178d — totems on layouts, and the editors** (`batch`, the
   editors): a layout's `totems`; the layout editor's tool; the archetype
   editor's Abilities for a neutral.

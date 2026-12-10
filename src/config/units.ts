@@ -377,6 +377,17 @@ export function isDestructibleNeutral(archetype: string): boolean {
 }
 
 /**
+ * The status a totem's aura gives, or null for a neutral that carries no aura
+ * (every neutral but a totem) and for any other archetype. A totem wears the
+ * hue of what it gives, so the render asks; keyed by the archetype id, as the
+ * predicates above.
+ */
+export function neutralAuraStatus(archetype: string): string | null {
+  const id = NEUTRAL_DEFS[archetype]?.abilities?.[0];
+  return (id !== undefined && ABILITY_DEFS[id]?.aura?.statusId) || null;
+}
+
+/**
  * Whether units fire at this neutral unprompted (its def's `autoTarget`), a
  * question apart from `isDestructibleNeutral`. Keyed by the archetype id, so it
  * needs no snapshot state.

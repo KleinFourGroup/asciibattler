@@ -24,23 +24,11 @@ export function setAuraFxMode(next: AuraFxMode): void {
 }
 
 /**
- * How an aura over the whole board shows. A dev switch while the totems'
- * look is read (the board explorer's `boardAura` dial), not a setting: the
- * read picks one arm, and the rest go. An aura with no edge has no ring, so
- * each arm says "this reaches the board" another way:
- * - `none` — nothing (the look before the read).
- * - `wave` — a slow square wave from the carrier out to the board's edge.
- * - `motes` — a mote from the carrier to each unit the aura reaches.
- * - `pulse` — a small wave on the carrier alone; the pips carry the reach.
+ * Whether a point (world X and Z) lies on a board of `gridW` × `gridH`
+ * cells, which the renderer centres on the origin one world unit a cell
+ * (`gridToWorld`). An aura's ring, fill and wave draw no mote off the
+ * board, so an aura at the board's edge stops there.
  */
-export type BoardAuraFxMode = 'none' | 'wave' | 'motes' | 'pulse';
-
-let boardMode: BoardAuraFxMode = 'none';
-
-export function boardAuraFxMode(): BoardAuraFxMode {
-  return boardMode;
-}
-
-export function setBoardAuraFxMode(next: BoardAuraFxMode): void {
-  boardMode = next;
+export function onBoard(x: number, z: number, gridW: number, gridH: number): boolean {
+  return Math.abs(x) <= gridW / 2 && Math.abs(z) <= gridH / 2;
 }

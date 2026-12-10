@@ -162,42 +162,6 @@ export const DIALS = {
     def: 1,
     hint: 'camera-up, in tiles — the flyer pose only',
   },
-  /** A totem's look, on any board that stands one (the `totems` board),
-   *  written each frame by totemLook.ts: its colour, its bloom and its ground
-   *  mark. The defaults are the look a totem has without the panel, a
-   *  breakable neutral's, so an untouched panel writes nothing. */
-  totemColor: {
-    kind: 'enum',
-    label: 'totem colour',
-    options: ['stone', 'red', 'status'],
-    def: 'stone',
-    hint: "stone = a breakable wall's cracked stone (as built) · red = the enemy's · status = its aura status's hue",
-  },
-  totemBloom: {
-    kind: 'range',
-    label: 'totem bloom',
-    min: 0,
-    max: 1.5,
-    step: 0.05,
-    def: 0,
-    hint: "the totem glyph's halo - 0 = scenery's none (as built); a unit's natural bloom is 0.15",
-  },
-  totemMark: {
-    kind: 'enum',
-    label: 'totem mark',
-    options: ['dashed', 'plate', 'diamond', 'none'],
-    def: 'dashed',
-    hint: "its ground mark, in its colour: dashed = a breakable's plate (as built) · plate = solid · diamond = the enemy's shape · none",
-  },
-  /** An aura over the whole board, through the renderer's switch
-   *  (`setBoardAuraFxMode`, src/render/auraFx.ts). */
-  boardAura: {
-    kind: 'enum',
-    label: 'board aura',
-    options: ['none', 'wave', 'motes', 'pulse'],
-    def: 'none',
-    hint: 'none (as built) · wave = a slow wave from the carrier across the board · motes = a mote from the carrier to each unit it reaches · pulse = a small wave on the carrier alone',
-  },
   /** Bookmark-only: the panel starts collapsed (the dials still apply). */
   hide: { kind: 'bool', label: 'start hidden', def: false },
 } as const satisfies Record<string, DialSpec>;

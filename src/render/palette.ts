@@ -80,6 +80,7 @@ const DEFAULT = {
   SHIELD_STEEL: '#6FA8FF', // shielded
   VOLT_YELLOW: '#F4FF3D', // overclocked
   STUN_WHITE: '#FFF4D6', // stunned — a warm white, apart from every status hue
+  FRAILTY_INDIGO: '#4646B9', // frailty — a bruise; the same hex in both palettes
 } as const;
 
 type PaletteName = keyof typeof DEFAULT;

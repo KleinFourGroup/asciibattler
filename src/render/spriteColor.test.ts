@@ -69,3 +69,27 @@ describe('spriteColorForUnit — the destructible tell', () => {
     );
   });
 });
+
+describe('a totem wears the hue of the status its aura gives', () => {
+  // Written out by hand from config/abilities.json: Mend and Wellspring give
+  // rejuvenate, Wither gives frailty.
+  const EXPECTED: Record<string, string> = {
+    totem_healing: COLORS.REGEN_GREEN,
+    totem_wellspring: COLORS.REGEN_GREEN,
+    totem_frailty: COLORS.FRAILTY_INDIGO,
+  };
+
+  it('each shipped totem, and over the cracked-stone tell it would otherwise take', () => {
+    for (const [archetype, hex] of Object.entries(EXPECTED)) {
+      expect(spriteColorForUnit({ team: 'scenery', archetype, campId: null }), archetype).toBe(hex);
+      expect(isDestructibleObstacle(archetype), `${archetype} is breakable`).toBe(true);
+    }
+  });
+
+  it('the control: scenery that carries no aura keeps stone or cracked stone', () => {
+    expect(spriteColorForUnit({ team: 'scenery', archetype: 'wall', campId: null })).toBe(COLORS.TERMINAL_STONE);
+    expect(spriteColorForUnit({ team: 'scenery', archetype: 'wall_destructible', campId: null })).toBe(
+      COLORS.CRACKED_STONE,
+    );
+  });
+});

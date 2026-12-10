@@ -15,8 +15,6 @@
  */
 
 import * as THREE from 'three';
-import { setBoardAuraFxMode } from '../../render/auraFx';
-import { TotemLook } from './totemLook';
 import type { Game } from '../../Game';
 import { enterBoardFixture, type FixtureReport } from './boot';
 import { formatBenchReport, type BenchOptions, type BenchReport } from './bench';
@@ -82,7 +80,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
   // The atlas instance is what installSeams patches below (the glyph scale),
   // so the posed set's lifts read the dialled scale.
   const posed = new PosedSet(internals, internals.sprites.atlas);
-  const totemLook = new TotemLook(internals.sprites);
   let lastBattleRenderer: LiveBattle['battleRenderer'] | null = null;
   /** Cumulative size writes (a probe reads it before and after a dial). */
   let lastSized = 0;
@@ -143,7 +140,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
         });
       }
       posed.sync(dials);
-      totemLook.sync(battle, dials);
       lastSized += seams.stampSizes(battle);
     }
   };
@@ -162,8 +158,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
     internals.terrain.setMarkStyle({ ...DEFAULT_MARK_STYLE, plateCorner: dials.plateCorner });
   };
   if (dials.marks !== DIALS.marks.def || dials.plateCorner !== DIALS.plateCorner.def) applyMarks();
-  // And a bookmarked board aura (the renderer's switch; untouched, never set).
-  if (dials.boardAura !== DIALS.boardAura.def) setBoardAuraFxMode(dials.boardAura);
 
   const bookmarkedSearch = (): string => spliceBookmark(location.search, encodeDials(dials));
 
@@ -189,7 +183,6 @@ export function attachBoardPanel(game: Game, sampler: SamplerLoad | null = null)
   const apply = (key: DialKey): void => {
     if (VIEW_DIALS.includes(key)) applyCameraView(game, cameraViewOf(dials));
     if (key === 'marks' || key === 'plateCorner') applyMarks();
-    if (key === 'boardAura') setBoardAuraFxMode(dials.boardAura);
     // The slab rule reads the camera, so a view change re-stands it.
     if (VIEW_DIALS.includes(key)) {
       const battle = liveBattleOf(game);

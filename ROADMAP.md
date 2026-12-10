@@ -152,8 +152,9 @@ totem is scenery with an aura, read from the player's side (WORKLOG
 - ◐ **178h — the frailty totem on `junctionAmbush`** (`batch`): at
   (5,5), the junction's corner, within 3 of every spawn cell (WORKLOG
   178h). *Read,* `?seed=11&layout=junctionAmbush&character=soldier`:
-  `☨` beside your spawn; each of your units in reach shows frailty and
-  one less defense on its card, no enemy does, and a unit that leaves
+  `☨` beside your spawn; each of your units in reach wears frailty's
+  indigo pip (the card shows base stats, so not the lost point), no
+  enemy does, and a unit that leaves
   keeps it about 4 s. Wrong is an enemy frail, or a unit of yours frail
   long after leaving.
 - ☑ **178i — the bots' totem rule** (`none`): every standing totem

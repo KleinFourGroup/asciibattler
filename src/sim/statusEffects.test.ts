@@ -78,13 +78,15 @@ describe('foldEffects', () => {
     expect(out.strength).toBe(20); // (5 + 5) * 2
   });
 
-  it('clamps non-negative stats at 0 but leaves signed mobility negative', () => {
-    const out = foldEffects(base({ strength: 5, mobility: 3 }), [
+  it('clamps non-negative stats at 0 but leaves signed mobility and defense negative', () => {
+    const out = foldEffects(base({ strength: 5, mobility: 3, defense: 0 }), [
       effect({ key: 'a', mods: { strength: { add: -100 } } }),
       effect({ key: 'b', mods: { mobility: { add: -100 } } }),
+      effect({ key: 'c', mods: { defense: { add: -1 } } }),
     ]);
     expect(out.strength).toBe(0); // clamped
     expect(out.mobility).toBe(-97); // signed — not clamped
+    expect(out.defense).toBe(-1); // signed — not clamped
   });
 
   it('does not mutate the base block', () => {

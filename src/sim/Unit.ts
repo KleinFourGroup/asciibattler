@@ -72,7 +72,9 @@ export interface UnitStats {
   readonly luck: number;
   /** Flat mitigation: a hit lands `max(STATS.minDamage, rawDamage − defense)`
    *  after the crit (`World.dealDamage`); damage with `bypassDefense` skips
-   *  it. Read raw, with no derived layer. At least 0. */
+   *  it. Read raw, with no derived layer. At least 0 in a def; a debuff may
+   *  take the effective value below 0, and each point below adds a point to
+   *  every strike. */
   readonly defense: number;
   /** The attack cadence: higher is faster swings, shots and casts, through
    *  `attackCooldownTicksFor` on each ability's cooldown. At least 0. */

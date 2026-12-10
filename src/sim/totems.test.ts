@@ -150,6 +150,22 @@ describe('totems', () => {
     }
   });
 
+  it('under frailty a unit with no defense takes a point more from each strike', () => {
+    const world = new World(new EventBus<GameEvents>(), new RNG(1), 16, 16);
+    world.spawnEnvironment({ archetype: 'totem_frailty', position: { x: 5, y: 5 } });
+    const bare: UnitStats = { ...STATS, defense: 0 };
+    const target = new Unit({
+      id: nextId++, team: 'player', archetype: 'mercenary' as UnitArchetype, glyph: 'M',
+      stats: bare, derived: deriveStats(bare, 1), position: { x: 4, y: 5 },
+    });
+    const attacker = makeUnit('enemy', { x: 15, y: 15 });
+    world.placeUnits(target, attacker);
+    expect(world.applyDamage(attacker.id, target, 5, { crit: false })).toBe(5);
+    tickFor(world, 1);
+    expect(target.effectiveStats.defense).toBe(-1);
+    expect(world.applyDamage(attacker.id, target, 5, { crit: false })).toBe(6);
+  });
+
   it('as a target a totem is scenery to every caster: hit by an order or an area, never sought', () => {
     const { world, totem, u } = board('totem_healing');
     // The player's view is its aura's alone: no caster reads the totem as its own.

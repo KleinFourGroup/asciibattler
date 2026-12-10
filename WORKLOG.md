@@ -428,3 +428,22 @@ on a wall, the dashed plates; 124 ring motes and 1908 wave samples over
 where at `c26606af` its ring's motes fell off it (screenshot then and
 now); the wellspring's motes, 10 in 3 s, two to each of the 5 enemies.
 
+### 178c.5 — defense below 0 (2026-12-10)
+
+**Step zero, the readers.** Effective defense has one reader, the strike
+(`World.dealDamage`, `max(minDamage, raw − defense)`), where a value
+below 0 adds a point a hit, as signed. The others: a scalar may scale by
+any stat (`resolveScalars`), and no ability in `config/abilities.json`
+scales by defense; the unit card shows base stats (`unitCardFromUnit`
+reads `unit.stats`), so no surface shows the debuffed number; the bots
+read power alone; a snapshot keeps the effects, not the fold; a def's
+base defense stays at least 0 (the schema). The only negative defense
+mod in config is frailty's.
+
+**Built:** `defense` joins `mobility` in `SIGNED_STATS`. **Checked:**
+the fold leaves defense at −1 under frailty, and a unit at 0 defense
+beside the frailty totem takes 6 from a 5 strike, 5 before its first
+tick; with the clamp planted back, both tests fail. The corpus 0 of 34;
+the fuzz diff byte-identical to `11f15e2e`, since no layout places
+frailty yet.
+

@@ -83,9 +83,11 @@ export interface StatusEffect {
   sourceUnitId?: number | null;
 }
 
-/** Only `mobility` is signed (0 = baseline, negative = slower); every other
- *  stat clamps at 0 after the fold. */
-const SIGNED_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['mobility']);
+/** Two stats are signed: `mobility` (0 = baseline, negative = slower) and
+ *  `defense`, which a debuff may take below 0, so a strike lands harder than
+ *  its raw damage (`max(minDamage, raw − defense)`) even on a unit with
+ *  none. Every other stat clamps at 0 after the fold. */
+const SIGNED_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['mobility', 'defense']);
 
 /**
  * Fold a base stat block with its active effects into the effective block.

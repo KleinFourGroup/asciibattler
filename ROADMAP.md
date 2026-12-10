@@ -115,9 +115,10 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   healing totem's ring stopping at the board's edge; frailty's pip
   indigo. Wrong is a totem in cracked stone, a ring past the edge, or a
   mote to your units.
-- ☐ **178c.5 — defense below 0** (`none`, seen at 178h's read):
+- ☑ **178c.5 — defense below 0** (`none`, seen at 178h's read):
   inserted at the stop, so frailty reaches a unit at 0 defense; every
-  reader of defense measured first.
+  reader of defense measured first. The strike its one reader; the
+  corpus 0 of 34, the fuzz diff identical.
 - ☐ **178d — totems on layouts, and the editors** (`batch`, the
   editors): a layout's `totems`; the layout editor's tool; the archetype
   editor's Abilities for a neutral.

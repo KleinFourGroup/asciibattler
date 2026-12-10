@@ -490,3 +490,36 @@ The archetype editor: each totem's aura ticked, none on a wall, the
 field hidden on a combatant. The corpus 0 of 34; the fuzz diff
 byte-identical to `888e6fb7`.
 
+### 178e — the forest's half cover (2026-12-10)
+
+**Step zero.** A procedural board's half cover is only the windows in
+its structural walls, spawned after the walls; nothing in the code keys
+on the `half_cover` id but its spawn, and the render colours a tree and
+a half cover alike, in the stone grey. With `♧` signed alone, no hash
+picks among looks: one def, `shrub`, the half cover's under the trees'
+suit outlined.
+
+**Built:** `shrub` in `config/units.json`; `spawnShrub`; on a forest
+board (`treeSeed` given) a bare half cover spawns a shrub in its turn,
+as a bare wall a tree.
+
+**The corpus didn't move, against the cut's prediction.** 0 of 34 with
+the change in. It reaches the change: 85 of its 428 battles are
+procedural forest boards, most with windows (`scratch/178/forestBattles.ts`).
+It can't see it: no event names a scenery archetype, not `wall` nor a
+tree, where a combatant's is named 2510 times, the control
+(`scratch/178/shrubSeen*.ts`). So the 0 of 34 holds every event, winner
+and tick of those 85 battles, and the archetype alone changed; no mapped
+replay and no rebaseline, and no `test(178e)` commit.
+
+**Checked:** a forest board's snapshot equals the plain board's with
+shrubs read as half cover and trees as walls, and the game's own setup
+puts shrubs on a forest board and half cover on a swamp board, both
+failing with the shrub branch planted out; the shrub plays as the half
+cover (sight across, blocking, untargetable, burn and frozen) and its def
+is the half cover's but for the glyph. In the pane,
+`?seed=11&layout=procedural&character=soldier&firstNode=elite`, the
+first battle a 24×24 forest: 2 shrubs, no stone half cover, 124 trees;
+each shrub's sprite on `♧`'s atlas cell, as a `tree_club`'s on `♣`'s.
+The fuzz diff byte-identical to `0c05f19f`.
+

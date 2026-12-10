@@ -61,6 +61,20 @@ export function spawnTree(world: World, position: GridCoord, archetype: TreeArch
 }
 
 /**
+ * The forest's half cover: the plain half cover's def (no `hp`; sight
+ * passes over it; takes burn and frozen) under the outlined club, the
+ * trees' suit. A procedural forest board puts one where each window in
+ * its tree lines would go (`battleSetup.spawnLayoutNeutrals`). One look,
+ * so no hash picks it.
+ */
+export const SHRUB_ARCHETYPE = 'shrub';
+
+/** Spawns a shrub, which plays as the plain half cover does (above). */
+export function spawnShrub(world: World, position: GridCoord): Unit {
+  return world.spawnEnvironment({ archetype: SHRUB_ARCHETYPE, position });
+}
+
+/**
  * Spawns a wall. Given an `hp`, it is destructible: the `wall_destructible`
  * def, with `hp` as its maxHp. Without one, it is the plain `wall`, whose
  * def has no `hp`, so it is indestructible: never targeted, skipped by

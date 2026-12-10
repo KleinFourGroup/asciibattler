@@ -14,6 +14,7 @@ import {
   spawnHalfCover,
   spawnRubble,
   TREE_ARCHETYPES,
+  SHRUB_ARCHETYPE,
 } from './environment';
 import { isCombatTargetable } from './effects/targeting';
 import { cellKey, cellsOccupiedBy, occupiedCells } from './occupancy';
@@ -433,6 +434,14 @@ describe("the trees: one rule, three looks", () => {
     const cover = behaviour(HALF_COVER_ARCHETYPE);
     expect(cover.sightAcross).toBe(true);
     expect(cover).not.toEqual(behaviour(WALL_ARCHETYPE));
+  });
+
+  it("the shrub plays as the plain half cover, and its def is the half cover's under a glyph of its own", () => {
+    expect(behaviour(SHRUB_ARCHETYPE)).toEqual(behaviour(HALF_COVER_ARCHETYPE));
+    const { glyph: coverGlyph, ...cover } = NEUTRAL_DEFS[HALF_COVER_ARCHETYPE]!;
+    const { glyph, ...shrub } = NEUTRAL_DEFS[SHRUB_ARCHETYPE]!;
+    expect(shrub).toEqual(cover);
+    expect(glyph).not.toBe(coverGlyph);
   });
 
   it("each tree's def is the plain wall's under a glyph of its own", () => {

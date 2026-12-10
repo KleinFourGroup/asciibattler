@@ -5,7 +5,14 @@ import { RNG } from '../core/RNG';
 import { battleWorld, spawnEncounter, spawnLayoutNeutrals } from './battleSetup';
 import { generateFromLayout, generateTerrain } from './terrainGen';
 import { cellsOccupiedBy } from './occupancy';
-import { RUBBLE_ARCHETYPE_BY_SIZE, TREE_ARCHETYPES, WALL_ARCHETYPE, treeAt } from './environment';
+import {
+  HALF_COVER_ARCHETYPE,
+  RUBBLE_ARCHETYPE_BY_SIZE,
+  SHRUB_ARCHETYPE,
+  TREE_ARCHETYPES,
+  WALL_ARCHETYPE,
+  treeAt,
+} from './environment';
 import { rollUnit, type Archetype } from './archetypes';
 import { deriveRng } from '../core/RNG';
 import { TERRAIN } from '../config/terrain';
@@ -122,15 +129,25 @@ describe('a procedural forest board', () => {
   const TREES = new Set<string>(TREE_ARCHETYPES);
   const forestTerrain = (seed: number) =>
     generateTerrain(deriveRng(seed, 'terrain'), SIDE, SIDE, TERRAIN, null, 'forest');
-  /** A world's snapshot with every tree read as the plain wall. */
-  const asWalls = (world: World) => {
+  /** A world's snapshot with every tree read as the plain wall and every
+   *  shrub as the plain half cover. */
+  const asPlain = (world: World) => {
     const snap = world.toJSON();
     const wall = NEUTRAL_DEFS[WALL_ARCHETYPE]!;
+    const cover = NEUTRAL_DEFS[HALF_COVER_ARCHETYPE]!;
     return {
       ...snap,
-      units: snap.units.map((u) => (TREES.has(u.archetype) ? { ...u, archetype: WALL_ARCHETYPE, glyph: wall.glyph } : u)),
+      units: snap.units.map((u) =>
+        TREES.has(u.archetype)
+          ? { ...u, archetype: WALL_ARCHETYPE, glyph: wall.glyph }
+          : u.archetype === SHRUB_ARCHETYPE
+            ? { ...u, archetype: HALF_COVER_ARCHETYPE, glyph: cover.glyph }
+            : u,
+      ),
     };
   };
+  const count = (world: World, archetype: string): number =>
+    world.units.filter((u) => u.archetype === archetype).length;
   const encounter = (worldSeed: number, theme: Theme, enemy: Archetype): BattleEncounter => ({
     worldSeed,
     terrainSeed: 41,
@@ -149,18 +166,31 @@ describe('a procedural forest board', () => {
   const treeCells = (world: World): string[] =>
     world.units.filter((u) => TREES.has(u.archetype)).map((u) => `${u.position.x},${u.position.y}:${u.archetype}`);
 
-  it('puts a tree where each wall goes, and draws nothing for it', () => {
+  it('puts a tree where each wall goes and a shrub in each window, and draws nothing for them', () => {
     const terrain = forestTerrain(7);
     expect(terrain.walls.length).toBeGreaterThan(0);
+    expect(terrain.halfCovers.length).toBeGreaterThan(0);
     const trees = new World(new EventBus<GameEvents>(), new RNG(3), SIDE, SIDE);
     const walls = new World(new EventBus<GameEvents>(), new RNG(3), SIDE, SIDE);
     spawnLayoutNeutrals(trees, terrain, 7);
     spawnLayoutNeutrals(walls, terrain);
-    expect(trees.units.some((u) => u.archetype === WALL_ARCHETYPE)).toBe(false);
+    expect(count(trees, WALL_ARCHETYPE)).toBe(0);
+    expect(count(trees, HALF_COVER_ARCHETYPE)).toBe(0);
+    expect(count(trees, SHRUB_ARCHETYPE)).toBe(terrain.halfCovers.length);
     // Each unit keeps its id, its cell and its order, and every stream is
-    // where the walled board left it: the snapshots are equal but for the
+    // where the plain board left it: the snapshots are equal but for the
     // archetype and its glyph.
-    expect(asWalls(trees)).toEqual(walls.toJSON());
+    expect(asPlain(trees)).toEqual(walls.toJSON());
+  });
+
+  it('is the board the game sets up: shrubs in a forest board\'s windows, half cover on another', () => {
+    // Terrain seed 3 gives windows on both boards.
+    const forest = spawned({ ...encounter(5, 'forest', 'wolf'), terrainSeed: 3 });
+    expect(count(forest, SHRUB_ARCHETYPE)).toBeGreaterThan(0);
+    expect(count(forest, HALF_COVER_ARCHETYPE)).toBe(0);
+    const swamp = spawned({ ...encounter(5, 'swamp', 'wolf'), terrainSeed: 3 });
+    expect(count(swamp, HALF_COVER_ARCHETYPE)).toBeGreaterThan(0);
+    expect(count(swamp, SHRUB_ARCHETYPE)).toBe(0);
   });
 
   it('is the board the game sets up: trees and no wall on a forest board, walls on another', () => {

@@ -1102,6 +1102,11 @@
     "glyph": "♣",
     "statusSusceptibility": ["burn","frozen"]
   },
+  "shrub": {
+    "glyph": "♧",
+    "blocksLineOfSight": false,
+    "statusSusceptibility": ["burn","frozen"]
+  },
   "totem_healing": {
     "glyph": "⚕",
     "abilities": ["totem_mend"],

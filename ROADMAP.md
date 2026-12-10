@@ -127,8 +127,13 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   `/tools/archetype-editor/`, a totem's tab ticks its aura under Auras.
   Wrong is a totem accepted on a wall or a spawn tile, or a save that
   drops a totem or its aura.
-- ☐ **178e — the forest's half cover** (`batch`): a procedural forest
-  board's windows, by a hash.
+- ◐ **178e — the forest's half cover** (`batch`): a procedural forest
+  board's windows, one look, so no hash. The corpus 0 of 34, since no
+  event names scenery (WORKLOG 178e). *Read,*
+  `?seed=11&layout=procedural&character=soldier&firstNode=elite`, the
+  first battle: two `♧` in the tree lines, at the middle columns, played
+  as cover, shot over and walked around. Wrong is a `╥` left in a
+  forest window, or a `♧` on a board that isn't a procedural forest.
 - ☐ **178f — the healing totem on `desertFortress`** (`batch`).
 - ☐ **178g — the board totem on `river`** (`batch`).
 - ☐ **178h — the frailty totem on `junctionAmbush`** (`batch`).

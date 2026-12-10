@@ -407,17 +407,7 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   the round's friction lines and session reports: a slip, a lost call or a report that names a compaction is the
   cost a rule would answer. No cost, no rule.
 
-- [ ] **A forest's own half cover.** On a procedural forest board the
-  windows in the tree lines are the stone half cover `╥`, the one piece
-  of the forest that reads as built (the user, 2026-11-01, at 145e's
-  stop: "eventually think up a slightly more thematic replacement for
-  the half cover"). The cheap route is the trees': a def equal to
-  `half_cover` under a glyph of its own (a bush, a log, a stump), drawn
-  in our glyph face and put where a forest board's window goes by a hash
-  of the cell, so no rule changes and no stream moves
-  (`battleSetup.spawnLayoutNeutrals`, `environment.treeAt`). The glyph
-  is a taste stop. Here with the scenery, though it need not wait for
-  the split (WORKLOG §145, 145e).
+- ✅ **A forest's own half cover** — 178e: the shrub `♧`, signed at 178b, the half cover's def in a procedural forest board's windows (WORKLOG 178e).
 
 - ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (`archive/worklog-phase-176.md`, 176b).
 

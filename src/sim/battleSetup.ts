@@ -31,7 +31,15 @@ import type { ObjectiveTeam } from './objective';
 import type { BattleEncounter } from '../run/Run';
 import { TERRAIN } from '../config/terrain';
 import { generateTerrain, type GeneratedTerrain } from './terrainGen';
-import { spawnHalfCover, spawnRubble, spawnTotem, spawnTree, spawnWall, treeAt } from './environment';
+import {
+  spawnHalfCover,
+  spawnRubble,
+  spawnShrub,
+  spawnTotem,
+  spawnTree,
+  spawnWall,
+  treeAt,
+} from './environment';
 import type { SpawnRegion, CampRef } from './layouts';
 import { SIM } from '../config/sim';
 
@@ -279,9 +287,10 @@ function weightedCampRef(refs: readonly CampRef[], rng: RNG): CampRef {
  * which the schema forbids, would fail the same way every time.
  *
  * `treeSeed`, given, makes each bare wall a tree (`treeAt` by the cell and
- * this seed): a procedural forest board's, whose terrain seed it is. A
- * tree spawns in the wall's turn and draws nothing, so the board's units
- * and streams are the walled board's but for the archetype.
+ * this seed) and each bare half cover a shrub: a procedural forest
+ * board's, whose terrain seed it is. Each spawns in the turn of what it
+ * replaces and draws nothing, so the board's units and streams are the
+ * plain board's but for the archetype.
  */
 export function spawnLayoutNeutrals(
   world: World,
@@ -302,7 +311,14 @@ export function spawnLayoutNeutrals(
     }
   }
   for (const coord of terrain.halfCovers) {
-    spawnHalfCover(world, { x: coord.x, y: coord.y }, coord.hp);
+    const position = { x: coord.x, y: coord.y };
+    // On a forest board, a bare half cover is a shrub, as a bare wall is a
+    // tree.
+    if (treeSeed !== undefined && coord.hp === undefined) {
+      spawnShrub(world, position);
+    } else {
+      spawnHalfCover(world, position, coord.hp);
+    }
   }
   // `size` picks the N×N footprint's def, 1 when absent; `hp` overrides the
   // catalog's.

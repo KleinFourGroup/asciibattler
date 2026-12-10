@@ -134,7 +134,14 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   first battle: two `♧` in the tree lines, at the middle columns, played
   as cover, shot over and walked around. Wrong is a `╥` left in a
   forest window, or a `♧` on a board that isn't a procedural forest.
-- ☐ **178f — the healing totem on `desertFortress`** (`batch`).
+- ◐ **178f — the healing totem on `desertFortress`** (`batch`): at
+  (7,8), the courtyard's centre; at radius 3 no centre cell reaches the
+  towers' posts, for 178j (WORKLOG 178f). *Read,*
+  `?seed=11&layout=desertFortress&character=soldier&firstNode=elite`:
+  the ring round the totem; the enemy's units inside it tick green and
+  yours don't; a focus order breaks it, and the ticking stops about 4 s
+  later. Wrong is a unit of yours healed, the totem struck with no
+  order, or healing after it falls.
 - ☐ **178g — the board totem on `river`** (`batch`).
 - ☐ **178h — the frailty totem on `junctionAmbush`** (`batch`).
 - ☐ **178i — the bots' totem rule** (`none`): every standing totem

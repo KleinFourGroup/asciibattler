@@ -7872,3 +7872,16 @@ deltas. The pre-X H7c→O log lives at
   pooled, −0.13 ± 0.21 against the healer, 28 % of druids dead, 50.3
   mended a turn, 555 HP to the camps; the healer's and the mercenary's
   rows are unchanged (7.38, 9.48).
+
+- **2026-12-10 — the healing totem on desertFortress, the fuzz diff read**
+  (§178, 178f). The healing totem at the fortress's courtyard centre
+  (7,8): Mend, radius 3, rejuvenate (1 HP a second, 4 s) on the enemy,
+  HP 60, all placeholders until 178j. `perf-oracle.sh f49b12d6`: the arm
+  shape identical, the scored shape's summary and rosters moved. Rerun
+  with `--per-layout` on both files (`scratch/178/fz-base`,
+  `fz-cand`; `--count=4 --hops=4 --character=soldier`, the 59 vector):
+  the fortress's 5 waves, the player's wins 3 → 1 and deaths 4.8 → 5.2;
+  isthmus, after the fortress in one run, deaths 3.17 → 3.33; every other
+  layout's row identical. Five waves and no bot that breaks a totem (the
+  rule is 178i), so a direction, not a size; 178j's paired probe is the
+  read.

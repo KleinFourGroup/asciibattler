@@ -523,3 +523,39 @@ first battle a 24×24 forest: 2 shrubs, no stone half cover, 124 trees;
 each shrub's sprite on `♧`'s atlas cell, as a `tree_club`'s on `♣`'s.
 The fuzz diff byte-identical to `0c05f19f`.
 
+### 178f — the healing totem on desertFortress (2026-12-10)
+
+**Step zero, a finding for 178j.** The fortress's enemy posts are its
+keep (four at the top) and six towers at x = 3 and x = 11, outside the
+courtyard's walls; the player enters at the bottom of the courtyard,
+the centre column. At Mend's radius 3 no centre-column cell reaches a
+tower: the keep's gate (7,2) reaches the keep's four, and closes the
+keep's front. So the cut's "its radius over the enemy's posts" needs
+radius 4 or a cell off the centre column. Within the cut, the radius is
+178j's number: the totem stands at (7,8), the courtyard's centre and the
+one cell 4 from all six towers, so radius 3 covers the courtyard and
+radius 4 adds the six towers (`scratch/178/postsInReach.ts`). For
+178j's desk estimate.
+
+**Built:** the totem in `config/layouts.json`, written through the
+editor's formatter (`scratch/178/placeTotem.ts`, which refuses a file
+not already in the formatter's form), a three-line diff.
+
+**Checked:** the layout's schema, its route guard (the courtyard is three
+wide, so the totem leaves two) and the deadlock play-through pass. The
+corpus: 5 of 34 diverge, each at its first fortress battle, and they are
+the five journals that reach the fortress
+(`scratch/178/divergedOn.ts`, `journalsOn.ts` on the old file;
+chaos-13, which never does, replays clean). Re-recorded: those five
+differ beyond the config stamp, the other 29 in the stamp alone
+(`scratch/178/journalDelta.ts`, its control a journal against itself),
+and the new corpus replays 0 of 34. The fuzz diff fails on the scored
+shape alone: in its four runs, the fortress's five waves went from 3
+player wins to 1, every other layout's row unchanged but isthmus's, which
+follows the fortress in one run (BALANCE, 2026-12-10). No rule yet, so
+no bot breaks the totem. In the pane, the read's URL: the totem at
+(7,8), scenery with Mend; over 10 s, every enemy sample inside the ring
+green (201 of 201) and no player's (0 of 165), the totem untouched; a
+focus order broke it 5.8 s later, and the last enemy ticked green 3.9 s
+after it fell (rejuvenate's 4 s).
+

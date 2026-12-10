@@ -95,9 +95,30 @@ schema and the layout editor place a totem, the enemy's; the healing
 totem and the global one on layouts; the bots' totem rule as 174a signs;
 the forest's half cover beside them (TODO). **Risk:** medium.
 **Predicted:** no snapshot bump; no stream; the corpus moves on the
-layouts that gain a totem. **Reads, foreseen:** the seam `none`; the
-glyphs and the half cover a `stop`; the board aura's look a `stop`; each
-totem layout `batch`; the play a `stop`.
+layouts that gain a totem. The cut signed 2026-12-10, as revised: a
+totem is scenery with an aura, read from the player's side (WORKLOG
+§178, "The cut signed, as revised").
+
+- ☐ **178a — the seam** (`none`): the neutral def takes aura abilities,
+  the spawn attaches them, a totem reads its aura from the player's side;
+  three totems' defs and the frailty status at placeholders, on no
+  layout; the corpus 0 of 34.
+- ☐ **178b — the totems' look and the forest's half cover** (`stop`):
+  the glyphs, the colour, the bloom and the mark.
+- ☐ **178c — the board aura's look** (`stop`, read with 178b): arms
+  behind a dev switch.
+- ☐ **178d — totems on layouts, and the editors** (`batch`, the
+  editors): a layout's `totems`; the layout editor's tool; the archetype
+  editor's Abilities for a neutral.
+- ☐ **178e — the forest's half cover** (`batch`): a procedural forest
+  board's windows, by a hash.
+- ☐ **178f — the healing totem on `desertFortress`** (`batch`).
+- ☐ **178g — the board totem on `river`** (`batch`).
+- ☐ **178h — the frailty totem on `junctionAmbush`** (`batch`).
+- ☐ **178i — the bots' totem rule** (`none`): every standing totem
+  focused, nearest first; byte-identical without one.
+- ☐ **178j — the numbers and the play** (`stop`): a desk estimate, a
+  local paired probe, the user's play.
 
 ## Phase 179 — camps by level
 

@@ -214,3 +214,60 @@ smoke fires at 178a, 178d to 178h, and at 178b only if it changes a def.
 The corpus 0 of 34 at 178a and 178d; it moves at 178e, 178f and 178g;
 178h cannot move it. The stretch the cut opens: 178a, then 178b and 178c
 built to their arms, one stop for both calls.
+
+### The cut signed, as revised (2026-12-10)
+
+**Lean 1, revised at the user's word.** "Totems are, in my head, just
+that: totems. They're not inherently an enemy unit. If anything, they're
+more scenery." Asked why a totem's `affects` wouldn't use the same names
+with no owner defaulting to the player's meanings, I had no case for the
+separate key I'd floated (one meaning a word), since "the caster's side,
+which for a totem with no owner is the player's" is one meaning. So a
+totem is scenery with an aura, and it reads its `affects` from the
+player's side: `allies` the player's units; `hostiles` the enemy's and
+every camp the player has struck; `neutrals` every camp the player
+hasn't (and scenery, which an aura skips). `self` is refused on a
+scenery aura, since scenery never receives one. It is a viewpoint for its
+aura, not an allegiance. Claiming would set the viewpoint to the
+claimer, which is what makes the player's the natural default: it is
+the unclaimed state.
+
+**Lean 2 dissolves.** As a target a totem is scenery exactly as today:
+every combatant's areas, board abilities and chain hops reach it, the
+enemy's included, and a camp's leave it whole.
+
+**The first batch, (b).** The user: "My specific thought was something
+like a totem of frailty that applies a defense debuff", acting on the
+player's units alone for now, since an aura on every unit needs an enemy
+that hangs back, and the enemy charges through hazards (the spiral). Put
+as (a) the signed two, (b) the two and frailty, (c) frailty for the
+radius healer; the user: "Fully on board with b, Claude! 😁 Let's do
+this! 😎". So: the healing totem (a radius, `rejuvenate` on hostiles),
+the board totem (`'board'`, on hostiles) and the frailty totem (a
+radius, a new defense debuff on allies). Frailty is the one that reads
+`allies`, so without it the player's-view reading ships half in play.
+
+**The rule, kept and built now, smaller.** The user asked whether to
+defer it to Round 15's balancer rework, at the cost of numbers set now
+without it. Kept, since 178j's probe needs a bot that breaks a totem
+(else the numbers are tuned for a player who never does), and §180's
+board is the audit's before-picture; built as its own layer, it issues
+nothing on a board without a totem, so the rework can replace it. With
+no help-or-harm reader: every totem in the batch works against the
+player, so the rule focuses every standing totem, nearest first, and a
+test lists the totems known to work against the player and fails on a
+new one. Statuses carry no help-or-harm marker (13 in
+`config/statuses.json`, by kind), so that reader waits for a totem that
+helps the player. "Always first" is a guess at a player; the user's play
+at 178j checks it.
+
+**Signed with it:** leans 3 (the session places them on the
+fixed-region layouts, frailty's on `junctionAmbush`), 4 (pre-emption
+ahead of the searcher) and 5 (no card for a totem), as put; the reads as
+put, with frailty's layout one more `batch`. Claiming and the camp
+shrine are "definitely a future point" (TODO, "Not yet placed"). *For
+§180's kickoff:* its deltas pair against §171's board, which had no
+totems, so the totem layouts are read apart there.
+
+The cut goes into ROADMAP §178 as 178a to 178j. The stretch: 178a, then
+178b and 178c built to their arms, one stop for both calls.

@@ -1191,3 +1191,14 @@ The inbox for a new row until the next pass places it.
   built: its own route, proposing on its cooldown while its unit has a
   target, a self-heal abstaining at full health, a `self` heal healing its
   caster. Placed with the first unit or event that wants a self-buff.
+
+- [ ] **Claiming a totem, and a camp's shrine** (the user, 2026-12-10, at
+  §178's cut: "I also really like the idea of being able to claim them",
+  "definitely a future point"; "I really like that shrine idea"). A
+  totem reads its aura from the player's side because it has no owner
+  (§178): a claim would set the viewpoint to the claimer, so a healing
+  totem the enemy claims heals the enemy. The claim is state on the
+  totem, so a World bump. A shrine is a totem keyed to the camps, which
+  makes a camp harder to engage. Both want an enemy that uses a totem,
+  which the bots' rework (Round 15) may bring (WORKLOG §178, "The cut
+  signed, as revised").

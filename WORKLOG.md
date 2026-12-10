@@ -559,3 +559,34 @@ green (201 of 201) and no player's (0 of 165), the totem untouched; a
 focus order broke it 5.8 s later, and the last enemy ticked green 3.9 s
 after it fell (rejuvenate's 4 s).
 
+### 178g — the board totem on river (2026-12-10)
+
+**Placed** at (1,10), the enemy's bank in its far corner, beside the end
+of the enemy's spawn row. Its radius is the board, so where it stands
+decides only what breaking it costs: from (1,10) the player's team must
+cross the river and pass the enemy's line.
+
+**Checked:** the schema, the route guard and the deadlock play-through
+pass. The corpus: 12 of 34 diverge, each at its first river battle, the
+twelve journals that reach river (chaos-13, which never does, replays
+clean); re-recorded, those twelve differ beyond the config stamp, the
+other 22 in the stamp alone, and the new corpus replays 0 of 34. The
+fuzz diff against `cdc0d889`: the scored shape's summary and rosters
+moved, the river row alone (BALANCE, 2026-12-10); on the arm shape the
+searcher's decisions changed and its summary did not.
+
+**In the pane** (`?seed=11&layout=river&character=soldier`, the first
+fight, normal): every enemy sample green while the totem stood (2,718 of
+2,718), no player's (0 of 1,166). A focus order at tick 20 broke it at
+tick 287, and the last of the team died at tick 302, so this fight can't
+show the run-out (178f's read showed it: 3.9 s). The same fight at will,
+the totem standing, was won with 4 of 6; with the totem removed at tick
+0, won with 6 of 6 (both at tick 202). The elite fight on seed 11 is
+lost by tick 215 at will, before anyone reaches the far bank.
+
+**A finding for 178i.** One fight, but the cut's rule (while an enemy
+totem stands, the team focuses the nearest) turned a win into a loss
+here: sent across the river after a board totem, the team fights the
+whole enemy line on its bank. 178i's step zero measures the rule paired
+against at will on each totem layout before building it.
+

@@ -142,7 +142,13 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   yours don't; a focus order breaks it, and the ticking stops about 4 s
   later. Wrong is a unit of yours healed, the totem struck with no
   order, or healing after it falls.
-- ☐ **178g — the board totem on `river`** (`batch`).
+- ◐ **178g — the board totem on `river`** (`batch`): at (1,10), the
+  enemy's bank. A finding for 178i: on one fight, focusing it across
+  the river lost a fight that at will won (WORKLOG 178g). *Read,*
+  `?seed=11&layout=river&character=soldier`: `☥` in the far corner
+  of the enemy's bank; every enemy ticks green wherever it stands and
+  none of yours does. Wrong is a unit of yours healed, or an enemy
+  without the green while it stands.
 - ☐ **178h — the frailty totem on `junctionAmbush`** (`batch`).
 - ☐ **178i — the bots' totem rule** (`none`): every standing totem
   focused, nearest first; byte-identical without one.

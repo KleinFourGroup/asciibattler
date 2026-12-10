@@ -7885,3 +7885,14 @@ deltas. The pre-X H7c→O log lives at
   layout's row identical. Five waves and no bot that breaks a totem (the
   rule is 178i), so a direction, not a size; 178j's paired probe is the
   read.
+
+- **2026-12-10 — the board totem on river, the fuzz diff read** (§178,
+  178g). The Wellspring at (1,10) on river's enemy bank: rejuvenate on
+  every enemy on the board, HP 60, placeholders until 178j.
+  `perf-oracle.sh cdc0d889`: the scored shape's summary and rosters
+  moved, and on the arm shape the decisions (its summary identical).
+  Rerun with `--per-layout` on both files (`scratch/178/fzg-base`,
+  `fzg-cand`; the same shape as 178f's): river's row alone, 6 waves at
+  0.667 player wins → 8 waves at 0.375 (the run went on to more river
+  fights), player deaths 5.0 → 6.6, enemy deaths 4.7 → 3.0; every other
+  row identical. No bot breaks a totem yet; 178j's probe is the read.

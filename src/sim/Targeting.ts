@@ -1,6 +1,6 @@
 import { isCombatant, sameSide, type Unit } from './Unit';
 import type { World } from './World';
-import type { ObjectiveTarget } from './objective';
+import type { ObjectiveTarget, ObjectiveTeam } from './objective';
 import { hasLineOfSight } from './LineOfSight';
 import { SIM } from '../config/sim';
 import { UNIT_DEFS, isDestructibleNeutral, isAutoTargetNeutral } from '../config/units';
@@ -61,9 +61,20 @@ export function hostileCandidate(unit: Unit, candidate: Unit, world: World): boo
       unit.team === 'camp' && isCombatant(candidate.team) && world.campHostileTo(unit.campId, candidate.team)
     );
   }
-  if (candidate.team === unit.team) return false;
+  return hostileToTeam(unit.team, candidate, world);
+}
+
+/**
+ * Whether `candidate`, alive, is hostile to `team`: a unit of the other
+ * team, or a member of a camp hostile to `team`; never scenery, and never one
+ * of `team`'s own. The combatant half of `hostileCandidate`, and how a totem,
+ * which has no team of its own, reads hostiles from the player's side
+ * (`relationToCaster`).
+ */
+export function hostileToTeam(team: ObjectiveTeam, candidate: Unit, world: World): boolean {
+  if (candidate.currentHp <= 0 || candidate.team === team) return false;
   if (!isCombatant(candidate.team)) {
-    return candidate.team === 'camp' && world.campHostileTo(candidate.campId, unit.team);
+    return candidate.team === 'camp' && world.campHostileTo(candidate.campId, team);
   }
   return true;
 }

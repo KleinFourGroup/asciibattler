@@ -107,7 +107,7 @@ describe('UnitDef catalog scaffold', () => {
  * (environment.test / World.test).
  */
 describe('neutral catalog entries', () => {
-  it('ships the neutral defs (wall / half_cover / rubble): optional hp, no abilities/stats', () => {
+  it('ships the neutral defs (wall / half_cover / rubble / totems): optional hp, no stats, abilities on a totem alone', () => {
     const ids = NEUTRAL_ENTRIES.map(([id]) => id);
     expect(ids).toContain('wall'); // the fold's entries
     expect(ids).toContain('half_cover');
@@ -119,7 +119,9 @@ describe('neutral catalog entries', () => {
       if (def.hp !== undefined) expect(def.hp, `${id}.hp`).toBeGreaterThan(0);
       expect(def.footprint, `${id}.footprint in 1..4`).toBeGreaterThanOrEqual(1);
       expect(def.footprint, `${id}.footprint in 1..4`).toBeLessThanOrEqual(4);
-      expect('abilities' in def, `${id} has no abilities`).toBe(false);
+      // A totem carries its auras (the pure-aura rule's own test is below); no
+      // other neutral carries an ability.
+      expect('abilities' in def, `${id} has abilities`).toBe(id.startsWith('totem_'));
       expect('baseStats' in def, `${id} has no baseStats`).toBe(false);
     }
     // The fold's wall and half-cover stay single-cell (the footprint seam is
@@ -199,6 +201,25 @@ describe('neutral catalog entries', () => {
     expect(UnitDefSchema.safeParse({ glyph: '#' }).success).toBe(true); // hp-less = indestructible neutral
     expect(UnitDefSchema.safeParse(NEUTRAL_DEFS.wall).success).toBe(true);
     expect(UnitDefSchema.safeParse(UNIT_DEFS.mercenary).success).toBe(true);
+  });
+
+  it('a neutral carries pure auras alone, none reaching itself, and still parses as a neutral', () => {
+    const totem = { glyph: 'T', hp: 30, abilities: ['totem_mend'] };
+    expect(NeutralUnitDefSchema.safeParse(totem).success).toBe(true);
+    // With abilities and no stat block it is still the union's neutral arm.
+    expect(CombatantUnitDefSchema.safeParse(totem).success).toBe(false);
+    // A weapon acts, and scenery has no behaviours to act with.
+    expect(NeutralUnitDefSchema.safeParse({ ...totem, abilities: ['sword'] }).success).toBe(false);
+    // Bloom names `self`, which the aura pass never gives scenery.
+    expect(NeutralUnitDefSchema.safeParse({ ...totem, abilities: ['bloom'] }).success).toBe(false);
+    expect(NeutralUnitDefSchema.safeParse({ ...totem, abilities: [] }).success).toBe(false);
+    // The shipped totems: destructible, never fired at unprompted, one aura each.
+    for (const id of ['totem_healing', 'totem_wellspring', 'totem_frailty']) {
+      const def = NEUTRAL_DEFS[id]!;
+      expect(def.hp, id).toBeGreaterThan(0);
+      expect(def.autoTarget, id).toBe(false);
+      expect(def.abilities, id).toHaveLength(1);
+    }
   });
 });
 

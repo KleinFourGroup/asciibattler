@@ -13,7 +13,8 @@ import type { World } from '../World';
 import { isCombatant, sameSide, type Unit, type Team } from '../Unit';
 import { isDestructibleNeutral } from '../../config/units';
 import { cellKey, cellUnitDistance, cellsOccupiedBy } from '../occupancy';
-import { hostileCandidate } from '../Targeting';
+import { hostileCandidate, hostileToTeam } from '../Targeting';
+import type { ObjectiveTeam } from '../objective';
 import type { AffectsName } from './schema';
 
 /**
@@ -54,6 +55,13 @@ function cellsForAoeShape(
 }
 
 /**
+ * The side a totem reads its aura from. Scenery has no team of its own, and a
+ * totem has no owner, so it reads `affects` as the player's units would: a
+ * designer ticking `allies` on a totem means the player's units.
+ */
+const UNOWNED_VIEWPOINT: ObjectiveTeam = 'player';
+
+/**
  * How `unit` stands to `caster`, the one name of `AFFECTS_NAMES` it answers
  * to: the caster itself is `self`; a unit on its side (`sameSide`) is one of
  * its `allies`; any other is a hostile when `hostileCandidate` admits it to
@@ -62,13 +70,21 @@ function cellsForAoeShape(
  * team, and scenery is a neutral; for a camp caster every camp member and the
  * scenery are allies.
  *
- * Read as a filter fires, so it takes the world for the camps' hostility. A
- * scenery caster (none casts yet) reads the camps and the scenery as allies
- * and every combatant as a neutral, through `sameSide` and `hostileCandidate`;
- * a totem that is to read as the enemy's needs its own clause here.
+ * A scenery caster, a totem, reads from the player's side
+ * (`UNOWNED_VIEWPOINT`): its allies are the player's units, its hostiles the
+ * enemy's and every camp member whose camp fights the player, its neutrals
+ * every other camp member and the scenery. It is a viewpoint for reading the
+ * totem's aura, not an allegiance: as a target a totem is scenery to every
+ * caster.
+ *
+ * Read as a filter fires, so it takes the world for the camps' hostility.
  */
 export function relationToCaster(unit: Unit, caster: Unit, world: World): AffectsName {
   if (unit.id === caster.id) return 'self';
+  if (caster.team === 'scenery') {
+    if (unit.team === UNOWNED_VIEWPOINT) return 'allies';
+    return hostileToTeam(UNOWNED_VIEWPOINT, unit, world) ? 'hostiles' : 'neutrals';
+  }
   if (sameSide(unit.team, caster.team)) return 'allies';
   return hostileCandidate(caster, unit, world) ? 'hostiles' : 'neutrals';
 }

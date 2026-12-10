@@ -1101,5 +1101,26 @@
   "tree_club": {
     "glyph": "♣",
     "statusSusceptibility": ["burn","frozen"]
+  },
+  "totem_healing": {
+    "glyph": "¥",
+    "abilities": ["totem_mend"],
+    "hp": 60,
+    "blocksLineOfSight": false,
+    "statusSusceptibility": ["burn","frozen"]
+  },
+  "totem_wellspring": {
+    "glyph": "‡",
+    "abilities": ["totem_wellspring"],
+    "hp": 60,
+    "blocksLineOfSight": false,
+    "statusSusceptibility": ["burn","frozen"]
+  },
+  "totem_frailty": {
+    "glyph": "†",
+    "abilities": ["totem_wither"],
+    "hp": 60,
+    "blocksLineOfSight": false,
+    "statusSusceptibility": ["burn","frozen"]
   }
 }

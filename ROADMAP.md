@@ -99,10 +99,10 @@ layouts that gain a totem. The cut signed 2026-12-10, as revised: a
 totem is scenery with an aura, read from the player's side (WORKLOG
 §178, "The cut signed, as revised").
 
-- ☐ **178a — the seam** (`none`): the neutral def takes aura abilities,
+- ☑ **178a — the seam** (`none`): the neutral def takes aura abilities,
   the spawn attaches them, a totem reads its aura from the player's side;
   three totems' defs and the frailty status at placeholders, on no
-  layout; the corpus 0 of 34.
+  layout; the corpus 0 of 34, the fuzz diff identical.
 - ☐ **178b — the totems' look and the forest's half cover** (`stop`):
   the glyphs, the colour, the bloom and the mark.
 - ☐ **178c — the board aura's look** (`stop`, read with 178b): arms

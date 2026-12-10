@@ -146,5 +146,12 @@
     "durationSeconds": 5,
     "merge": "refresh",
     "statMods": { "speed": { "add": 2 } }
+  },
+  "frailty": {
+    "id": "frailty",
+    "name": "Frailty",
+    "durationSeconds": 4,
+    "merge": "refresh",
+    "statMods": { "defense": { "add": -1 } }
   }
 }

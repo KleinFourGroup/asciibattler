@@ -1342,7 +1342,8 @@ export class World {
    *
    * A camp member's allies are every camp member on the board, whichever its
    * camp, since the camps stand on one side (`sameSide`). No camp unit
-   * carries an aura.
+   * carries an aura. A totem is a scenery carrier, and it reads `affects`
+   * from the player's side (`relationToCaster`).
    */
   private applyAuraStatuses(): void {
     for (const carrier of this.units) {
@@ -2119,13 +2120,14 @@ export class World {
   }
 
   /**
-   * Spawns scenery: a wall, half-cover, rubble, anything on the grid as a
-   * unit that is not a combatant. It is `neutral`, which `checkBattleEnd`
-   * doesn't count, and has no behaviours, so the selector never runs for it.
-   * `archetype` names a neutral def (`NEUTRAL_DEFS`), which gives the glyph,
-   * the HP and whether it blocks line of sight; `maxHp` overrides the def's
-   * HP, as a layout coord's `hp` does (`environment.ts`). Whether it can be
-   * hit is the def's (`isCombatTargetable`).
+   * Spawns scenery: a wall, half-cover, rubble, a totem, anything on the grid
+   * as a unit that is not a combatant. Its team is `scenery`, which
+   * `checkBattleEnd` doesn't count, and it has no behaviours, so the selector
+   * never runs for it. `archetype` names a neutral def (`NEUTRAL_DEFS`), which
+   * gives the glyph, the HP, whether it blocks line of sight and a totem's
+   * auras, which the aura pass runs (`applyAuraStatuses`); `maxHp` overrides
+   * the def's HP, as a layout coord's `hp` does (`environment.ts`). Whether it
+   * can be hit is the def's (`isCombatTargetable`).
    */
   spawnEnvironment(opts: {
     archetype: string;
@@ -2138,7 +2140,7 @@ export class World {
         `spawnEnvironment: '${opts.archetype}' is not a neutral UnitDef (config/units.json)`,
       );
     }
-    return this.addUnit(
+    const unit = this.addUnit(
       {
         team: 'scenery',
         archetype: opts.archetype,
@@ -2150,6 +2152,8 @@ export class World {
       },
       true,
     );
+    for (const id of def.abilities ?? []) unit.abilities.push(createAbility(id));
+    return unit;
   }
 
   /**

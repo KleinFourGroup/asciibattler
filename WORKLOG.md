@@ -271,3 +271,57 @@ totems, so the totem layouts are read apart there.
 
 The cut goes into ROADMAP §178 as 178a to 178j. The stretch: 178a, then
 178b and 178c built to their arms, one stop for both calls.
+
+### 178a — the seam (2026-12-10)
+
+**Step zero.** The audit's premises held. The unit catalog already holds
+the ability catalog at load (`ABILITY_DEFS`, for the one-dodge refine),
+so the pure-aura rule sits in the neutral schema beside it. One finding,
+for frailty: defense never goes below 0 (`foldEffects`,
+`statusEffects.ts:133`, where only mobility is signed), and a strike
+lands `max(minDamage, raw − defense)`. The draftables' base defense
+(a script over `config/units.json`): 5 at 0, 10 at 1, 7 at 2, 1 at 3. So
+a flat debuff does nothing to a DEF 0 unit, and −2 takes nearly every
+draftable to 0, reading as "loses its defense" rather than "takes more
+damage". Built at −1 under today's rule; whether defense may go below 0
+(each point a point more per hit) goes to the user at the stop, the
+number at 178j.
+
+**Built.** The neutral def's `abilities`, pure auras alone (target
+`self`, no effects, `self` not in `affects`), attached by
+`spawnEnvironment`. `relationToCaster` reads a scenery caster from the
+player's side (`UNOWNED_VIEWPOINT`); the combatant half of
+`hostileCandidate` is now `hostileToTeam`, which both call, so "hostile
+to a team" has one home. Three totems at placeholders, on no layout:
+`totem_healing` (`¥`, Mend: radius 3, `rejuvenate` on hostiles),
+`totem_wellspring` (`‡`, Wellspring: the board, `rejuvenate` on
+hostiles) and `totem_frailty` (`†`, Wither: radius 3, `frailty` on
+allies), each HP 60, burn and frozen, and sight passing it (a lean: a
+post is shot past, as half cover is). The `frailty` status: defense −1,
+4 s, `refresh`; cracked stone and `↓` on the pip. The archetype editor's
+formatter writes a neutral's `abilities`. DESIGN's reach paragraph and
+board-aura line, ARCHITECTURE's three lines.
+
+**Checked.**
+
+- *Tests:* `src/sim/totems.test.ts` (each totem's reach by hand, the
+  round trip, the totem as a target); the pure-aura rule in
+  `units.test.ts`; a scenery caster's row in `affects.test.ts`, whose
+  migration pin now runs over the six casters the words had, since no
+  scenery cast when they were migrated.
+- *Plants* (`scratch/178a-plants.cjs`): no viewpoint clause, the enemy as
+  viewpoint and no attach at spawn each turned four totem tests red; no
+  pure-aura refine turned the schema test red; `hostileToTeam` admitting
+  its own team turned none of those red and three in `Targeting.test.ts`
+  and `camps.combat.test.ts`; the formatter dropping a neutral's
+  abilities turned four in `archetype-editor.test.ts` red.
+- *The suite* failed 8 at first, each a place the newcomer's checklist
+  names or a pin the totems move: the glyph `Ψ` outside the shipped
+  faces (swapped for `¥`; a slip, filed), the status list, the fx list
+  and the migration pin.
+- *The fuzz diff* (`scripts/perf-oracle.sh` against `667f2cc8`):
+  byte-identical on both shapes, run before the glyph swap, which
+  changes only an unplaced def's glyph. *The corpus:* 0 of 34.
+
+*Not checked:* nothing places a totem, so nothing in play; the look is
+178b's and 178c's.

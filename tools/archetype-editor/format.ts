@@ -94,6 +94,9 @@ export function formatArchetypesJson(config: Record<string, UnitDef | UnitChildR
     // a re-parse fills the omitted defaults back.
     if (!('baseStats' in a)) {
       const fields = [`    "glyph": ${JSON.stringify(a.glyph)}`];
+      // A totem's auras, emitted only when present, after the glyph (the
+      // schema's order), inline as a combatant's are.
+      if (a.abilities !== undefined) fields.push(`    "abilities": ${JSON.stringify(a.abilities)}`);
       // §40b — emit `hp` only when the neutral carries one (destructible rubble);
       // an hp-less wall / half-cover is indestructible and omits it.
       if (a.hp !== undefined) fields.push(`    "hp": ${JSON.stringify(a.hp)}`);

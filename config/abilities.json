@@ -1441,5 +1441,50 @@
     "priority": 0,
     "effects": [],
     "aura": { "radius": 3, "statusId": "blooming", "affects": ["allies", "neutrals", "self"] }
+  },
+  "totem_mend": {
+    "id": "totem_mend",
+    "name": "Mend",
+    "description": "Mends your foes nearby.",
+    "cooldownSeconds": 1,
+    "rangeCells": 3,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "aura": { "radius": 3, "statusId": "rejuvenate", "affects": ["hostiles"] }
+  },
+  "totem_wellspring": {
+    "id": "totem_wellspring",
+    "name": "Wellspring",
+    "description": "Mends your foes wherever they stand.",
+    "cooldownSeconds": 1,
+    "rangeCells": 0,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "aura": { "radius": "board", "statusId": "rejuvenate", "affects": ["hostiles"] }
+  },
+  "totem_wither": {
+    "id": "totem_wither",
+    "name": "Wither",
+    "description": "Weakens the defense of your units nearby.",
+    "cooldownSeconds": 1,
+    "rangeCells": 3,
+    "target": { "kind": "self" },
+    "timeline": [
+      { "phase": "recovery", "seconds": "fill" }
+    ],
+    "orphanPolicy": "commit-at-cast",
+    "priority": 0,
+    "effects": [],
+    "aura": { "radius": 3, "statusId": "frailty", "affects": ["allies"] }
   }
 }

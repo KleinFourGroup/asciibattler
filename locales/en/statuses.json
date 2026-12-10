@@ -11,5 +11,6 @@
   "statuses.stunned.name": "Stunned",
   "statuses.emboldened.name": "Emboldened",
   "statuses.inspired.name": "Inspired",
-  "statuses.driven.name": "Driven"
+  "statuses.driven.name": "Driven",
+  "statuses.frailty.name": "Frailty"
 }

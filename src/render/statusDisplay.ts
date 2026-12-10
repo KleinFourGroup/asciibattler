@@ -76,6 +76,9 @@ export const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   // other status hue in each colour-vision view of both palettes; the doubled
   // head is haste, apart from the inspired `»` and the emboldened `↑`.
   driven: { color: COLORS.DRIVE_ORCHID, symbol: '↠' },
+  // The frailty totem's aura (−defense): cracked stone and a falling arrow,
+  // emboldened's `↑` turned over. A placeholder, read at the totems' look.
+  frailty: { color: COLORS.CRACKED_STONE, symbol: '↓' },
 };
 
 /** Fallback color for a status with no display entry. No shipped status

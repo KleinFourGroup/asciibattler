@@ -101,6 +101,21 @@ const dodgesOf = (ids: readonly string[]): string[] => ids.filter((id) => ABILIT
 const AbilityIdSchema = z.string().refine((id) => ABILITY_IDS.includes(id), {
   message: `unknown ability id; known: [${ABILITY_IDS.join(', ')}]`,
 });
+/**
+ * Whether an ability is one a neutral may carry: a pure aura, on its carrier
+ * (`self`) with no effects, whose `affects` leaves out `self`. Scenery has no
+ * behaviours, so an ability that acts would never fire, and the aura pass
+ * never covers scenery, so `self` would reach no one.
+ */
+const isNeutralAura = (id: string): boolean => {
+  const def = ABILITY_DEFS[id];
+  return (
+    def?.aura !== undefined &&
+    def.target.kind === 'self' &&
+    def.effects.length === 0 &&
+    !def.aura.affects.includes('self')
+  );
+};
 
 // The archetype's targeting policy, checked against the strategy registry
 // (`src/sim/targetingStrategies.ts`) at load.
@@ -171,7 +186,7 @@ export const CombatantUnitDefSchema = z.object({
 });
 
 /**
- * A neutral entry: a wall, half-cover or rubble. No abilities, growth or stat
+ * A neutral entry: a wall, half-cover, rubble or a totem. No growth or stat
  * block: a glyph, and an `hp` pool if it can be destroyed.
  * `blocksLineOfSight` belongs to the kind (a wall is opaque, half-cover is
  * not), so it is on the def and not the spawn call.
@@ -179,6 +194,17 @@ export const CombatantUnitDefSchema = z.object({
 export const NeutralUnitDefSchema = z
   .object({
     glyph: z.string().length(1),
+    // A totem's auras: pure auras alone (`isNeutralAura`), attached at spawn
+    // (`World.spawnEnvironment`) and run by the aura pass. A totem has no
+    // owner, so it reads `affects` from the player's side
+    // (`relationToCaster`). Absent on every other neutral.
+    abilities: z
+      .array(AbilityIdSchema)
+      .min(1)
+      .refine((ids) => ids.every(isNeutralAura), {
+        message: "a neutral carries pure auras alone: target 'self', no effects, and 'self' not in affects",
+      })
+      .optional(),
     // Its presence is destructibility: a neutral with `hp` can be destroyed
     // and targeted in combat (rubble, a destructible wall); one without
     // cannot (a wall). `isCombatTargetable` keys off it, and

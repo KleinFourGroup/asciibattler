@@ -79,6 +79,9 @@ const CAVALIER_ABILITY_IDS = ['sabre', 'charge'] as const;
 /** The dodges: passives that `World.applyDamage` reads off a struck unit. */
 const DODGE_ABILITY_IDS = ['dodge', 'sidestep'] as const;
 
+/** The totems' auras, each carried by a neutral def (`config/units.json`). */
+const TOTEM_ABILITY_IDS = ['totem_mend', 'totem_wellspring', 'totem_wither'] as const;
+
 const FACTORIES: Record<string, AbilityFactory> = {
   ...Object.fromEntries(
     [
@@ -93,6 +96,7 @@ const FACTORIES: Record<string, AbilityFactory> = {
       ...NINJA_ABILITY_IDS,
       ...CAVALIER_ABILITY_IDS,
       ...DODGE_ABILITY_IDS,
+      ...TOTEM_ABILITY_IDS,
     ].map((id) => [
       id,
       () => new EffectAbility(abilityDef(id)),

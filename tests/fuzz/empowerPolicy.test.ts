@@ -147,16 +147,18 @@ describe('selectEmpowerPosition', () => {
  *  scaled value's `stat`, `none` and `level` aside, and the `scaling` of a
  *  named status's periodic op, which reads its applier's. A child that names
  *  `extends` and no kit of its own has its parent's, read here from the raw
- *  file rather than through the catalog's merge. */
+ *  file rather than through the catalog's merge. A neutral (no `baseStats`,
+ *  no `extends`) is no archetype: a totem's auras are its own. */
 function rawScalingStats(): Map<string, Set<string>> {
   const abilitiesFile = JSON.parse(readFileSync('config/abilities.json', 'utf8'));
   const abilities: Record<string, unknown> = abilitiesFile.abilities ?? abilitiesFile;
-  const units: Record<string, { abilities?: string[]; extends?: string }> = JSON.parse(
+  const units: Record<string, { abilities?: string[]; extends?: string; baseStats?: unknown }> = JSON.parse(
     readFileSync('config/units.json', 'utf8'),
   );
   const statuses: Record<string, { periodic?: unknown }> = JSON.parse(readFileSync('config/statuses.json', 'utf8'));
   const out = new Map<string, Set<string>>();
   for (const [id, raw] of Object.entries(units)) {
+    if (raw.baseStats === undefined && raw.extends === undefined) continue;
     const def = { abilities: raw.abilities ?? (raw.extends === undefined ? undefined : units[raw.extends]?.abilities) };
     if (!def.abilities) continue;
     const found = new Set<string>();

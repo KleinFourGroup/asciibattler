@@ -11,7 +11,7 @@ import { parseStatusDef, type StatusDef } from '../sim/effects/statusSchema';
  */
 
 describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () => {
-  it('ships the five periodic + five behavior statuses + the statMods buffs (emboldened, inspired, driven)', () => {
+  it('ships the five periodic + five behavior statuses + the statMods (emboldened, inspired, driven, frailty)', () => {
     expect(Object.keys(STATUS_DEFS).sort()).toEqual([
       'bleed',
       'blind',
@@ -20,6 +20,7 @@ describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () =>
       'confusion',
       'driven',
       'emboldened',
+      'frailty',
       'frozen',
       'inspired',
       'panic',

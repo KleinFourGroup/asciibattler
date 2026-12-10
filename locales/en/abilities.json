@@ -49,6 +49,9 @@
   "abilities.maul.name": "Maul",
   "abilities.bite.name": "Bite",
   "abilities.bloom.name": "Bloom",
+  "abilities.totem_mend.name": "Mend",
+  "abilities.totem_wellspring.name": "Wellspring",
+  "abilities.totem_wither.name": "Wither",
   "abilities.sword.description": "A plain blade.",
   "abilities.club.description": "A heavy club.",
   "abilities.katana.description": "A curved blade, keen at the edge.",
@@ -98,5 +101,8 @@
   "abilities.rake.description": "Raking claws; the wounds bleed.",
   "abilities.maul.description": "A crushing blow.",
   "abilities.bite.description": "Drinks back all the health it takes.",
-  "abilities.bloom.description": "Mends everyone nearby but its foes, itself included."
+  "abilities.bloom.description": "Mends everyone nearby but its foes, itself included.",
+  "abilities.totem_mend.description": "Mends your foes nearby.",
+  "abilities.totem_wellspring.description": "Mends your foes wherever they stand.",
+  "abilities.totem_wither.description": "Weakens the defense of your units nearby."
 }

@@ -105,6 +105,9 @@ const ABILITIES_WITHOUT_FX: ReadonlyMap<string, string> = new Map([
   ['inspire', 'an aura: the ring and the wavefront are the aura renderer'],
   ['drive', 'an aura, as inspire'],
   ['bloom', "an aura, as inspire; each mend is blooming's tick"],
+  ['totem_mend', "a totem's aura, as inspire; each mend is rejuvenate's tick"],
+  ['totem_wellspring', "a totem's aura over the whole board, which draws no ring; each mend is rejuvenate's tick"],
+  ['totem_wither', "a totem's aura, as inspire"],
   ['dodge', 'a passive: a dodged strike is drawn and heard off unit:missed by BattleRenderer (dodgeLooks.ts)'],
   ['sidestep', 'a dodge, as above'],
 ]);

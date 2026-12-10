@@ -90,6 +90,13 @@ describe('relationToCaster: how a unit stands to a caster', () => {
       player: 'neutrals', ally: 'neutrals', enemy: 'neutrals',
       camp1: 'allies', camp2: 'allies', camp3: 'self', rubble: 'allies', wall: 'allies',
     },
+    // A scenery caster, as a totem casts: from the player's side, so the
+    // player's units are its allies and camp 1, which fights the player, a
+    // hostile; camp 2 fights the enemy alone, so it is a neutral.
+    rubble: {
+      player: 'allies', ally: 'allies', enemy: 'hostiles',
+      camp1: 'hostiles', camp2: 'neutrals', camp3: 'neutrals', rubble: 'self', wall: 'neutrals',
+    },
   };
 
   for (const [casterKey, row] of Object.entries(TABLE) as [Key, Record<Key, AffectsName>][]) {
@@ -161,7 +168,11 @@ describe('the migration: each word’s list admits exactly what the word did', (
     it(`for every caster and unit, the camps hostile as ${JSON.stringify(hostility)}`, () => {
       const { world, u } = setup(hostility);
       let checked = 0;
-      for (const casterKey of KEYS) {
+      // The casters the words had: the combatants and the camps. No scenery
+      // cast when the words were migrated, and a scenery caster now reads
+      // from the player's side, on purpose (the table's rubble row).
+      const casters = KEYS.filter((k) => u[k].team !== 'scenery');
+      for (const casterKey of casters) {
         for (const key of KEYS) {
           for (const word of ['enemies', 'allies', 'all'] as const) {
             const expected = threeWordFilter(word, u[key].team, u[casterKey].team);
@@ -172,7 +183,8 @@ describe('the migration: each word’s list admits exactly what the word did', (
           }
         }
       }
-      expect(checked).toBe(KEYS.length * KEYS.length * 3);
+      expect(casters).toHaveLength(6);
+      expect(checked).toBe(casters.length * KEYS.length * 3);
     });
   }
 });

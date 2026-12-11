@@ -7944,3 +7944,51 @@ deltas. The pre-X H7c→O log lives at
 
   Mend at radius 4 heals 88.5 a fight at will (80.9 at 3); the Wellspring
   every 2 s heals 57.4 (130.1 every second).
+
+- **2026-12-11 — the user's four layouts and their totems, the paired
+  probe** (§178, 178o). At `7408a266`, `scratch/178/totem-probe.ts` as
+  178j ran it (logs `probe178o-<layout>.log`; ravine's five fights in
+  parallel processes through the probe's per-fight cache): forestShrine
+  (four Mend totems), fountain (the Wellspring, `wellwater`), ravine
+  (eight frailty totems), and bare alone tavern and the three old
+  layouts, the proxy's reference; seeds 1 to 40 × the five fights, four
+  mercenaries and two archers, no daemon. `none again` replays `none` on
+  200 of 200 on each layout, every totem fight differs from its stripped
+  twin, and the old layouts' bare arms equal 178j's. Pool lost a fight
+  (pool 40), fights won in brackets; act 1 is the bar's (WORKLOG 178o):
+
+  | Act 1 | none | at will | the rule | at will − none | rule − at will | first break, rule |
+  |---|---|---|---|---|---|---|
+  | forestShrine, 4 × Mend | 4.99 (80) | 6.90 (80) | 40.00 (0) | +1.91 ± 0.32 | +33.10 ± 0.71 | 10.7 s |
+  | fountain, the Wellspring | 3.42 (80) | 4.16 (80) | 24.24 (56) | +0.74 ± 0.25 | +20.07 ± 1.24 | 15.5 s |
+  | ravine, 8 × frailty | 4.54 (80) | 8.14 (80) | 40.00 (0) | +3.60 ± 0.40 | +31.86 ± 0.61 | 6.2 s |
+  | tavern | 6.80 (80) | | | | | |
+  | desertFortress · river · junctionAmbush | 5.84 · 4.96 · 3.92 | | | | | |
+
+  | All five fights | none | at will | the rule | at will − none | rule − at will |
+  |---|---|---|---|---|---|
+  | forestShrine | 8.15 (192) | 10.28 (189) | 39.86 (2) | +2.12 ± 0.31 | +29.59 ± 0.71 |
+  | fountain | 5.84 (186) | 7.05 (188) | 28.56 (123) | +1.21 ± 0.34 | +21.51 ± 0.75 |
+  | ravine | 7.30 (200) | 10.74 (200) | 39.89 (1) | +3.44 ± 0.30 | +29.15 ± 0.60 |
+  | tavern | 8.24 (192) | | | | |
+  | desertFortress · river · junctionAmbush | 11.32 · 6.92 · 10.09 | | | | |
+
+  Every turn rebuilds the board with its totems, so the first break is a
+  mean over the turns under the rule that broke one (forestShrine 1274 of
+  1403, fountain 789 of 1134, ravine 1217 of 1401), from the turn's first
+  tick. All of a layout's totems fell in one turn on forestShrine 15
+  times (the last at 47.1 s on average), on fountain 789, on ravine
+  never. Healed by the totems a fight at will: forestShrine 86.7,
+  fountain 52.9 (178j's Wellspring every 2 s on river, 57.4). Strikes on
+  a frail unit of the player's a fight at will, ravine: 90.1. Tavern's
+  act 1 is brigands 10.28 and wolfpack 3.33.
+
+  **Ravine's variants**, frailty's dials patched in the process for all
+  eight totems, the rule's arm left out (logs `var178o-ravine-*.log`):
+
+  | Variant | at will, act 1 | at will − none, act 1 | at will − none, all five |
+  |---|---|---|---|
+  | as shipped (radius 3, 4 s) | 8.14 | +3.60 ± 0.40 | +3.44 ± 0.30 |
+  | radius 2 | 6.95 | +2.41 ± 0.34 | +2.58 ± 0.27 |
+  | lingering 1 s | 7.45 | +2.91 ± 0.42 | +2.69 ± 0.31 |
+  | radius 2, lingering 1 s | 6.42 | +1.89 ± 0.34 | +1.73 ± 0.29 |

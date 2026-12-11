@@ -821,6 +821,31 @@ no driver; `scratch/178/fzk`): tavern won 1 of 11 waves, ravine 11 of
 13, forestShrine 4 of 6, fountain not drawn. Tavern's is the row to
 watch; 178o measures the four layouts' weight as well as the totems'.
 
+**The hook's catch:** 12 tests in 6 files failed on the first commit.
+One was real and expected: the English extract lacked the four layouts'
+names (`npm run i18n:extract`). The rest were seeded drives that the
+larger pool moved, re-picked by sweeps as their comments record
+(`scratch/178/twohop.ts`, `chaos-dump.ts`, `chaos-pair.ts`):
+
+- the two-hop run that must complete the walk (resume-gates,
+  continuation, journal-across-loads): seed 8 ended at its ninth battle;
+  of seeds 1 to 40, three complete (6, 30, 40), and 40 is the quickest
+  (0.6 s alone);
+- the ladder run in continuation: seed 5's walk took 4.6 s alone, past
+  5 s beside the suite; seed 6 meets the same eight gates in 0.9 s;
+- journal.test's run: seed 7 took 2.0 s alone and 6.0 s in the hook;
+  seed 16 completes in 0.8 s;
+- chaos's two Gambler slots: seed 2 stopped buying a unit at a port and
+  seed 69 bought a daemon, on the blind list. Every pair of 160 Gambler
+  seeds was tried against the test's pinned lists, read from the file;
+  the pinned pair fails that search, as the hook did, and 244 pass.
+  The pair whose longer walk is shortest is 150 (buys a unit, 2.0 s) and
+  116 (redraws, rests, declines, 1.2 s).
+
+To watch: chaos's slots 1 and 2 (seeds 18 and 8) now take 3.7 and 3.5 s
+alone, near the 4 s that the test's comment says runs past 13 s beside
+the suite against its 15 s timeout. They passed the hook.
+
 ### 178l — authored trees and shrubs (2026-12-11)
 
 **Step zero:** a tree reached a board only where a procedural forest
@@ -959,29 +984,44 @@ and the five fights pooled are given beside it, as 178j gave them:
 
 A miss is a finding for the stop, not a change made here.
 
+**The run** (BALANCE, 2026-12-11, the user's four layouts): 2,800 fights
+on the seven layouts, then three variants of frailty on ravine.
 
-**The hook's catch:** 12 tests in 6 files failed on the first commit.
-One was real and expected: the English extract lacked the four layouts'
-names (`npm run i18n:extract`). The rest were seeded drives that the
-larger pool moved, re-picked by sweeps as their comments record
-(`scratch/178/twohop.ts`, `chaos-dump.ts`, `chaos-pair.ts`):
+0. **The instrument holds:** `none again` replays `none` on 200 of 200
+   on every layout, and every totem fight differs from its stripped
+   twin. The old layouts' bare arms equal 178j's to the hundredth, so
+   nothing from 178k to 178n moved a bare old board.
+1. **Bare weight on act 1:** forestShrine 4.99, fountain 3.42 and
+   ravine 4.54 lie inside 2 to 6. **Tavern misses**, 6.80, by 0.8: its
+   brigands fight costs 10.28 (wolfpack 3.33). The old layouts read
+   3.92 to 5.84 on the same proxy, and over all five fights tavern's
+   8.24 lies among them (6.92 to 11.32). One roster, so a lean: 178k's
+   smoke sample, 1 of 11 tavern waves won, is the same direction.
+2. **The totems' weight at will on act 1:** fountain +0.74 ± 0.25
+   inside (22 % of bare; `wellwater` measures as 178j's variant did,
+   +1.21 over all five against +1.31 on river); forestShrine's four
+   Mend totems +1.91 ± 0.32 inside, at the ceiling (38 %). **Ravine's
+   eight frailty totems miss**, +3.60 ± 0.40 (79 % of bare).
+3. **Breaking them first misses on all three**, by 20 to 33 a fight;
+   every unit on a totem until it falls is ruinous on each board, for
+   reasons of place. On forestShrine each totem sits inside a diamond of
+   half cover two cells deep, so no melee unit can stand next to one,
+   and a focus holds a unit at the ring taking hits
+   (`updateFocusTarget`: a focus ignores every other hostile, and a
+   unit approaches an unreachable neutral as far as it can); only the
+   archers break it, and the four fell in one turn 15 times in 1,403. On
+   fountain the Wellspring stands on an island inside the enemy's spawn,
+   one cell in. On ravine the eight lie across the board, and frailty
+   works on the units walking among them. The bots leave totems, so
+   this reads the player's play, not a bot's.
+4. **The first break:** ravine 6.2 s inside; forestShrine 10.7 s over 8
+   (the archers alone), fountain 15.5 s just over 15.
 
-- the two-hop run that must complete the walk (resume-gates,
-  continuation, journal-across-loads): seed 8 ended at its ninth battle;
-  of seeds 1 to 40, three complete (6, 30, 40), and 40 is the quickest
-  (0.6 s alone);
-- the ladder run in continuation: seed 5's walk took 4.6 s alone, past
-  5 s beside the suite; seed 6 meets the same eight gates in 0.9 s;
-- journal.test's run: seed 7 took 2.0 s alone and 6.0 s in the hook;
-  seed 16 completes in 0.8 s;
-- chaos's two Gambler slots: seed 2 stopped buying a unit at a port and
-  seed 69 bought a daemon, on the blind list. Every pair of 160 Gambler
-  seeds was tried against the test's pinned lists, read from the file;
-  the pinned pair fails that search, as the hook did, and 244 pass.
-  The pair whose longer walk is shortest is 150 (buys a unit, 2.0 s) and
-  116 (redraws, rests, declines, 1.2 s).
+**Ravine's variants** (BALANCE, the same entry), each applied to all
+eight totems, with the rule's arm left out: radius 2 gives +2.41 ±
+0.34, lingering 1 s +2.91 ± 0.42, and both +1.89 ± 0.34, inside the bar
+at its ceiling. Ravine is the only layout with frailty totems, so
+frailty's numbers move ravine alone today.
 
-To watch: chaos's slots 1 and 2 (seeds 18 and 8) now take 3.7 and 3.5 s
-alone, near the 4 s that the test's comment says runs past 13 s beside
-the suite against its 15 s timeout. They passed the hook.
-
+The stop puts these to the user: ravine's frailty, forestShrine's
+rings, tavern's weight, with the batch reads and the play.

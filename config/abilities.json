@@ -1477,7 +1477,7 @@
     "name": "Wither",
     "description": "Weakens the defense of your units nearby.",
     "cooldownSeconds": 1,
-    "rangeCells": 3,
+    "rangeCells": 2,
     "target": { "kind": "self" },
     "timeline": [
       { "phase": "recovery", "seconds": "fill" }
@@ -1485,6 +1485,6 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 3, "statusId": "frailty", "affects": ["allies"] }
+    "aura": { "radius": 2, "statusId": "frailty", "affects": ["allies"] }
   }
 }

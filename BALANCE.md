@@ -7992,3 +7992,25 @@ deltas. The pre-X H7c→O log lives at
   | radius 2 | 6.95 | +2.41 ± 0.34 | +2.58 ± 0.27 |
   | lingering 1 s | 7.45 | +2.91 ± 0.42 | +2.69 ± 0.31 |
   | radius 2, lingering 1 s | 6.42 | +1.89 ± 0.34 | +1.73 ± 0.29 |
+
+- **2026-12-11 — frailty at radius 2 lingering 1 s, and the user's
+  layout edit, as shipped** (§178, 178o signed). Frailty's aura at radius
+  2 (its `rangeCells` with it, inert on a totem, which never moves) and
+  the status lasting 1 s; the user made forestShrine's shrines breakable
+  (its 48 half covers and 22 walls at HP 25) and gave trees to
+  forestShrine (14), tavern (21) and fountain (5). The same probe, the
+  rule's arm on forestShrine alone (logs `scratch/178/r2/`), pool lost a
+  fight on act 1, fights won of 80 in brackets:
+
+  | Layout | none | at will | at will − none, act 1 | all five |
+  |---|---|---|---|---|
+  | forestShrine | 5.17 (80) | 7.04 (80) | +1.86 ± 0.39 | +1.94 ± 0.30 |
+  | fountain | 2.85 (80) | 3.94 (80) | +1.09 ± 0.23 | +1.24 ± 0.35 |
+  | ravine | 4.54 (80) | 6.42 (80) | +1.89 ± 0.34 | +1.73 ± 0.29 |
+  | tavern | 7.09 (80) | | | |
+
+  Ravine equals the radius-2, 1 s variant to the hundredth on every
+  fight, so the shipped dials are the measured ones. On forestShrine the
+  rule still loses every fight (40.00, 0 of 80; first break 10.8 s): a
+  unit focused on a totem doesn't break the cover in its way (TODO).
+  Tavern's act 1 is read again at §180.

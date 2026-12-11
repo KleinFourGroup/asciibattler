@@ -165,7 +165,7 @@
   "frailty": {
     "id": "frailty",
     "name": "Frailty",
-    "durationSeconds": 4,
+    "durationSeconds": 1,
     "merge": "refresh",
     "statMods": { "defense": { "add": -1 } }
   }

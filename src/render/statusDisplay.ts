@@ -83,7 +83,8 @@ export const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   // The frailty totem's aura (−defense): a bruise's indigo, the vivid hue
   // farthest from every other status hue and from the five body hues in each
   // colour-vision view of both palettes (0.107 and 0.120 at the least), since
-  // the totem wears it too; a falling arrow, emboldened's `↑` turned over.
+  // its ring and motes lie over the board's bodies; a falling arrow,
+  // emboldened's `↑` turned over.
   frailty: { color: COLORS.FRAILTY_INDIGO, symbol: '↓' },
 };
 

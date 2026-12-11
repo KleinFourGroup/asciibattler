@@ -1025,3 +1025,40 @@ frailty's numbers move ravine alone today.
 
 The stop puts these to the user: ravine's frailty, forestShrine's
 rings, tavern's weight, with the batch reads and the play.
+
+### The 178o stop, signed (2026-12-11)
+
+The user's answers: (1) ravine's frailty "Agreed", radius 2 lingering
+1 s, and they may tweak the layout once they have played it more; (2) on
+forestShrine, "All of the shrine is supposed to be destructible. I just
+forgot to set it. I fixed it, and added the trees!"; (3) tavern
+"Agreed!", left, and read again at §180. The reads: "The reads look
+good to me!", so 178c-post, 178d, 178e, 178l and 178m are ☑.
+
+**Built:** frailty's aura at radius 2, with its `rangeCells`, which is
+an engagement reach and inert on a totem; the status lasts 1 s. An aura
+tops its status up every tick (`World.sustainStatus`), so a 1 s linger
+can't lapse under a standing totem; it is how long frailty stays on a
+unit that leaves. The user's edit to `config/layouts.json` is committed
+as they saved it: forestShrine's half covers and walls at HP 25, and
+trees on forestShrine, tavern and fountain. It passes the schema, the
+route guard and the deadlock play-through. The frailty colour's comment
+no longer says the totem wears it, since 178m made the body wood.
+
+**Measured as shipped** (BALANCE, 2026-12-11, "as shipped"): ravine
++1.89 ± 0.34 on act 1, equal to the variant on every fight; forestShrine
++1.86 and fountain +1.09, both inside the bar with the user's trees;
+tavern's act 1 7.09, still over the band's 6. Breaking forestShrine's
+totems first still loses every fight: a focus on a totem holds a melee
+unit at the ring, and it doesn't break the breakable cover in its way;
+the ordered-rubble fallback skips a scenery target. A TODO row, not
+built here.
+
+**The corpus:** the 16 journals that reach ravine (5), forestShrine
+(2), fountain (3) or tavern (6) diverged, and no other; re-recorded, the
+other 18 moved in the config stamp alone, and the replay is 0 of 34.
+
+**The hook's catch:** the chaos census moved on its five seeds:
+`payToRemoveUnit` now changes a run there, so it leaves the driver's
+blind side for the kinds that change the run. A reach gained, from the
+changed layouts' fights; both lists are re-pinned.

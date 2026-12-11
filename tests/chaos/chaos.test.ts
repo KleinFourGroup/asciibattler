@@ -135,6 +135,7 @@ describe('115c — the chaos driver', () => {
       'leavePort',
       'passGrant',
       'passRecruit',
+      'payToRemoveUnit',
       'redrawCards',
       'usePacket',
     ]);
@@ -143,7 +144,6 @@ describe('115c — the chaos driver', () => {
     expect(KINDS.filter((kind) => !changesTheRun(kind)).sort()).toEqual([
       'buyPortDaemon',
       'buyPortPacket',
-      'payToRemoveUnit',
       'sellPacket',
     ]);
   });

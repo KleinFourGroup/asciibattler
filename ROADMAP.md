@@ -108,7 +108,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   the forest's `♧`, the status's hue, a little bloom, the dashed plate.
 - ☑ **178c — the board aura's look** (`stop`, read with 178b): arms
   behind a dev switch. Signed: motes to each unit reached.
-- ◐ **178c-post — the signed look landed** (`batch`), with frailty's
+- ☑ **178c-post — the signed look landed** (`batch`), with frailty's
   own hue and every aura's ring kept on the board, both signed at the
   stop. *Read,* on `bp=board-totems`: `⚕ ☥ ☨` in wood with no glow
   (178m), dashed plates; the wellspring's motes to each enemy; the
@@ -119,7 +119,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   inserted at the stop, so frailty reaches a unit at 0 defense; every
   reader of defense measured first. The strike its one reader; the
   corpus 0 of 34, the fuzz diff identical.
-- ◐ **178d — totems on layouts, and the editors** (`batch`, the
+- ☑ **178d — totems on layouts, and the editors** (`batch`, the
   editors): a layout's `totems`; the layout editor's tool; the archetype
   editor's Abilities for a neutral. *Read,* at `/tools/layout-editor/`,
   Neutral units, "totem": place, move and erase a totem of each kind
@@ -127,7 +127,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   `/tools/archetype-editor/`, a totem's tab ticks its aura under Auras.
   Wrong is a totem accepted on a wall or a spawn tile, or a save that
   drops a totem or its aura.
-- ◐ **178e — the forest's half cover** (`batch`): a procedural forest
+- ☑ **178e — the forest's half cover** (`batch`): a procedural forest
   board's windows, one look, so no hash. The corpus 0 of 34, since no
   event names scenery (WORKLOG 178e). *Read,*
   `?seed=11&layout=procedural&character=soldier&firstNode=elite`, the
@@ -149,7 +149,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
 - ☑ **178k — the new layouts in, the old totems out** (`none`): the
   user's four in every pool at weight 1; the three old layouts as before
   178f (WORKLOG 178k).
-- ◐ **178l — authored trees and shrubs** (`batch`): a wall coord may name
+- ☑ **178l — authored trees and shrubs** (`batch`): a wall coord may name
   a tree and a half cover the shrub (`archetype`), in the schema, the
   spawn and the editor (WORKLOG 178l). Read: at `/tools/layout-editor/`,
   neutral layer, wall, Look: paint a conifer, a broadleaf, a club and a
@@ -157,7 +157,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   layout again under Load, and the looks come back. Wrong looks like a
   box or blank in a badge or the select, a tree that comes back as stone,
   or an HP typed onto a tree. Revert `config/layouts.json` after.
-- ◐ **178m — a neutral's colour, a totem's wood** (`batch`): a def's
+- ☑ **178m — a neutral's colour, a totem's wood** (`batch`): a def's
   `color`, a totem's default wood `#643004`, no glow (WORKLOG 178m).
   *Read,* with 178c-post on `bp=board-totems` and on `forestShrine`: the
   totems a dark brown, apart from the grey walls and the camps' amber,
@@ -165,7 +165,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   find, or one you take for a camp member.
 - ☑ **178n — the Wellspring's own status; the rule unwired** (`none`):
   `wellwater`, a heal every 2 s; the bots leave totems (WORKLOG 178n).
-- ☐ **178o — the numbers and the play on the new layouts** (`stop`).
+- ☑ **178o — the numbers and the play on the new layouts** (`stop`).
   The probe's bar is in WORKLOG 178o, written before its first run;
   run, and the stop put 2026-12-11 (WORKLOG 178o, BALANCE 2026-12-11).
 

@@ -90,11 +90,15 @@
             </div>
             <div id="wall-hp-controls" class="rubble-controls">
               <label class="inline">
+                Look
+                <select id="neutral-look"></select>
+              </label>
+              <label class="inline">
                 HP
                 <input id="wall-hp" type="number" min="1" step="1" placeholder="indestructible" />
               </label>
             </div>
-            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Rubble is a destructible N&times;N block (click places its top-left corner, extending right/down); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
+            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Its look may be a tree (a wall) or the shrub (a half cover), which plays as the stone one does and is indestructible; mixed trees picks each cell&rsquo;s tree by the cell. Rubble is a destructible N&times;N block (click places its top-left corner, extending right/down); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
           </div>
           <div id="region-row" class="region-row" hidden>
             <div class="region-row-line">

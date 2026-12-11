@@ -821,6 +821,42 @@ no driver; `scratch/178/fzk`): tavern won 1 of 11 waves, ravine 11 of
 13, forestShrine 4 of 6, fountain not drawn. Tavern's is the row to
 watch; 178o measures the four layouts' weight as well as the totems'.
 
+### 178l — authored trees and shrubs (2026-12-11)
+
+**Step zero:** a tree reached a board only where a procedural forest
+board made each bare wall one (`treeAt` by the cell and the board's
+terrain seed) and each bare half cover a shrub; a layout had no way to
+name either, and the editor no brush. A tree's def is the plain wall's
+and the shrub's the plain half cover's, so naming one changes the look
+and nothing in the play but the burn and frozen they take.
+
+**Built:** a wall coord takes `archetype`, one of `TREE_ARCHETYPES`, and
+a half cover's the shrub (`WallCoordSchema`, `HalfCoverCoordSchema`);
+an `hp` beside either is refused, since neither has a destructible def.
+`spawnLayoutNeutrals` spawns the named one in the turn of the plain one,
+so a layout naming none spawns as before. The editor's wall and
+half-cover brushes gain a Look select (stone; each tree and mixed trees
+for a wall, each cell's tree by `treeAt` with seed 0; the shrub for a
+half cover), a parallel look overlay that loads, saves, resizes and
+clears with the hp one, the HP box disabled while a look is picked, and
+a badge drawn in the game's faces (the editor now loads `src/fonts.css`,
+as the archetype editor does), since the conifer and broadleaf are our
+drawn glyphs at U+E010 and U+E011.
+
+**Checked:** seven tests: the schema keeps each look and refuses the
+shrub or a totem on a wall, a tree on a half cover, and an hp beside
+either; the spawn makes the named archetypes, with the ids, cells and
+teams the plain layout gets; the formatter round-trips every look
+through the game's schema. Three plants, each restored byte-equal, were
+each caught (`scratch/178/plants-178l.cjs`): the spawn ignoring a named
+look, the formatter dropping it, the schema taking an hp beside a tree.
+In the pane: the Look select lists the drawn conifer and broadleaf; a
+conifer, a row of mixed trees (club, conifer, club by cell) and a shrub
+exported as `{ "x": 3, "y": 8, "archetype": "tree_conifer" }` and
+`{ "x": 1, "y": 6, "archetype": "shrub" }`; the HP box disabled with the
+shrub picked; no console error. Not driven: loading a saved layout with
+trees, since no shipped one has any (the load is two lines, typechecked).
+
 **The hook's catch:** 12 tests in 6 files failed on the first commit.
 One was real and expected: the English extract lacked the four layouts'
 names (`npm run i18n:extract`). The rest were seeded drives that the

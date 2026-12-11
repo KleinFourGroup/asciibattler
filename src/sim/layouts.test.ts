@@ -511,6 +511,56 @@ describe('rubble in layouts (destructible multi-tile neutrals)', () => {
   });
 });
 
+describe('trees and the shrub in layouts', () => {
+  const layoutWith = (patch: Record<string, unknown>): Record<string, unknown> => ({
+    id: 'tree-layout',
+    name: 'Tree Layout',
+    description: 'a layout naming its trees and shrub',
+    gridW: 8,
+    gridH: 8,
+    theme: 'grassland',
+    walls: [],
+    spawns: [
+      { availability: 'player', tiles: [{ x: 0, y: 0 }] },
+      { availability: 'enemy', tiles: [{ x: 7, y: 7 }] },
+    ],
+    ...patch,
+  });
+  const refusals = (patch: Record<string, unknown>): string[] => {
+    const result = LayoutsSchema.safeParse([layoutWith(patch)]);
+    return result.success ? [] : result.error.issues.map((i) => i.message);
+  };
+
+  it('accepts each tree on a wall and the shrub on a half cover, the look kept', () => {
+    const walls = [
+      { x: 3, y: 3, archetype: 'tree_conifer' },
+      { x: 4, y: 3, archetype: 'tree_broadleaf' },
+      { x: 5, y: 3, archetype: 'tree_club' },
+      { x: 6, y: 3 },
+    ];
+    const halfCovers = [{ x: 3, y: 5, archetype: 'shrub' }, { x: 4, y: 5, hp: 30 }];
+    expect(refusals({ walls, halfCovers })).toEqual([]);
+    const parsed = LayoutsSchema.parse([layoutWith({ walls, halfCovers })])[0]!;
+    expect(parsed.walls).toEqual(walls);
+    expect(parsed.halfCovers).toEqual(halfCovers);
+  });
+
+  it('refuses the shrub or a totem on a wall, and a tree on a half cover', () => {
+    expect(refusals({ walls: [{ x: 3, y: 3, archetype: 'shrub' }] })).toHaveLength(1);
+    expect(refusals({ walls: [{ x: 3, y: 3, archetype: 'totem_healing' }] })).toHaveLength(1);
+    expect(refusals({ halfCovers: [{ x: 3, y: 3, archetype: 'tree_club' }] })).toHaveLength(1);
+  });
+
+  it('refuses an hp beside a tree or the shrub, which are indestructible', () => {
+    expect(refusals({ walls: [{ x: 3, y: 3, hp: 40, archetype: 'tree_club' }] })).toEqual([
+      'a tree is indestructible: give it no hp',
+    ]);
+    expect(refusals({ halfCovers: [{ x: 3, y: 3, hp: 40, archetype: 'shrub' }] })).toEqual([
+      'a shrub is indestructible: give it no hp',
+    ]);
+  });
+});
+
 describe('totems in layouts', () => {
   // A minimal valid 8×8 layout; callers drop in the totems and what they
   // stand beside.

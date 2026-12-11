@@ -32,6 +32,11 @@ overall composition stays visible.
   - `wall` (#) — blocks pathing AND line of sight.
   - `half-cover` (╥) — blocks pathing; LOS-transparent (ranged shots
     pass through).
+  - Their **Look**: stone, or the forest's, which plays the same. A wall
+    may be a tree (conifer, broadleaf, club, or mixed trees, each cell's
+    tree by a hash of the cell) and a half cover the shrub (`♧`). A tree
+    or shrub is indestructible, so the HP box is off while one is picked;
+    it saves as `archetype` on the coord.
 - **Spawn regions** — paints into the active region (see below). Each
   region must be exactly 8 tiles at export time and carries an
   `availability` flag (`player` / `enemy` / `both`).

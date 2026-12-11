@@ -124,6 +124,55 @@ describe('spawnLayoutNeutrals wires layout rubble onto the board', () => {
   });
 });
 
+describe("a layout's own trees and shrub", () => {
+  // The same board twice: bare walls and a bare half cover, then the same
+  // cells with two of the walls naming a tree and the cover the shrub.
+  const plain: LayoutDef = {
+    id: 'trees-fixture',
+    name: 'Trees Fixture',
+    description: 'walls and a half cover, bare or naming their look',
+    gridW: 10,
+    gridH: 10,
+    theme: 'grassland',
+    walls: [{ x: 0, y: 5 }, { x: 1, y: 5 }, { x: 2, y: 5, hp: 40 }],
+    halfCovers: [{ x: 9, y: 5 }],
+    spawns: [
+      { availability: 'player', tiles: [{ x: 0, y: 0 }] },
+      { availability: 'enemy', tiles: [{ x: 9, y: 9 }] },
+    ],
+  };
+  const named: LayoutDef = {
+    ...plain,
+    walls: [{ x: 0, y: 5, archetype: 'tree_conifer' }, { x: 1, y: 5, archetype: 'tree_club' }, { x: 2, y: 5, hp: 40 }],
+    halfCovers: [{ x: 9, y: 5, archetype: 'shrub' }],
+  };
+  const spawn = (layout: LayoutDef): World => {
+    const world = new World(new EventBus<GameEvents>(), new RNG(1), 10, 10);
+    spawnLayoutNeutrals(world, generateFromLayout(layout, 10, 10));
+    return world;
+  };
+
+  it('spawns the tree or the shrub a coord names, and the rest as it would', () => {
+    expect(spawn(named).units.map((u) => u.archetype)).toEqual([
+      'tree_conifer',
+      'tree_club',
+      'wall_destructible',
+      SHRUB_ARCHETYPE,
+    ]);
+    expect(spawn(plain).units.map((u) => u.archetype)).toEqual([
+      WALL_ARCHETYPE,
+      WALL_ARCHETYPE,
+      'wall_destructible',
+      HALF_COVER_ARCHETYPE,
+    ]);
+  });
+
+  it('spawns each in the turn of the plain one, with its id, cell and team', () => {
+    const where = (world: World) => world.units.map((u) => [u.id, u.position, u.team]);
+    expect(where(spawn(named))).toEqual(where(spawn(plain)));
+  });
+});
+
 describe('a procedural forest board', () => {
   const SIDE = 18;
   const TREES = new Set<string>(TREE_ARCHETYPES);

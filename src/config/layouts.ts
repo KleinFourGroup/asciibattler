@@ -17,6 +17,7 @@ import { prose } from '../i18n/prose';
 import { loadProse } from '../i18n/locale';
 import layoutsJson from '../../config/layouts.json';
 import { isTotemArchetype } from './units';
+import { SHRUB_ARCHETYPE, TREE_ARCHETYPES } from '../sim/environment';
 
 const CoordSchema = z.object({
   x: z.number().int().nonnegative(),
@@ -32,6 +33,25 @@ const CoordSchema = z.object({
  */
 const NeutralCoordSchema = CoordSchema.extend({
   hp: z.number().int().positive().max(999).optional(),
+});
+
+/**
+ * A wall coord may name a tree (`TREE_ARCHETYPES`) and a half-cover coord
+ * the shrub: the same rule under the forest's look, as a procedural forest
+ * board spawns them. A tree or a shrub has no destructible def, so `hp`
+ * beside one is refused.
+ */
+const WallCoordSchema = NeutralCoordSchema.extend({
+  archetype: z.enum(TREE_ARCHETYPES).optional(),
+}).refine((c) => c.archetype === undefined || c.hp === undefined, {
+  message: 'a tree is indestructible: give it no hp',
+  path: ['hp'],
+});
+const HalfCoverCoordSchema = NeutralCoordSchema.extend({
+  archetype: z.literal(SHRUB_ARCHETYPE).optional(),
+}).refine((c) => c.archetype === undefined || c.hp === undefined, {
+  message: 'a shrub is indestructible: give it no hp',
+  path: ['hp'],
 });
 
 /** The rubble footprint's side range, matching the `rubble_1x1`, `2x2` and
@@ -172,14 +192,16 @@ const LayoutSchema = z
     description: z.string().min(1),
     gridW: SideSchema,
     gridH: SideSchema,
-    /** Each coord may carry an `hp`, making that wall destructible
-     *  (`NeutralCoordSchema`); a bare `{x, y}` is an indestructible wall. */
-    walls: z.array(NeutralCoordSchema),
+    /** Each coord may carry an `hp`, making that wall destructible, or a
+     *  tree's `archetype` (`WallCoordSchema`); a bare `{x, y}` is an
+     *  indestructible wall. */
+    walls: z.array(WallCoordSchema),
     water: z.array(CoordSchema).optional(),
     /** Neutral half-cover: pathing is blocked at it as at a wall, and ranged
      *  sight passes over it. An `hp` on a coord makes that cover
-     *  destructible. */
-    halfCovers: z.array(NeutralCoordSchema).optional(),
+     *  destructible; `archetype: "shrub"` gives it the forest's look
+     *  (`HalfCoverCoordSchema`). */
+    halfCovers: z.array(HalfCoverCoordSchema).optional(),
     /** Destructible rubble (`RubbleCoordSchema`), spawned by `spawnRubble` in
      *  `battleSetup.applyTerrain`. Its whole block refuses spawns, since a
      *  unit cannot stand on rubble. */

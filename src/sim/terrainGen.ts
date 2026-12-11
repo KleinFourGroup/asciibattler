@@ -28,6 +28,7 @@ import { TileGrid } from './TileGrid';
 import type { TerrainConfig } from '../config/terrain';
 import type { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
+import type { SHRUB_ARCHETYPE, TreeArchetype } from './environment';
 import {
   getLayout,
   type LayoutDef,
@@ -40,10 +41,19 @@ import { sampleProceduralParams, generateProceduralMap } from './proceduralMap';
 /**
  * A wall or half-cover placement. With `hp` it spawns destructible, as the
  * `wall_destructible` or `half_cover_destructible` def with that pool;
- * without, the indestructible default. The procedural path emits bare
- * coords, so its walls and half cover are indestructible.
+ * without, the indestructible default. A layout's may instead name the
+ * forest's look, a tree for a wall and the shrub for a half cover, which
+ * plays as the plain one does. The procedural path emits bare coords, so
+ * its walls and half cover are indestructible.
  */
-type NeutralCoord = GridCoord & { readonly hp?: number | undefined };
+type WallCoord = GridCoord & {
+  readonly hp?: number | undefined;
+  readonly archetype?: TreeArchetype | undefined;
+};
+type HalfCoverCoord = GridCoord & {
+  readonly hp?: number | undefined;
+  readonly archetype?: typeof SHRUB_ARCHETYPE | undefined;
+};
 
 /**
  * A rubble placement: its footprint's min corner, an optional `size` (1 to
@@ -65,11 +75,11 @@ export interface GeneratedTerrain {
    *  declares them, and a procedural board scatters fire when its theme
    *  has it. Standing on fire sustains burn (`World.applyTileStatuses`). */
   readonly tileGrid: TileGrid;
-  readonly walls: readonly NeutralCoord[];
+  readonly walls: readonly WallCoord[];
   /** Neutral obstacles that block movement and not sight (the def's
    *  `blocksLineOfSight: false`). A procedural board places them only as
    *  windows in its structural walls; a layout's may carry `hp`. */
-  readonly halfCovers: readonly NeutralCoord[];
+  readonly halfCovers: readonly HalfCoverCoord[];
   /** Destructible rubble, spawned as neutrals with an N×N footprint
    *  (`battleSetup.spawnLayoutNeutrals`). Empty on a procedural board. */
   readonly rubble: readonly RubbleCoord[];

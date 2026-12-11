@@ -286,6 +286,7 @@ function weightedCampRef(refs: readonly CampRef[], rng: RNG): CampRef {
  * Walls, then half-cover, then rubble, a fixed order, so two on one cell,
  * which the schema forbids, would fail the same way every time.
  *
+ * A coord that names its tree or shrub (a layout's) spawns that one.
  * `treeSeed`, given, makes each bare wall a tree (`treeAt` by the cell and
  * this seed) and each bare half cover a shrub: a procedural forest
  * board's, whose terrain seed it is. Each spawns in the turn of what it
@@ -302,9 +303,11 @@ export function spawnLayoutNeutrals(
   // snapshot and occupancy query reads.
   for (const coord of terrain.walls) {
     const position = { x: coord.x, y: coord.y };
-    // A coord with `hp` spawns destructible; a bare one, the indestructible
-    // default, or on a forest board a tree.
-    if (treeSeed !== undefined && coord.hp === undefined) {
+    // A coord with `hp` spawns destructible; one naming its tree, that tree;
+    // a bare one, the indestructible default, or on a forest board a tree.
+    if (coord.archetype !== undefined) {
+      spawnTree(world, position, coord.archetype);
+    } else if (treeSeed !== undefined && coord.hp === undefined) {
       spawnTree(world, position, treeAt(position, treeSeed));
     } else {
       spawnWall(world, position, coord.hp);
@@ -312,9 +315,9 @@ export function spawnLayoutNeutrals(
   }
   for (const coord of terrain.halfCovers) {
     const position = { x: coord.x, y: coord.y };
-    // On a forest board, a bare half cover is a shrub, as a bare wall is a
-    // tree.
-    if (treeSeed !== undefined && coord.hp === undefined) {
+    // One naming the shrub is one; on a forest board, so is a bare half
+    // cover, as a bare wall is a tree.
+    if (coord.archetype !== undefined || (treeSeed !== undefined && coord.hp === undefined)) {
       spawnShrub(world, position);
     } else {
       spawnHalfCover(world, position, coord.hp);

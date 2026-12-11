@@ -77,6 +77,11 @@ import {
 import { CAMP_IDS } from '../../src/config/camps';
 // The totems the brush offers, and each one's glyph for the cell badge.
 import { NEUTRAL_DEFS, TOTEM_IDS } from '../../src/config/units';
+// A wall's tree and a half cover's shrub, their glyphs drawn in the game's
+// own faces (src/fonts.css), since two of the trees are our drawn glyphs.
+import { SHRUB_ARCHETYPE, TREE_ARCHETYPES, treeAt } from '../../src/sim/environment';
+import { FONT_STACK } from '../../src/render/fontSubset';
+import '../../src/fonts.css';
 // §40g-2 — footprint geometry (39a/39c), pure + World-free so the editor imports
 // them straight (no sim-world runtime dep). `footprintCells` drives rubble
 // placement fit + render; `anchorFootprint` drives the §39e spawn-room deploy-fit
@@ -209,6 +214,10 @@ let neutrals: (NeutralKind | null)[][] = makeEmptyNeutrals(gridW, gridH);
  *  meaningful where `neutrals` is non-null; cleared to `null` when a cell is
  *  erased or repainted hp-less. */
 let neutralHp: (number | null)[][] = makeEmptyNeutralHp(gridW, gridH);
+/** The per-cell look, parallel to `neutrals`: a tree's archetype on a wall,
+ *  the shrub on a half cover, `null` for the plain stone one. A tree or
+ *  shrub is indestructible, so a cell with a look has no `neutralHp`. */
+let neutralLook: (string | null)[][] = makeEmptyNeutralLook(gridW, gridH);
 let cellEls: HTMLDivElement[][] = [];
 let activeLayer: Layer = 'terrain';
 let activeNeutralKind: NeutralTool = 'wall';
@@ -216,6 +225,12 @@ let activeNeutralKind: NeutralTool = 'wall';
  *  painted wall/half-cover gets (`null` = indestructible, the default). Shared by
  *  both the wall and half-cover sub-tools (mirrors the single rubble HP brush). */
 let activeNeutralHp: number | null = null;
+/** The look the wall and half-cover brushes paint: '' the plain stone one,
+ *  a tree's archetype or 'mixed' (each cell's tree by a hash of the cell,
+ *  as a forest board picks its own), and the shrub. */
+const MIXED_TREES = 'mixed';
+let activeWallLook = '';
+let activeHalfCoverLook = '';
 let activeTerrainKind: TerrainKind = 'water';
 /** §40g-2 — authored rubble blocks (a list, not a per-cell overlay — each is a
  *  footprinted entity). Placement / erase / render / export / load / resize all
@@ -282,6 +297,11 @@ function makeEmptyNeutrals(w: number, h: number): (NeutralKind | null)[][] {
 
 /** §40g-3 — the empty wall/half-cover HP overlay (all `null` ⇒ indestructible),
  *  same dimensions as `grid`, parallel to `neutrals`. */
+/** The empty look overlay (all `null`, the plain stone neutrals). */
+function makeEmptyNeutralLook(w: number, h: number): (string | null)[][] {
+  return Array.from({ length: h }, () => Array.from({ length: w }, () => null));
+}
+
 function makeEmptyNeutralHp(w: number, h: number): (number | null)[][] {
   const g: (number | null)[][] = [];
   for (let y = 0; y < h; y++) {
@@ -325,6 +345,7 @@ const wallHpControlsEl = mustQuery<HTMLDivElement>('#wall-hp-controls');
 const totemControlsEl = mustQuery<HTMLDivElement>('#totem-controls');
 const totemKindSelectEl = mustQuery<HTMLSelectElement>('#totem-kind');
 const wallHpInputEl = mustQuery<HTMLInputElement>('#wall-hp');
+const neutralLookSelectEl = mustQuery<HTMLSelectElement>('#neutral-look');
 const terrainRowEl = mustQuery<HTMLDivElement>('#terrain-row');
 const terrainKindRadioEls = Array.from(
   document.querySelectorAll<HTMLInputElement>('input[name="terrain-kind"]'),
@@ -363,6 +384,7 @@ attachNeutralKindWatchers();
 attachRubbleControls();
 attachTotemControls();
 attachWallHpControls();
+attachNeutralLookControls();
 attachRegionControls();
 attachCampControls();
 window.addEventListener('mouseup', endStroke);
@@ -501,6 +523,14 @@ function resizeGridData(newW: number, newH: number): number {
     }
     nextNeutralHp.push(row);
   }
+  const nextNeutralLook: (string | null)[][] = [];
+  for (let y = 0; y < newH; y++) {
+    const row: (string | null)[] = [];
+    for (let x = 0; x < newW; x++) {
+      row.push(y < neutralLook.length && x < neutralLook[y]!.length ? neutralLook[y]![x]! : null);
+    }
+    nextNeutralLook.push(row);
+  }
   // Count any non-empty cell (terrain OR neutral) that USED to exist but is now
   // outside the new bounds, so the resize clip warning covers both layers.
   for (let y = 0; y < grid.length; y++) {
@@ -513,6 +543,7 @@ function resizeGridData(newW: number, newH: number): number {
   grid = next;
   neutrals = nextNeutrals;
   neutralHp = nextNeutralHp;
+  neutralLook = nextNeutralLook;
   gridW = newW;
   gridH = newH;
   // §40g-2 — drop any rubble whose footprint no longer fits inside the new bounds
@@ -858,12 +889,23 @@ function applyNeutralStroke(c: Coord): void {
   // §40g-3 — a paint stroke also stamps the active destructibility HP; an erase
   // clears it. Re-apply when EITHER the kind OR the HP changes, so re-painting the
   // same wall kind with a new HP (blank→value, or a different value) takes effect.
-  const nextHp = next === null ? null : activeNeutralHp;
-  if (next === current && nextHp === neutralHp[c.y]![c.x]) return;
+  // The look: a tree or the shrub, which has no hp.
+  const nextLook = next === null ? null : lookFor(next, c);
+  const nextHp = next === null || nextLook !== null ? null : activeNeutralHp;
+  if (next === current && nextHp === neutralHp[c.y]![c.x] && nextLook === neutralLook[c.y]![c.x]) return;
   neutrals[c.y]![c.x] = next;
   neutralHp[c.y]![c.x] = nextHp;
+  neutralLook[c.y]![c.x] = nextLook;
   strokeDirty = true;
   refreshCell(c);
+}
+
+/** The archetype a wall or half cover painted at `c` takes from its brush's
+ *  look, or `null` for the plain stone one. */
+function lookFor(kind: NeutralKind, c: Coord): string | null {
+  const look = kind === 'wall' ? activeWallLook : activeHalfCoverLook;
+  if (look === '') return null;
+  return look === MIXED_TREES ? treeAt(c, 0) : look;
 }
 
 /**
@@ -1100,6 +1142,13 @@ function refreshCell(c: Coord): void {
     } else {
       el.title = `${label} (indestructible)`;
     }
+    // A tree or the shrub: its glyph on the badge, its archetype in the title.
+    const look = neutralLook[c.y]![c.x];
+    if (look != null) {
+      el.classList.add('forest');
+      el.dataset.forestGlyph = NEUTRAL_DEFS[look]?.glyph ?? '?';
+      el.title = `${label}, ${look} (indestructible)`;
+    }
   }
   // §40g-2 — a cell inside a rubble footprint gets the rubble badge (mutually
   // exclusive with wall/half-cover). The title carries its size + HP so the
@@ -1174,6 +1223,8 @@ interface NeutralCoord {
   x: number;
   y: number;
   hp?: number;
+  /** A tree's archetype on a wall, the shrub on a half cover. */
+  archetype?: string;
 }
 
 /** §40g — collect the neutral OVERLAY cells of a given kind (wall / half-cover),
@@ -1186,7 +1237,8 @@ function collectNeutrals(kind: NeutralKind): NeutralCoord[] {
     for (let x = 0; x < gridW; x++) {
       if (neutrals[y]![x] === kind) {
         const hp = neutralHp[y]![x];
-        out.push(hp != null ? { x, y, hp } : { x, y });
+        const look = neutralLook[y]![x];
+        out.push(look != null ? { x, y, archetype: look } : hp != null ? { x, y, hp } : { x, y });
       }
     }
   }
@@ -1506,9 +1558,13 @@ function isSavable(): boolean {
  * fallbacks never reach a written file.
  */
 function buildCurrentLayout(): LayoutDef {
-  const walls = collectNeutrals('wall');
+  // A cell's look comes from the look select, which offers only the schema's
+  // archetypes (a tree on a wall, the shrub on a half cover), and the save
+  // parses the whole file with `LayoutsSchema`, so these casts name what the
+  // overlay holds.
+  const walls = collectNeutrals('wall') as LayoutDef['walls'];
   const water = collectCells('water');
-  const halfCovers = collectNeutrals('halfCover');
+  const halfCovers = collectNeutrals('halfCover') as NonNullable<LayoutDef['halfCovers']>;
   const chasms = collectCells('chasm');
   const fires = collectCells('fire');
   const healings = collectCells('healing');
@@ -1831,15 +1887,18 @@ function loadLayout(id: string): void {
   // round-trips back into the editor as destructible.
   neutrals = makeEmptyNeutrals(gridW, gridH);
   neutralHp = makeEmptyNeutralHp(gridW, gridH);
+  neutralLook = makeEmptyNeutralLook(gridW, gridH);
   for (const w of found.walls) {
     neutrals[w.y]![w.x] = 'wall';
     if (w.hp != null) neutralHp[w.y]![w.x] = w.hp;
+    if (w.archetype != null) neutralLook[w.y]![w.x] = w.archetype;
   }
   if (found.water) for (const w of found.water) grid[w.y]![w.x] = 'water';
   if (found.halfCovers)
     for (const c of found.halfCovers) {
       neutrals[c.y]![c.x] = 'halfCover';
       if (c.hp != null) neutralHp[c.y]![c.x] = c.hp;
+      if (c.archetype != null) neutralLook[c.y]![c.x] = c.archetype;
     }
   if (found.chasms) for (const c of found.chasms) grid[c.y]![c.x] = 'chasm';
   if (found.fires) for (const c of found.fires) grid[c.y]![c.x] = 'fire';
@@ -1890,6 +1949,7 @@ function clearGrid(): void {
   grid = makeEmptyGrid(gridW, gridH);
   neutrals = makeEmptyNeutrals(gridW, gridH);
   neutralHp = makeEmptyNeutralHp(gridW, gridH);
+  neutralLook = makeEmptyNeutralLook(gridW, gridH);
   rubble = [];
   campSpawns = [];
   totems = [];
@@ -2003,6 +2063,46 @@ function syncNeutralSubToolControls(): void {
   wallHpControlsEl.hidden =
     !onNeutral || activeNeutralKind === 'rubble' || activeNeutralKind === 'totem';
   totemControlsEl.hidden = !onNeutral || activeNeutralKind !== 'totem';
+  syncNeutralLookOptions();
+}
+
+/** Fills the look select for the active brush: the plain stone wall, each
+ *  tree and mixed trees for a wall; stone and the shrub for a half cover.
+ *  A look other than stone is indestructible, so the HP box is disabled. */
+function syncNeutralLookOptions(): void {
+  if (activeNeutralKind !== 'wall' && activeNeutralKind !== 'halfCover') return;
+  const glyph = (id: string): string => NEUTRAL_DEFS[id]?.glyph ?? '?';
+  const options: [string, string][] =
+    activeNeutralKind === 'wall'
+      ? [
+          ['', '# stone'],
+          ...TREE_ARCHETYPES.map((id): [string, string] => [id, `${glyph(id)} ${id}`]),
+          [MIXED_TREES, 'mixed trees'],
+        ]
+      : [
+          ['', '╥ stone'],
+          [SHRUB_ARCHETYPE, `${glyph(SHRUB_ARCHETYPE)} ${SHRUB_ARCHETYPE}`],
+        ];
+  neutralLookSelectEl.innerHTML = '';
+  for (const [value, label] of options) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    neutralLookSelectEl.appendChild(option);
+  }
+  neutralLookSelectEl.value = activeNeutralKind === 'wall' ? activeWallLook : activeHalfCoverLook;
+  wallHpInputEl.disabled = neutralLookSelectEl.value !== '';
+}
+
+function attachNeutralLookControls(): void {
+  // The options and the badges draw the drawn trees in the game's faces.
+  document.documentElement.style.setProperty('--font-glyphs', `${FONT_STACK}, ui-monospace, monospace`);
+  neutralLookSelectEl.addEventListener('change', () => {
+    if (activeNeutralKind === 'wall') activeWallLook = neutralLookSelectEl.value;
+    if (activeNeutralKind === 'halfCover') activeHalfCoverLook = neutralLookSelectEl.value;
+    wallHpInputEl.disabled = neutralLookSelectEl.value !== '';
+  });
+  syncNeutralLookOptions();
 }
 
 /** §40g-2 — read the rubble size selector + HP input into the active brush state.

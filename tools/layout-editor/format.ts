@@ -43,16 +43,19 @@ function coordArrayBlock(key: string, coords: readonly Coord[], pad: string): st
  * `hp` only when present (the §40c destructibility toggle: `hp` ⇒ a destructible
  * `wall_destructible` / `half_cover_destructible`, absent ⇒ the indestructible
  * default). A bare `{ "x": N, "y": M }` therefore round-trips unchanged — every
- * shipped wall today is hp-less. Key order within a coord: x, y, hp.
+ * shipped wall today is hp-less. A tree's or the shrub's `archetype`, likewise
+ * only when present, never beside an `hp`. Key order within a coord: x, y,
+ * hp, archetype.
  */
 function formatNeutralCoords(
-  coords: readonly { x: number; y: number; hp?: number | undefined }[],
+  coords: readonly { x: number; y: number; hp?: number | undefined; archetype?: string | undefined }[],
   pad: string,
 ): string[] {
   return coords.map((c, i) => {
     const sep = i === coords.length - 1 ? '' : ',';
     let body = `"x": ${c.x}, "y": ${c.y}`;
     if (c.hp !== undefined) body += `, "hp": ${c.hp}`;
+    if (c.archetype !== undefined) body += `, "archetype": ${JSON.stringify(c.archetype)}`;
     return `${pad}    { ${body} }${sep}`;
   });
 }
@@ -61,7 +64,7 @@ function formatNeutralCoords(
  *  routing through `formatNeutralCoords` so per-instance `hp` survives the emit. */
 function neutralCoordArrayBlock(
   key: string,
-  coords: readonly { x: number; y: number; hp?: number | undefined }[],
+  coords: readonly { x: number; y: number; hp?: number | undefined; archetype?: string | undefined }[],
   pad: string,
 ): string[] {
   return [`${pad}  "${key}": [`, ...formatNeutralCoords(coords, pad), `${pad}  ],`];

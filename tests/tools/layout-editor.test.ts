@@ -161,6 +161,45 @@ describe('totems', () => {
   });
 });
 
+describe('trees and the shrub', () => {
+  // A layout naming a tree of each kind and the shrub, round-tripped through
+  // the editor's formatter and the game's schema: the editor's Save path for
+  // a wall's or a half cover's look.
+  const band = (y: number): { x: number; y: number }[] =>
+    Array.from({ length: 8 }, (_, x) => ({ x, y }));
+  const withTrees: LayoutDef = {
+    id: 'tree-roundtrip',
+    name: 'Tree Roundtrip',
+    description: 'fixture with each tree and the shrub',
+    gridW: 8,
+    gridH: 8,
+    theme: 'grassland',
+    walls: [
+      { x: 1, y: 3, archetype: 'tree_conifer' },
+      { x: 2, y: 3, archetype: 'tree_broadleaf' },
+      { x: 3, y: 3, archetype: 'tree_club' },
+      { x: 4, y: 3, hp: 40 },
+      { x: 5, y: 3 },
+    ],
+    halfCovers: [{ x: 1, y: 5, archetype: 'shrub' }, { x: 2, y: 5 }],
+    spawns: [
+      { availability: 'player', tiles: band(0) },
+      { availability: 'enemy', tiles: band(7) },
+    ],
+  };
+
+  it('formats and re-parses to an equal layout, every look kept', () => {
+    const reparsed = LayoutsSchema.parse(JSON.parse(formatLayoutsJson([withTrees])));
+    expect(reparsed).toEqual([withTrees]);
+  });
+
+  it('writes a tree on one line, its archetype after its cell', () => {
+    const json = formatLayoutsJson([withTrees]);
+    expect(json).toContain('{ "x": 1, "y": 3, "archetype": "tree_conifer" }');
+    expect(json).toContain('{ "x": 1, "y": 5, "archetype": "shrub" }');
+  });
+});
+
 describe('§40g-3 — wall/half-cover destructibility hp', () => {
   // A hand-built layout mixing a destructible wall (hp set), a bare indestructible
   // wall (no hp), and a destructible half-cover. Round-tripping through the editor

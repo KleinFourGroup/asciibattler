@@ -810,6 +810,26 @@ body {
   opacity: 0.5;
 }
 
+/* A tree or the shrub: its glyph in the game's faces on a dark green
+   badge, over the stone neutral it plays as. */
+.cell.forest::before {
+  content: attr(data-forest-glyph);
+  position: absolute;
+  inset: 12%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-glyphs, inherit);
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 2;
+  background: #1f2a1c;
+  color: #b9c7a4;
+}
+
+#neutral-look {
+  font-family: var(--font-glyphs, inherit);
+}
+
 .swatch.totem {
   background: #2a2140;
 }

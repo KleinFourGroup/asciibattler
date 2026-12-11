@@ -88,86 +88,34 @@ status's applier, and a periodic aura status passes to the live carrier
 - ☑ **177d-post — Bloom** (`stop`, read good at the play): the name the
   user picked, the readout and the hand-over; the corpus rebaselined.
 
-## Phase 178 — totems
+## Phase 178 — totems ✅ (closed 2026-12-11)
 
-The neutral def takes abilities and the spawn attaches them; the layout
-schema and the layout editor place a totem, the enemy's; the healing
-totem and the global one on layouts; the bots' totem rule as 174a signs;
-the forest's half cover beside them (TODO). **Risk:** medium.
-**Predicted:** no snapshot bump; no stream; the corpus moves on the
-layouts that gain a totem. The cut signed 2026-12-10, as revised: a
-totem is scenery with an aura, read from the player's side (WORKLOG
-§178, "The cut signed, as revised").
+A totem is scenery that carries an aura, read from the player's side, in
+wood with no glow: Mend, the Wellspring (`wellwater`, a heal every 2 s)
+and frailty (radius 2, 1 s); a layout places them and names its trees
+and shrub, and the editor paints them; the user's four layouts in every
+pool, the old layouts' totems gone; the bots leave totems
+(`archive/worklog-phase-178.md`).
 
-- ☑ **178a — the seam** (`none`): the neutral def takes aura abilities,
-  the spawn attaches them, a totem reads its aura from the player's side;
-  three totems' defs and the frailty status at placeholders, on no
-  layout; the corpus 0 of 34, the fuzz diff identical.
-- ☑ **178b — the totems' look and the forest's half cover** (`stop`):
-  the glyphs, the colour, the bloom and the mark. Signed as put: `⚕ ☥ ☨`,
-  the forest's `♧`, the status's hue, a little bloom, the dashed plate.
-- ☑ **178c — the board aura's look** (`stop`, read with 178b): arms
-  behind a dev switch. Signed: motes to each unit reached.
-- ☑ **178c-post — the signed look landed** (`batch`), with frailty's
-  own hue and every aura's ring kept on the board, both signed at the
-  stop. *Read,* on `bp=board-totems`: `⚕ ☥ ☨` in wood with no glow
-  (178m), dashed plates; the wellspring's motes to each enemy; the
-  healing totem's ring stopping at the board's edge; frailty's pip
-  indigo. Wrong is a totem in cracked stone, a ring past the edge, or a
-  mote to your units.
-- ☑ **178c.5 — defense below 0** (`none`, seen at 178h's read):
-  inserted at the stop, so frailty reaches a unit at 0 defense; every
-  reader of defense measured first. The strike its one reader; the
-  corpus 0 of 34, the fuzz diff identical.
-- ☑ **178d — totems on layouts, and the editors** (`batch`, the
-  editors): a layout's `totems`; the layout editor's tool; the archetype
-  editor's Abilities for a neutral. *Read,* at `/tools/layout-editor/`,
-  Neutral units, "totem": place, move and erase a totem of each kind
-  and save (a save writes `config/layouts.json`; revert it after); at
-  `/tools/archetype-editor/`, a totem's tab ticks its aura under Auras.
-  Wrong is a totem accepted on a wall or a spawn tile, or a save that
-  drops a totem or its aura.
-- ☑ **178e — the forest's half cover** (`batch`): a procedural forest
-  board's windows, one look, so no hash. The corpus 0 of 34, since no
-  event names scenery (WORKLOG 178e). *Read,*
-  `?seed=11&layout=procedural&character=soldier&firstNode=elite`, the
-  first battle: two `♧` in the tree lines, at the middle columns, played
-  as cover, shot over and walked around. Wrong is a `╥` left in a
-  forest window, or a `♧` on a board that isn't a procedural forest.
-- ☑ **178f to 178h — a totem each on `desertFortress`, `river` and
-  `junctionAmbush`** (`batch`): superseded at the 178j stop, the totems
-  removed at 178k and the reads not taken (WORKLOG 178f to 178h).
-- ☑ **178i — the bots' totem rule** (`none`): every standing totem
-  focused, nearest first, gating the driver while one stands; identical
-  on totem-free boards for the searcher and the scripts, with a planted
-  control (WORKLOG 178i).
-- ☑ **178j — the numbers and the play** (`stop`): the desk estimate
-  and the paired probe, with five variants (WORKLOG 178j, BALANCE
-  2026-12-10). Signed 2026-12-11 as a re-cut: the user's four layouts
-  replace 178f to 178h's placements, and the play moves to 178o (WORKLOG,
-  "The 178j stop, signed as a re-cut").
-- ☑ **178k — the new layouts in, the old totems out** (`none`): the
-  user's four in every pool at weight 1; the three old layouts as before
-  178f (WORKLOG 178k).
-- ☑ **178l — authored trees and shrubs** (`batch`): a wall coord may name
-  a tree and a half cover the shrub (`archetype`), in the schema, the
-  spawn and the editor (WORKLOG 178l). Read: at `/tools/layout-editor/`,
-  neutral layer, wall, Look: paint a conifer, a broadleaf, a club and a
-  row of mixed trees, then half-cover, Look: the shrub; save, pick the
-  layout again under Load, and the looks come back. Wrong looks like a
-  box or blank in a badge or the select, a tree that comes back as stone,
-  or an HP typed onto a tree. Revert `config/layouts.json` after.
-- ☑ **178m — a neutral's colour, a totem's wood** (`batch`): a def's
-  `color`, a totem's default wood `#643004`, no glow (WORKLOG 178m).
-  *Read,* with 178c-post on `bp=board-totems` and on `forestShrine`: the
-  totems a dark brown, apart from the grey walls and the camps' amber,
-  their rings and motes in the status's hue. Wrong is a totem too dim to
-  find, or one you take for a camp member.
-- ☑ **178n — the Wellspring's own status; the rule unwired** (`none`):
-  `wellwater`, a heal every 2 s; the bots leave totems (WORKLOG 178n).
-- ☑ **178o — the numbers and the play on the new layouts** (`stop`).
-  The probe's bar is in WORKLOG 178o, written before its first run;
-  run, and the stop put 2026-12-11 (WORKLOG 178o, BALANCE 2026-12-11).
+- ☑ **178a — the seam** (`none`): a neutral def's aura abilities, read
+  from the player's side.
+- ☑ **178b, 178c and 178c-post — the look** (`stop`, then `batch`, read
+  good at 178o): `⚕ ☥ ☨`, the dashed plate, the board aura's motes,
+  frailty's indigo, every ring kept on the board.
+- ☑ **178c.5 — defense below 0** (`none`): frailty reaches a unit at 0.
+- ☑ **178d — totems on layouts, and the editors** (`batch`, read good).
+- ☑ **178e — the forest's half cover** (`batch`, read good): `♧`.
+- ☑ **178f to 178h** (`batch`): superseded at 178j's stop.
+- ☑ **178i — the bots' totem rule** (`none`): built, unwired at 178n.
+- ☑ **178j — the numbers and the play** (`stop`): signed as a re-cut,
+  the user's four layouts in.
+- ☑ **178k — the new layouts in, the old totems out** (`none`).
+- ☑ **178l — authored trees and shrubs** (`batch`, read good).
+- ☑ **178m — a neutral's colour, a totem's wood** (`batch`, read good).
+- ☑ **178n — the Wellspring's own status; the rule unwired** (`none`).
+- ☑ **178o — the numbers and the play on the new layouts** (`stop`):
+  frailty at radius 2 lingering 1 s; the user's shrine breakable, and
+  their trees.
 
 ## Phase 179 — camps by level
 
@@ -184,7 +132,7 @@ past act 1. **Reads, foreseen:** the probe `none`; the deficit read a
 The derive ceiling's like-with-like run (TODO); the prior table and the
 roster table rebuilt, clearing the druid's PENDING rows (WORKLOG 177c);
 the rarity protocol's desk read; the board line for line against §171's,
-paired on its seeds; the current system's last full reading before
+paired on its seeds; tavern's act 1 weight, 7.09 a fight against the band's 6 on 178o's probe (`archive/worklog-phase-178.md`, 178o); the current system's last full reading before
 Round 15's balance audit. **Risk:** medium (sized at its kickoff).
 **Exit:** the board read and signed.
 

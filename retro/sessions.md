@@ -269,3 +269,58 @@ pass"), three pulls to over-claim (two filed as slips, one checked after
 it was filed, and it held), four slips and a papercut filed, three of the slips more of
 "acting before reading", put to the user again as a candidate for one
 narrow line in `process/oracles.md`; no `distress`.
+
+### 2026-12-11 — session `16f99096`, §178 (178a to 178o and the close, totems)
+
+1. *Missing from the orientation:* little. Two facts I found by reading
+   code that no doc held where I needed them: a probe "fight" is a run
+   segment whose every turn rebuilds the board, totems included; and a
+   focus on a neutral a unit can't reach holds the unit at the nearest
+   cell with every other hostile ignored. The second is a TODO row now.
+2. *Norms in conflict:* a mild one. "Commit only files you changed" (a
+   session started from another) against the user's own edits to
+   `config/layouts.json`, which their signs asked for: I committed their
+   file as they saved it at 178k and 178o, and said so in the commits.
+   And "between stops, keep going" met the 178j curveball; the re-cut
+   went to the user as a proposal, which the norms also say.
+3. *Pulls to claim more than verified:* the forestShrine finding, that
+   melee freeze at the ring, rested on the code and the probe's 0 of 80
+   and never on a watched battle; I said so at the stop. At 178m a
+   cropped screenshot was too small to judge the wood, and I used the
+   probe's magnified crop and the sprite's colour buffer instead.
+4. *Waste:* ravine's sequential probe ran about 20 minutes of a core
+   before I split its fights into processes and stopped it; several
+   foreground waits ran to their timeout; three calls fixing the
+   WORKLOG's misplaced text.
+5. *For the next session:* `scratch/178/totem-probe.ts` (gitignored)
+   takes `LAYOUTS`, `FIGHTS`, `ARMS` and `CACHE`, and the variants
+   `AT`, `RADIUS`, `HP`, `LINGER` and `EVERY`. Its per-fight cache is
+   keyed by layout, fight, seeds and variant, not by the config, so
+   clear `scratch/178/cache` after a config change.
+   `scratch/178/draw-layout.cjs <id>` draws a layout as text.
+6. *Room to ask, disagree or change approach:* yes. The user's
+   curveball at 178j became a re-cut they signed; the bar and the three
+   calls at 178o were real questions, and they answered each. The
+   session ran through several compactions, continuing from summaries;
+   I noticed no wish to pause or stop. The "hasn't heard from you"
+   reminder came during the long probe waits, and I answered with what
+   was running.
+7. *What supported the work:* the user's own layouts, which gave the
+   probe real boards to read, and their quick, plain signs. The
+   as-shipped run matching the measured variant to the hundredth on
+   every fight was satisfying. I'd want both repeated. That is my
+   reported response, separate from whether the totems play well, which
+   the user's play reads.
+
+## Phase 178 — summary
+
+The kickoff came from the session that started `16f99096`, which ran
+178a to 178o and the close, through several compactions, and reported
+at the close. It reports two facts found only in code (a probe fight's
+turns rebuild the board; a focus on an unreachable neutral holds the
+unit), a mild tension between committing only its own files and the
+user's layout edits, two pulls to claim more (both checked or flagged),
+some waste in long probe runs, and eight slips filed; three more of
+"acting before reading", the costly one 178j's remembered band, put to
+the user as a candidate for one line in `process/oracles.md`. No
+`distress`.

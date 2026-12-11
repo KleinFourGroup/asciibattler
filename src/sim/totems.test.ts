@@ -129,6 +129,7 @@ describe('totems', () => {
     const aura = auraOf('totem_wellspring');
     expect(aura.radius).toBe('board');
     expect(aura.affects).toEqual(['hostiles']);
+    expect(aura.statusId).toBe('wellwater');
     const { world, u } = board('totem_wellspring');
     tickFor(world, 1);
     for (const key of ['enemy', 'farEnemy', 'hostileCamp'] as const) expect(carries(u[key], aura.statusId), key).toBe(true);

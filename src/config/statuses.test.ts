@@ -4,14 +4,15 @@ import { parseAbilityDef, type AbilityDef } from '../sim/effects/schema';
 import { parseStatusDef, type StatusDef } from '../sim/effects/statusSchema';
 
 /**
- * The periodic statuses (burn / bleed / poison / rejuvenate / blooming)
+ * The periodic statuses (burn / bleed / poison / rejuvenate / blooming /
+ * wellwater)
  * authored in `config/statuses.json`. These tests read the SHIPPED catalog (the
  * content is now real). The `assertStatusRefsResolve` boot-check tests below
  * still build literal fixtures (they probe the check, not the catalog).
  */
 
 describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () => {
-  it('ships the five periodic + five behavior statuses + the statMods (emboldened, inspired, driven, frailty)', () => {
+  it('ships the six periodic + five behavior statuses + the statMods (emboldened, inspired, driven, frailty)', () => {
     expect(Object.keys(STATUS_DEFS).sort()).toEqual([
       'bleed',
       'blind',
@@ -27,6 +28,7 @@ describe('STATUS_DEFS registry (periodic, behavior and statMods content)', () =>
       'poison',
       'rejuvenate',
       'stunned',
+      'wellwater',
     ]);
   });
 
@@ -82,6 +84,18 @@ describe('DoT / HoT content shape', () => {
     expect(periodic!.op.kind).toBe('heal');
     if (periodic!.op.kind !== 'heal') throw new Error('unreachable');
     expect(periodic!.op.scaling).toBe('none');
+  });
+
+  // The Wellspring's own status: rejuvenate's flat heal and linger at half
+  // its rate, so a board-wide aura mends less than Mend's ring does.
+  it('wellwater is rejuvenate at half the rate', () => {
+    const rejuvenate = statusDef('rejuvenate');
+    const wellwater = statusDef('wellwater');
+    expect(wellwater.periodic?.everySeconds).toBe(2);
+    expect(wellwater.periodic?.everySeconds).toBe(2 * rejuvenate.periodic!.everySeconds);
+    expect(wellwater.periodic?.op).toEqual(rejuvenate.periodic!.op);
+    expect(wellwater.durationSeconds).toBe(rejuvenate.durationSeconds);
+    expect(wellwater.merge).toBe('refresh');
   });
 
   it('merge policies: burn/rejuvenate refresh (linger), bleed/poison add (stack)', () => {

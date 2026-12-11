@@ -896,6 +896,31 @@ defaults to wood, the rest to none) and the schema refuses an unknown
 hue. Two plants, each restored byte-equal, were each caught: the wood
 default removed, and wood set to cracked stone's hex.
 
+### 178n — the Wellspring's own status; the rule unwired (2026-12-11)
+
+**Built:** `wellwater` (`config/statuses.json`), rejuvenate's flat heal
+of 1, its 4 s linger and its refresh, every 2 s instead of every 1 s; the
+Wellspring's aura gives it, and Mend keeps rejuvenate. On the pip it
+wears the heal's green, as blooming does, with `≈`; its ticks show and
+sound as rejuvenate's. A re-applied status keeps its periodic cursor
+(`mergeEffectInto`), so the aura's 1 s refresh doesn't hold the 2 s heal
+back.
+
+The rule unwired: `harness.ts`, `walker.ts` and the two parity pins
+are as they were before 178i, byte for byte (`git show 146466c8~1`);
+`totemRule.ts` and its tests stay, for a probe to call ahead of its
+driver, as the totem probe does. In place of 178i's pin that an empty arm
+still breaks a totem, a pin holds that an empty traffic registry is byte
+identical to no arm on `ravine`, a board with eight totems. Its control:
+with 178i's wired `harness.ts` put back, it fails.
+
+**Checked:** two plants, each restored byte-equal, were each caught:
+wellwater at rejuvenate's rate (`statuses.test.ts`), and the Wellspring
+back on rejuvenate (`totems.test.ts`). The corpus: the five journals
+that reach `fountain` diverged, and no other; re-recorded, the other 29
+moved in the config stamp alone (`journalDelta`), and the replay is 0 of
+34.
+
 **The hook's catch:** 12 tests in 6 files failed on the first commit.
 One was real and expected: the English extract lacked the four layouts'
 names (`npm run i18n:extract`). The rest were seeded drives that the

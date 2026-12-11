@@ -71,6 +71,21 @@
     },
     "fx": { "ticked": "rejuvenate_tick" }
   },
+  "wellwater": {
+    "id": "wellwater",
+    "name": "Wellwater",
+    "durationSeconds": 4,
+    "merge": "refresh",
+    "periodic": {
+      "everySeconds": 2,
+      "op": {
+        "kind": "heal",
+        "scaling": "none",
+        "might": 1
+      }
+    },
+    "fx": { "ticked": "wellwater_tick" }
+  },
   "blooming": {
     "id": "blooming",
     "name": "Blooming",

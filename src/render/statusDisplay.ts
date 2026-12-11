@@ -57,6 +57,10 @@ export const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   bleed: { color: COLORS.BLOOD_CRIMSON, symbol: '‡' },
   poison: { color: COLORS.TOXIC_GREEN, symbol: '☠' },
   rejuvenate: { color: COLORS.REGEN_GREEN, symbol: '+' },
+  // The Wellspring totem's board-wide aura (a heal every 2 seconds, half
+  // rejuvenate's rate): the heal's green, as blooming wears it, and water's
+  // sign.
+  wellwater: { color: COLORS.REGEN_GREEN, symbol: '≈' },
   // The Druid's Bloom aura (a heal of its magic every 2 seconds): a florette.
   blooming: { color: COLORS.REGEN_GREEN, symbol: '✿' },
   // The behavior statuses, in their held tints' hues.

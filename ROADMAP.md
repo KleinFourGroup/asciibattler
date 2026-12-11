@@ -163,7 +163,8 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   totems a dark brown, apart from the grey walls and the camps' amber,
   their rings and motes in the status's hue. Wrong is a totem too dim to
   find, or one you take for a camp member.
-- ☐ **178n — the Wellspring's own status; the rule unwired** (`none`).
+- ☑ **178n — the Wellspring's own status; the rule unwired** (`none`):
+  `wellwater`, a heal every 2 s; the bots leave totems (WORKLOG 178n).
 - ☐ **178o — the numbers and the play on the new layouts** (`stop`).
 
 ## Phase 179 — camps by level

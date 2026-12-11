@@ -1470,7 +1470,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": "board", "statusId": "rejuvenate", "affects": ["hostiles"] }
+    "aura": { "radius": "board", "statusId": "wellwater", "affects": ["hostiles"] }
   },
   "totem_wither": {
     "id": "totem_wither",

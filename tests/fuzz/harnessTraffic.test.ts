@@ -11,7 +11,6 @@
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
 import { makeStrategy } from './strategies/registry';
-import { FORCE_PROCEDURAL } from '../../src/run/RunConfig';
 import type { TrafficScript } from '../../src/bot/TrafficScriptDriver';
 
 const strat = () => makeStrategy('greedy')!;
@@ -27,21 +26,22 @@ describe('harness traffic-scripts arm (54a; parity re-pinned at 54d)', () => {
   // 54d amendment (deliberate): the standard registry stopped being empty
   // when terrain-edge hold landed, so `trafficScripts: true` is the LIVE bot
   // now. The no-op parity contract survives on the arm mechanism itself:
-  // absent / false / explicit-EMPTY-registry are byte-identical, on boards
-  // with no totem: the bots' totem rule runs ahead of any driver, an empty
-  // one included, so a standing totem gives the arm an order to give.
-  it('an explicit empty registry is byte-identical to no arm at all, on procedural boards', () => {
-    const opts = { runConfig: { hopCount: 4, forcedLayoutId: FORCE_PROCEDURAL } } as const;
-    const a = runOne(7, strat(), opts);
-    const b = runOne(7, strat(), { ...opts, trafficScripts: [] });
+  // absent / false / explicit-EMPTY-registry are byte-identical.
+  it('an explicit empty registry is byte-identical to no arm at all', () => {
+    const a = runOne(7, strat(), SHORT);
+    const b = runOne(7, strat(), { ...SHORT, trafficScripts: [] });
     expect(b).toEqual(a);
   });
 
-  it('an explicit empty registry still breaks a totem: the totem rule runs ahead of the arm', () => {
+  // The bots leave totems alone: the totem rule (src/bot/totemRule.ts) is
+  // kept for probes and not wired into the harness, so on a board with
+  // totems an empty arm still changes nothing. While it was wired, this
+  // board's two runs differed.
+  it('an explicit empty registry is byte-identical to no arm on a board with totems too', () => {
     const opts = { runConfig: { hopCount: 2, forcedLayoutId: 'ravine' } } as const;
     const a = runOne(7, strat(), opts);
     const b = runOne(7, strat(), { ...opts, trafficScripts: [] });
-    expect(b).not.toEqual(a);
+    expect(b).toEqual(a);
   });
 
   it('the standard registry (live since 54d) is deterministic for the same seed', () => {

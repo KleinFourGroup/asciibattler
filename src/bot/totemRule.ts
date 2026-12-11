@@ -8,8 +8,12 @@
  * nominate one. "Always first" is a guess at a player, kept simple so a
  * later balancer can replace the layer whole.
  *
- * `decideTotemFocus` answers null when no such totem stands, and the
- * harness then runs its driver as before, so a board without a totem is
+ * Not wired: the harness and the walker leave totems alone, so the bots
+ * play a board with totems as they play one without. A probe that wants
+ * the totems broken calls it per tick, ahead of its driver.
+ *
+ * `decideTotemFocus` answers null when no such totem stands, and a caller
+ * then runs its driver as before, so a board without a totem is
  * driven byte for byte as it was. While one stands the driver is not asked
  * at all: the searcher trusts its own record of the order it issued, and
  * would take the rule's focus for its own and replace it. After the last

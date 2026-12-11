@@ -921,6 +921,45 @@ that reach `fountain` diverged, and no other; re-recorded, the other 29
 moved in the config stamp alone (`journalDelta`), and the replay is 0 of
 34.
 
+### 178o — the numbers and the play on the new layouts (2026-12-11)
+
+**The probe's bar, written before its first run**
+(`scratch/178/totem-probe.ts`, updated for the new layouts). The same
+probe as 178j: seeds 1 to 40, the same five fights (brigands and
+wolfpack at act 1 level 3, deserters and elementalTrio at act 2 level 6,
+miscreants at act 3 level 9), four mercenaries and two archers, no
+daemon; arms `none` (the layout's totems stripped), `none again`, `at
+will` and `rule` (`decideTotemFocus` ahead of at will, in the probe
+alone). On the user's four layouts: `forestShrine` (four Mend totems),
+`fountain` (the Wellspring, now `wellwater`), `ravine` (eight frailty
+totems) and `tavern` (none, so `none` arms only); and the three old
+layouts, `none` arms only, as the proxy's reference. A layout's totems
+are read together, since a layout places several.
+
+The band in force (BALANCE, signed 2026-11-05): a normal fight costs 10 %
+of the 40 pool, 4, each fight within ½× to 1½×, so 2 to 6; it is read on
+act 1, and acts 2 and 3 wait for their rounds. 178j's bar took X3's 3 at
+a pool of 20. So the bar is read on act 1's two fights, paired by seed,
+and the five fights pooled are given beside it, as 178j gave them:
+
+0. The instrument: `none again` replays `none` on every fight, and on
+   a totem layout `at will` differs from `none` on at least 80 %.
+1. The layout's weight, bare: `none`'s pool lost a fight on act 1, 2 to
+   6, for each of the four. At 178j this proxy read 5.8 (desertFortress),
+   5.0 (river) and 3.9 (junctionAmbush).
+2. The totems' weight at will on act 1: `at will` − `none`, +0.32 to
+   +2.0 (8 % to 50 % of the normal fight's 4: a feature that counts, not
+   one that decides).
+3. Breaking them first on act 1: `rule` − `at will` at most +0.32 (8 %
+   of 4). The bots leave totems, so this is a read of the player's play,
+   not of a bot's.
+4. Under the rule, the first break from the battle's first tick, every
+   fight: under 8 s for Mend and frailty, under 15 s for the Wellspring;
+   the last break given beside it.
+
+A miss is a finding for the stop, not a change made here.
+
+
 **The hook's catch:** 12 tests in 6 files failed on the first commit.
 One was real and expected: the English extract lacked the four layouts'
 names (`npm run i18n:extract`). The rest were seeded drives that the

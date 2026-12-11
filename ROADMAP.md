@@ -166,6 +166,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
 - ☑ **178n — the Wellspring's own status; the rule unwired** (`none`):
   `wellwater`, a heal every 2 s; the bots leave totems (WORKLOG 178n).
 - ☐ **178o — the numbers and the play on the new layouts** (`stop`).
+  The probe's bar is in WORKLOG 178o, written before its first run.
 
 ## Phase 179 — camps by level
 

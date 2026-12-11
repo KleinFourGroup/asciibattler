@@ -166,7 +166,9 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   2026-12-10). Signed 2026-12-11 as a re-cut: the user's four layouts
   replace 178f to 178h's placements, and the play moves to 178o (WORKLOG,
   "The 178j stop, signed as a re-cut").
-- ☐ **178k — the new layouts in, the old totems out** (`none`).
+- ☑ **178k — the new layouts in, the old totems out** (`none`): the
+  user's four in every pool at weight 1; the three old layouts as before
+  178f (WORKLOG 178k).
 - ☐ **178l — authored trees and shrubs** (`batch`).
 - ☐ **178m — a neutral's colour, a totem's wood** (`batch`).
 - ☐ **178n — the Wellspring's own status; the rule unwired** (`none`).

@@ -118,11 +118,11 @@ function resumed(save: string, config: RunConfig): Emitted[] {
 // seed 9, the smallest whose run meets both since the bow and five other
 // weapons freed their wielders between shots (seed 1 was). The first run must reach the end of the walk for the
 // `complete` gate: since act 1 went in front that is three bosses. Since
-// the bow and five other ranged weapons free their wielders between shots,
-// seed 8 is the smallest of the four of 80 that clear them (8, 11, 34 and
-// 51); seed 3 was, of nine, before.
+// four authored layouts joined the pools, seed 40 is the quickest of the
+// three of 40 that clear them (6, 30 and 40; 0.6 s alone); seed 8 was, of
+// four of 80, before, and seed 3, of nine, before that.
 const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [8, 'sectorHops=2&character=soldier'],
+  [40, 'sectorHops=2&character=soldier'],
   [1, 'sectorHops=2&character=soldier'],
   [9, 'character=soldier'],
 ];
@@ -224,9 +224,9 @@ describe("115e — the strip's input is the turn:resolved before it", () => {
       expect(p.lastTurn).toEqual({ winner: before.winner, reason: before.reason, fallen: before.fallen.thisTurn });
       compared++;
     });
-    const run = new Run(8, bus, parseRunConfig(new URLSearchParams('sectorHops=2&character=soldier')));
+    const run = new Run(40, bus, parseRunConfig(new URLSearchParams('sectorHops=2&character=soldier')));
     run.pauseAtTurnGates = true;
-    const pick = pickerFor('seeded', 8);
+    const pick = pickerFor('seeded', 40);
     for (let sent = 0; sent < 5000; sent++) {
       const step = PHASE_ROWS[run.phase](run, pick);
       if (step === 'end') break;

@@ -796,3 +796,53 @@ moves to 178o, on the new layouts:
 - 178o — the numbers and the play on the new layouts, the probe's bar
   rewritten against the band in force before its first run (`stop`).
 
+### 178k — the new layouts in, the old totems out (2026-12-11)
+
+**Built:** the user's four layouts committed as they authored them
+(`config/layouts.json` was already in the editor's formatter form);
+each sector's pool takes them at weight 1, after the eleven, so a layout
+is one roll in 17 where it was one in 13. The three old totems removed
+through the formatter (`scratch/178/clearTotems.ts`): desertFortress,
+river and junctionAmbush now equal their state before 178f, entry for
+entry.
+
+**Checked:** the sector pins that every layout is in the pool pass again
+(they failed on the user's file alone); the layout schema, route guard,
+deadlock play-through and the editors' tests pass. The corpus: 31 of 34
+diverge, each at its first battle, the first layout draw; the three that
+don't are the journals forced to procedural boards, which never draw.
+Re-recorded, the 31 differ beyond the config stamp, and the new corpus
+replays 0 of 34; it grew from 753 KB to 972 KB, and its replay from about
+40 s to 75 s, with the larger boards. Of the new layouts, tavern is
+reached by 6 journals, fountain by 5, ravine by 8, forestShrine by 3.
+
+A smoke sample, not a measurement (8 runs, 4 hops, the regen strategy,
+no driver; `scratch/178/fzk`): tavern won 1 of 11 waves, ravine 11 of
+13, forestShrine 4 of 6, fountain not drawn. Tavern's is the row to
+watch; 178o measures the four layouts' weight as well as the totems'.
+
+**The hook's catch:** 12 tests in 6 files failed on the first commit.
+One was real and expected: the English extract lacked the four layouts'
+names (`npm run i18n:extract`). The rest were seeded drives that the
+larger pool moved, re-picked by sweeps as their comments record
+(`scratch/178/twohop.ts`, `chaos-dump.ts`, `chaos-pair.ts`):
+
+- the two-hop run that must complete the walk (resume-gates,
+  continuation, journal-across-loads): seed 8 ended at its ninth battle;
+  of seeds 1 to 40, three complete (6, 30, 40), and 40 is the quickest
+  (0.6 s alone);
+- the ladder run in continuation: seed 5's walk took 4.6 s alone, past
+  5 s beside the suite; seed 6 meets the same eight gates in 0.9 s;
+- journal.test's run: seed 7 took 2.0 s alone and 6.0 s in the hook;
+  seed 16 completes in 0.8 s;
+- chaos's two Gambler slots: seed 2 stopped buying a unit at a port and
+  seed 69 bought a daemon, on the blind list. Every pair of 160 Gambler
+  seeds was tried against the test's pinned lists, read from the file;
+  the pinned pair fails that search, as the hook did, and 244 pass.
+  The pair whose longer walk is shortest is 150 (buys a unit, 2.0 s) and
+  116 (redraws, rests, declines, 1.2 s).
+
+To watch: chaos's slots 1 and 2 (seeds 18 and 8) now take 3.7 and 3.5 s
+alone, near the 4 s that the test's comment says runs past 13 s beside
+the suite against its 15 s timeout. They passed the hook.
+

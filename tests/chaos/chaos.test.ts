@@ -37,7 +37,13 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 // alone). The first Gambler slot was seed 11 until the bow and five other
 // weapons freed their wielders between shots and its walk stopped buying a
 // unit at a port and resting; seed 2 is the shorter of the two of 80 that do
-// both and leave both lists as they are (1.3 s alone, the other 6.8 s). The
+// both and leave both lists as they are (1.3 s alone, the other 6.8 s).
+// Once four authored layouts joined the pools, seed 2 stopped buying a unit
+// and resting and seed 69 bought a daemon, so the two Gambler slots were
+// re-picked together from 160 seeds, the pair whose longer walk is
+// shortest of the 244 that leave both lists as they are: seed 150, which
+// buys a unit at a port (2.0 s alone), and seed 116, which redraws, rests
+// and declines (1.2 s alone). The
 // two-hop slot was seed 6 until that draw came out and its walk
 // stopped clearing a sector, then seed 32 until the grenade's stun moved the
 // walks and none of the four declined a reward, then seed 1 until the
@@ -54,8 +60,8 @@ const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
   [32, 'hops=3&layout=procedural'],
   [18, ''],
   [8, 'sectorHops=2'],
-  [2, 'character=gambler&bits=300'],
-  [69, 'character=gambler&bits=300'],
+  [150, 'character=gambler&bits=300'],
+  [116, 'character=gambler&bits=300'],
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'chaos-test-'));

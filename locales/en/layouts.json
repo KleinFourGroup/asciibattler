@@ -9,5 +9,9 @@
   "layouts.icebergs.name": "Icebergs",
   "layouts.desertFortress.name": "Desert Fortress",
   "layouts.fetidPond.name": "Fetid Pond",
-  "layouts.rubbleQuarry.name": "Rubble Quarry"
+  "layouts.rubbleQuarry.name": "Rubble Quarry",
+  "layouts.tavern.name": "The Tavern",
+  "layouts.fountain.name": "Fountain of Youth",
+  "layouts.ravine.name": "Cursed Ravine",
+  "layouts.forestShrine.name": "Forest Shrine"
 }

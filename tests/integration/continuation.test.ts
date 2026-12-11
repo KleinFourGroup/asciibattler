@@ -117,14 +117,16 @@ function continued(
 // `sectorHops=2` run clears a sector in about fifteen battles; the port
 // needs a full-length run), with dials and without.
 const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [8, 'sectorHops=2&character=soldier'], // the smallest seed whose two-hop run completes
+  [40, 'sectorHops=2&character=soldier'], // the quickest of the three of 40 whose two-hop run completes
   [1, 'sectorHops=2&character=soldier'],
   [1, 'character=soldier'],
   [7, 'hops=3&layout=procedural&character=priest'],
   // 117b — a run on the ladder. Its only dials are the level and the
   // character, and both are in the snapshot, so it also reloads with no
-  // config at all (below).
-  [5, 'escalation=3&character=gambler'],
+  // config at all (below). Seed 6 meets seed 5's gates in 0.9 s alone;
+  // seed 5's walk took 4.6 s once four layouts joined the pools, past the
+  // 5 s timeout beside the suite.
+  [6, 'escalation=3&character=gambler'],
 ];
 const ESCALATED = RUNS.length - 1;
 

@@ -8,7 +8,9 @@ import { driveRun, TEST_BUILD, type Plants } from '../journalDrive';
 // decide what the journal should hold, so each expectation is counted on the
 // driver's side and compared with what the recorder wrote.
 
-const START = { kind: 'seed', seed: 7, dials: 'hops=3&character=soldier' } as const;
+// Seed 16 completes its walk in 0.8 s alone. Seed 7 did in 2 s once four
+// layouts joined the pools, and timed out at 5 s beside the whole suite.
+const START = { kind: 'seed', seed: 16, dials: 'hops=3&character=soldier' } as const;
 const HOLD: WorldCommand = { kind: 'setObjective', team: 'player', objective: { mode: 'hold' } };
 const CLEAR: WorldCommand = { kind: 'clearObjective', team: 'player' };
 

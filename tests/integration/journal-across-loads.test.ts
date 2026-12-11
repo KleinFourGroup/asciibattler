@@ -16,9 +16,9 @@ import { TEST_BUILD, asFile, bytes, driveRun } from '../journalDrive';
 // their segments start from the whole snapshot; the others resume from the
 // saved hash and replay on from the segment before.
 
-// Seed 8's run completes the walk: the quicker of the two of seeds 1 to 20
-// whose run does, so it reaches every gate below.
-const START = { kind: 'seed', seed: 8, dials: 'sectorHops=2&character=soldier' } as const;
+// Seed 40's run completes the walk: the quickest of the three of seeds 1 to
+// 40 whose run does (6, 30 and 40), so it reaches every gate below.
+const START = { kind: 'seed', seed: 40, dials: 'sectorHops=2&character=soldier' } as const;
 const OTHER_BUILD = '0.0.0+other';
 /** The gates the tab is closed at, and the build the next page is on. */
 const RELOADS = new Map<number, string>([

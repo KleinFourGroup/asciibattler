@@ -38,7 +38,7 @@ describe('harness traffic-scripts arm (54a; parity re-pinned at 54d)', () => {
   });
 
   it('an explicit empty registry still breaks a totem: the totem rule runs ahead of the arm', () => {
-    const opts = { runConfig: { hopCount: 2, forcedLayoutId: 'junctionAmbush' } } as const;
+    const opts = { runConfig: { hopCount: 2, forcedLayoutId: 'ravine' } } as const;
     const a = runOne(7, strat(), opts);
     const b = runOne(7, strat(), { ...opts, trafficScripts: [] });
     expect(b).not.toEqual(a);

@@ -1111,6 +1111,10 @@ that holds it, with the date it was signed, not from memory. The lean:
 sign it, since a bar is written once and every number at the stop rests
 on it. The 178o anchoring slip has no pair, listed and left.
 
+*Answered 2026-12-11*: the user signed it ("That makes sense to me,
+Claude!"). It is in `process/oracles.md`, "Probes and instruments", as
+"Quote a bar's reference from its home".
+
 **Sessions.** The kickoff (`ba1f7018`, 2026-12-07) came from the session
 that started this one; 178a to 178o and the close are this session's,
 through several compactions. Its report and the phase summary are in

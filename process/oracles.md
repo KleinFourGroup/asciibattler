@@ -79,6 +79,9 @@ values as written, without resolving `var()`.
   change if it fails, work out at the desk, from numbers already in hand,
   which of those changes could move the measure far enough. A remedy that
   can't close the gap makes the run decide nothing.
+- **Quote a bar's reference from its home.** A bar that measures against
+  a band or a target cites it from the doc that holds it, with the date
+  it was signed, not from memory.
 - **A forcing flag is a request**, so count the forced thing in the output
   before naming a result after it.
 - **Pool with a script that prints its arm count**, never by reading the

@@ -134,7 +134,7 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   first battle: two `♧` in the tree lines, at the middle columns, played
   as cover, shot over and walked around. Wrong is a `╥` left in a
   forest window, or a `♧` on a board that isn't a procedural forest.
-- ◐ **178f — the healing totem on `desertFortress`** (`batch`): at
+- ☑ **178f — the healing totem on `desertFortress`** (`batch`, superseded at the 178j stop: the totem leaves at 178k, so the read is not taken): at
   (7,8), the courtyard's centre; at radius 3 no centre cell reaches the
   towers' posts, for 178j (WORKLOG 178f). *Read,*
   `?seed=11&layout=desertFortress&character=soldier&firstNode=elite`:
@@ -142,14 +142,14 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   yours don't; a focus order breaks it, and the ticking stops about 4 s
   later. Wrong is a unit of yours healed, the totem struck with no
   order, or healing after it falls.
-- ◐ **178g — the board totem on `river`** (`batch`): at (1,10), the
+- ☑ **178g — the board totem on `river`** (`batch`, superseded at the 178j stop: the totem leaves at 178k, so the read is not taken): at (1,10), the
   enemy's bank. A finding for 178i: on one fight, focusing it across
   the river lost a fight that at will won (WORKLOG 178g). *Read,*
   `?seed=11&layout=river&character=soldier`: `☥` in the far corner
   of the enemy's bank; every enemy ticks green wherever it stands and
   none of yours does. Wrong is a unit of yours healed, or an enemy
   without the green while it stands.
-- ◐ **178h — the frailty totem on `junctionAmbush`** (`batch`): at
+- ☑ **178h — the frailty totem on `junctionAmbush`** (`batch`, superseded at the 178j stop: the totem leaves at 178k, so the read is not taken): at
   (5,5), the junction's corner, within 3 of every spawn cell (WORKLOG
   178h). *Read,* `?seed=11&layout=junctionAmbush&character=soldier`:
   `☨` beside your spawn; each of your units in reach wears frailty's
@@ -161,10 +161,16 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   focused, nearest first, gating the driver while one stands; identical
   on totem-free boards for the searcher and the scripts, with a planted
   control (WORKLOG 178i).
-- ◐ **178j — the numbers and the play** (`stop`): the desk estimate
-  and the paired probe done, with five variants (WORKLOG 178j, BALANCE
-  2026-12-10); put to the user 2026-12-10, waiting on their calls and
-  their play.
+- ☑ **178j — the numbers and the play** (`stop`): the desk estimate
+  and the paired probe, with five variants (WORKLOG 178j, BALANCE
+  2026-12-10). Signed 2026-12-11 as a re-cut: the user's four layouts
+  replace 178f to 178h's placements, and the play moves to 178o (WORKLOG,
+  "The 178j stop, signed as a re-cut").
+- ☐ **178k — the new layouts in, the old totems out** (`none`).
+- ☐ **178l — authored trees and shrubs** (`batch`).
+- ☐ **178m — a neutral's colour, a totem's wood** (`batch`).
+- ☐ **178n — the Wellspring's own status; the rule unwired** (`none`).
+- ☐ **178o — the numbers and the play on the new layouts** (`stop`).
 
 ## Phase 179 — camps by level
 

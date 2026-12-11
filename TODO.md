@@ -1166,6 +1166,17 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 The inbox for a new row until the next pass places it.
 
+- [ ] **Bridges, roads and floors** (the user, 2026-12-11, at §178's
+  re-cut: "That's all new content, so it can wait, but I think it should
+  come sooner rather than later"). A bridge is a walkable tile over water
+  or a chasm; a road or a floor can start as a look alone. Placed at
+  Round 14's close.
+
+- [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
+  2026-12-11: "rather clunky ... adding support for rotational or
+  reflective symmetry, or having multi-tile brushes"; "it shouldn't wait
+  too long"). Placed at Round 14's close.
+
 - [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
 
 - [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").

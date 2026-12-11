@@ -763,3 +763,36 @@ the probe's process:
 The rule loses in every variant but the 1 s frailty. These go to the
 user at the stop with the green finding, the batch reads and the play.
 
+### The 178j stop, signed as a re-cut (2026-12-11)
+
+The user agreed the numbers and threw "a big curveball": the 15 × 15
+layouts were too small to get a feel for a totem, since the battles
+ended too quickly, so they authored four new layouts, one for each totem
+and an extra: `forestShrine` (31 × 18, four healing totems in rings of
+half cover), `fountain` (18 × 18, the Wellspring inside the enemy's
+spawn on an island), `ravine` (25 × 32, eight frailty totems on three
+paths over a chasm) and `tavern` (32 × 18, no totem). Each passes the
+schema, the route guard and the deadlock play-through. They found three
+gaps: no way to place a tree or the shrub by hand (now); no bridges,
+roads or floors (soon, new content); the layout editor's symmetry and
+multi-tile brushes (soon). The last two are TODO rows, placed at round
+close. And a totem in its status's colour "reads as friendly": a
+neutral def names its colour, a totem's default wood, and the aura's
+colour and the glyph say what it does.
+
+**Signed** ("Yes, unwire it. Correct on what I meant, and signing the
+cut!"): the rule unwired, the bots leaving totems (the probe keeps its
+own breaking arm); the Wellspring's heal every 2 s in a status of its
+own, Mend as it is, frailty's numbers as they are until 178o; and the
+re-cut, its reads as put. 178f to 178h's placements go, and 178j's play
+moves to 178o, on the new layouts:
+
+- 178k — the new layouts in every sector's pool, the old totems out
+  (`none`; the play at 178o reads it).
+- 178l — authored trees and shrubs, in the schema and the editor
+  (`batch`).
+- 178m — a neutral's colour, a totem's wood (`batch`).
+- 178n — the Wellspring's own status; the rule unwired (`none`).
+- 178o — the numbers and the play on the new layouts, the probe's bar
+  rewritten against the band in force before its first run (`stop`).
+

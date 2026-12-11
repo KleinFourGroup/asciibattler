@@ -46,7 +46,7 @@ import { footprintOf } from '../sim/occupancy';
 import { validNeutralObjectiveTarget } from '../sim/Targeting';
 import { affectsMatch } from '../sim/effects/targeting';
 import type { Affects } from '../sim/effects/schema';
-import { isDestructibleNeutral, neutralAuraStatus } from '../config/units';
+import { isDestructibleNeutral } from '../config/units';
 import { readUnitStatuses } from '../sim/statusReadout';
 import { SIM } from '../config/sim';
 import { statusColor } from './statusDisplay';
@@ -988,10 +988,9 @@ export class BattleRenderer {
     // below: natural bloom, the level badge and HP bar, and the fade-in, since
     // the portal drip spawns with `instant: false`.
     if (unit.team === 'scenery') {
-      // A totem glows a little, which says it does something; the rest of
-      // the scenery is inert and takes none.
-      const bloom = neutralAuraStatus(unit.archetype) === null ? 0 : TOTEM_BLOOM;
-      this.sprites.updateSprite(handle, { bloomIntensity: bloom });
+      // Scenery takes no bloom, a totem included: its wood would bloom
+      // toward the camp's amber, and its aura's ring and motes say it acts.
+      this.sprites.updateSprite(handle, { bloomIntensity: 0 });
       if (isDestructibleNeutral(unit.archetype)) {
         const overlay = this.overlays.addDestructible(footprint);
         this.overlays.updateHp(overlay, Math.max(0, unit.currentHp) / unit.derived.maxHp);
@@ -2521,9 +2520,6 @@ const AURA_FILL_MOTES = 8;
  *  flight, seconds. */
 const BOARD_AURA_MOTE_INTERVAL_SECONDS = 1.2;
 const BOARD_AURA_MOTE_SECONDS = 0.9;
-/** A totem's bloom: a little, so it reads as active among inert scenery
- *  (a unit's natural bloom is 0.15). */
-const TOTEM_BLOOM = 0.35;
 
 /**
  * The catapult's shot. The boulder arcs CATAPULT_ARC_HEIGHT world units

@@ -53,6 +53,16 @@ const DEFAULT = {
   // from the camp's TERMINAL_AMBER (brighter, fully saturated, blooming)
   // that scenery and the third faction don't blur.
   CRACKED_STONE: '#B5843C',
+  // A totem's body: a dark saddle brown, so it reads as a carved object and
+  // not a side, its aura's ring and motes carrying the status's hue. Chosen
+  // by a search over browns (Oklab hue 30° to 80°) for the one farthest from
+  // the five identity hues that clears each palette's contract for them:
+  // 0.130 from each to normal vision here, and in the colourblind palette in
+  // every simulated view, as the hex and as the canvas draws it. No lighter
+  // brown clears it, since stone and cracked stone hold the middle of the
+  // warm axis; the closest pair is stone, 0.147 for a deuteranope in the
+  // colourblind palette (tests/palette-colourblind.test.ts).
+  WOOD: '#643004',
 
   // The shades: each a hue above, lighter or dimmer, so a palette that moves
   // the hue moves its shade with it. The hexes are the stylesheet's, as it

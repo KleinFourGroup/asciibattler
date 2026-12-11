@@ -857,6 +857,45 @@ exported as `{ "x": 3, "y": 8, "archetype": "tree_conifer" }` and
 shrub picked; no console error. Not driven: loading a saved layout with
 trees, since no shipped one has any (the load is two lines, typechecked).
 
+### 178m — a neutral's colour, a totem's wood (2026-12-11)
+
+**Step zero:** a totem's body took the hue of the status its aura gives
+(`neutralAuraStatus` in `spriteColor.ts`), and the renderer gave it a
+bloom of 0.35 by the same test. The healing totems' green was 0.112 from
+your units' green to normal vision, under the 0.130 the five identity
+hues keep.
+
+**Built:** `color` on a neutral def, one of `stone`, `crackedStone`,
+`wood` (`NEUTRAL_COLORS`), mapped to a palette entry by the sprite rule,
+so a palette can move it; absent, a totem is wood and other scenery keeps
+stone or cracked stone (`neutralColor`). No shipped def names one. A
+totem takes no bloom, as all scenery: a brown that blooms reads toward
+the camps' amber, and its ring and motes say it acts. `neutralAuraStatus`
+and `TOTEM_BLOOM` had no other reader and are gone.
+
+**The wood, by search** (`scratch/178/wood-search.ts`, `wood-search2.ts`):
+the browns (Oklab hue 30° to 80°, chroma 0.04 or more), each held to the
+contract each palette keeps for the five: 0.130 from each to normal
+vision in the default, and in every simulated view in the colourblind
+palette, as the hex and as the canvas draws it. None from lightness 0.40
+to 0.72 passes; stone and cracked stone hold the middle of the warm
+axis, and the binding pair is stone for a deuteranope in the colourblind
+palette. 772 pass at 0.39 or darker; at 0.37 or lighter, the most margin
+is `#583808` (0.149) and `#643004` (0.147). I took `#643004`, the
+redder, a saddle brown that reads as wood; it is about 0.3 from the
+camps' amber, the confusion I had named as the risk. The cost is
+brightness: it is darker than stone. As the canvas draws it in the pane
+(`bp=board-totems`), the `☥` is a warm brown on its dashed plate, clear
+of the grey walls; the sprite's colour is `#643004` and its bloom 0.
+
+**Checked:** the gate's new block holds the totem's hue, read through the
+sprite rule, 0.130 from each of the five in both palettes, and its
+control, the old green, fails the default's check against yours. The
+colour rule is tested on a def map of its own (a named hue wins, a totem
+defaults to wood, the rest to none) and the schema refuses an unknown
+hue. Two plants, each restored byte-equal, were each caught: the wood
+default removed, and wood set to cracked stone's hex.
+
 **The hook's catch:** 12 tests in 6 files failed on the first commit.
 One was real and expected: the English extract lacked the four layouts'
 names (`npm run i18n:extract`). The rest were seeded drives that the

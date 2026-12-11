@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { colorForTeam, isDestructibleObstacle, spriteColorForUnit } from './spriteColor';
 import { COLORS } from './palette';
+import {
+  NEUTRAL_DEFS,
+  NeutralUnitDefSchema,
+  TOTEM_IDS,
+  neutralColor,
+  type NeutralUnitDef,
+} from '../config/units';
 
 /**
  * The destructible-wall/cover VISUAL TELL. A breakable wall/cover shares
@@ -70,20 +77,13 @@ describe('spriteColorForUnit — the destructible tell', () => {
   });
 });
 
-describe('a totem wears the hue of the status its aura gives', () => {
-  // Written out by hand from config/abilities.json: Mend and Wellspring give
-  // rejuvenate, Wither gives frailty.
-  const EXPECTED: Record<string, string> = {
-    totem_healing: COLORS.REGEN_GREEN,
-    totem_wellspring: COLORS.REGEN_GREEN,
-    totem_frailty: COLORS.FRAILTY_INDIGO,
-  };
-
-  it('each shipped totem, and over the cracked-stone tell it would otherwise take', () => {
-    for (const [archetype, hex] of Object.entries(EXPECTED)) {
-      expect(spriteColorForUnit({ team: 'scenery', archetype, campId: null }), archetype).toBe(hex);
+describe("a totem's body is wood, whatever its aura gives", () => {
+  it('each shipped totem, over the cracked-stone tell it would otherwise take', () => {
+    for (const archetype of TOTEM_IDS) {
+      expect(spriteColorForUnit({ team: 'scenery', archetype, campId: null }), archetype).toBe(COLORS.WOOD);
       expect(isDestructibleObstacle(archetype), `${archetype} is breakable`).toBe(true);
     }
+    expect(TOTEM_IDS.length).toBeGreaterThan(0);
   });
 
   it('the control: scenery that carries no aura keeps stone or cracked stone', () => {
@@ -91,5 +91,30 @@ describe('a totem wears the hue of the status its aura gives', () => {
     expect(spriteColorForUnit({ team: 'scenery', archetype: 'wall_destructible', campId: null })).toBe(
       COLORS.CRACKED_STONE,
     );
+  });
+});
+
+describe("a neutral's def names its colour", () => {
+  // A catalog of its own, so the rule is read apart from the shipped defs:
+  // a totem and a wall each naming a hue, and each left to the default.
+  const aura = NEUTRAL_DEFS['totem_healing']!.abilities!;
+  const defs: Record<string, NeutralUnitDef> = {
+    bare_wall: { glyph: '#', blocksLineOfSight: true, footprint: 1, autoTarget: false },
+    wooden_wall: { glyph: '#', color: 'wood', blocksLineOfSight: true, footprint: 1, autoTarget: false },
+    bare_totem: { glyph: 'T', abilities: aura, hp: 60, blocksLineOfSight: false, footprint: 1, autoTarget: false },
+    stone_totem: { glyph: 'T', color: 'stone', abilities: aura, hp: 60, blocksLineOfSight: false, footprint: 1, autoTarget: false },
+  };
+
+  it('takes the hue a def names, a totem wood by default, the rest none', () => {
+    expect(neutralColor('wooden_wall', defs)).toBe('wood');
+    expect(neutralColor('stone_totem', defs)).toBe('stone');
+    expect(neutralColor('bare_totem', defs)).toBe('wood');
+    expect(neutralColor('bare_wall', defs)).toBeNull();
+    expect(neutralColor('no_such_def', defs)).toBeNull();
+  });
+
+  it('the schema takes a named hue and refuses one it does not know', () => {
+    expect(NeutralUnitDefSchema.safeParse({ glyph: '#', color: 'crackedStone' }).success).toBe(true);
+    expect(NeutralUnitDefSchema.safeParse({ glyph: '#', color: 'green' }).success).toBe(false);
   });
 });

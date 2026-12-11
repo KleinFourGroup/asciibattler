@@ -110,8 +110,8 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   behind a dev switch. Signed: motes to each unit reached.
 - ◐ **178c-post — the signed look landed** (`batch`), with frailty's
   own hue and every aura's ring kept on the board, both signed at the
-  stop. *Read,* on `bp=board-totems`: `⚕ ☥ ☨` in their status's hue, a
-  soft glow, dashed plates; the wellspring's motes to each enemy; the
+  stop. *Read,* on `bp=board-totems`: `⚕ ☥ ☨` in wood with no glow
+  (178m), dashed plates; the wellspring's motes to each enemy; the
   healing totem's ring stopping at the board's edge; frailty's pip
   indigo. Wrong is a totem in cracked stone, a ring past the edge, or a
   mote to your units.
@@ -157,7 +157,12 @@ totem is scenery with an aura, read from the player's side (WORKLOG
   layout again under Load, and the looks come back. Wrong looks like a
   box or blank in a badge or the select, a tree that comes back as stone,
   or an HP typed onto a tree. Revert `config/layouts.json` after.
-- ☐ **178m — a neutral's colour, a totem's wood** (`batch`).
+- ◐ **178m — a neutral's colour, a totem's wood** (`batch`): a def's
+  `color`, a totem's default wood `#643004`, no glow (WORKLOG 178m).
+  *Read,* with 178c-post on `bp=board-totems` and on `forestShrine`: the
+  totems a dark brown, apart from the grey walls and the camps' amber,
+  their rings and motes in the status's hue. Wrong is a totem too dim to
+  find, or one you take for a camp member.
 - ☐ **178n — the Wellspring's own status; the rule unwired** (`none`).
 - ☐ **178o — the numbers and the play on the new layouts** (`stop`).
 

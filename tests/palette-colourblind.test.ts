@@ -167,6 +167,52 @@ describe('116g — the colourblind palette: the identity gate', () => {
   });
 });
 
+describe("178m — a totem's wood, held to each palette's contract for the five", () => {
+  afterEach(() => vi.resetModules());
+
+  /** The totem's body hue through the sprite rule, with `name`'s palette chosen. */
+  async function totemHue(name: string): Promise<string> {
+    vi.resetModules();
+    const palette = await import('../src/render/palette');
+    palette.choosePalette(name);
+    const { spriteColorForUnit } = await import('../src/render/spriteColor');
+    return spriteColorForUnit({ team: 'scenery', archetype: 'totem_healing', campId: null });
+  }
+  /** Each of the five under the bar from `hex`, in `views`, as hex and as drawn. */
+  function nearWood(hex: string, five: Five, views: readonly View[]): Miss[] {
+    const floor = satFloor();
+    const out: Miss[] = [];
+    for (const [name, other] of five) {
+      for (const view of views) {
+        for (const [a, b, how] of [
+          [hex, other, 'hex'],
+          [asDrawn(hex, floor), asDrawn(other, floor), 'drawn'],
+        ] as const) {
+          const distance = distanceIn(view, a, b);
+          if (distance < BAR) out.push({ pair: `wood / ${name} (${how})`, view: view.name, distance });
+        }
+      }
+    }
+    return out;
+  }
+
+  it('the colourblind palette: 0.130 from each of the five in every view', async () => {
+    const found = nearWood(await totemHue('colourblind'), await identityHues('colourblind'), EVERY_VIEW);
+    expect(found, `under the bar:\n${say(found)}`).toEqual([]);
+  });
+
+  it('the default palette: 0.130 from each of the five to normal vision', async () => {
+    const found = nearWood(await totemHue('default'), await identityHues('default'), [NORMAL]);
+    expect(found, `under the bar:\n${say(found)}`).toEqual([]);
+  });
+
+  it("the control: the green the totems wore fails the default's check, against yours", async () => {
+    const { PALETTES } = await import('../src/render/palette');
+    const found = nearWood(PALETTES.get('default')!.REGEN_GREEN, await identityHues('default'), [NORMAL]);
+    expect(found.map((m) => m.pair)).toContain('wood / yours (hex)');
+  });
+});
+
 describe('116g — the canvas rule the gate measures through', () => {
   it('reads the floor from the pass that holds it', () => {
     expect(satFloor()).toBe(0.4);
@@ -201,7 +247,7 @@ describe('116g — the palettes and the setting that names them', () => {
   it('every palette spells every name as a #rrggbb hex', async () => {
     const { PALETTES } = await import('../src/render/palette');
     const names = Object.keys(PALETTES.get('default')!).sort();
-    expect(names.length).toBe(33);
+    expect(names.length).toBe(34);
     for (const [name, palette] of PALETTES) {
       expect(Object.keys(palette).sort(), name).toEqual(names);
       for (const hex of Object.values(palette)) expect(() => hexToLinear(hex), `${name}: ${hex}`).not.toThrow();

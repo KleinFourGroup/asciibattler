@@ -23,8 +23,7 @@
  */
 
 import { COLORS } from './palette';
-import { isDestructibleNeutral, isAutoTargetNeutral, neutralAuraStatus } from '../config/units';
-import { statusColor } from './statusDisplay';
+import { isDestructibleNeutral, isAutoTargetNeutral, neutralColor, type NeutralColor } from '../config/units';
 import type { Team } from '../sim/Unit';
 
 /** The team base color (combatants + the stone fallback). */
@@ -44,8 +43,15 @@ export function isDestructibleObstacle(archetype: string): boolean {
   return isDestructibleNeutral(archetype) && !isAutoTargetNeutral(archetype);
 }
 
+/** Each hue a neutral's def may name, read from the palette chosen. */
+const NEUTRAL_HUES: Readonly<Record<NeutralColor, () => string>> = {
+  stone: () => COLORS.TERMINAL_STONE,
+  crackedStone: () => COLORS.CRACKED_STONE,
+  wood: () => COLORS.WOOD,
+};
+
 /** The base colour of a unit's sprite: the camp's amber for a camp member,
- *  a totem's aura status's hue, cracked stone for a destructible wall or
+ *  the hue a neutral's def names (a totem's wood), cracked stone for a destructible wall or
  *  cover, else the team's or stone's. A structural parameter, so a snapshot qualifies, not only a live
  *  Unit. */
 export function spriteColorForUnit(unit: {
@@ -57,9 +63,9 @@ export function spriteColorForUnit(unit: {
     return COLORS.TERMINAL_AMBER;
   }
   if (unit.team === 'scenery') {
-    // A totem wears the hue of the status its aura gives: what it does.
-    const status = neutralAuraStatus(unit.archetype);
-    if (status !== null) return statusColor(status);
+    // The hue its def names, a totem's wood by default; else the tell.
+    const named = neutralColor(unit.archetype);
+    if (named !== null) return NEUTRAL_HUES[named]();
     if (isDestructibleObstacle(unit.archetype)) return COLORS.CRACKED_STONE;
   }
   return colorForTeam(unit.team);

@@ -187,6 +187,14 @@ export const CombatantUnitDefSchema = z.object({
 });
 
 /**
+ * The hues a neutral's body may name (`color` on its def). The render maps
+ * each to a palette entry, so a palette can move it: `stone` is the plain
+ * wall's grey, `crackedStone` the breakable's ochre, `wood` a totem's brown.
+ */
+export const NEUTRAL_COLORS = ['stone', 'crackedStone', 'wood'] as const;
+export type NeutralColor = (typeof NEUTRAL_COLORS)[number];
+
+/**
  * A neutral entry: a wall, half-cover, rubble or a totem. No growth or stat
  * block: a glyph, and an `hp` pool if it can be destroyed.
  * `blocksLineOfSight` belongs to the kind (a wall is opaque, half-cover is
@@ -195,6 +203,10 @@ export const CombatantUnitDefSchema = z.object({
 export const NeutralUnitDefSchema = z
   .object({
     glyph: z.string().length(1),
+    // Its body's hue (`NEUTRAL_COLORS`). Absent, a totem is wood and the
+    // rest of the scenery stone, or cracked stone when it can be broken
+    // (`neutralColor`).
+    color: z.enum(NEUTRAL_COLORS).optional(),
     // A totem's auras: pure auras alone (`isNeutralAura`), attached at spawn
     // (`World.spawnEnvironment`) and run by the aura pass. A totem has no
     // owner, so it reads `affects` from the player's side
@@ -378,14 +390,21 @@ export function isDestructibleNeutral(archetype: string): boolean {
 }
 
 /**
- * The status a totem's aura gives, or null for a neutral that carries no aura
- * (every neutral but a totem) and for any other archetype. A totem wears the
- * hue of what it gives, so the render asks; keyed by the archetype id, as the
- * predicates above.
+ * The hue a neutral's def names, else wood for a totem, else null: the
+ * render then gives stone, or cracked stone to a breakable. A totem's body is
+ * wood whatever it gives, so it reads as an object on the board, not a
+ * side; its aura's ring and motes, in the status's hue, and its glyph say
+ * what it does. Keyed by the archetype id, as the predicates above; `defs`
+ * is the catalog unless a test hands in its own.
  */
-export function neutralAuraStatus(archetype: string): string | null {
-  const id = NEUTRAL_DEFS[archetype]?.abilities?.[0];
-  return (id !== undefined && ABILITY_DEFS[id]?.aura?.statusId) || null;
+export function neutralColor(
+  archetype: string,
+  defs: Readonly<Record<string, NeutralUnitDef>> = NEUTRAL_DEFS,
+): NeutralColor | null {
+  const def = defs[archetype];
+  if (def === undefined) return null;
+  // A totem is a neutral carrying an aura (`TOTEM_IDS`'s test).
+  return def.color ?? ((def.abilities?.length ?? 0) > 0 ? 'wood' : null);
 }
 
 /**

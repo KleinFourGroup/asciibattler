@@ -239,3 +239,42 @@ headcount by act, not a level, and it needs a cut of its own: 0.94 of the
 1.04 camps a board stand on authored layouts all three acts share, so a
 camp that differs by act needs battle setup to know the act, which is the
 save field the audit named.
+
+#### The user's read: the wager is missing (2026-12-12)
+
+The user agrees no level change is needed as camps stand, and puts the
+question one level up. Camps were meant as a risk for a reward (fight
+more, meet the main fight weakened, take more loot) and as a reason to
+cross the map. They read as a "DPS check" that a static loot chest could
+replace. They asked for the cause and for fixes, narrow or radical, other
+systems included.
+
+**The correction to 179a.** Its bar was the time a camp holds the squad,
+taken as the raid's price without checking that. Measured in whole fights
+(BALANCE 2026-12-12, "what a camp raid costs in a whole fight"), that time
+costs nothing: a camp that never strikes adds −0.04 ± 0.26 morale. By
+morale a raid costs 1.74 in act 1 and 0.28 in act 3, so there is a deficit
+by act, and "no deficit" answered the wrong question.
+
+**The causes, in the session's read:**
+
+1. *Wounds don't outlast the turn.* Every unit starts each turn at full
+   HP and only the fallen charge morale, so a camp that takes 6 % of the
+   squad's HP seldom costs anything.
+2. *Being slow is free.* The turn stays open until a camp in combat is
+   cleared (signed at 75j), so the loot can't be lost to the clock. That
+   this is why time costs nothing is inferred, not isolated.
+3. *The pay dwarfs the price.* Six of eight camps pay a normal fight's own
+   tables, and a camp stands again every turn.
+
+The user's two guesses: the board's size doesn't order the cost, but
+whether the two fights overlap does; and the enemy does take a camp as an
+objective, on about a quarter of turns, which costs it more than it gains.
+
+**The fixes put to the user,** none signed: bigger camps that pay once a
+fight, which would free them from the continuous-value rule, since that
+rule rests on camps standing again each turn (the session's lean); a
+"press on" choice after the enemy falls, the survivors against the camp
+with the wounds they have; wounds that carry between turns, which is
+Round 16's question; a prize for the enemy when it clears a camp. Split
+orders alone are not the fix: a split raid costs more than a whole one.

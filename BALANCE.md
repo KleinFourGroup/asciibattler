@@ -8065,3 +8065,50 @@ deltas. The pre-X H7c→O log lives at
   *Not covered:* the enemy on the board, the walk over a real layout
   (3.3 s to 4.7 s here), and the priest's and the gambler's squads, which
   the table lacks past act 1.
+
+- **2026-12-12 — what a camp raid costs in a whole fight** (§179, 179c),
+  at `1f4209a3`. A local paired probe (`scratch/179/raid-probe.ts`, read
+  by `read-raid.cjs`, `read-raid2.cjs` and `read-dial.cjs`): whole fights
+  through a Run, the enemy on the board, nine boards (eight authored, one
+  procedural), two act 1 fights at level 5 and two act 3 fights at level
+  11, the soldier's squad of six, no idol, 20 seeds each; 690 of 720 pairs
+  have a camp. The arms share the board, squad and first wave; only the
+  orders differ, one camp ordered at each turn's start.
+
+  | Arm | Morale lost a fight, against no raid | Camps cleared a fight |
+  |---|---|---|
+  | no raid | 8.02 ± 0.24 (the base) | 0.20 |
+  | raid | +1.01 ± 0.27 | 2.59 |
+  | chest: the camp never strikes | −0.04 ± 0.26 | 2.76 |
+  | split: two units sent, four at will | +1.81 ± 0.25 | 2.34 |
+  | late: raid once one enemy is left | +0.85 ± 0.08 | 1.22 |
+
+  **The teeth are the price, and time is not**: raid less chest is 1.05 ±
+  0.21. Turn 1, a camp takes 6.3 % of the squad's HP, the enemy 75.7 %.
+  **By act: +1.74 ± 0.34 in act 1, +0.28 ± 0.43 in act 3**, 1.46 ± 0.54
+  apart, which 179a's tie-up time could not see.
+  **Board size doesn't order the cost** (rank correlation 0.13 on eight
+  boards); the gap between the enemy's first strike and the camp's fall
+  does (0.83 on nine). Where the camp falls first (forestShrine, tavern)
+  raiding saves morale: −2.49 ± 0.76 and −1.16 ± 0.52.
+  **The enemy's pull** (152 of 690 first turns) costs the enemy: the squad
+  loses 1.80 ± 0.14 on those turns, 2.54 ± 0.09 on the rest (not paired).
+  **Pay:** a camp on these boards pays 14.3 bits on average, a normal
+  fight 11.5; a Patch is 9 bits for 6 morale.
+
+  **Bigger camps,** by the camp dial, no raid against raid again:
+
+  | Every camp | Raid adds | Act 1 | Act 3 | Morale a camp |
+  |---|---|---|---|---|
+  | as shipped | 1.01 ± 0.27 | 1.74 ± 0.34 | 0.28 ± 0.43 | 0.42 |
+  | +2 bodies | 2.75 ± 0.31 | 3.82 ± 0.35 | 1.68 ± 0.49 | 1.25 |
+  | +2 bodies, +5 levels | 4.11 ± 0.36 | 6.09 ± 0.46 | 2.13 ± 0.53 | 2.04 |
+
+  *Controls:* the split arm with the whole squad sent equals raid on 24 of
+  24 rows, with two sent on 0 of 24; the dial at 0 equals the main run on
+  24 of 24. *Predictions:* the enemy strikes before most raids end, held
+  (344 of 580); the teeth under a third of the cost, a late raid near
+  free, and a split cheaper than a raid were all wrong.
+  *Not covered:* idols, packets, bosses and elites, act 2, a player who
+  picks the turn and the camp. 83e's "net-negative" ran under the
+  survivors rule, with every camp hostile from the start.

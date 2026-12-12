@@ -123,9 +123,19 @@ Step zero is the read: a squad typical of each act alone against each
 camp, timed to the clear with its HP lost, a local probe with its bar
 written before it runs, and a dev dial for the user's play. The
 mechanism only if the deficit read signs one. **Risk:** low-medium.
-**Predicted:** no draw and no bump; the corpus moves on runs with a camp
-past act 1. **Reads, foreseen:** the probe `none`; the deficit read a
-`stop`; the mechanism `batch`; its numbers a `stop`.
+**Predicted:** no draw; a number per sector costs Run v53, since the
+run's save holds the battle's setup, and an offset that follows the
+squad costs none. Cut and bar signed 2026-12-12 (WORKLOG §179).
+
+- ☐ **179a — the probe** (`none`): squads from four points of a run,
+  alone against each of the eight camps, first blow to clear; an act has
+  a deficit under 75 % of act 1's start.
+- ☐ **179b — the dial** (`none`): `SIM.campLevelOffset`, shipped 0,
+  with a dev-only URL parameter.
+- ☐ **179c — the deficit read** (`stop`): the numbers and the user's
+  play; whether there is a mechanism, and which arm.
+- ☐ **179d — the mechanism, only if signed** (`batch`).
+- ☐ **179e — its numbers and the play** (`stop`), if 179d is built.
 
 ## Phase 180 — the closing board
 

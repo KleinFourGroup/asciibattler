@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §179, camps by level — the cut waits for the user's sign**: the audit, the cut (179a to 179e) and the probe's bar are in WORKLOG §179, "The kickoff"; on the sign the cut goes into ROADMAP §179 and the stretch is 179a and 179b, then 179c's stop. 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §179, camps by level — 179a and 179b, then 179c's stop**: the cut (179a to 179e) and the probe's bar are signed (ROADMAP §179; WORKLOG §179, "The kickoff"). 151f, the units' lines, lands when the user writes them.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

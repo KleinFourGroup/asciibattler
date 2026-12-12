@@ -153,3 +153,10 @@ longer and denies the player its reward less often. The play at 179c and
 *Predicted, before any run:* act 3 under the bar, and act 1's last hop
 close to act 2's start. The stretch the cut opens: 179a and 179b, then
 179c's stop.
+
+### The cut signed (2026-12-12)
+
+The user: "75% seems reasonable! 😁 Fully signed!" Signed: 179a to 179e
+with their reads, and the probe's bar with its 75 %. The fourth arm, an
+offset that follows the squad, was named to the user with its lean and is
+decided at 179c, not here.

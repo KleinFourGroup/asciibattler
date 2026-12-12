@@ -309,6 +309,15 @@ player meets it (C5).
    charter's arms: per-act variants (camp pairs and per-sector camp
    lists), or a camp-side level budget on the wave resolver's vocabulary
    (the lean recorded at §72), which draws on the camps' stream.
+3. *Amended at the user's word (2026-12-12), after 179c's read.* "The
+   original idea was that they were a risk reward tradeoff, fight more
+   enemies, fight the main encounter weakened, and in exchange get more
+   loot. They were also supposed to be an incentive to explore more of the
+   map. But this indicates instead that... They're really more of a DPS
+   check." Signed: a camp pays once a fight and stays dead; press on, a
+   choice each turn once the enemy has fallen; sizes and prizes to match,
+   which replaces the rule that camps pay bits and packets alone. Pressing
+   on can end a run; the bots withdraw (ROADMAP §179).
 
 ### Later, at their phases
 
@@ -316,8 +325,7 @@ player meets it (C5).
   and moves no stream, so it can land early.
 - *The closing board:* the derive ceiling's like-with-like run named as a
   step (TODO); paired same-seed deltas against §171's board.
-- *The release,* `0.7.0`: totems on layouts, the aura healer, camps by
-  level if E keeps them. *The save:* a World bump; a Run bump predicted only if
-  the round adds run state.
+- *The release,* `0.7.0`: totems on layouts, the aura healer, camps as
+  a wager (E3). *The save:* a World bump and a Run bump (179d, 179f).
 - *The units' lines* (151f), when the user writes them.
 - *At the close:* the compactions' read (TODO, "At the round's close").

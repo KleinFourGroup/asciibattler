@@ -25,7 +25,7 @@ Wellspring's own status, the probes that set the numbers, the bots'
 rule built and unwired). Round 13's are `archive/worklog-phase-165.md` to
 `archive/worklog-phase-172.md`.
 
-## Phase 179 — camps by level
+## Phase 179 — camps as a wager (cut as "camps by level")
 
 ### The kickoff: the audit and the cut, put to the user (2026-12-12)
 
@@ -399,3 +399,6 @@ balance audit takes up a bot that presses).
 **Not in it:** the respawn timer (TODO), a prize for the enemy, wounds that
 carry, split orders, cards for camp members. **Risk:** medium: a change to
 movement, two save formats, and a new pause in the battle.
+
+**Signed by the user (2026-12-12),** "reads and all", with pressing on able
+to end a run and the bots always withdrawing.

@@ -1281,17 +1281,18 @@ healer that use them.
   cadence (`sustainStatus`).
 - **The camp level fork** (A11): per-act variants against a camp-side
   level budget, read before a mechanism by how long a camp ties a squad
-  up in each act and by the user's playtest (§173's spec, E1).
+  up in each act and by the user's playtest (§173's spec, E1). Re-cut at
+  179c as camps as a wager: paid once a fight, and press on (E3).
 - **The camp-anchor revert** (C21), kept or cut beside `affects`.
 
 **Depends on:** round 13 (a global aura for a global totem). **Risk:**
 medium-high: a unit's team is read in the sim, the render, the UI and the
 audio. **Decision points:** the trial's bar (✅ DECIDED 174a: as written); camp
-levels per act or a budget (✅ DECIDED 174a: a level offset per sector,
-if §179's read shows a deficit); a totem's side settled at §173's spec. **Exit:** the split kept
+levels per act or a budget (✅ DECIDED 179c: no offset; whether a camp
+follows the squad's level is 179h's); a totem's side settled at §173's spec. **Exit:** the split kept
 over its bar or reverted; totems and the aura healer in play; the board.
-**Release:** totems on layouts, the aura healer, camps by level. **Save:** a World bump (`team` on every
-unit).
+**Release:** totems on layouts, the aura healer, camps as a wager. **Save:** a World bump (`team` on every
+unit), then a Run bump and a World bump (§179).
 
 ---
 

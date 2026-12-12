@@ -117,26 +117,33 @@ pool, the old layouts' totems gone; the bots leave totems
   frailty at radius 2 lingering 1 s; the user's shrine breakable, and
   their trees.
 
-## Phase 179 — camps by level
+## Phase 179 — camps as a wager
 
-Step zero is the read: a squad typical of each act alone against each
-camp, timed to the clear with its HP lost, a local probe with its bar
-written before it runs, and a dev dial for the user's play. The
-mechanism only if the deficit read signs one. **Risk:** low-medium.
-**Predicted:** no draw; a number per sector costs Run v53, since the
-run's save holds the battle's setup, and an offset that follows the
-squad costs none. Cut and bar signed 2026-12-12 (WORKLOG §179).
+Was "camps by level": the read (179a to 179c) found a raid's price in a
+camp's strikes and near nothing beside its pay, so the phase is re-cut. A
+camp pays once a fight, is worth fearing, and can be taken after the enemy
+falls with the squad as it stands. Re-cut and its reads signed 2026-12-12
+(WORKLOG §179, "The re-cut"). **Risk:** medium: a change to movement, two
+save formats, a new pause in the battle. **Predicted:** Run v53 (179d),
+World v46 (179f), no new stream. **Not in it:** a respawn timer (TODO), a
+prize for the enemy, wounds that carry, split orders, camp cards.
 
-- ☑ **179a — the probe** (`none`): no deficit, act 2 at 94 % of act 1's
-  time and act 3 at 85 % against a bar of 75 %; six levels add a third of
-  a second, one more body twice that (BALANCE 2026-12-12).
-- ☑ **179b — the dial** (`none`): re-scoped to a dev-only module,
-  `?campLevel=` and `?campExtra=`, no `SIM` key, since 179a left no
-  mechanism for the key to be the seam of (WORKLOG 179b).
-- ☐ **179c — the deficit read** (`stop`): the numbers and the user's
-  play; whether there is a mechanism, and which arm.
-- ☐ **179d — the mechanism, only if signed** (`batch`).
-- ☐ **179e — its numbers and the play** (`stop`), if 179d is built.
+- ☑ **179a — the probe** (`none`): no deficit by the time a camp holds the
+  squad, which 179c found costs nothing (BALANCE 2026-12-12).
+- ☑ **179b — the dial** (`none`): a dev-only module, `?campLevel=` and
+  `?campExtra=` (WORKLOG 179b).
+- ☑ **179c — the read** (`stop`): no level change for camps as they stand;
+  the wager itself is what is missing (WORKLOG §179, "The user's read").
+- ☐ **179d — a dead camp stays dead** (`batch`): gone for the fight, by
+  either side's hand, its loot paid once or lost.
+- ☐ **179e — the stuck squad** (`batch`): an ordered squad freezes before a
+  passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8.
+- ☐ **179f — press on, the sim** (`none`): the offer, both answers, the
+  10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
+- ☐ **179g — press on, the screen** (`stop`): the buttons, what it can
+  cost, each camp's name and prize; 179d and 179e read beside it.
+- ☐ **179h — the sizes and the prizes** (`stop`): by the probe, then by
+  play; whether a camp follows the squad's level.
 
 ## Phase 180 — the closing board
 

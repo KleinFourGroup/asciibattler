@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §179, camps by level — at 179c's stop**: the user wants camps to be a real risk for a reward, not a level change; they like bigger camps that pay once a fight, and a "press on" choice after the enemy falls (WORKLOG §179, "The user's calls on the fixes"). The new cut, 179d to 179h, is written and waits for their signature (WORKLOG §179, "The re-cut"); nothing of it is built. 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — 179d, 179e, 179f, then 179g's stop**: the re-cut (179d to 179h) and its reads are signed (ROADMAP §179; WORKLOG §179, "The re-cut"). 151f, the units' lines, lands when the user writes them.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v52** (a v51 save, `0.4.0`'s and `0.5.0`'s, rejects).

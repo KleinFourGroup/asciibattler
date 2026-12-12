@@ -212,3 +212,30 @@ stop's links read off the World: act 3's Rubble Quarry as shipped, at +6
 and with one more; act 1's; act 3's Fetid Pond as shipped and with one
 more. The enemy and the squad were the same across the three Rubble
 Quarry pages.
+
+### 179c — the deficit read, put to the user (2026-12-12)
+
+**The call:** whether there is a mechanism. The session's lean is none:
+179d and 179e cut, and the release line "camps by level" back to the user,
+as the spec's E1 has it when neither instrument shows a deficit. The
+probe is one instrument; the user's play is the other, and it outranks the
+probe where they disagree, since the probe has no enemy on the board.
+
+**The play,** on the user's dev server (`http://localhost:5173/?`), the
+Toll Post (a bandit and two archers) on Rubble Quarry, first fight, the
+enemy not pulled onto the camp that turn:
+
+- act 1, the reference: `layout=rubbleQuarry&encounter=brigands&character=soldier&seed=10&roster=mercenary:5,mercenary:5,mercenary:5,mercenary:5,archer:5,archer:5`
+- act 3 as shipped: `act=3&layout=rubbleQuarry&encounter=miscreants&character=soldier&seed=10&roster=mercenary:11,mercenary:11,archer:11,archer:11,healer:11,ronin:11`
+- act 3, one more bandit: the same with `&campExtra=1`
+- act 3, six levels up: the same with `&campLevel=6`
+- a second camp, the Ghoul Nest on Fetid Pond: `act=3&layout=fetidPond&encounter=miscreants&character=soldier&seed=2&roster=mercenary:11,mercenary:11,archer:11,archer:11,healer:11,ronin:11`
+
+*What to look for:* order the squad onto the camp at the fight's start.
+Does act 3's raid leave the enemy about as long a free hand as act 1's?
+
+**If the play says late camps are too easy,** the lever to design is
+headcount by act, not a level, and it needs a cut of its own: 0.94 of the
+1.04 camps a board stand on authored layouts all three acts share, so a
+camp that differs by act needs battle setup to know the act, which is the
+save field the audit named.

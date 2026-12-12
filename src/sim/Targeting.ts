@@ -8,7 +8,8 @@ import { getTargetingStrategy } from './targetingStrategies';
 import { behaviorFlags } from './statusBehavior';
 import { buildMovementContext, chebyshev, costAt, routeToward } from './movement';
 import { findPath } from './Pathfinding';
-import { collectLosBlockers } from './positioning';
+import { collectLosBlockers, firingBandCell, unitIgnoresLos } from './positioning';
+import { minRangeForArchetype } from './archetypes';
 import { cellIndex, cellsOccupiedBy, footprintOf, unitDistance, cellUnitDistance } from './occupancy';
 
 /**
@@ -353,16 +354,48 @@ function worldHasAutoTargetRubble(world: World): boolean {
 }
 
 /**
- * Can `unit` get within attack range of `target`? True when already in range,
- * else when there is a route to it (the target left out of the soft cells so
+ * Can `unit` get within attack range of `target`? True when already in range
+ * with a line of sight, if its shot needs one (an archer across a rubble gate
+ * from its mark is in range, sees nothing, and has to break the gate), else
+ * when there is a route to it (the target left out of the soft cells so
  * the path may end on its cell, as the approach in `positioning.ts` leaves
  * it). The real pathing, the same blockers and costs, so "reachable" never
  * parts from how the unit moves.
  */
 function canReach(unit: Unit, world: World, target: Unit): boolean {
-  if (unitDistance(unit, target) <= unit.derived.attackRange) return true;
+  if (unitDistance(unit, target) <= unit.derived.attackRange && strikesFrom(unit, world, target, 0)) return true;
   const ctx = buildMovementContext(unit, world, { excludeUnitId: target.id });
   return routeToward(unit.position, target.position, ctx, world, false, footprintOf(unit)).length > 0;
+}
+
+/** Is `target` between `minRange` and the unit's attack range of where it
+ *  stands, with a line of sight if its shot needs one? The strike's own
+ *  test (`firingBandCell`). */
+function strikesFrom(unit: Unit, world: World, target: Unit, minRange: number): boolean {
+  const blockers = unitIgnoresLos(unit) ? null : collectLosBlockers(world);
+  return firingBandCell(unit.position, target, target.position, minRange, unit.derived.attackRange, blockers) !== undefined;
+}
+
+/**
+ * An engage order on a camp member means its camp: when the unit can't strike
+ * the marked one where it stands and can strike another of the same camp, it
+ * takes that one, the best by its strategy. A peaceful member in a one-wide
+ * lane is otherwise a body nobody may strike and nobody can pass, and the
+ * squad waits behind it for good. It matters for the first blow only, which
+ * turns the whole camp; a hostile camp is fought by the unit's own pick.
+ */
+function takeCampMateInReach(unit: Unit, world: World): void {
+  const mark = unit.targetId === null ? undefined : world.findUnit(unit.targetId);
+  if (mark === undefined || mark.campId === null) return;
+  const floor = minRangeForArchetype(unit.archetype);
+  if (strikesFrom(unit, world, mark, floor)) return;
+  const strategy = getTargetingStrategy(unit.targeting);
+  let best: Unit | null = null;
+  for (const u of world.units) {
+    if (u.campId !== mark.campId || u.currentHp <= 0 || !strikesFrom(unit, world, u, floor)) continue;
+    if (best === null || strategy.compare(u, best, unit, world) < 0) best = u;
+  }
+  if (best !== null) unit.targetId = best.id;
 }
 
 /**
@@ -549,8 +582,10 @@ function updateObjectiveTarget(unit: Unit, world: World, target: ObjectiveTarget
     unit.targetId = objValid ? objEnemy.id : null;
   } else if (target.kind === 'neutral') {
     // A destructible neutral or a camp member. Unlike focus, engage let an
-    // engageable hostile preempt above; with none, the unit commits to it.
+    // engageable hostile preempt above; with none, the unit commits to it,
+    // or to another of its camp that is in reach when it is not.
     unit.targetId = validNeutralObjectiveTarget(world, target.unitId);
+    takeCampMateInReach(unit, world);
   } else {
     // A tile: no target; the movement paths toward the cell.
     unit.targetId = null;

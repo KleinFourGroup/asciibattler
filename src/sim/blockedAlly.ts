@@ -68,7 +68,7 @@ export function blockedAlly(
     if (enemy === null) continue;
     let dist = fields.get(enemy.id);
     if (dist === undefined) {
-      dist = distanceField(enemy.position, world, walls);
+      dist = distanceField(cellsOccupiedBy(enemy), world, walls);
       fields.set(enemy.id, dist);
     }
 
@@ -97,24 +97,24 @@ export function blockedAlly(
 }
 
 /**
- * The step distance from `start` to every cell reachable over the static
- * graph (in bounds, of finite tile cost, not scenery's cell):
+ * The step distance from a target's body (`starts`) to every cell reachable
+ * over the static graph (in bounds, of finite tile cost, not scenery's cell):
  * eight-way, uniform cost, in the fixed `NEIGHBORS` order, so the field is
  * deterministic. Units other than scenery count as passable: this is the
  * board's topology (does a route pass this cell), not live occupancy, which
  * the caller tests on top. A `key → distance` map; a cell walled off from
- * `start` is absent.
+ * the target is absent. The body itself is never tested: rubble a unit is
+ * sent to break is scenery, so a test would leave the field empty, and a
+ * healer in a gap would never yield to the column behind it.
  */
 function distanceField(
-  start: GridCoord,
+  starts: readonly GridCoord[],
   world: World,
   walls: ReadonlySet<string>,
 ): Map<string, number> {
   const dist = new Map<string, number>();
-  const startKey = key(start);
-  if (!isNavigable(start, world, walls)) return dist;
-  dist.set(startKey, 0);
-  const queue: GridCoord[] = [start];
+  const queue: GridCoord[] = [...starts];
+  for (const c of starts) dist.set(key(c), 0);
   for (let head = 0; head < queue.length; head++) {
     const c = queue[head]!;
     const d = dist.get(key(c))! + 1;

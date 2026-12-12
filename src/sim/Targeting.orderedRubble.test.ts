@@ -19,7 +19,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { World } from './World';
-import type { Unit, UnitStats, Team } from './Unit';
+import type { Archetype, Unit, UnitStats, Team } from './Unit';
 import type { GridCoord } from '../core/types';
 import { spawnCamps } from './battleSetup';
 import { spawnWall, spawnRubble } from './environment';
@@ -27,7 +27,7 @@ import { updateTarget } from './Targeting';
 import { AbilityBehavior } from './behaviors/AbilityBehavior';
 import { createMovementBehavior } from './behaviors/registry';
 import { createAbility } from './abilities/registry';
-import { abilityIdsForArchetype } from './archetypes';
+import { abilityIdsForArchetype, minRangeForArchetype, rangeForArchetype } from './archetypes';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
 import type { GameEvents } from '../core/events';
@@ -45,12 +45,12 @@ function freshWorld(): World {
   return new World(new EventBus<GameEvents>(), new RNG(1));
 }
 
-/** A COMBAT-EQUIPPED mercenary — behaviors + abilities wired the way
+/** A COMBAT-EQUIPPED unit, a mercenary by default — behaviors + abilities wired the way
  *  battleSetup does it (a bare `spawnUnit` template carries neither). */
-function spawnAt(world: World, team: Team, pos: GridCoord): Unit {
-  const u = world.spawnUnit({ archetype: 'mercenary', level: 1, stats: BASE, xp: 0 }, team, pos);
-  u.behaviors.push(createMovementBehavior('mercenary'), new AbilityBehavior());
-  for (const aid of abilityIdsForArchetype('mercenary')) u.abilities.push(createAbility(aid));
+function spawnAt(world: World, team: Team, pos: GridCoord, archetype: Archetype = 'mercenary'): Unit {
+  const u = world.spawnUnit({ archetype, level: 1, stats: BASE, xp: 0 }, team, pos);
+  u.behaviors.push(createMovementBehavior(archetype), new AbilityBehavior());
+  for (const aid of abilityIdsForArchetype(archetype)) u.abilities.push(createAbility(aid));
   return u;
 }
 
@@ -227,5 +227,84 @@ describe('the ROUTE-AWARE gate pick (the labyrinth two-camp catch)', () => {
     orderEngage(world, 'player', m1.id);
     updateTarget(attacker, world);
     expect(attacker.targetId).toBe(gate.id);
+  });
+});
+
+describe('an archer sent at a camp behind rubble', () => {
+  const FLOOR = minRangeForArchetype('archer');
+  const REACH = rangeForArchetype('archer');
+
+  it('in range but with the rubble between, it breaks the rubble', () => {
+    // The pocket's gate at (6,7) hides m1 at (6,6). Counting the mark as
+    // reached on range alone left the archer with nothing to do: no sight of
+    // the mark, and no way to it.
+    const world = freshWorld();
+    const { m1, gate } = buildEnclosure(world);
+    const archer = spawnAt(world, 'player', { x: 6, y: 6 + REACH }, 'archer');
+    orderEngage(world, 'player', m1.id);
+    updateTarget(archer, world);
+    expect(archer.targetId).toBe(gate.id);
+  });
+
+  it.each([1, 2, 3] as const)('flush against rubble of size %i, it backs off and breaks it', (size) => {
+    // Too close to shoot what it touches, and a body's far cells are hidden
+    // behind its near ones.
+    const world = freshWorld();
+    const archer = spawnAt(world, 'player', { x: 4, y: 4 + size }, 'archer');
+    const rubble = spawnRubble(world, { x: 4, y: 4 }, size, 15);
+    expect(FLOOR).toBeGreaterThan(1);
+    parkOpposingDummy(world, 'enemy');
+    orderEngage(world, 'player', rubble.id);
+    for (let i = 0; i < MAX_TICKS && rubble.currentHp > 0; i++) world.tick();
+    expect(rubble.currentHp).toBeLessThanOrEqual(0);
+    expect(archer.currentHp).toBeGreaterThan(0);
+  });
+});
+
+describe('an order on one member of a peaceful camp, with another in the way', () => {
+  /** A one-wide lane along y=6 from the attacker to m1 at (6,6), with m2 in
+   *  it at `x`. */
+  function lane(world: World, x: number): [Unit, Unit] {
+    const [m1, m2] = dripMembers(world);
+    for (let wx = 1; wx <= 7; wx++) {
+      spawnWall(world, { x: wx, y: 5 });
+      spawnWall(world, { x: wx, y: 7 });
+    }
+    spawnWall(world, { x: 7, y: 6 });
+    m2.position = { x, y: 6 };
+    // Neither wanders off: the lane is the case.
+    m1.behaviors.length = 0;
+    m2.behaviors.length = 0;
+    return [m1, m2];
+  }
+
+  it('the first blow lands on the one it can reach', () => {
+    const world = freshWorld();
+    const [m1, m2] = lane(world, 5);
+    const attacker = spawnAt(world, 'player', { x: 2, y: 6 });
+    parkOpposingDummy(world, 'enemy');
+    orderEngage(world, 'player', m1.id);
+    for (let i = 0; i < MAX_TICKS && !world.campHostileTo(1, 'player'); i++) world.tick();
+    expect(world.campHostileTo(1, 'player')).toBe(true);
+    expect(attacker.targetId).toBe(m2.id);
+  });
+
+  it('keeps the ordered mark while it can strike it, and while neither is in reach', () => {
+    const world = freshWorld();
+    const [m1] = lane(world, 4);
+    const beside = spawnAt(world, 'player', { x: 5, y: 6 });
+    const far = spawnAt(world, 'player', { x: 1, y: 6 });
+    // Drained and not ticked: a blow would turn the camp, and a hostile camp
+    // is fought by the unit's own pick.
+    world.enqueueCommand({
+      kind: 'setObjective',
+      team: 'player',
+      objective: { mode: 'engage', target: { kind: 'neutral', unitId: m1.id } },
+    });
+    world.drainCommands();
+    updateTarget(beside, world);
+    updateTarget(far, world);
+    expect(beside.targetId).toBe(m1.id);
+    expect(far.targetId).toBe(m1.id);
   });
 });

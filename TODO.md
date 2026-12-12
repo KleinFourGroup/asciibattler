@@ -453,6 +453,13 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   (163d) and from Round 13 at its close (172d), with 6 of 48 units
   carrying a line; it lands when the user writes them.
 
+- [ ] **Three ways a squad still stands still** (179e, PATHING). A healer in
+  a one-wide gap with a hurt ally never yields to the fighters behind it:
+  the heal fills its cadence, so it is ready at every poll and outranks the
+  yield, as an archer's shot did before `YIELD_SWAP_SCORE`. An archer
+  pinned against an enemy can't back off through its own healer. A `focus`
+  (not an engage) on a peaceful camp member waits behind another of its
+  camp.
 - [ ] **A camp that comes back after about four turns.** The user,
   2026-12-12, on camps that stay dead for the fight: if boards start to
   feel empty once the camps are gone, give them a respawn timer; not in

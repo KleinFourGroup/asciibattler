@@ -218,6 +218,30 @@ describe('SupportMovementBehavior — chokepoint yield (swap)', () => {
     expect(swapData(p!).otherId).toBe(ally.id);
   });
 
+  it.each([1, 2] as const)('swaps with an ally sent to break rubble of size %i past the healer', (size) => {
+    // The target is scenery, so its cells are blockers: a distance measured
+    // only over open ground never starts from it, and the healer kept the gap
+    // while the column behind it waited for the turn to run out. Ids start at
+    // 50, clear of the world's own counter (the rubble's).
+    const healer = makeUnit(50, 'player', { x: 5, y: 5 }, { archetype: 'healer', range: HEAL_RANGE });
+    const ally = makeUnit(51, 'player', { x: 4, y: 5 });
+    const w = world([healer, ally, ...corridorWalls(5, 3, 7)]);
+    ally.targetId = spawnRubble(w, { x: 8, y: 5 }, size).id;
+
+    const p = new SupportMovementBehavior().proposeAction(healer, w);
+    expect(p).not.toBeNull();
+    expect(p!.action).toBeInstanceOf(SwapAction);
+    expect(swapData(p!).otherId).toBe(ally.id);
+  });
+
+  it('does NOT swap with an ally sent to break rubble behind it', () => {
+    const healer = makeUnit(50, 'player', { x: 5, y: 5 }, { archetype: 'healer', range: HEAL_RANGE });
+    const ally = makeUnit(51, 'player', { x: 4, y: 5 });
+    const w = world([healer, ally, ...corridorWalls(5, 1, 7)]);
+    ally.targetId = spawnRubble(w, { x: 0, y: 5 }).id;
+    expect(new SupportMovementBehavior().proposeAction(healer, w)).toBeNull();
+  });
+
   it('does NOT offer a swap to a mid-move ally (the in-flight partner gate)', () => {
     // The corridor-swap shape, but the ally has an IN-FLIGHT move (logical
     // position holds at (4,5) until the move's flip, so without the gate it

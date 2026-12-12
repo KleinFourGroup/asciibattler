@@ -421,3 +421,26 @@ A run the fight loses records nothing that matters, since it ends.
 Three tests moved with it: two walk a seed that has to finish a run, and
 seed 40's now ends in a defeat, so both take seed 27, the quickest of the
 four of 80 that finish; the v50 save's control gains the new field.
+
+### 179e — the stuck squad (2026-12-12)
+
+**Step zero changed the list of causes.** The cut named two from four
+traces; all 80 recorded give seven kinds, four of them movement. Three had
+been read as one ("an archer and others without sight of the mark"). The
+four are fixed, tests first, and the measurements are in PATHING, "179e".
+
+**The bar is missed: 39 unfinished against 8 or fewer.** Every press held up
+by rubble now goes through (41 → 0). The 39 left are 18 pinned archers, 11
+lone healers and 10 fights that ran out of time. The archers need a movement
+rework, so by the cut 179f's give-up rule takes them. A lone healer can't
+take a camp at all, so 179f offers the press only to a squad with somebody
+who can strike (the cut says "a player unit standing"; for the stop).
+
+10 of 34 journals move, re-recorded. Ordinary fights cost the same (PATHING).
+
+**Seen and left** (TODO, §179): a healer whose ally is hurt never yields,
+since its heal fills its cadence and outranks the yield at every poll; and a
+`focus` on one peaceful camp member still waits behind another.
+
+*The read,* at 179g's stop: `?layout=labyrinth`, order the squad onto a
+camp. Wrong: it stands still.

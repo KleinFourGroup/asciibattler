@@ -2,7 +2,7 @@ import type { GridCoord } from '../core/types';
 import type { World } from './World';
 import { hasLineOfSight } from './LineOfSight';
 import { distanceBetween } from '../core/grid';
-import { cellKey, cellsOccupiedBy, claimedCells, occupiedCells } from './occupancy';
+import { cellKey, cellsOccupiedBy, claimedCells, footprintCells, occupiedCells } from './occupancy';
 
 /**
  * The nearest reachable cell from which `from` could act on a unit at
@@ -49,6 +49,9 @@ export function nearestActingCell(
   // The firing floor: a cell closer than this to the target is rejected, and
   // the unit kites out. 0 tests range alone.
   minRange = 0,
+  // The target's edge (N of its N×N body, `target` its corner): any of its
+  // cells in the band counts, as the strike's own test has it.
+  footprint = 1,
 ): GridCoord | null {
   // The search's hard blockers: every cell of scenery (walls, half
   // cover, rubble), as `buildMovementContext`'s `pathBlockers` has them, so
@@ -61,6 +64,13 @@ export function nearestActingCell(
     if (u.team === 'scenery') for (const c of cellsOccupiedBy(u)) wallCells.add(cellKey(c));
   }
 
+  const body = footprintCells(target, footprint);
+  const actsFrom = (c: GridCoord): boolean =>
+    body.some((t) => {
+      const d = distanceBetween(c, t);
+      return d <= range && d >= minRange && (losBlockers === null || hasLineOfSight(c, t, losBlockers));
+    });
+
   const maxDepth = range + searchSlack;
   const startKey = `${from.x},${from.y}`;
   const visited = new Set<string>([startKey]);
@@ -68,14 +78,7 @@ export function nearestActingCell(
 
   for (let head = 0; head < queue.length; head++) {
     const { c, depth } = queue[head]!;
-    const d = distanceBetween(c, target);
-    if (
-      d <= range &&
-      d >= minRange &&
-      (losBlockers === null || hasLineOfSight(c, target, losBlockers))
-    ) {
-      return c;
-    }
+    if (actsFrom(c)) return c;
     if (depth >= maxDepth) continue;
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {

@@ -10,6 +10,7 @@ import { SwapAction } from '../actions/SwapAction';
 import { WaitAction } from '../actions/WaitAction';
 import { YIELD_SWAP_SCORE } from '../movement';
 import { ABILITY_DEFS } from '../../config/abilities';
+import { spawnRubble } from '../environment';
 import { Unit, type Archetype, type Team, type UnitStats } from '../Unit';
 import { deriveStats } from '../stats';
 import type { GameEvents } from '../../core/events';
@@ -94,11 +95,11 @@ describe('YIELD_SWAP_SCORE (balance-proof)', () => {
 describe('the ranged yield (blocker-initiated)', () => {
   /** The corridor jam from the blocker's side: archer in front of a boxed
    *  melee, enemy beyond. Returns the archer's MovementBehavior proposal. */
-  function jam(opts: { allyArchetype?: Archetype; allyBusy?: boolean; walls?: boolean } = {}) {
+  function jam(opts: { allyArchetype?: Archetype; allyBusy?: boolean; walls?: boolean; enemy?: false } = {}) {
     const { world, units } = build([
       { archetype: 'archer', team: 'player', x: 4, y: 5, combat: true, ability: 'bow' },
       { archetype: opts.allyArchetype ?? 'mercenary', team: 'player', x: 3, y: 5, combat: true },
-      { archetype: 'mercenary', team: 'enemy', x: 8, y: 5, hp: 500 },
+      ...(opts.enemy === false ? [] : [{ archetype: 'mercenary', team: 'enemy', x: 8, y: 5, hp: 500 } as const]),
     ]);
     if (opts.walls !== false) corridor(world, 5, 0, 9);
     const [archer, ally] = units as [Unit, Unit];
@@ -117,6 +118,14 @@ describe('the ranged yield (blocker-initiated)', () => {
     expect(data.from).toEqual(archer.position); // the archer files back…
     expect(data.to).toEqual(ally.position); // …onto the melee's cell
     expect(data.otherId).toBe(ally.id);
+  });
+
+  it('yields to a melee teammate sent to break the rubble ahead', () => {
+    const { world, archer, ally } = jam({ enemy: false });
+    ally.targetId = spawnRubble(world, { x: 8, y: 5 }).id;
+    const proposal = new MovementBehavior().proposeAction(archer, world);
+    expect(proposal?.action).toBeInstanceOf(SwapAction);
+    expect((proposal!.action as SwapAction).toData().otherId).toBe(ally.id);
   });
 
   it('does NOT yield in the open (the melee has another way forward)', () => {

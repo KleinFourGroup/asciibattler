@@ -1493,3 +1493,65 @@ released. The released table, as `npm run pathing` prints it:
 | procedural | 101 | 395 | 85 | -0.89 / 1.89 | -0.60 / -2.40 | 0.103 / 0.113 | 0.282 / 0.340 | 39 / 53 | 113 |
 | procedural | 102 | 293 | 69 | -2.57 / 4.11 | -3.00 / -3.80 | 0.029 / 0.039 | 0.086 / 0.196 | 35 / 51 | 57 |
 
+
+## 179e — a squad sent at a camp gets there — 2026-12-12
+
+**What was stuck.** Pressing on after the last enemy falls (179f) is a squad
+of survivors, hurt and often without its fighters, sent at a camp. In the
+raid probe 80 of 1,730 such turns ran to the 150 s limit. The first reading
+named two causes from four traces. Recording what each unit does over the
+last 20 s of all 80 (`scratch/179/raid-probe2.ts`) gives four that are
+movement, one that is a stalemate, and two kinds that are neither.
+
+**What changed**, each with its failing test first:
+
+1. **The blocked-ally check sees past rubble** (`blockedAlly.ts`). Its
+   distance field started from the target's cell and refused a scenery cell,
+   so for a unit sent to break rubble it was empty, and the healer or archer
+   in the gap never yielded.
+2. **A ranged unit has a firing cell against rubble** (`positioning.ts`
+   step 2). It walked flush against the rubble, inside its floor, and had no
+   way out: a body's far cells are hidden behind its near ones.
+3. **In range is not reached without a sight line** (`Targeting.canReach`).
+   An archer across a rubble gate from its mark counted it reached, so it
+   never turned on the gate.
+4. **An engage order on a camp member takes a camp mate in reach**
+   (`Targeting.takeCampMateInReach`). A peaceful member standing in a
+   one-wide lane could be neither struck nor passed.
+
+**The same presses, before and after** (nine boards, four encounters, 20
+seeds, camps two bodies larger, dead camps returning as they did when the
+80 were counted; the rerun of the old build matches its first run row for
+row):
+
+| | before | after |
+|---|---|---|
+| presses | 1,730 | 1,736 |
+| cleared the camp | 1,451 | 1,495 |
+| squad wiped | 199 | 202 |
+| **unfinished at the limit** | **80** | **39** |
+| · sent at rubble, nobody moving | 41 | 0 |
+| · at a camp member, nobody striking | 22 | 18 |
+| · only healers standing | 9 | 11 |
+| · still striking when time ran out | 8 | 10 |
+
+**The signed bar, 8 or fewer, is missed.** What is left is not routing. The
+18 are nearly all a pinned archer: against an enemy, inside its floor, its
+way back held by its own healer or another archer, the healer mending as
+fast as the enemy hurts. Freeing it means a retreat that moves the units
+behind it, a rework, which the cut sends to 179f's give-up rule. A healer
+alone has no attack. The rest are fights.
+
+**Ordinary fights** (the same boards, 720 fights an arm, morale lost a
+fight): at will 7.80 → 7.78 (−0.02 ± 0.11, 101 of them changed), raids
+10.44 → 10.48 (+0.04 ± 0.37), camps the squad clears 157 → 159 and
+1,677 → 1,709.
+
+**`npm run pathing`.** The fixtures and twelve of the fifteen shipped-layout
+battles read row for row as before. The labyrinth's three move: seeds 100
+and 101 in their A* count only (336 → 350, 228 → 239), and seed 102:
+
+| map | seed | ticks | ttfc | lat drift P/E | net dx P/E | osc P/E | zigzag P/E | moves P/E | A*/100t |
+|---|---|---|---|---|---|---|---|---|---|
+| before | 102 | 876 | 226 | 1.56 / -1.14 | 7.40 / -4.60 | 0.042 / 0.050 | 0.137 / 0.122 | 212 / 181 | 262 |
+| after | 102 | 813 | 184 | 1.42 / -1.13 | 7.00 / -5.00 | 0.052 / 0.028 | 0.146 / 0.125 | 212 / 176 | 409 |

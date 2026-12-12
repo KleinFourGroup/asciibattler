@@ -27,6 +27,9 @@
  *    effort. It is a hard blocker (`excludeUnitId` softens only a mobile
  *    unit), so the unit routes as close as it can toward its corner, and the
  *    hold above fires the strike once the unit is within reach of the body.
+ *    A ranged unit prefers a firing cell, as in step 3, and one too close
+ *    backs off, as in step 4: flush against rubble it can shoot nothing,
+ *    since a body's far cells are hidden behind its near ones.
  *
  * 3. The firing cell first, the target's cell as the fallback. A ranged
  *    unit (attack range above 1) prefers the nearest cell it can shoot from
@@ -138,7 +141,7 @@ export function firingBandCell(
 
 /** Whether the unit carries a sight-ignoring ability (the catapult's arcing
  *  shot, `raise_dead`): its band tests run on range alone. */
-function unitIgnoresLos(unit: Unit): boolean {
+export function unitIgnoresLos(unit: Unit): boolean {
   return unit.abilities.some((a) => a.ignoresLineOfSight === true);
 }
 
@@ -214,24 +217,15 @@ export function engagementDirective(
     return { kind: 'hold' };
   }
 
-  // Step 2, a scenery target only: a camp member is a mobile target and gets
-  // the firing-cell and kite steps below, so a ranged unit kites a hostile
-  // bandit rather than charging its corner as it would rubble's.
-  if (target.team === 'scenery') {
-    return {
-      kind: 'approach',
-      intent: {
-        goals: [target.position],
-        approachToward: target.position,
-        bestEffort: true,
-      },
-    };
-  }
+  // Step 2, a scenery target only: no blink to it, and the route is best
+  // effort, since its own cells are blockers. A camp member is a mobile
+  // target.
+  const inert = target.team === 'scenery';
 
   // Step 3: the firing cell (ranged only, when one is found), then the
   // target's own cell; step 4: the kite leaves the charge out.
   const goals: GridCoord[] = [];
-  if (blinkRange !== null) {
+  if (blinkRange !== null && !inert) {
     const blinkCell = nearestActingCell(
       unit.position,
       target.position,
@@ -251,6 +245,7 @@ export function engagementDirective(
       world,
       ignoresLos ? null : losBlockers,
       minRange,
+      footprintOf(target),
     );
     if (firingCell !== null) goals.push(firingCell);
   }
@@ -265,7 +260,7 @@ export function engagementDirective(
     intent: {
       goals,
       approachToward: target.position,
-      excludeUnitId: target.id,
+      ...(inert ? { bestEffort: true } : { excludeUnitId: target.id }),
     },
   };
 }

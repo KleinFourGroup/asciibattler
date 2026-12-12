@@ -130,8 +130,9 @@ squad costs none. Cut and bar signed 2026-12-12 (WORKLOG §179).
 - ☑ **179a — the probe** (`none`): no deficit, act 2 at 94 % of act 1's
   time and act 3 at 85 % against a bar of 75 %; six levels add a third of
   a second, one more body twice that (BALANCE 2026-12-12).
-- ☐ **179b — the dial** (`none`): `SIM.campLevelOffset`, shipped 0,
-  with a dev-only URL parameter.
+- ☑ **179b — the dial** (`none`): re-scoped to a dev-only module,
+  `?campLevel=` and `?campExtra=`, no `SIM` key, since 179a left no
+  mechanism for the key to be the seam of (WORKLOG 179b).
 - ☐ **179c — the deficit read** (`stop`): the numbers and the user's
   play; whether there is a mechanism, and which arm.
 - ☐ **179d — the mechanism, only if signed** (`batch`).

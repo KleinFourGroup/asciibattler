@@ -20,6 +20,7 @@ import type { World } from '../sim/World';
 import type { AtlasExtras } from '../render/FontAtlas';
 import { applyBoardFixtureUrl, attachBoardPanel, type BoardPanel } from './boardPanel';
 import { loadSampler, type SamplerLoad } from './boardPanel/sampler';
+import { applyCampDial } from './campDial';
 import { attachDevKeys } from './devKeys';
 import { plantBootFailure, plantRunFailure } from './failPlant';
 import { installProbe } from './probe';
@@ -28,13 +29,15 @@ import { clearTraces, loadTraces, pushTrace } from './traceStore';
 
 /**
  * Ahead of the boot: the planted boot failures (`?fail=webgl`, `?fail=font`;
- * ./failPlant.ts), before what they make fail, and a board fixture's URL. A
+ * ./failPlant.ts), before what they make fail, the camp dial (`?campLevel=`,
+ * `?campExtra=`; ./campDial.ts) and a board fixture's URL. A
  * fixture bookmark (`?bp=board-…`) stands for a set of run dials, and Game
  * parses the run dials in its constructor, so the fixture's run pairs are
  * written into the URL first (./boardPanel/boot.ts).
  */
 export function beforeBoot(search: string): void {
   plantBootFailure(search);
+  applyCampDial(search);
   applyBoardFixtureUrl();
 }
 

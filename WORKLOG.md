@@ -189,3 +189,26 @@ generous and not a ceiling.
 *For the next reader:* the probe, its two companions and their readers are
 in `scratch/179/` (`camp-probe.ts`, `read-probe.cjs`, `read-kits.cjs`,
 `read-more.cjs`, the rows in `*.csv`).
+
+### 179b — the dial, re-scoped to dev code (2026-12-12)
+
+The cut named a `SIM` key, shipped 0, because it would also have been the
+mechanism's seam. 179a found no deficit, so the key would likely have
+stayed in the shipped sim with nothing to read it, and it could not show
+the lever 179a found stronger, a body. Built in its place:
+`src/dev/campDial.ts`, which edits the page's loaded camp catalog before
+the boot: `?campLevel=<n>` and, added here, `?campExtra=<n>`. The intent
+signed, a dial for the user's play at 179c, is kept; its form and the
+second parameter are the session's. The cost: `--set` cannot reach it, so
+a fuzz batch by camp level would need a key of its own.
+
+**Checked.** `campDial.test.ts` reads the seated members of all eight
+camps against the raw `camps.json`, and catches four plants (the level
+ignored, only the first member raised, the extra ignored, no cap). No
+file under `src/sim`, `src/run` or `config` changed, so the corpus and
+the fuzz diff were not run. A production build names neither query
+(`dev-scan`, and a search of `dist`). In the Browser pane, six of the
+stop's links read off the World: act 3's Rubble Quarry as shipped, at +6
+and with one more; act 1's; act 3's Fetid Pond as shipped and with one
+more. The enemy and the squad were the same across the three Rubble
+Quarry pages.

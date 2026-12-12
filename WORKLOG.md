@@ -26,3 +26,130 @@ rule built and unwired). Round 13's are `archive/worklog-phase-165.md` to
 `archive/worklog-phase-172.md`.
 
 ## Phase 179 — camps by level
+
+### The kickoff: the audit and the cut, put to the user (2026-12-12)
+
+**The audit**, read at `884667d2`. Nothing was timed: the probe's bar is
+below, unsigned, and the probe is not written.
+
+- *The squads.* From the roster table (v10, §171's board at `8eac10f5`),
+  the soldier's buckets (`scratch/179/rosters.cjs`); the priest and the
+  gambler have none past act 1:
+
+  | | battles | roster, median | level, mean (q10 to q90) |
+  |---|---|---|---|
+  | act 1, hop 1 | 1,440 | 6 | 5.0 (5 to 5) |
+  | act 1, hop 10 | 2,468 | 6 | 8.3 (7 to 10) |
+  | act 2, hop 0 | 596 | 6 | 8.8 (7 to 11) |
+  | act 2, hop 10 | 743 | 6 | 10.9 (9 to 13) |
+  | act 3, hop 0 | 340 | 6 | 11.2 (9 to 14) |
+  | act 3, hop 10 | 612 | 6 | 12.6 (10 to 16) |
+
+- *The camps.* Every member of the eight is level 1 or 2
+  (`config/camps.json`), whatever the act.
+- *The mix.* By the layout pools' weights, with no encounter's fit-filter
+  applied (`scratch/179/mix.cjs`), 55 % of boards carry a camp in every
+  act, 1.04 camps a board, 0.94 of it on authored layouts, which all three
+  acts share. So the acts meet nearly the same camps: the Toll Post and the
+  Bandit Squatters are 58 % of act 1's, 66 % of act 2's and 56 % of act
+  3's; the Ghoul Nest and the Banshee Barrow 9 %, 9 % and 18 %.
+- *The enemy tracks the squad, not the act.* All 46 wave budgets in
+  `config/encounters.json` are `mean`: a factor on the roster's mean level
+  and the hand (`resolveLevelBudget`, `src/run/encounters/wave.ts`). A camp
+  is the one opponent that stands still while the squad levels. It also
+  makes seconds a fair unit across acts, since the enemy that is free
+  while a squad raids is always near the squad's level.
+- *The seam.* `spawnCamps` (`src/sim/battleSetup.ts`) writes each
+  member's `level` into the camp's pending list, and `spawnCampUnit`
+  scales it through `scaledUnit`, with no draw. The pending list and a
+  unit's level are on the World's wire already.
+- *A prediction that fails: "no bump".* §173 and the ROADMAP predict none.
+  Battle setup knows no sector: an authored layout keeps its own theme, so
+  the theme does not name the act, and a per-sector number needs a new
+  field on `BattleEncounter`. The run's save holds that type
+  (`currentEncounter`, `tests/run-snapshot-shape.txt`), so the field
+  changes the pinned shape and the fingerprint test asks for Run v53.
+  `0.6.0` is at v52, so `0.7.0` would reject a run saved by `0.6.0`,
+  which nothing else in the round does so far.
+- *The probe's end.* With no enemy on the board a battle ends at once
+  (`checkBattleEnd`, the winner with no hostile camp open), so the probe
+  turns that check off in its own process and stops its clock at the
+  camp's clear. `orderCampRaid` (`tests/fuzz/campRaid.ts`) is the order a
+  player's click gives.
+- *A floor under the clock.* A camp seats its first member at setup and
+  drips the rest in through its anchor, so part of a three-member camp's
+  time to clear is the drip, which no level moves. The planted control
+  (below) is there to show the clock sees a level over that floor.
+- *The corpus.* Of the 34 journals, 28 have a battle with a camp: 206 of
+  399 battles in act 1, 35 of 62 in act 2, 0 of 10 in act 3 (each board
+  rebuilt from its recorded encounter, `scratch/179/reach.ts`). So a
+  change from act 2 on moves at most 5 journals, and the corpus sees no
+  act 3 camp.
+
+**What the audit does to the signed lean** (fork 11, a level offset per
+sector). A squad gains 3.3 levels inside act 1 and 3.8 from act 1's start
+to act 2's, so one number an act steps where the squad climbs: an act 1
+camp at hop 10 stays as stale as an act 2 one. And it costs the save bump.
+An arm not among the three put at 174a: (d) a camp's offset follows the
+squad, the fielded team's mean level less the level act 1 starts at (5),
+never under 0, read off the encounter's own `playerTeam`, which battle
+setup already holds. No new field, so no bump; no draw; one rule for the
+game, the one the waves use. Its costs: act 1's later camps rise too, so
+up to 28 journals move; a squad never outgrows a camp by levelling, only
+by its kit; and an act has no number of its own to tune. **Lean: (d), if a
+deficit shows**, decided at 179c with the numbers, not now.
+
+**The cut:**
+
+- **179a — the probe** (`none`).
+  - *The change:* a local probe, `scratch/179/camp-probe.ts`: a squad
+    drawn from the roster table, its first six, alone on an open board
+    against one camp, ordered onto it. Four squads: act 1's start, its
+    last hop, act 2's start, act 3's start. All eight camps, 200 seeds a
+    cell. Read: first blow to clear (the tie-up), the walk before it, the
+    squad's HP lost as a share, its fallen; then the same squads against
+    camps raised by 2, 4 and 6.
+  - *Exit:* the bar's controls pass and the table is in BALANCE.
+  - *Commit:* `docs(179a)`; the smoke does not fire.
+- **179b — the dial** (`none`).
+  - *The change:* `SIM.campLevelOffset`, a measurement switch as
+    `campsStartHostile` is, shipped 0, added to each member's level at
+    `spawnCamps` and held between 1 and the level cap; a dev-only URL
+    parameter sets it for the play at 179c.
+  - *Exit:* a headless pin with its planted failure; the corpus 0 of 34
+    in play, its config stamp alone moved by the new key.
+  - *Commit:* `feat(179b)`; the smoke fires.
+- **179c — the deficit read** (`stop`). The probe's table, and the user's
+  play on act 2 and act 3 boards with the dial at 0 and at the offset the
+  probe names. Decides whether there is a mechanism, and which arm.
+- **179d — the mechanism, only if signed** (`batch`).
+  - *Predicted:* no draw. Arm (a): Run v53, at most 5 journals move. Arm
+    (d): no bump, at most 28 move.
+  - *Commit:* `feat(179d)`, the corpus in `test(179d)`; the smoke fires.
+  - *Read:* `act=3` on `fetidPond`: the camp in the middle holds a raid
+    about as long as act 1's does. Wrong is a camp that falls in a blow or
+    two, or an act 1 camp at the run's start that feels changed.
+- **179e — its numbers and the play** (`stop`), if 179d is built.
+
+**The bar for 179a**, to sign with the cut, before the probe is written:
+
+0. *The instrument.* A second run of every cell is identical; and act 3's
+   squads tie up longer against camps raised by 6 (near their own 6.2
+   gain) than against the shipped ones, by more than two standard errors.
+   If the second fails, the clock can't see a level and gives no verdict.
+1. *The deficit.* Act 2 or act 3 has one if its mean tie-up, over its own
+   camp mix, is under 75 % of act 1's start, by more than two standard
+   errors. 75 % is a judgement, not a measured threshold.
+2. *Beside it, not gating:* the share of HP lost and the fallen, since the
+   user's point is that a camp costs attention more than damage; act 1's
+   last hop, which tests (a) against (d); and the offset that brings each
+   squad back to act 1's time.
+
+*Not covered by the probe:* the enemy on the board. The enemy is ordered
+onto a camp on a quarter of turns, so a raised camp also holds the enemy
+longer and denies the player its reward less often. The play at 179c and
+§180's board see that; this does not.
+
+*Predicted, before any run:* act 3 under the bar, and act 1's last hop
+close to act 2's start. The stretch the cut opens: 179a and 179b, then
+179c's stop.

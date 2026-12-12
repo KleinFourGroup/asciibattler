@@ -160,3 +160,32 @@ The user: "75% seems reasonable! 😁 Fully signed!" Signed: 179a to 179e
 with their reads, and the probe's bar with its 75 %. The fourth arm, an
 offset that follows the squad, was named to the user with its lean and is
 decided at 179c, not here.
+
+### 179a — the probe: no deficit (2026-12-12)
+
+The numbers are in BALANCE (2026-12-12, "how long a camp ties a squad
+up"). Act 2's squads take 94 % of act 1's time and act 3's 85 %, against a
+bar of 75 %: no deficit in either, both controls passed.
+
+**Both predictions, checked.** "Act 3 under the bar" was wrong. "Act 1's
+last hop close to act 2's start" held (2.76 s and 2.73 s). The wrong one
+read the level gap (1 or 2 against 11) as a strength gap, and a level is
+small: the stat sheet would have said so at the desk before the cut
+(`process/oracles.md`, "Estimate before naming remedies").
+
+**What it does to the arms.** Both level arms, (a) a number an act and
+(d) the squad's own level, would move the thing the user named by about a
+third of a second in act 3. So if the play at 179c says late camps are too
+easy, a level is the wrong lever, and headcount the likely one: one more
+body is worth about twice six levels. That is arm (b)'s family (a camp
+that differs by act), not signed, and not designed here.
+
+**Where the verdict is soft.** The bar gates on time. The HP a raid costs
+does fall by half, from 6.1 % to 2.8 %, which the bar set beside the
+verdict by the user's own reading of what a camp costs. And the idol
+companion brings act 3 to 78 %, close to the line, with a kit that is
+generous and not a ceiling.
+
+*For the next reader:* the probe, its two companions and their readers are
+in `scratch/179/` (`camp-probe.ts`, `read-probe.cjs`, `read-kits.cjs`,
+`read-more.cjs`, the rows in `*.csv`).

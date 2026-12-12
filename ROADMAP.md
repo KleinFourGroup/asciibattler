@@ -127,9 +127,9 @@ mechanism only if the deficit read signs one. **Risk:** low-medium.
 run's save holds the battle's setup, and an offset that follows the
 squad costs none. Cut and bar signed 2026-12-12 (WORKLOG §179).
 
-- ☐ **179a — the probe** (`none`): squads from four points of a run,
-  alone against each of the eight camps, first blow to clear; an act has
-  a deficit under 75 % of act 1's start.
+- ☑ **179a — the probe** (`none`): no deficit, act 2 at 94 % of act 1's
+  time and act 3 at 85 % against a bar of 75 %; six levels add a third of
+  a second, one more body twice that (BALANCE 2026-12-12).
 - ☐ **179b — the dial** (`none`): `SIM.campLevelOffset`, shipped 0,
   with a dev-only URL parameter.
 - ☐ **179c — the deficit read** (`stop`): the numbers and the user's

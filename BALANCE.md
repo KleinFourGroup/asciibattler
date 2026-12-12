@@ -8014,3 +8014,54 @@ deltas. The pre-X H7c→O log lives at
   rule still loses every fight (40.00, 0 of 80; first break 10.8 s): a
   unit focused on a totem doesn't break the cover in its way (TODO).
   Tavern's act 1 is read again at §180.
+
+- **2026-12-12 — how long a camp ties a squad up, by act** (§179, 179a),
+  at `ee2c7c16`. A local isolation probe (`scratch/179/camp-probe.ts`,
+  read by `read-probe.cjs`): a squad drawn from the roster table (v10,
+  the soldier's buckets, its first six, levelled by `rollUnit`), alone on
+  an open 16 by 16 board against one camp ten cells off, ordered onto it
+  as a click orders it; no enemy, no idol, no packet. All eight camps, 200
+  seeds a cell, 38,400 fights in 160 s, every one ended in the camp's
+  clear. The tie-up is the first blow to the clear, pooled over each act's
+  own camp mix (the layout pools' weights).
+
+  *The bar* (signed before the probe was written; WORKLOG §179): a deficit
+  under 75 % of act 1's start by more than 2 standard errors. **None.**
+
+  | Squad | tie-up, s | of act 1's start | HP lost | fallen a raid |
+  |---|---|---|---|---|
+  | act 1, hop 1 (level 5.0) | 2.91 ± 0.03 | | 6.1 % | 0.015 |
+  | act 1, hop 10 (8.3) | 2.76 ± 0.03 | 95 % | 4.0 % | 0.007 |
+  | act 2, hop 0 (8.8) | 2.73 ± 0.03 | 94 % | 4.2 % | 0.009 |
+  | act 3, hop 0 (11.2) | 2.48 ± 0.03 | 85 % | 2.8 % | 0.005 |
+
+  *The controls:* a second run of the shipped arm equal on 6,400 of 6,400;
+  act 3 against camps raised by 6 longer by 7.7 standard errors, so the
+  clock sees a level. The two ratios recomputed from the raw rows by a
+  separate reader: 0.937 and 0.849.
+
+  *What a level buys* (the tie-up in s, every member raised):
+
+  | Squad | as shipped | +2 | +4 | +6 | following the squad |
+  |---|---|---|---|---|---|
+  | act 1, hop 10 | 2.76 | 2.90 | 3.00 | 3.11 | 2.96 (+3.5) |
+  | act 2, hop 0 | 2.73 | 2.84 | 2.99 | 3.13 | 2.95 (+3.8) |
+  | act 3, hop 0 | 2.48 | 2.59 | 2.73 | 2.83 | 2.85 (+6.2) |
+
+  Six levels add 0.35 s in act 3, since a level is small: a bandit has 22
+  HP at level 1 and 26 at 12, with a point of strength (`scaledUnit`).
+
+  *Two companions, added after the bar was read* (200 seeds a cell; the
+  patched probe equal to the bar run on 3,840 of 3,840 fights):
+  - Idols (`KITS=1`). With Mars on every squad, act 3 is 83 % of act 1.
+    With Mars, Diana, Hecate and Fortuna on act 3's and Mars alone on act
+    1's, 78 %, still over the bar by 2.5 standard errors. It is a generous
+    kit and not a ceiling: an idol's buff stacks over an encounter's
+    turns, and no packet is in it.
+  - Headcount (`MORE=1`). One more of a camp's first-listed member adds
+    0.69 s in act 3 (2.48 to 3.17, 108 % of act 1) and 0.70 s in act 2;
+    two add 1.23 s and 1.46 s. One body is worth about twice six levels.
+
+  *Not covered:* the enemy on the board, the walk over a real layout
+  (3.3 s to 4.7 s here), and the priest's and the gambler's squads, which
+  the table lacks past act 1.

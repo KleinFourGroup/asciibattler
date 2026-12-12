@@ -26,6 +26,8 @@ import type { ApronRenderer } from '../render/ApronRenderer';
 import type { BackdropRenderer } from '../render/BackdropRenderer';
 import { HUD } from '../ui/HUD';
 import { ObjectiveController } from '../ui/ObjectiveController';
+import { campText, type CampText } from '../ui/campText';
+import type { Renderer } from '../render/Renderer';
 import type { PlaybackSpeed } from '../ui/PlaybackSpeed';
 import { TICK_RATE } from '../config';
 import { HEALTH } from '../config/health';
@@ -69,6 +71,10 @@ export class BattleScene implements Scene {
    *  and its tick sequence is unchanged. Null between battles; built at
    *  mount. */
   private countdown: PreBattleCountdown | null = null;
+  /** Held for the pick under the pointer, which the camp labels read. */
+  private renderer: Renderer | null = null;
+  /** Words a camp's label, its bits priced as this run would settle them. */
+  private campText: (campDefId: string) => CampText = () => ({ name: '', prize: '' });
 
   /** The after-turn outro's own settle: resolves once the HUD's loss orbs
    *  have landed, the ghost has committed and the settle beat has passed,
@@ -87,6 +93,11 @@ export class BattleScene implements Scene {
     }
 
     this.world = battleWorld(ctx.bus, encounter);
+    // A player is here to answer, so the World asks before it ends a won
+    // battle with a camp still standing.
+    this.world.offersPressOn = true;
+    this.renderer = ctx.renderer;
+    this.campText = (defId) => campText(defId, (base) => run.effectiveBits(base));
     this.clock = new Clock(TICK_RATE, () => {
       const w = this.world;
       if (w && !w.ended) tickTurn(w);
@@ -210,11 +221,14 @@ export class BattleScene implements Scene {
   }
 
   tick(dt: number): void {
-    // While the sim is parked (the countdown, or a pause) it never reaches the
-    // command drain at the top of a tick, so queued orders are applied here,
-    // and an objective's marker shows when it is issued. No unit acts while
-    // parked, so this is the same as draining at the next tick.
-    if (this.countdown?.active || this.playback?.isPaused) this.world?.drainCommands();
+    // While the sim is parked (the countdown, a pause, the press-on offer) it
+    // never reaches the command drain at the top of a tick, or not until the
+    // speed next fires one, so queued orders are applied here, and an
+    // objective's marker shows when it is issued. No unit acts while parked,
+    // so this is the same as draining at the next tick.
+    if (this.countdown?.active || this.playback?.isPaused || this.world?.pressOffered) {
+      this.world?.drainCommands();
+    }
 
     // Held (the settings modal is up over the battle): everything below
     // stands still. After the countdown that needs nothing here, since
@@ -244,6 +258,7 @@ export class BattleScene implements Scene {
         this.hud?.refreshStatuses();
         this.hud?.showCountdown(this.countdown.displaySeconds);
         this.battleRenderer?.update(countdownDt);
+        this.updateCampLabels();
         this.advanceShaderTime(countdownDt);
       } else {
         // Just ended, by expiry or skip: start the sim at the selected speed
@@ -266,7 +281,29 @@ export class BattleScene implements Scene {
     // The compact cards' status rows, which the HUD repaints only when the
     // sim's tick has moved.
     this.hud?.refreshStatuses();
+    this.hud?.refreshOffer(this.campText);
+    this.updateCampLabels();
     this.advanceShaderTime(dtScaled);
+  }
+
+  /**
+   * The camps' labels, each camp's name and prize. While the board stands
+   * still for the player to read it (the countdown, a pause, the press-on
+   * offer) every standing camp shows its own; in the fight, the one under
+   * the pointer does. So the pause key is the route to them without a mouse.
+   * Either way the one under the pointer paints over the HUD.
+   */
+  private updateCampLabels(): void {
+    const all =
+      this.countdown?.active === true ||
+      this.playback?.isPaused === true ||
+      this.world?.pressOffered === true;
+    const at = this.objective?.pointer ?? null;
+    const hovered =
+      at && this.renderer && this.battleRenderer
+        ? this.renderer.pickInstance(at.x, at.y, this.battleRenderer.campBillboards())
+        : null;
+    this.battleRenderer?.updateCampLabels({ all, hovered }, this.campText);
   }
 
   /**
@@ -306,6 +343,7 @@ export class BattleScene implements Scene {
     this.terrain = null;
     this.apron = null;
     this.backdrop = null;
+    this.renderer = null;
     // A swap mid-countdown must not leave the page-lifetime playback paused.
     // Otherwise the countdown's end has resumed it, and this does nothing.
     this.playback?.resume();

@@ -20,6 +20,12 @@ import { t } from '../i18n/ui';
  * share its world-to-screen projection.
  */
 
+/** A camp label's two lines: the camp's name, and what clearing it pays. */
+export interface CampLabelText {
+  readonly name: string;
+  readonly prize: string;
+}
+
 export interface UnitOverlayHandle {
   readonly id: number;
   readonly root: HTMLDivElement;
@@ -47,6 +53,8 @@ export interface UnitOverlayHandle {
    *  BattleRenderer recomputes it only when this differs. `-1` forces the
    *  first frame's update. */
   statusTick: number;
+  /** The camp label this member wears, or null (`setCampLabel`). */
+  campLabel: HTMLDivElement | null;
   /** A destructible neutral (one with HP, such as rubble or a breakable
    *  wall): its HP bar shows only while damaged (`hpPct < 1`), so a board
    *  full of rubble stays uncluttered. `false` for a combatant, whose bar
@@ -150,6 +158,7 @@ export class UnitOverlayLayer {
       progressReaim: false,
       statusTick: -1,
       destructible: false,
+      campLabel: null,
     };
     this.overlays.set(id, handle);
     this.applyHp(handle, 1);
@@ -212,9 +221,10 @@ export class UnitOverlayLayer {
 
   /**
    * A world point in CSS pixels, or null when it lies behind the camera or
-   * past the far plane. The overlays and the floating numbers share it.
+   * past the far plane. The overlays and the floating numbers share it, and
+   * BattleRenderer reads which camp member stands highest on the screen.
    */
-  private projectToCss(worldPos: THREE.Vector3): { x: number; y: number } | null {
+  projectToCss(worldPos: THREE.Vector3): { x: number; y: number } | null {
     const v = this.projectScratch.copy(worldPos).project(this.cameraOf());
     if (v.z > 1 || v.z < -1) return null;
     const w = this.canvas.clientWidth;
@@ -305,6 +315,33 @@ export class UnitOverlayLayer {
     }
     handle.progressFill.style.width = `${(clamped * 100).toFixed(2)}%`;
     handle.progressPct = clamped;
+  }
+
+  /** Put a camp's label (its name over its prize) at the top of this
+   *  member's stack, or take it off with null. The member that wears one goes
+   *  last in the layer, so its label paints over its neighbours' bars. */
+  setCampLabel(handle: UnitOverlayHandle, label: CampLabelText | null): void {
+    if (label === null) {
+      handle.campLabel?.remove();
+      handle.campLabel = null;
+    } else if (handle.campLabel === null) {
+      const el = document.createElement('div');
+      el.className = 'camp-label';
+      const name = document.createElement('div');
+      name.className = 'camp-label__name';
+      name.textContent = label.name;
+      const prize = document.createElement('div');
+      prize.textContent = label.prize;
+      el.append(name, prize);
+      handle.root.firstElementChild!.prepend(el);
+      this.root.appendChild(handle.root);
+      handle.campLabel = el;
+    }
+  }
+
+  /** Paint this unit's overlay over the HUD, or back under it. */
+  setRaised(handle: UnitOverlayHandle, raised: boolean): void {
+    handle.root.classList.toggle('is-raised', raised);
   }
 
   /**

@@ -15,6 +15,8 @@
  * - Hold and Stop need no target and apply at once; `stop()` reverts to
  *   at-will.
  *
+ * The press-on offer's two answers (`pressOn`, `withdraw`) go the same way.
+ *
  * Everything goes through `world.enqueueCommand`, so the change lands at the
  * deterministic drain at the top of a tick, never mid-tick.
  */
@@ -31,20 +33,25 @@ import { validNeutralObjectiveTarget } from '../sim/Targeting';
 export type ObjectiveArmMode = 'engage' | 'focus';
 
 /** The HUD's slice: arm a target pick (engage, focus), set an objective on a
- *  known target (an enemy card's click), or apply hold or stop at once. The
- *  HUD's buttons, hotkeys and cards call these; it never sees the pointer
- *  plumbing. */
+ *  known target (an enemy card's click), apply hold or stop at once, or
+ *  answer the press-on offer. The HUD's buttons, hotkeys and cards call
+ *  these; it never sees the pointer plumbing. */
 export interface ObjectiveControls {
   arm(mode: ObjectiveArmMode): void;
   setOn(mode: ObjectiveArmMode, target: ObjectiveTarget): void;
   hold(): void;
   stop(): void;
+  pressOn(): void;
+  withdraw(): void;
 }
 
 export class ObjectiveController implements ObjectiveControls {
   /** The pending target-pick mode while armed, or null when idle. A right
    *  click ignores it and always focuses. */
   private armedMode: ObjectiveArmMode | null = null;
+  /** The pointer over the board, in client pixels, or null while it is off
+   *  the canvas or over the HUD: what the camp under it is read from. */
+  private pointerAt: { readonly x: number; readonly y: number } | null = null;
   /**
    * Set by the owner (BattleScene) to reflect the armed mode on the HUD pane
    * (which button shows "click a target", or none). Default no-op so the
@@ -72,6 +79,12 @@ export class ObjectiveController implements ObjectiveControls {
     const canvas = this.renderer.webgl.domElement;
     canvas.addEventListener('contextmenu', this.onContextMenu);
     canvas.addEventListener('click', this.onClick);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.addEventListener('pointerleave', this.onPointerLeave);
+  }
+
+  get pointer(): { readonly x: number; readonly y: number } | null {
+    return this.pointerAt;
   }
 
   /** Arm a target pick for `engage` or `focus`: the next left click on the
@@ -110,11 +123,34 @@ export class ObjectiveController implements ObjectiveControls {
     this.disarm();
   }
 
+  /** Answer the press-on offer: fight on at the camps. The World takes it
+   *  only while the offer stands. */
+  pressOn(): void {
+    this.world.enqueueCommand({ kind: 'pressOn' });
+    this.disarm();
+  }
+
+  /** Answer the press-on offer: end the turn with the win. */
+  withdraw(): void {
+    this.world.enqueueCommand({ kind: 'withdraw' });
+    this.disarm();
+  }
+
   dispose(): void {
     const canvas = this.renderer.webgl.domElement;
     canvas.removeEventListener('contextmenu', this.onContextMenu);
     canvas.removeEventListener('click', this.onClick);
+    canvas.removeEventListener('pointermove', this.onPointerMove);
+    canvas.removeEventListener('pointerleave', this.onPointerLeave);
   }
+
+  private onPointerMove = (e: PointerEvent): void => {
+    this.pointerAt = { x: e.clientX, y: e.clientY };
+  };
+
+  private onPointerLeave = (): void => {
+    this.pointerAt = null;
+  };
 
   private disarm(): void {
     if (this.armedMode === null) return;

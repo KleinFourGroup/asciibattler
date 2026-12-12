@@ -1,6 +1,7 @@
 // The battle HUD: the speed strip, the objective pane, the two card panes
 // (the player's at the bottom, the enemy's at the top, each with its pool
-// gauge), the hop chip, the location banner and the pre-battle countdown.
+// gauge), the hop chip, the location banner, the pre-battle countdown and
+// the press-on offer.
 // The cards follow the battle off the bus (`unit:*`, `status:ticked`), and
 // the gauges' ghosts follow the deaths and the battle's end.
 
@@ -23,10 +24,13 @@ import {
 import { EMPOWER_DISPLAY } from '../render/statusDisplay';
 import { readUnitStatuses } from '../sim/statusReadout';
 import { createPoolGauge, type PoolGaugeHandle } from './poolGauge';
+import { PressOffer } from './pressOffer';
+import type { CampText } from './campText';
 import {
   bookedImmediateLoss,
   lossEventsAtEnd,
   lossEventsForDeath,
+  pressCost,
   type PoolLossEvent,
 } from '../run/chipRule';
 import {
@@ -136,10 +140,16 @@ export class HUD {
   private inCountdown = false;
   /** Last whole-second painted into the readout, to skip redundant DOM writes. */
   private countdownShown = -1;
-  /** Tears down the countdown's anchor watch (the enemy pane's
-   *  ResizeObserver and the window's resize listener); null while not
-   *  counting. */
-  private countdownAnchorWatch: (() => void) | null = null;
+  /** The press-on offer, under the enemy's gauge in place of its cards:
+   *  shown while the World holds the offer (`refreshOffer`). */
+  private readonly offer: PressOffer;
+  private offerShown = false;
+  /** Tears down the watch that places the countdown or the offer under the
+   *  enemy's pane (the pane's ResizeObserver and the window's resize
+   *  listener); null while neither shows. */
+  private anchorWatch: (() => void) | null = null;
+  /** The player's pool as the turn opened, for the offer's cost line. */
+  private poolAtStart: number | null = null;
   private readonly playback: PlaybackSpeed;
   /** The hotkey registry. The HUD subscribes the speed strip's and the
    *  objective pane's controls to it, and reads `labelFor` for their words,
@@ -331,6 +341,21 @@ export class HUD {
     this.countdownEl.append(countdownLabel, this.countdownCount, fightNow);
     mount.appendChild(this.countdownEl);
 
+    // The press-on offer: its two buttons and their keys are the only way
+    // on while it stands.
+    this.offer = new PressOffer(
+      { onPress: () => this.answerOffer('pressOn'), onWithdraw: () => this.answerOffer('withdraw') },
+      {
+        press: () => keybindings.labelFor('pressOn'),
+        withdraw: () => keybindings.labelFor('withdraw'),
+      },
+    );
+    this.subscriptions.push(
+      keybindings.onChange(() => this.offer.paintKeys()),
+      keybindings.on('pressOn', () => this.answerOffer('pressOn')),
+      keybindings.on('withdraw', () => this.answerOffer('withdraw')),
+    );
+
     // The objective pane: Engage and Focus arm a target pick (the next left
     // click), Hold and Stop apply at once. Unarmed, a left click on the board
     // engages and a right click focuses (ObjectiveController). Each button
@@ -411,7 +436,9 @@ export class HUD {
     this.enemyPoolWrap = document.createElement('div');
     this.enemyPoolWrap.className = 'hud-enemy-pool';
     this.enemyCardPane.append(this.enemyPoolWrap, this.enemyCardRow);
-    mount.appendChild(this.enemyCardPane);
+    // The offer stands on the enemy's pane, so it goes in after it: behind it,
+    // the pane would take its clicks.
+    mount.append(this.enemyCardPane, this.offer.el);
 
     this.subscriptions.push(bus.on('unit:spawned', ({ unitId }) => this.addUnit(unitId)));
     this.subscriptions.push(bus.on('unit:attacked', ({ targetId }) => this.refreshHp(targetId)));
@@ -544,6 +571,7 @@ export class HUD {
     this.detachCardTooltips();
     this.renderPlayerPool(encounter);
     this.renderEnemyPool(encounter);
+    this.poolAtStart = encounter?.playerHealth ?? null;
     // The opening ghost: a fresh battle has booked nothing; a mid-battle
     // restore opens at the deaths already booked (the World's snapshot keeps
     // the accumulator), so the bar reads the same after a reload.
@@ -577,9 +605,10 @@ export class HUD {
     for (const unsub of this.subscriptions) unsub();
     this.subscriptions.length = 0;
     this.detachCardTooltips();
-    // A dispose mid-countdown (a scene swap) must not leave the observer and
-    // the window listener behind.
-    this.unwatchCountdownAnchor();
+    // A dispose mid-countdown or mid-offer (a scene swap) must not leave the
+    // observer, the window listener or the offer's timer behind.
+    this.unwatchAnchor();
+    this.offer.hide();
     fadeOutAndRemove(this.hopLabel);
     fadeOutAndRemove(this.banner);
     // The row has no fade of its own; it goes with the two it holds.
@@ -589,6 +618,7 @@ export class HUD {
     fadeOutAndRemove(this.playerCardPane);
     fadeOutAndRemove(this.enemyCardPane);
     fadeOutAndRemove(this.countdownEl);
+    fadeOutAndRemove(this.offer.el);
     // An orb mid-flight would outlive the panes it flew between.
     this.cancelOrbs();
     this.world = null;
@@ -645,8 +675,11 @@ export class HUD {
     if (!this.inCountdown) {
       this.inCountdown = true;
       this.countdownEl.classList.add('is-visible');
-      this.positionCountdown();
-      this.watchCountdownAnchor();
+      this.watchAnchor(() => {
+        const enemyBottom = this.enemyCardPane.getBoundingClientRect().bottom;
+        const cssDefault = Math.max(window.innerHeight * 0.18, 230);
+        this.countdownEl.style.top = `${Math.round(Math.max(cssDefault, enemyBottom + 24))}px`;
+      });
       this.renderSpeedPane();
     }
     if (seconds !== this.countdownShown) {
@@ -656,54 +689,40 @@ export class HUD {
   }
 
   /**
-   * Keep the countdown clear of the enemy pane. The CSS default
-   * (`max(18%, 230px)`) clears a one-row pane on any viewport, but on a
-   * narrow or short screen the enemy cards wrap to two or three rows and the
-   * pane's bottom passes any fixed value, so this measures the pane and
-   * moves the readout below it when needed, never above the CSS default. It
-   * runs on the countdown's entry and for as long as it counts
-   * (`watchCountdownAnchor`): a card added during the countdown, a status or
-   * empower row appearing (`refreshStatuses` paints them on the waiting
-   * clock) and a re-wrap on a resize all move the pane's bottom.
+   * Place the countdown or the offer by the enemy's pane, with `reposition`,
+   * and again each time the pane moves while it shows. The countdown's CSS
+   * default (`max(18%, 230px)`) clears a one-row pane on any viewport, but on
+   * a narrow or short screen the enemy cards wrap to two or three rows and
+   * the pane's bottom passes any fixed value, so it is measured and the
+   * readout moved below it when needed, never above the CSS default.
+   *
+   * A card added during the countdown, a status or empower row appearing
+   * (`refreshStatuses` paints them on the waiting clock) and a re-wrap on a
+   * resize all move the pane's bottom, and the readout follows rather than
+   * every compact card reserving its rows to hold one panel still. A
+   * ResizeObserver on the pane (its box changes with its cards) and the
+   * window's `resize` (a height-only resize moves the 18% default without
+   * resizing the pane) both live only until `unwatchAnchor`, on hide and on
+   * dispose. The observer delivers between layout and paint, so neither panel
+   * paints a frame at a stale `top`.
    */
-  private positionCountdown(): void {
-    const enemyBottom = this.enemyCardPane.getBoundingClientRect().bottom;
-    const cssDefault = Math.max(window.innerHeight * 0.18, 230);
-    const top = Math.max(cssDefault, enemyBottom + 24);
-    this.countdownEl.style.top = `${Math.round(top)}px`;
-  }
-
-  /**
-   * Re-measure the countdown as its anchor moves. The enemy pane's bottom is
-   * the readout's anchor and the countdown its only consumer, so the readout
-   * follows the pane rather than every compact card reserving its status and
-   * empower rows to hold one number still. A ResizeObserver on the pane (its
-   * box changes when a card is added, a row appears or the cards re-wrap)
-   * and the window's `resize` (a height-only resize moves the 18% default
-   * without resizing the pane) both live only while the countdown counts;
-   * `unwatchCountdownAnchor` runs on hide and on dispose. The observer
-   * delivers between layout and paint, so the readout never paints a frame
-   * at a stale `top`.
-   */
-  private watchCountdownAnchor(): void {
-    this.unwatchCountdownAnchor();
-    const reposition = (): void => {
-      if (this.inCountdown) this.positionCountdown();
-    };
+  private watchAnchor(reposition: () => void): void {
+    this.unwatchAnchor();
+    reposition();
     window.addEventListener('resize', reposition);
     // Guarded: a headless DOM (a test harness) has no ResizeObserver; the
     // entry measure + the resize listener still stand there.
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reposition);
     observer?.observe(this.enemyCardPane);
-    this.countdownAnchorWatch = () => {
+    this.anchorWatch = () => {
       window.removeEventListener('resize', reposition);
       observer?.disconnect();
     };
   }
 
-  private unwatchCountdownAnchor(): void {
-    this.countdownAnchorWatch?.();
-    this.countdownAnchorWatch = null;
+  private unwatchAnchor(): void {
+    this.anchorWatch?.();
+    this.anchorWatch = null;
   }
 
   /** Hide the countdown (the fight has started). */
@@ -711,8 +730,48 @@ export class HUD {
     if (!this.inCountdown) return;
     this.inCountdown = false;
     this.countdownShown = -1;
-    this.unwatchCountdownAnchor();
+    this.unwatchAnchor();
     this.countdownEl.classList.remove('is-visible');
+    this.renderSpeedPane();
+  }
+
+  /** Show the press-on offer while the World holds one, and hide it once it
+   *  is answered. BattleScene calls this each frame of the fight. It reads
+   *  the World rather than the event, so a battle restored at its offer, and
+   *  an answer from anywhere, show right. `textOf` words a camp def. */
+  refreshOffer(textOf: (campDefId: string) => CampText): void {
+    const offered = this.world?.pressOffered === true;
+    if (offered === this.offerShown) return;
+    this.offerShown = offered;
+    // The offer stands where the enemy's cards are, all of them dead by now,
+    // so it covers no more of the board than they did.
+    this.enemyCardRow.classList.toggle('is-cleared', offered);
+    if (!offered) {
+      this.unwatchAnchor();
+      this.offer.hide();
+      return;
+    }
+    const world = this.world!;
+    this.offer.show(
+      world.unclearedCamps().map((camp) => textOf(camp.defId)),
+      pressCost(
+        this.poolAtStart ?? Infinity,
+        world.fallenPowerSoFar().player,
+        world.powerAtStake('player'),
+      ),
+    );
+    this.watchAnchor(() => {
+      const gaugeBottom = this.enemyPoolWrap.getBoundingClientRect().bottom;
+      this.offer.el.style.top = `${Math.round(gaugeBottom + 12)}px`;
+    });
+  }
+
+  /** The offer's two answers (button and hotkey). Both also end a pause the
+   *  player set while the board was held: an answer means go. */
+  private answerOffer(answer: 'pressOn' | 'withdraw'): void {
+    if (!this.offerShown) return;
+    this.objective[answer]();
+    this.playback.resume();
     this.renderSpeedPane();
   }
 

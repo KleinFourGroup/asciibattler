@@ -93,6 +93,31 @@ export function enemyExposure(
   return fielded.enemy * health.chipMultiplier;
 }
 
+/** What pressing on can cost the player's morale. */
+export interface PressCost {
+  /** The most it can take: every unit standing falls, capped at the morale
+   *  left. */
+  readonly atRisk: number;
+  /** Whether losing them all empties the pool, which ends the run. */
+  readonly endsRun: boolean;
+}
+
+/**
+ * The press-on offer's bound: `pool` is the player's as the turn opened,
+ * `booked` the power already fallen this turn, which the turn's end charges
+ * whatever the answer, and `standing` the power of the units still up.
+ */
+export function pressCost(
+  pool: number,
+  booked: number,
+  standing: number,
+  health: Pick<HealthConfig, 'chipMultiplier'> = HEALTH,
+): PressCost {
+  const left = Math.max(0, pool - booked * health.chipMultiplier);
+  const cost = playerExposure({ player: standing, enemy: 0 }, health);
+  return { atRisk: Math.min(left, cost), endsRun: cost >= left };
+}
+
 /**
  * The loss events. The battle HUD moves each side's gauge by a stream of
  * loss events rather than by a projection, and each fires when the rule

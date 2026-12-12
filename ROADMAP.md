@@ -140,7 +140,7 @@ prize for the enemy, wounds that carry, split orders, camp cards.
   passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8.
 - ☑ **179f — press on, the sim** (`none`): the offer, both answers, the
   10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
-- ☐ **179g — press on, the screen** (`stop`): the buttons, what it can
+- ◐ **179g — press on, the screen** (`stop`): the buttons, what it can
   cost, each camp's name and prize; 179d and 179e read beside it.
 - ☐ **179h — the sizes and the prizes** (`stop`): by the probe, then by
   play; whether a camp follows the squad's level.

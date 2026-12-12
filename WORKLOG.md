@@ -484,3 +484,50 @@ pinned seeds were re-picked (`chaos.test.ts`).
 
 **Left for 179g:** the battle scene doesn't ask yet, so until then the game
 withdraws. The pane kit's row for the answers comes with the buttons.
+
+### 179g — press on, the screen (2026-12-12)
+
+The offer is a panel under the enemy's gauge, where its fallen cards were:
+a line per standing camp with its prize, Press on (P) and Withdraw (R), the
+morale at risk, and a red line when losing the squad would end the run.
+Each standing camp wears its name and prize on the board.
+
+**Built on a lean, for the stop:**
+
+- The labels also show through the countdown and a pause. The cut says
+  hover, and DESIGN's rule is that hover is never the only route.
+- The panel first stood mid-board, as the countdown does, and covered the
+  squad and the ground the choice is about.
+- The panel names the camps as well as the board does: on tavern at 720p
+  the camp stands behind it.
+- The two answers look alike, since neither is the advised one. An answer
+  also ends a pause. The buttons take no click for the first 0.4 s.
+
+**Found in the page and fixed:**
+
+- The empty gaps of the enemy's and the player's card panes took the
+  pointer, so on tavern a camp there could be neither ordered nor hovered.
+- The countdown's rule that lets clicks through matched nothing: it was
+  scoped to `#ui >`, and the screens have sat in a wrapper since. Orders
+  under that panel work again.
+- A label under the pointer opened behind the enemy's cards, so that one
+  paints over the HUD.
+
+**Checked** in Chromium, hidden pane: both answers by key and by mouse, an
+order at a camp during the offer, a withdrawal from a pause; 1280 × 720,
+1920 × 1080, 800 × 600 and 150 % text. In portrait at 375 px wide the HUD's
+top row overlaps itself, the offer's title under it. A whole run driven in
+the page with each answer (9 withdrawals, 11 presses) replays under Node to
+the page's hash. Not checked: Firefox, sound, feel.
+
+**Seen and left** (TODO, §179): an order on a unit draws its small X above the
+glyph, and at 720p the unit's HP bar covers it; a tile's X is clear.
+
+With the panes letting the pointer through, the scrollbar of an enemy card
+row too tall for its box can't be dragged; a wheel over a card should still
+scroll it, not tried.
+
+The recorder's single battles turn the offer off, since nobody is there to
+answer: labyrinth, seed 2 ends at its next screen (45 s), and without the
+line runs to the time limit. A commit from before the offer still records.
+`__probe.drive` withdraws, or presses with `press: 'pressOn'`.

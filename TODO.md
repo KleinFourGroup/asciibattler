@@ -460,6 +460,10 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   pinned against an enemy can't back off through its own healer. A `focus`
   (not an engage) on a peaceful camp member waits behind another of its
   camp.
+- [ ] **An order on a unit is hard to see.** Its X (or `!`) stands just above
+  the glyph, where the unit's HP bar covers it at 1280 × 720 with the whole
+  board in view; hiding the overlays shows it there. Enemies and camps share
+  the code. Seen at 179g (WORKLOG 179g); the Engage button does light.
 - [ ] **A camp that comes back after about four turns.** The user,
   2026-12-12, on camps that stay dead for the fight: if boards start to
   feel empty once the camps are gone, give them a respawn timer; not in

@@ -123,6 +123,23 @@ describe('the offer', () => {
     expect(b.world.pressOffered).toBe(true);
   });
 
+  it('puts at stake what the squad would book by falling, a summon at nothing', () => {
+    const b = board();
+    const second = b.world.spawnUnit({ archetype: 'mercenary', level: 1, stats: { ...BASE, power: 3 }, xp: 0 }, 'player', { x: 1, y: 4 });
+    b.world.spawnSummon('ghoul', 1, 'player', { x: 1, y: 6 }, second.id);
+    b.world.tick(); // the summon joins
+    winField(b);
+    const stake = b.world.powerAtStake('player');
+    expect(stake).toBe(4);
+    const before = b.world.fallenPowerSoFar().player;
+    const raider = members(b.world, 1)[0]!;
+    answer(b, 'pressOn');
+    for (const u of b.world.units.filter((x) => x.team === 'player')) kill(b.world, raider, u);
+    b.world.tick();
+    expect(b.world.fallenPowerSoFar().player - before).toBe(stake);
+    expect(b.world.powerAtStake('player')).toBe(0);
+  });
+
   it('counts a half-fought camp and leaves out a cleared one', () => {
     const b = board();
     killCamp(b, 1);

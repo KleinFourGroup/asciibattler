@@ -17,6 +17,8 @@
  */
 
 import { z } from 'zod';
+import { prose } from '../i18n/prose';
+import { loadProse } from '../i18n/locale';
 import campsJson from '../../config/camps.json';
 import { UNIT_DEFS } from './units';
 import { LAYOUTS, type LayoutDef, type CampRef } from './layouts';
@@ -79,7 +81,7 @@ const CampUnitSchema = z.object({
 
 const CampDefSchema = z.object({
   id: z.string().min(1),
-  name: z.string().min(1),
+  name: prose(),
   description: z.string().min(1).optional(),
   leashRadius: z.number().int().positive().max(CAMP_MAX_LEASH_RADIUS),
   units: z.array(CampUnitSchema).min(1),
@@ -91,6 +93,9 @@ const CampDefSchema = z.object({
 export const CampsSchema = z.array(CampDefSchema);
 
 const CAMPS_LIST: readonly CampDef[] = CampsSchema.parse(campsJson);
+// `name` is prose, on the camp's label in battle; `description` is editor
+// metadata, never shown, and stays plain.
+export const CAMPS_PROSE = loadProse('camps', CampsSchema, CAMPS_LIST);
 
 const seenIds = new Set<string>();
 for (const camp of CAMPS_LIST) {

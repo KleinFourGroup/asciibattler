@@ -8,6 +8,8 @@
   "focusObjective": "KeyF",
   "holdObjective": "KeyH",
   "stopObjective": "KeyT",
+  "pressOn": "KeyP",
+  "withdraw": "KeyR",
   "toggleSectorMap": "KeyM",
   "showTooltip": "Slash"
 }

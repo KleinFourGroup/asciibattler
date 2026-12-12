@@ -155,6 +155,9 @@ interface DriveOptions {
   /** The player's choices: a seeded pick (the default) or always the first. */
   readonly policy?: DrivePolicy;
   readonly seed?: number;
+  /** The answer to every press-on offer: `withdraw` (the default, as the
+   *  bots take it) or `pressOn`. */
+  readonly press?: 'withdraw' | 'pressOn';
   /** Seconds of play per hand-driven battle frame (0.1). */
   readonly dt?: number;
   /** Return after this many battles (no limit by default). */
@@ -296,6 +299,7 @@ export function installProbe(game: Game): Probe {
         } else {
           renderer().onFrame(dt);
         }
+        if (battle.world?.pressOffered) battle.world.enqueueCommand({ kind: opts.press ?? 'withdraw' });
         if (internals.run?.phase !== 'battle') break;
       }
       if (internals.activeScene !== scene) break;

@@ -1778,7 +1778,7 @@ export class World {
   }
 
   /** The camps not cleared, in id order. */
-  private unclearedCamps(): CampInstance[] {
+  unclearedCamps(): CampInstance[] {
     return this.campsList().filter((c) => !this.campCleared(c));
   }
 
@@ -2010,13 +2010,18 @@ export class World {
    * fielded ghoul is a body like any other.
    */
   private recordFallen(unit: Unit): number {
-    if (unit.summonedBy != null) return 0;
-    if (unit.team === 'player' || unit.team === 'enemy') {
-      const booked = unit.effectiveStats.power;
-      this.fallenPower[unit.team] += booked;
-      return booked;
-    }
-    return 0;
+    if (unit.team !== 'player' && unit.team !== 'enemy') return 0;
+    const booked = fallenPowerOf(unit);
+    this.fallenPower[unit.team] += booked;
+    return booked;
+  }
+
+  /** The power `team` would book if every unit it has standing fell now:
+   *  what the press-on offer puts at risk. For display. */
+  powerAtStake(team: ObjectiveTeam): number {
+    let sum = 0;
+    for (const u of this.units) if (u.team === team && u.currentHp > 0) sum += fallenPowerOf(u);
+    return sum;
   }
 
   /**
@@ -2624,6 +2629,12 @@ export class World {
 
     return world;
   }
+}
+
+/** What a combatant books when it falls (`recordFallen`): its power, and 0 for
+ *  a summon. */
+function fallenPowerOf(unit: Unit): number {
+  return unit.summonedBy != null ? 0 : unit.effectiveStats.power;
 }
 
 function snapshotUnit(unit: Unit): UnitSnapshot {

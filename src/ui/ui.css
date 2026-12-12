@@ -184,8 +184,8 @@ body {
    at the unit's projected ink top with an inline translate3d. The stack
    centres itself on that point and stands above it by the negative Y
    translate on `.unit-overlay-stack`. The layer sits before #ui and sets
-   no z-index, so it paints under the HUD's chrome and the scanlines rake
-   across it. */
+   no z-index, so it paints under the HUD's chrome (but for the one camp
+   label under the pointer, `is-raised`) and the scanlines rake across it. */
 
 #unit-overlays {
   position: absolute;
@@ -227,6 +227,33 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* A camp's label, over the bars of the member that wears it: the camp's
+   name, and what clearing it pays. Wider than the stack, and centred on it.
+   The one the pointer is on paints over the HUD, as a tooltip does, since a
+   camp high on the board stands behind the enemy's cards. */
+.unit-overlay.is-raised {
+  z-index: 1;
+}
+
+.camp-label {
+  align-self: center;
+  padding: 3px 8px;
+  margin-bottom: 4px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--color-dark-terminal-amber);
+  color: var(--color-terminal-amber);
+  font-size: var(--text-11);
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.camp-label__name {
+  font-size: var(--text-12);
+  font-weight: bold;
+  letter-spacing: 0.06em;
 }
 
 .unit-overlay .level-badge {
@@ -2273,7 +2300,7 @@ body {
      bare `18%` comes above that on a shorter window (194px at 1080p, 144px
      at 800px), so `max(18%, 230px)` floors it. When the enemy cards wrap to
      two or three rows on a narrow or short screen, the pane grows past any
-     static value, so HUD.positionCountdown() measures the pane at the
+     static value, so HUD.watchAnchor() measures the pane at the
      countdown's entry and for as long as it counts, and moves this further
      down as needed (never up). */
   top: max(18%, 230px);
@@ -2292,10 +2319,9 @@ body {
 }
 
 /* The panel lets clicks through, so board objectives can be set under it.
-   Scoped to `#ui >` to win on specificity against the `#ui > *` rule that
-   makes the UI's children take clicks (an ID selector, which a plain class
-   can't beat); only Fight now (below, while `is-visible`) takes them. */
-#ui > .battle-countdown {
+   `is-visible` in the selector is what wins over `.screen-fade.is-visible`,
+   which turns the pointer on; only Fight now (below) takes it. */
+.battle-countdown.is-visible {
   pointer-events: none;
 }
 
@@ -2340,6 +2366,68 @@ body {
   color: var(--color-terminal-green);
   border-color: var(--color-terminal-green);
   box-shadow: 0 0 6px rgb(from var(--color-terminal-green) r g b / 0.5);
+}
+
+/* The press-on offer, under the enemy's gauge in place of its cards (HUD's
+   `refreshOffer` sets its `top` and clears the row). Out of sight it is
+   hidden, not just faded, so its buttons leave the Tab order. */
+.press-offer {
+  position: absolute;
+  top: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 94vw;
+  padding: 14px 24px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--color-terminal-amber);
+  font-family: var(--font-mono);
+  font-size: var(--text-13);
+  color: var(--color-terminal-amber);
+  text-align: center;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease,
+    visibility 0s 180ms;
+}
+
+.press-offer.is-visible {
+  visibility: visible;
+  transition: opacity 180ms ease;
+}
+
+.press-offer__title {
+  font-size: var(--text-12);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.press-offer__answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* The buttons take clicks only once the offer has stood a moment
+   (`is-ready`, pressOffer.ts): it comes up in the middle of a fight the
+   player may be clicking on. */
+.press-offer:not(.is-ready) button {
+  pointer-events: none;
+}
+
+.press-offer__ends {
+  color: var(--color-neon-red);
+  font-weight: bold;
+}
+
+.press-offer__ends[hidden] {
+  display: none;
 }
 
 /* The battle's hop chip, the hop and the turn, in the `.chip` plate (HUD.ts
@@ -3229,6 +3317,33 @@ body {
      outer cards. The padding gives the glow room to paint inside the
      clip. */
   padding: 8px;
+}
+
+/* Both card panes are boxes over the board wider than what they hold, and
+   their empty space belongs to the board: the cards and the gauge take the
+   pointer, and the gaps let a hover or an order through to the camp or the
+   tile there. `is-visible` in the selector is what wins over
+   `.screen-fade.is-visible`, which turns the pointer on. */
+.hud-enemy-pane.is-visible,
+.hud-player-pane.is-visible {
+  pointer-events: none;
+}
+
+.hud-enemy-pane.is-visible :is(.unit-card, .hud-enemy-pool),
+.hud-player-pane.is-visible :is(.unit-card, .hud-player-pool) {
+  pointer-events: auto;
+}
+
+/* The press-on offer stands where the cards are, every one of them dead by
+   then, so they make way for it and come back with its answer. The row keeps
+   its box: the last falls' loss orbs leave from the cards. */
+.hud-enemy-cards {
+  transition: opacity 0.18s ease;
+}
+
+.hud-enemy-cards.is-cleared {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* The enemy's HUD cards are objective targets (a left click engages, a

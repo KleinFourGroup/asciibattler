@@ -124,6 +124,10 @@ export default async function recordPage(opts = {}) {
       };
     }
     if (typeof scene.playback?.resume !== 'function') return moved('BattleScene.playback.resume');
+    // Nobody is here to answer the press-on offer, which would hold a won
+    // battle with a camp still standing for good, so the world doesn't ask.
+    // A build from before the offer has no such setting, and is no moved seam.
+    if ('offersPressOn' in scene.world) scene.world.offersPressOn = false;
     countdown = scene.countdown;
     if (!countdown || typeof countdown.active !== 'boolean') return moved('BattleScene.countdown');
     if (typeof countdown.remaining !== 'number') return moved('PreBattleCountdown.remaining');

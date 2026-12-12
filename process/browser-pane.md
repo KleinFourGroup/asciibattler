@@ -64,7 +64,8 @@ app can stop the server between turns). Then:
   WebGL canvas only: the bars, badges and hitsplats are DOM.
 - **`__probe.drive(opts)` plays the run**: each phase's command, battles
   fought by hand-driven frames through their outro, a seeded pick for the
-  choices (`seed`, `policy: 'first'`). It returns at the run's end, at
+  choices (`seed`, `policy: 'first'`), and `withdraw` at every press-on
+  offer (`press: 'pressOn'` fights on). It returns at the run's end, at
   `until` (a phase), or at its 20 s limit, where the next call carries on;
   `audit(frame)` runs on every `every`-th battle frame (10), rendered
   first, and each string it returns is a finding. The report has the

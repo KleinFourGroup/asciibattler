@@ -10,6 +10,7 @@ import {
   playerExposure,
   enemyExposure,
   lossEventsForDeath,
+  pressCost,
   lossEventsAtEnd,
   bookedImmediateLoss,
   sumLossEvents,
@@ -140,6 +141,20 @@ describe('chipRule — the loss-event model', () => {
     expect(lossEventsForDeath({ unitId: 9, team: 'enemy', power: 0 }, health)).toEqual([]);
     expect(lossEventsForDeath({ unitId: 9, team: 'scenery', power: 5 }, health)).toEqual([]);
     expect(lossEventsAtEnd('cap', [{ unitId: 9, team: 'enemy', power: 0 }], health)).toEqual([]);
+  });
+
+  it('pressCost: the standing squad falling, capped at the morale this turn has left', () => {
+    expect(pressCost(40, 2, 6, h())).toEqual({ atRisk: 6, endsRun: false });
+    // The power already fallen is charged whatever the answer, so it comes off first.
+    expect(pressCost(8, 2, 6, h())).toEqual({ atRisk: 6, endsRun: true });
+    expect(pressCost(8, 1, 6, h())).toEqual({ atRisk: 6, endsRun: false });
+    expect(pressCost(5, 2, 6, h())).toEqual({ atRisk: 3, endsRun: true });
+    expect(pressCost(10, 1, 4, h(2))).toEqual({ atRisk: 8, endsRun: true });
+    // What it calls the end is what the turn books: the pool the charge leaves.
+    for (const pool of [5, 8, 9, 40]) {
+      const booked = turnCharges('decisive', { player: 0, enemy: 0 }, { player: 2 + 6, enemy: 0 }, h());
+      expect(pressCost(pool, 2, 6, h()).endsRun).toBe(pool - booked.player <= 0);
+    }
   });
 
   it('bookedImmediateLoss — the mid-battle restore opening: the fallen totals × mult', () => {

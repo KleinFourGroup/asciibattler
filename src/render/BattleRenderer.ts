@@ -17,7 +17,8 @@ import { t } from '../i18n/ui';
 import { aboveAnchor } from './anchor';
 import { BASE_ANCHOR_Y } from './glyphs';
 import type { PickCandidate } from './pick';
-import type { UnitOverlayHandle, UnitOverlayLayer } from './UnitOverlayLayer';
+import type { CampLabelText, UnitOverlayHandle, UnitOverlayLayer } from './UnitOverlayLayer';
+import { campLabelBearers, type CampMemberOnScreen } from './campLabels';
 import type { TerrainRenderer } from './TerrainRenderer';
 import type { Renderer } from './Renderer';
 import type { AudioPlayer } from '../audio/AudioPlayer';
@@ -259,6 +260,8 @@ export class BattleRenderer {
    *  `performance.now()`, so it keeps to the game's speed and freezes at
    *  pause (`dt === 0`). */
   private renderClockMs = 0;
+  /** Camp id → the member wearing its label, as the last frame left it. */
+  private campLabelOn: ReadonlyMap<number, number> = new Map();
   /** unitId → ongoing post-death overlay fade. */
   private readonly overlayFades = new Map<number, OverlayFade>();
   /** unitId → a mid-battle spawn's overlay fade-in. */
@@ -823,17 +826,41 @@ export class BattleRenderer {
    * the unit clicked, before it falls back to the terrain cell.
    */
   enemyBillboards(): PickCandidate[] {
-    if (!this.world) return [];
+    return this.billboards((_world, unit) => unit.team === 'enemy' && unit.currentHp > 0);
+  }
+
+  /**
+   * The neutrals an order may name (`validNeutralObjectiveTarget`) as click
+   * candidates for the objective hit-test, beside `enemyBillboards`: the
+   * player can order an attack on one (`focus` or `engage`). The
+   * ObjectiveController's cell fallback covers the footprint tiles a big
+   * body's one glyph doesn't overlap.
+   */
+  destructibleBillboards(): PickCandidate[] {
+    return this.billboards((world, unit) => validNeutralObjectiveTarget(world, unit.id) !== null);
+  }
+
+  /** The living camp members as pick candidates: which one the pointer is
+   *  on, for its camp's label. */
+  campBillboards(): PickCandidate[] {
+    return this.billboards((_world, unit) => unit.campId !== null && unit.currentHp > 0);
+  }
+
+  private billboards(accept: (world: World, unit: Unit) => boolean): PickCandidate[] {
+    const world = this.world;
+    if (!world) return [];
     const out: PickCandidate[] = [];
     for (const [unitId, handle] of this.handles) {
-      const unit = this.world.findUnit(unitId);
-      if (!unit || unit.team !== 'enemy' || unit.currentHp <= 0) continue;
+      const unit = world.findUnit(unitId);
+      if (!unit || !accept(world, unit)) continue;
       const pos = this.sprites.getPosition(handle, this.scratchPos);
       if (!pos) continue;
       out.push({
         id: unitId,
         position: pos.clone(),
-        size: UNIT_PICK_SIZE,
+        // A 2×2 or 3×3 body draws one glyph at `size = N`, and its pick quad
+        // scales with it.
+        size: UNIT_PICK_SIZE * footprintOf(unit),
         // The atlas's ink box, padded for click feel, from the same
         // rasterization as the screen.
         ink: this.sprites.atlas.getPaddedGlyphInk(unit.glyph),
@@ -846,30 +873,43 @@ export class BattleRenderer {
   }
 
   /**
-   * The neutrals an order may name (`validNeutralObjectiveTarget`) as click
-   * candidates for the objective hit-test, beside `enemyBillboards`: the
-   * player can order an attack on one (`focus` or `engage`). The pick quad
-   * scales with the footprint, since a 2×2 or 3×3 body draws one glyph at
-   * `size = N`, and the ObjectiveController's cell fallback covers the
-   * footprint tiles the glyph doesn't overlap.
+   * Put each camp's label where `campLabelBearers` says, and take the last
+   * frame's off where it no longer goes. `textOf` words a camp def; a label
+   * is worded once, when it goes up, and the one of the camp pointed at
+   * paints over the HUD. A member that dies wearing one keeps it through its
+   * fade.
    */
-  destructibleBillboards(): PickCandidate[] {
-    if (!this.world) return [];
-    const out: PickCandidate[] = [];
+  updateCampLabels(
+    show: { readonly all: boolean; readonly hovered: number | null },
+    textOf: (campDefId: string) => CampLabelText,
+  ): void {
+    const world = this.world;
+    if (!world) return;
+    const members: CampMemberOnScreen[] = [];
     for (const [unitId, handle] of this.handles) {
-      const unit = this.world.findUnit(unitId);
-      if (!unit || validNeutralObjectiveTarget(this.world, unitId) === null) continue;
+      const unit = world.findUnit(unitId);
+      if (!unit || unit.campId === null || unit.currentHp <= 0) continue;
       const pos = this.sprites.getPosition(handle, this.scratchPos);
-      if (!pos) continue;
-      out.push({
-        id: unitId,
-        position: pos.clone(),
-        size: UNIT_PICK_SIZE * footprintOf(unit),
-        ink: this.sprites.atlas.getPaddedGlyphInk(unit.glyph),
-        anchor: { x: 0, y: BASE_ANCHOR_Y },
-      });
+      const onScreen = pos && this.overlays.projectToCss(pos);
+      if (onScreen) members.push({ unitId, campId: unit.campId, screenY: onScreen.y });
     }
-    return out;
+    const bearers = campLabelBearers(members, show, this.campLabelOn);
+    for (const [campId, unitId] of this.campLabelOn) {
+      if (bearers.get(campId) === unitId) continue;
+      const overlay = this.overlayHandles.get(unitId);
+      if (!overlay) continue;
+      this.overlays.setCampLabel(overlay, null);
+      this.overlays.setRaised(overlay, false);
+    }
+    const pointedCamp = members.find((m) => m.unitId === show.hovered)?.campId;
+    for (const [campId, unitId] of bearers) {
+      const overlay = this.overlayHandles.get(unitId);
+      const camp = world.campById(campId);
+      if (!overlay || !camp) continue;
+      if (overlay.campLabel === null) this.overlays.setCampLabel(overlay, textOf(camp.defId));
+      this.overlays.setRaised(overlay, campId === pointedCamp);
+    }
+    this.campLabelOn = bearers;
   }
 
   /**
@@ -933,6 +973,7 @@ export class BattleRenderer {
     this.overlayFades.clear();
     this.overlayFadeIns.clear();
     this.statusOverlays.clear();
+    this.campLabelOn = new Map();
     this.progress.clear();
     this.reaims.clear();
     this.renderClockMs = 0;

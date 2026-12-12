@@ -8,9 +8,8 @@
  * not listed here gets no extract and no pin, and nothing fails, so a new
  * family is listed here in the change that marks its prose.
  *
- * Not here: camps (their name and description are editor metadata, never
- * rendered) and the encounter, sector and layout `description` fields, all
- * plain strings for the same reason.
+ * Not here: the encounter, sector, layout and camp `description` fields,
+ * plain strings, since they are editor metadata and never rendered.
  *
  * Import direction: this module imports the loaders; the loaders import
  * prose.ts and locale.ts only. Nothing under src/i18n/ imports this file
@@ -28,6 +27,7 @@ import { STATUSES_PROSE } from '../config/statuses';
 import { UNITS_PROSE } from '../config/units';
 import { ABILITIES_PROSE } from '../config/abilities';
 import { LAYOUTS_PROSE } from '../config/layouts';
+import { CAMPS_PROSE } from '../config/camps';
 
 export type { ProseFamily } from './prose';
 
@@ -42,4 +42,5 @@ export const PROSE_FAMILIES: readonly ProseFamily[] = [
   UNITS_PROSE,
   ABILITIES_PROSE,
   LAYOUTS_PROSE,
+  CAMPS_PROSE,
 ];

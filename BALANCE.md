@@ -8146,3 +8146,12 @@ deltas. The pre-X H7c→O log lives at
   was wrong; its cost falling steeply with HP held. Twelve presses began
   above 100 % HP and are in no band. *Not covered:* as in the entry above,
   and a fight whose camps stay dead.
+
+  **Corrected the same day:** some presses never ended. The squad stood
+  before an untouched camp until the turn's 150 s limit, and the limit's
+  survivors charge then took the squad's power off an enemy already dead.
+  Rerun at +2 bodies with no such charge: a press adds 1.83 ± 0.12 (0.87 a
+  camp), fit 0.91 ± 0.09 (0.60), a raid 2.76 ± 0.31 (1.25), the bands
+  within 2 points of the table. 80 of 1,730 presses stuck: 43 of 222 on
+  the labyrinth, 16 of 177 on the icebergs, 9 of 209 in the ravine, 8 of
+  207 on the quarry, 2 each on the pond and in the tavern, none elsewhere.

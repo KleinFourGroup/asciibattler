@@ -304,3 +304,98 @@ for the fight" is a list on the Run that `spawnCamps` skips. Press on
 needs a paused state at the turn's end, a battle command with its journal,
 bot and chaos rows, and the two buttons. Both are expected to move the save
 format, so they would land before one upload.
+
+### The re-cut: camps as a wager, put to the user (2026-12-12)
+
+The user, on the rules for "pays once" and "press on": "I like how this
+looks, Claude! Let's write it up!" The cut below is unsigned; the ROADMAP
+takes it at the sign, with the spec's E1 and the charter's release line
+amended to it.
+
+**The audit,** read at `bc5724e7`.
+
+- *A camp is told apart within a fight already.* A board's camps are
+  numbered by site and rolled on `terrainSeed`, which is per encounter, so
+  site 2 is the same camp every turn. "Gone for the fight" is a list of
+  sites on the Run, carried on `BattleEncounter`, which `spawnCamps` skips
+  after its selection draws. `battle:ended.campKills` names the camp's
+  kind and not its site, so it gains the site. The encounter is inside the
+  Run's save: **Run v53, predicted**, and `0.7.0` rejects `0.6.0` saves.
+- *The player can't see what a camp pays, or its name.* No surface shows
+  either: camp members get no card, by a signed decision, and no UI file
+  reads the camp's catalog entry. A wager needs both.
+- *The turn's end is one function.* `checkBattleEnd` holds the turn open
+  for a hostile camp already. Press on is a state there: the clock stands
+  still, only commands drain, and the answer's tick is the next one, so a
+  journal's order entry holds it as it is. **World v46, predicted.**
+- *The time limit pays for a stall.* A turn capped after the enemy has
+  fallen charges the enemy the squad's standing power. It is so today for
+  a half-fought camp; press on would make it a line worth playing.
+- *A squad can stick before a passive camp,* with no enemy about. Two
+  causes traced (`scratch/179/stall.ts`), neither the probe's doing: in the
+  labyrinth's one-wide corridor the healer stands in front and nobody
+  proposes a move; behind the quarry's rubble one archer is inside its
+  bow's minimum range and the rest have no line of sight, and none moves.
+  About 1 press in 20. A turn's end hides it today. Not checked: how often
+  it happens with the enemy alive.
+- *Both pools at zero is a defeat* (`turnResult`). So pressing on with the
+  fight just won, at low morale, can lose the run.
+- *A unit won mid-fight* joins the roster at once and is first drawn in
+  the next fight, since the draw pile is built at a fight's start. An idol
+  already owned is left out of the roll.
+- *One size doesn't fit the camps.* With two more bodies each, the icebergs
+  wiped the pressing squad in 63 of 175 presses and the tavern in 4 of 210.
+
+**The cut.**
+
+- **179d — a dead camp stays dead** (`batch`). Cleared by either side, it
+  is gone for the fight, its loot paid once or lost. Run v53; no new
+  stream, the camps' own draws move; the fuzz smoke fires; of the 34
+  journals, at most the 28 that meet a camp move, re-recorded.
+  *Read:* clear a camp, then look at its spot next turn. Wrong: it is back,
+  another camp has changed kind, or a camp you only hurt is missing.
+- **179e — the stuck squad** (`batch`). The two causes above fixed in
+  movement, by PATHING's protocol, with a failing test first. Bar: the 80
+  stuck presses of the same 1,730 down to 8 or fewer. If a cause needs a
+  movement rework, it stops there and 179f's give-up rule carries it.
+  *Read:* order the squad onto a labyrinth camp. Wrong: it stands still.
+- **179f — press on, the sim** (`none`). The offer, when the last enemy is
+  down with none queued, a player unit standing and a camp uncleared, a
+  half-fought one included; press on (onto the nearest camp, reorderable)
+  or withdraw; offered again after each camp; World v46. Once pressed, the
+  turn runs until the camp or the squad is gone, or 10 s pass in which
+  nobody in the squad steps or strikes, which withdraws, as the turn's own
+  limit does. A turn whose enemies have all fallen
+  never takes the time limit's charge. Both answers get their journal,
+  chaos and probe-kit rows; the bots withdraw. Proof: headless tests, and
+  a run that always withdraws equal to 179e's build except where a
+  half-fought camp held the turn open.
+- **179g — press on, the screen** (`stop`). The board holds with two
+  buttons and their keys, the squad's HP in view, and the line that says
+  what it can cost, the run included. Each standing camp shows its name
+  and its prize, there and on hover in the fight. *The user plays it,* with
+  179d and 179e read at the same stop.
+- **179h — the sizes and the prizes** (`stop`). Each camp's size set by the
+  probe, both ways of taking it, then by play; the prizes, units and idols
+  allowed, replacing the continuous-value rule; whether members follow the
+  squad's level as the enemy's waves do. Config, so the smoke fires.
+  *Lean on the last:* yes. An act 3 raid costs under half of act 1's at
+  every size tried, and following the squad needs no draw and no save
+  change, so the release line "camps by level" would hold.
+
+**The stretch the sign opens:** 179d, 179e, 179f and 179g's build, then
+179g's stop.
+
+**Where it differs from what was said in conversation:** the sizes come
+last, not first, since press on is the cheaper way to take a camp and sizes
+set before it would be set twice; "committed" gains the 10 s give-up; the
+stuck squad and the camp's sign are new.
+
+**The calls inside it, each with its lean:** pressing on can end the run
+(lean: yes, and the screen says so); the bots withdraw, so §180's board
+reads a player who leaves camps alone (lean: accept, and Round 15's
+balance audit takes up a bot that presses).
+
+**Not in it:** the respawn timer (TODO), a prize for the enemy, wounds that
+carry, split orders, cards for camp members. **Risk:** medium: a change to
+movement, two save formats, and a new pause in the battle.

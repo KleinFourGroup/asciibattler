@@ -117,12 +117,12 @@ function resumed(save: string, config: RunConfig): Emitted[] {
 // here for that gate, and for the rest, which neither two-hop run meets:
 // seed 9, the smallest whose run meets both since the bow and five other
 // weapons freed their wielders between shots (seed 1 was). The first run must reach the end of the walk for the
-// `complete` gate: since act 1 went in front that is three bosses. Since
-// four authored layouts joined the pools, seed 40 is the quickest of the
-// three of 40 that clear them (6, 30 and 40; 0.6 s alone); seed 8 was, of
-// four of 80, before, and seed 3, of nine, before that.
+// `complete` gate: since act 1 went in front that is three bosses. Since a
+// cleared camp stays dead for its fight, seed 27 is the quickest of the
+// four of 80 that clear them (6, 24, 27 and 30). Any change to play can
+// move it: scan again and take the quickest.
 const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [40, 'sectorHops=2&character=soldier'],
+  [27, 'sectorHops=2&character=soldier'],
   [1, 'sectorHops=2&character=soldier'],
   [9, 'character=soldier'],
 ];

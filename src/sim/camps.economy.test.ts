@@ -71,7 +71,7 @@ describe('the campKills payload', () => {
     kill(world, player, enemy);
     world.tick();
     expect(payloads).toHaveLength(1);
-    expect(payloads[0]!.campKills).toEqual([{ defId: 'bandit-squatters', killedBy: 'player' }]);
+    expect(payloads[0]!.campKills).toEqual([{ campId: 1, defId: 'bandit-squatters', killedBy: 'player' }]);
   });
 
   it('a camp-free battle OMITS the field (payload byte-identity)', () => {
@@ -154,7 +154,7 @@ describe('the hold on an uncleared hostile camp', () => {
     expect(payloads).toHaveLength(1);
     expect(payloads[0]!.winner).toBe('player');
     expect(payloads[0]!.campKills).toEqual([
-      { defId: 'bandit-squatters', killedBy: 'player' },
+      { campId: 1, defId: 'bandit-squatters', killedBy: 'player' },
     ]);
   });
 

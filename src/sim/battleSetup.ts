@@ -152,6 +152,7 @@ export function applyTerrain(
     encounter.terrainSeed,
     encounter.worldSeed,
     encounter.kind !== 'boss',
+    encounter.clearedCamps,
   );
   return terrain.spawnRegions;
 }
@@ -172,6 +173,10 @@ export function applyTerrain(
  * `deriveRng(terrainSeed, 'campSetup', turn)`; build it only if that call is
  * reopened, not as a fix.
  *
+ * A camp cleared on an earlier turn (`clearedCamps`, by its number) is left
+ * out. Every tile's camp is rolled first, so the ones still standing keep
+ * the number and the kind they had.
+ *
  * Its inputs are arguments, so a test can drive made-up camp spawns and
  * camps against a bare World.
  */
@@ -184,6 +189,7 @@ export function spawnCamps(
   // False on a boss board: no pull, though the camps spawn and aggro as
   // ever. A parameter, not the encounter, so a test can pass it.
   pullEligible = true,
+  clearedCamps: readonly number[] = [],
 ): void {
   if (campSpawns.length === 0) return;
   if (campRefs.length === 0) {
@@ -193,7 +199,7 @@ export function spawnCamps(
   }
   const campRng = deriveRng(terrainSeed, 'campSetup');
 
-  const instances: CampInstance[] = campSpawns.map((tile, i) => {
+  const rolled: CampInstance[] = campSpawns.map((tile, i) => {
     const ref = weightedCampRef(campRefs, campRng);
     const def = getCamp(ref.campId);
     if (def === undefined) {
@@ -217,6 +223,8 @@ export function spawnCamps(
       killedBy: null,
     };
   });
+  const instances = rolled.filter((c) => !clearedCamps.includes(c.id));
+  if (instances.length === 0) return;
   world.installCamps(instances, campRng);
 
   // Each camp's first member is seated at once, so it is there during the

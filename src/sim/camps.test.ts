@@ -140,6 +140,65 @@ describe('spawnCamps (the setup-time roll)', () => {
   });
 });
 
+describe('spawnCamps with camps already cleared this encounter', () => {
+  const tiles = [{ x: 2, y: 2 }, { x: 9, y: 9 }, { x: 5, y: 9 }];
+  const refs = [{ campId: 'bandit-squatters' }, { campId: 'ghoul-nest' }, { campId: 'wolf-den' }];
+  /** The camps the seed gives each tile, by a board with none cleared. */
+  const standing = (seed: number): (readonly [number, string])[] => {
+    const world = freshWorld();
+    spawnCamps(world, tiles, refs, seed, 1);
+    return world.campsList().map((c) => [c.id, c.defId] as const);
+  };
+
+  it('leaves the cleared one out, and the others keep their number, kind and tile', () => {
+    // Over seeds, so a roll that shifted for the camps after the gap shows.
+    for (let seed = 1; seed <= 20; seed++) {
+      const all = standing(seed);
+      for (const gone of [1, 2, 3]) {
+        const world = freshWorld();
+        spawnCamps(world, tiles, refs, seed, 1, true, [gone]);
+        expect(world.campsList().map((c) => [c.id, c.defId])).toEqual(all.filter(([id]) => id !== gone));
+        for (const c of world.campsList()) expect(c.anchor).toEqual(tiles[c.id - 1]);
+        expect(world.units.some((u) => u.campId === gone)).toBe(false);
+      }
+    }
+  });
+
+  it('all cleared is a board with no camps: no stream, no pull', () => {
+    const mutable = SIM as { enemyPullChance: number };
+    const original = SIM.enemyPullChance;
+    mutable.enemyPullChance = 1;
+    try {
+      const world = freshWorld();
+      spawnCamps(world, tiles, refs, 42, 1, true, [1, 2, 3]);
+      expect(world.campRng).toBeNull();
+      expect(world.units).toHaveLength(0);
+      world.tick();
+      expect(world.objectiveFor('enemy').mode).toBe('atWill');
+    } finally {
+      mutable.enemyPullChance = original;
+    }
+  });
+
+  it('the enemy is pulled only onto a camp that stands', () => {
+    const mutable = SIM as { enemyPullChance: number };
+    const original = SIM.enemyPullChance;
+    mutable.enemyPullChance = 1;
+    try {
+      for (let worldSeed = 1; worldSeed <= 20; worldSeed++) {
+        const world = freshWorld();
+        spawnCamps(world, tiles, refs, 42, worldSeed, true, [2]);
+        world.drainCommands();
+        const order = world.objectiveFor('enemy');
+        if (order.mode !== 'engage' || order.target.kind !== 'neutral') throw new Error('no pull at chance 1');
+        expect([1, 3]).toContain(world.findUnit(order.target.unitId)!.campId);
+      }
+    } finally {
+      mutable.enemyPullChance = original;
+    }
+  });
+});
+
 describe('the portal-drip drain', () => {
   const dripWorld = (): World => {
     const world = freshWorld();

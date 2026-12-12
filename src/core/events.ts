@@ -96,10 +96,12 @@ export interface GameEvents extends Record<string, unknown> {
      * The camps wiped this battle, with the faction whose blow finished each
      * (the serialized `killedBy` stamp, which counts a drip's units). Run
      * adds a player-killed camp's reward refs to the turn's offer, won or
-     * lost; an enemy-killed camp yields nothing. Omitted when no camp was
-     * wiped.
+     * lost; an enemy-killed camp yields nothing, and neither stands again
+     * this encounter (`Run.clearedCamps`). `campId` is the camp's number on
+     * the board, the same on every turn of an encounter. Omitted when no
+     * camp was wiped.
      */
-    campKills?: readonly { defId: string; killedBy: 'player' | 'enemy' }[];
+    campKills?: readonly { campId: number; defId: string; killedBy: 'player' | 'enemy' }[];
   };
 
   /**

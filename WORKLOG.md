@@ -402,3 +402,22 @@ movement, two save formats, and a new pause in the battle.
 
 **Signed by the user (2026-12-12),** "reads and all", with pressing on able
 to end a run and the bots always withdrawing.
+
+### 179d — a dead camp stays dead (2026-12-12)
+
+**Checked.** The new tests failed on the old code (6, with the two that pin
+the payload) and pass on the new. Over 20 seeds, leaving out any one of
+three camps leaves the others their number, kind and tile. The 34 journals,
+before against after: 22 end the same but for the new field, 12 move, each
+in or after its first board with a dead camp, and no journal without such a
+board moves (`scratch/179/corpus-why.ts`, 382 battles read). The cut
+predicted at most 28. Re-recorded; 0 of 34 differ on the new corpus.
+
+A camp the player only hurt is not recorded, so it stands whole next turn.
+A run the fight loses records nothing that matters, since it ends.
+
+*The read,* at 179g's stop: clear a camp, then look at its spot next turn.
+
+Three tests moved with it: two walk a seed that has to finish a run, and
+seed 40's now ends in a defeat, so both take seed 27, the quickest of the
+four of 80 that finish; the v50 save's control gains the new field.

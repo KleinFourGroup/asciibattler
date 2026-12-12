@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { Run, type FallenRecord, type RunSnapshot } from './Run';
+import { Run, type BattleEncounter, type FallenRecord, type RunSnapshot } from './Run';
 import { PRE_ROOT_NODE_ID } from './NodeMap';
 import { fatigueEffect, FATIGUE_KEY } from './fatigue';
 import { rulesForTurn } from './chipRule';
@@ -3114,7 +3114,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
+      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       // The stores carry provenance ({rule, sourceId}).
       expect(restored.injectedEncounterRules).toEqual([
@@ -3316,7 +3316,7 @@ describe('Run', () => {
       const { run, bus } = freshRunWithBus(1, { daemon: null });
       dockAtPort(run, bus);
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
+      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
       expect(wire.phase).toBe('port');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.phase).toBe('port');
@@ -3667,7 +3667,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
       chipTurn(bus, { player: 0, enemy: 0 }, [], { bits: 9 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
+      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
       expect(wire.phase).toBe('reward');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.pendingRewards).toEqual([
@@ -6054,7 +6054,7 @@ describe('the event phase', () => {
     const run = openEventAtSeedScan({ forcedEventId: 'corrupted-shrine' });
     expect(run.phase).toBe('event');
     const wire = run.toJSON();
-    expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
+    expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
     expect(wire.activeEvent).toEqual({ eventId: 'corrupted-shrine', pageId: 'start' });
     const restored = Run.fromJSON(JSON.parse(JSON.stringify(wire)), new EventBus<GameEvents>());
     expect(restored.phase).toBe('event');
@@ -6542,7 +6542,7 @@ describe('event effect ops (the full union executes)', () => {
 // ---- camp-kill loot ----------------------------------------------------------
 
 describe('camp-kill loot rides the turn boundary as reward portions', () => {
-  const CAMP_KILL = [{ defId: 'bandit-squatters', killedBy: 'player' as const }];
+  const CAMP_KILL = [{ campId: 1, defId: 'bandit-squatters', killedBy: 'player' as const }];
 
   it('a player-killed camp pays WIN-OR-LOSE: an ongoing (drawn) turn still offers the loot', () => {
     const { run, bus } = freshRunWithBus(1, { daemon: null });
@@ -6572,7 +6572,7 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
       winner: 'draw',
       xpAwards: [],
       survivorPower: { player: 0, enemy: 0 },
-      campKills: [{ defId: 'bandit-squatters', killedBy: 'enemy' }],
+      campKills: [{ campId: 1, defId: 'bandit-squatters', killedBy: 'enemy' }],
     });
     expect(run.pendingRewards).toBeNull();
     expect(run.phase).toBe('battle');
@@ -6608,6 +6608,60 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
     // at chance 1), tally leading.
     expect(run.pendingRewards!.length).toBeGreaterThanOrEqual(3);
     expect(run.pendingRewards![0]).toEqual({ kind: 'bits', base: 6 });
+  });
+});
+
+describe('a camp cleared in one turn is gone for the encounter', () => {
+  /** Ends the turn in progress as a draw that charges nothing, with `kills`,
+   *  and returns the next turn's encounter. */
+  function nextTurn(run: Run, bus: EventBus<GameEvents>, kills: NonNullable<GameEvents['battle:ended']['campKills']>): BattleEncounter {
+    bus.emit('battle:ended', {
+      winner: 'draw',
+      xpAwards: [],
+      survivorPower: { player: 0, enemy: 0 },
+      ...(kills.length > 0 ? { campKills: kills } : {}),
+    });
+    if (run.pendingRewards !== null) acceptAllRewards(run);
+    expect(run.phase).toBe('battle');
+    return run.currentEncounter!;
+  }
+  const kill = (campId: number, killedBy: 'player' | 'enemy') => ({ campId, defId: 'bandit-squatters', killedBy });
+
+  it('by either side, and adds up over the turns; a fight with none cleared names none', () => {
+    const { run, bus } = freshRunWithBus(1, { daemon: null });
+    run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+    expect('clearedCamps' in run.currentEncounter!).toBe(false);
+    expect('clearedCamps' in nextTurn(run, bus, [])).toBe(false);
+    expect(nextTurn(run, bus, [kill(2, 'player')]).clearedCamps).toEqual([2]);
+    expect(nextTurn(run, bus, [kill(1, 'enemy')]).clearedCamps).toEqual([2, 1]);
+    expect(nextTurn(run, bus, []).clearedCamps).toEqual([2, 1]);
+  });
+
+  it('survives a save between turns', () => {
+    const { run, bus } = freshRunWithBus(1, { daemon: null });
+    run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+    nextTurn(run, bus, [kill(2, 'player')]);
+    const bus2 = new EventBus<GameEvents>();
+    const loaded = Run.fromJSON(JSON.parse(JSON.stringify(run.toJSON())), bus2);
+    expect(nextTurn(loaded, bus2, [kill(3, 'enemy')]).clearedCamps).toEqual([2, 3]);
+    // The load shares no list with the run it came from.
+    expect(nextTurn(run, bus, []).clearedCamps).toEqual([2]);
+  });
+
+  it('the next encounter starts with every camp standing', () => {
+    const { run, bus } = freshRunWithBus(1, { daemon: null, forcedEncounterId: 'brigands' });
+    run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+    nextTurn(run, bus, [kill(1, 'player')]);
+    expect(run.clearedCamps).toEqual([1]);
+    const wire = run.toJSON();
+    wire.phase = 'map';
+    const bus2 = new EventBus<GameEvents>();
+    const loaded = Run.fromJSON(JSON.parse(JSON.stringify(wire)), bus2);
+    expect(loaded.clearedCamps).toEqual([1]);
+    loaded.dispatch({ kind: 'enterNode', nodeId: frontierOf(loaded) });
+    expect(loaded.phase).toBe('battle');
+    expect(loaded.clearedCamps).toEqual([]);
+    expect('clearedCamps' in loaded.currentEncounter!).toBe(false);
   });
 });
 
@@ -6784,7 +6838,7 @@ describe('the fallen ledger (Run-owned, in the snapshot)', () => {
     bus.emit('unit:died', death({ unitId: 1, team: 'player', archetype: 'archer', power: 2 }));
     bus.emit('unit:died', death({ unitId: 2, team: 'enemy', archetype: 'bandit', power: 1 }));
     const wire = JSON.parse(JSON.stringify(run.toJSON()));
-    expect(wire.schemaVersion).toBe(52); // the format since a battle rule may heal its striker
+    expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
     expect(wire.fallenLedger).toHaveLength(2);
     const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
     expect(restored.fallenLedger).toEqual(run.fallenLedger);

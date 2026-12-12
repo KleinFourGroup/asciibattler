@@ -291,6 +291,10 @@ export interface BattleEncounter {
    * encounter can leave it out (no boss); `beginTurn` always sets it.
    */
   readonly kind?: EncounterKind;
+  /** The camps cleared on this encounter's earlier turns, by their number
+   *  on the board, which battle setup leaves out (`spawnCamps`). Left out
+   *  when there are none. */
+  readonly clearedCamps?: readonly number[];
 }
 
 /**
@@ -302,7 +306,7 @@ export interface BattleEncounter {
  * `RunPhase` included, fails `npm test` until this number moves
  * (`tests/save-fingerprint.test.ts`, then `npm run save:fingerprint`).
  */
-export const RUN_SCHEMA_VERSION = 52;
+export const RUN_SCHEMA_VERSION = 53;
 
 /**
  * One row of the fallen ledger: a combatant that fell, where and when.
@@ -509,6 +513,8 @@ export interface RunSnapshot {
   enemyHealth: number;
   /** Turns resolved in the active encounter; the max-turns cap reads it. */
   turnIndex: number;
+  /** As on `Run`: the active encounter's cleared camps. */
+  clearedCamps: number[];
   /** The active encounter's catalog id, `null` outside an encounter;
    *  `fromJSON` resolves the encounter from it. */
   selectedEncounterId: string | null;
@@ -704,6 +710,11 @@ export class Run {
   /** Turns resolved in the active encounter: raised once a resolved turn,
    *  read by the `HEALTH.maxTurns` cap, cleared at an encounter's start. */
   turnIndex: number;
+  /** The camps cleared so far in the active encounter, by either side, as
+   *  their numbers on the board in the order they fell. A cleared camp
+   *  doesn't stand again until the next encounter, so it pays once; emptied
+   *  at an encounter's start. */
+  clearedCamps: number[] = [];
   /**
    * The active encounter, held for the whole fight: `rollTurnWave` walks its
    * `waves` each turn, and its pool comes from its `healthPool`
@@ -1801,6 +1812,7 @@ export class Run {
     this.waveCursor = null;
     this.enemyHealth = this.enemyPoolOf(this.selectedEncounter!);
     this.turnIndex = 0;
+    this.clearedCamps = [];
     this.lastTurn = null;
     // The draw pile is rebuilt from the roster as it is now, so a new
     // recruit is in it, and shuffled; the hand and discard start empty.
@@ -2579,6 +2591,7 @@ export class Run {
       gridH,
       theme,
       kind: encounter.kind,
+      ...(this.clearedCamps.length > 0 ? { clearedCamps: this.clearedCamps.slice() } : {}),
       playerTeam: stampedPlayerTeam,
       enemyTeam,
       // Compiled each turn, so a daemon taken from a turn's reward fights
@@ -2675,6 +2688,7 @@ export class Run {
     const applied = this.resolveTurn(why, sp, fp);
     // On both paths, so a gated and a headless run save the same state.
     this.lastTurn = { winner, reason: why };
+    for (const kill of campKills ?? []) this.clearedCamps.push(kill.campId);
     const result = this.turnResult();
     // The turn's XP banks at its boundary, so a unit that levels fights
     // stronger from the next turn. A turn that loses the encounter banks
@@ -3788,6 +3802,7 @@ export class Run {
       playerHealth: this.playerHealth,
       enemyHealth: this.enemyHealth,
       turnIndex: this.turnIndex,
+      clearedCamps: this.clearedCamps.slice(),
       selectedEncounterId: this.selectedEncounter?.id ?? null,
       waveCursor: this.waveCursor,
       encounterMap: this.encounterMap,
@@ -3960,6 +3975,7 @@ export class Run {
     m.playerHealth = snap.playerHealth;
     m.enemyHealth = snap.enemyHealth;
     m.turnIndex = snap.turnIndex;
+    m.clearedCamps = snap.clearedCamps.slice();
     // The encounter from its saved id; unlike the other ids, one the
     // catalog lacks loads as none rather than rejecting. The wave cursor
     // restores as it is, never changed in place.

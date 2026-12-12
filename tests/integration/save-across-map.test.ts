@@ -47,8 +47,9 @@ describe('a v50 save, from before Mars was narrowed', () => {
     );
   });
 
-  it('the control: the same save stamped at the current version loads', () => {
-    const snap = { ...saved(), schemaVersion: RUN_SCHEMA_VERSION } as RunSnapshot;
+  it('the control: the same save loads once stamped and shaped as the current version', () => {
+    // The fields the format gained since v50.
+    const snap = { ...saved(), clearedCamps: [], schemaVersion: RUN_SCHEMA_VERSION } as RunSnapshot;
     const store = createStore({ adapter: memoryAdapter({ [RUN_KEY]: slotText(RUN_SCHEMA_VERSION, snap) }), build: 'b' });
     const read = store.readStrict(runSlotSection(new EventBus<GameEvents>()));
     expect(read.status).toBe('ok');

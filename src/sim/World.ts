@@ -1803,10 +1803,10 @@ export class World {
       this.utilityDone,
     );
     // The camps cleared, in id order; omitted when there are none.
-    const campKills: { defId: string; killedBy: 'player' | 'enemy' }[] = [];
+    const campKills: { campId: number; defId: string; killedBy: 'player' | 'enemy' }[] = [];
     for (const camp of this.campsList()) {
       if (camp.killedBy === 'player' || camp.killedBy === 'enemy') {
-        campKills.push({ defId: camp.defId, killedBy: camp.killedBy });
+        campKills.push({ campId: camp.id, defId: camp.defId, killedBy: camp.killedBy });
       }
     }
     this.bus.emit('battle:ended', {

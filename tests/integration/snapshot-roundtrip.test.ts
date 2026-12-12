@@ -1139,7 +1139,7 @@ describe('§91a1 — the fallen-power ledger round-trip (WorldSnapshot v36)', ()
   it('serializes fallenPower and round-trips byte-faithful', () => {
     const { world, fallen } = ledgerWire();
     const wire = JSON.parse(JSON.stringify(world.toJSON())) as ReturnType<World['toJSON']>;
-    expect(wire.schemaVersion).toBe(45);
+    expect(wire.schemaVersion).toBe(46);
     expect(wire.fallenPower).toEqual({ player: fallen, enemy: 0 });
     const restored = World.fromJSON(wire, new EventBus<GameEvents>());
     expect(JSON.stringify(restored.toJSON())).toBe(JSON.stringify(world.toJSON()));
@@ -1152,7 +1152,7 @@ describe('§91a1 — the fallen-power ledger round-trip (WorldSnapshot v36)', ()
     const restored = World.fromJSON(wire, busB);
     const ends: GameEvents['battle:ended'][] = [];
     busB.on('battle:ended', (p) => ends.push(p));
-    restored.resolveAsDraw();
+    restored.resolveAtCap();
     expect(ends).toHaveLength(1);
     expect(ends[0]!.reason).toBe('cap');
     expect(ends[0]!.fallenPower).toEqual({ player: fallen, enemy: 0 });

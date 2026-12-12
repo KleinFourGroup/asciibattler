@@ -39,11 +39,13 @@ import { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
 import { Run, type RunPhase, type RunSnapshot } from '../run/Run';
 import { parseRunConfig } from '../run/RunConfig';
+import { answersPressOn } from '../sim/Command';
 import type { World } from '../sim/World';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../sim/battleSetup';
 import {
   JOURNAL_FORMAT,
   snapshotHash,
+  type JournalEntry,
   type JournalSegment,
   type JournalStart,
   type JournaledCommand,
@@ -176,6 +178,25 @@ export function replayJournal(journal: RunJournal, options: ReplayOptions = {}):
   return { segments };
 }
 
+/** Whether each battle of a segment, in order, was asked to press on: it
+ *  holds an answer, or the segment stops inside it, perhaps at the offer. A
+ *  battle that ended with no answer was never asked, as a bot's isn't, and
+ *  its replay withdraws the same way. */
+function battlesAsked(entries: readonly JournalEntry[]): boolean[] {
+  const asked: boolean[] = [];
+  let answer = false;
+  for (const entry of entries) {
+    if (entry.t === 'order' && answersPressOn(entry.command)) answer = true;
+    if (entry.t !== 'battle') continue;
+    asked.push(answer);
+    answer = false;
+  }
+  return [...asked, true];
+}
+
+const unanswered = (w: World): string =>
+  `the replay stands at the offer to press on at tick ${w.currentTick}, with no answer`;
+
 function replaySegment(
   segment: JournalSegment,
   index: number,
@@ -189,8 +210,11 @@ function replaySegment(
       : new TappedBus((name, payload) => onEvent(index, name, payload));
   let world: World | null = null;
   let winner: GameEvents['battle:ended']['winner'] | null = null;
+  let battles = 0;
+  const asked = battlesAsked(segment.entries);
   bus.on('battle:started', ({ encounter }) => {
     world = battleWorld(bus, encounter);
+    world.offersPressOn = asked[battles] ?? false;
     spawnEncounter(world, encounter);
     winner = null;
   });
@@ -199,7 +223,6 @@ function replaySegment(
   });
   const run = runFromStart(segment.start, bus, before);
 
-  let battles = 0;
   let at = 'the start';
   const diverged = (what: string): JournalDivergence =>
     new JournalDivergence(`replayJournal: segment ${index}, battle ${battles + 1}, ${at}: ${what}`);
@@ -220,7 +243,10 @@ function replaySegment(
   /** Run the battle until `tick` ticks have run. It must still be going then. */
   const runTo = (w: World, tick: number, wanted: string): void => {
     for (let n = 0; n < MAX_TURN_TICKS && !w.ended && w.currentTick < tick; n++) tickTurn(w);
-    if (!w.ended && w.currentTick < tick) throw stalled(w);
+    if (!w.ended && w.currentTick < tick) {
+      if (w.pressOffered) throw diverged(`the journal has ${wanted}, and ${unanswered(w)}`);
+      throw stalled(w);
+    }
     if (w.ended) {
       throw diverged(
         `the journal has ${wanted}, and the replayed battle ended at tick ${w.currentTick} (${String(winner)})`,
@@ -258,6 +284,7 @@ function replaySegment(
     } else {
       const w = openBattle(`a battle's end`);
       for (let n = 0; n < MAX_TURN_TICKS && !w.ended; n++) tickTurn(w);
+      if (w.pressOffered) throw diverged(`the journal's battle ended, and ${unanswered(w)}`);
       if (!w.ended) throw stalled(w);
       if (winner !== entry.winner || w.currentTick !== entry.ticks) {
         throw diverged(

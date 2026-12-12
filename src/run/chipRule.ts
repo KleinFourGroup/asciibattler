@@ -5,7 +5,7 @@
  *
  * Each pool loses the power of its own fallen: the `casualties` rule. A turn
  * the driver's time budget resolved (`reason === 'cap'`,
- * `World.resolveAsDraw`) also pays the `survivors` rule, each pool losing
+ * `World.resolveAtCap`) also pays the `survivors` rule, each pool losing
  * the opposing side's standing power, as a surcharge on top of its own
  * fallen, so running out the clock is never cheaper than fighting. A mutual
  * wipe is a draw too, but with its own reason (`mutualWipe`), and pays its

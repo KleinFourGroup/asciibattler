@@ -2,6 +2,7 @@ import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
 import { RNG, type RNGSnapshot } from '../core/RNG';
 import type { GridCoord } from '../core/types';
+import { distanceBetween } from '../core/grid';
 import { GRID_SIZE, secondsToTicks } from '../config';
 import {
   Unit,
@@ -91,7 +92,7 @@ import { getCamp } from '../config/camps';
  * a side's fallen power under-charged). Bump it with any change to
  * `WorldSnapshot`'s shape or to what one of its fields means.
  */
-const WORLD_SCHEMA_VERSION = 45;
+const WORLD_SCHEMA_VERSION = 46;
 
 /** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
  *  is alive and blocks pathing and line of sight. Never a damage target:
@@ -184,6 +185,18 @@ export interface CampInstance {
   killedBy: ObjectiveTeam | null;
 }
 
+/**
+ * Where a turn stands once its last enemy has fallen with a camp standing:
+ *
+ * - `offered`: the choice to press on is put, and the clock stands still.
+ * - `pressed`: the squad is fighting on. `uncleared` is how many camps stood
+ *   when it chose to, so one fewer is a camp cleared, and `actedTick` the
+ *   last tick somebody in it stepped or struck.
+ */
+type PressOn =
+  | { readonly state: 'offered' }
+  | { readonly state: 'pressed'; readonly uncleared: number; readonly actedTick: number };
+
 /** The wire form of `CampInstance`; `hostileTo` flattens to a fixed-order
  *  array so the image is deterministic. */
 interface CampInstanceSnapshot {
@@ -235,6 +248,7 @@ export interface WorldSnapshot {
    *  insertion order. */
   camps: CampInstanceSnapshot[];
   campRng: RNGSnapshot | null;
+  pressOn: PressOn | null;
 }
 
 /**
@@ -414,6 +428,18 @@ export class World {
     enemy: AT_WILL,
   };
   /**
+   * Whether this World's driver is asked to press on (`press:offered`) when
+   * the last enemy falls with a camp standing. Off, the squad withdraws at
+   * once, which is every bot's answer. The driver's setting, not the
+   * battle's state, so it isn't in the snapshot: a restored copy withdraws
+   * unless its driver asks.
+   */
+  offersPressOn = false;
+  private pressOn: PressOn | null = null;
+  /** Set by a `withdraw`, for the drain to end the battle on: after its
+   *  `command:applied`, which a journal must record before the end. */
+  private withdrawing = false;
+  /**
    * The trigger dispatch: the World fires a trigger, and its handlers run in
    * registration order. The battle rules register for `dealHit` and `kill`
    * (`battleRules.ts`); the other combat triggers are fire points kept for
@@ -446,6 +472,11 @@ export class World {
     return this._ended;
   }
 
+  /** Whether the press-on offer stands, unanswered: the clock doesn't move. */
+  get pressOffered(): boolean {
+    return this.pressOn?.state === 'offered';
+  }
+
   /** The team's objective. A camp member or scenery carries none and reads
    *  `atWill`. */
   objectiveFor(team: Team): TeamObjective {
@@ -476,7 +507,21 @@ export class World {
    * unit:attacked, etc.) without holding a reference to the bus.
    */
   emit<K extends keyof GameEvents>(event: K, payload: GameEvents[K]): void {
+    if (this.pressOn?.state === 'pressed') this.notePressAct(event, payload);
     this.bus.emit(event, payload);
+  }
+
+  /** Books a step or a strike by the squad while it presses on
+   *  (`PressOn.actedTick`). Every one comes through `emit`; a unit pushed
+   *  along didn't step, and its slide doesn't. */
+  private notePressAct(event: keyof GameEvents, payload: GameEvents[keyof GameEvents]): void {
+    let actor: number;
+    if (event === 'unit:moved') actor = (payload as GameEvents['unit:moved']).unitId;
+    else if (event === 'unit:swapped') actor = (payload as GameEvents['unit:swapped']).unitA;
+    else if (event === 'unit:attacked' || event === 'unit:missed') actor = (payload as GameEvents['unit:missed']).attackerId;
+    else return;
+    if (this.pressOn?.state !== 'pressed' || this.findUnit(actor)?.team !== 'player') return;
+    this.pressOn = { ...this.pressOn, actedTick: this.tickCount };
   }
 
   /**
@@ -609,7 +654,8 @@ export class World {
    * `tickCount + 1` here, where tick `tickCount` has already run. So a replay
    * injects every command stamped E before tick E runs, parked or not
    * (`replayTrace.ts`). The emit follows `applyCommand`, so a subscriber sees
-   * the state after it, and any `objective:set` it produced comes first.
+   * the state after it, and any `objective:set` it produced comes first. A
+   * `withdraw` ends the battle once the whole queue is applied.
    */
   drainCommands(): void {
     this.drain(this.tickCount + 1);
@@ -622,6 +668,7 @@ export class World {
       this.applyCommand(cmd);
       this.bus.emit('command:applied', { tick: effectiveTick, command: cmd });
     }
+    if (this.withdrawing) this.emitBattleEnded('player', 'decisive');
   }
 
   /**
@@ -725,6 +772,11 @@ export class World {
       this.markCampHostile(target.campId, attacker.team);
       if (target.currentHp <= 0) this.recordCampKill(target.campId, attacker.team);
     }
+    // A squad pressing on is the one side left, so the camp is its kill even
+    // when the last blow's striker is gone (a burn, an arrow in flight).
+    if (!attacker && target.campId !== null && target.currentHp <= 0 && this.pressOn !== null) {
+      this.recordCampKill(target.campId, 'player');
+    }
     return final;
   }
 
@@ -732,7 +784,8 @@ export class World {
    * Stamps `killedBy` when a lethal blow leaves the camp cleared
    * (`campCleared`), for `battle:ended.campKills`. The team is `dealDamage`'s
    * resolved attacker's, so a strike and a tick with a living source both
-   * stamp; a tick whose source is dead has no team, and the stamp stays null.
+   * stamp; a tick whose source is dead has no team, and the stamp stays null
+   * unless the squad is pressing on.
    */
   private recordCampKill(campId: number, team: ObjectiveTeam): void {
     const camp = this.camps.get(campId);
@@ -753,8 +806,8 @@ export class World {
     return true;
   }
 
-  /** Whether a camp hostile to `team` is still uncleared, which holds back
-   *  `team`'s decisive win (`checkBattleEnd`). An OR over the camps, so their
+  /** Whether a camp hostile to `team` is still uncleared, which holds back an
+   *  enemy's decisive win (`checkBattleEnd`). An OR over the camps, so their
    *  order doesn't matter. */
   private hasUnclearedHostileCamp(team: ObjectiveTeam): boolean {
     for (const camp of this.camps.values()) {
@@ -913,6 +966,17 @@ export class World {
    */
   tick(): void {
     if (this._ended) return;
+    // An offer to press on stands: the clock doesn't move until it is
+    // answered, and a driver that doesn't ask withdraws. A `pressOn` queued
+    // for this tick answers it, and the tick runs.
+    if (this.pressOffered) {
+      if (!this.offersPressOn) {
+        this.emitBattleEnded('player', 'decisive');
+        return;
+      }
+      this.drainCommands();
+      if (this._ended || this.pressOffered) return;
+    }
     this.tickCount++;
     this.bus.emit('tick', { tick: this.tickCount });
 
@@ -1675,7 +1739,71 @@ export class World {
       case 'clearObjective':
         this.setObjectiveAtWill(command.team);
         return;
+      case 'pressOn':
+        if (this.pressOffered) this.beginPress();
+        return;
+      case 'withdraw':
+        if (this.pressOffered) this.withdrawing = true;
+        return;
     }
+  }
+
+  /**
+   * The squad presses on: the clock runs again, and it is sent at the camp
+   * member nearest its centre, unless the player's order is already on a
+   * standing camp. An order given later holds as any does.
+   */
+  private beginPress(): void {
+    this.pressOn = { state: 'pressed', uncleared: this.unclearedCamps().length, actedTick: this.tickCount };
+    const order = this.objectives.player;
+    if ((order.mode === 'engage' || order.mode === 'focus') && order.target.kind === 'neutral') {
+      const mark = this.findUnit(order.target.unitId);
+      if (mark !== undefined && mark.campId !== null && mark.currentHp > 0) return;
+    }
+    const squad = this.units.filter((u) => u.team === 'player' && u.currentHp > 0);
+    const centre = {
+      x: squad.reduce((sum, u) => sum + u.position.x, 0) / squad.length,
+      y: squad.reduce((sum, u) => sum + u.position.y, 0) / squad.length,
+    };
+    let nearest: Unit | null = null;
+    for (const u of this.units) {
+      if (u.campId === null || u.currentHp <= 0) continue;
+      if (nearest === null || distanceBetween(u.position, centre) < distanceBetween(nearest.position, centre)) nearest = u;
+    }
+    // None on the board: the camp's last members are still to drip in.
+    if (nearest === null) return;
+    const objective: TeamObjective = { mode: 'engage', target: { kind: 'neutral', unitId: nearest.id } };
+    this.objectives.player = objective;
+    this.bus.emit('objective:set', { team: 'player', objective });
+  }
+
+  /** The camps not cleared, in id order. */
+  private unclearedCamps(): CampInstance[] {
+    return this.campsList().filter((c) => !this.campCleared(c));
+  }
+
+  /**
+   * Whether the player's won turn runs on for the camps still standing: an
+   * offer is put to the driver, or the squad is pressing on. False ends the
+   * turn: no camp stands, the driver isn't asking, nobody is left who can
+   * strike (a lone healer), or a press has gone `SIM.pressStallTicks` with
+   * nobody in the squad stepping or striking.
+   */
+  private holdsForCamps(): boolean {
+    const camps = this.unclearedCamps();
+    if (camps.length === 0) return false;
+    const press = this.pressOn;
+    if (press?.state === 'pressed' && camps.length === press.uncleared) {
+      return this.tickCount - press.actedTick < SIM.pressStallTicks;
+    }
+    if (!this.offersPressOn) return false;
+    const strikers = this.units.some(
+      (u) => u.team === 'player' && u.currentHp > 0 && !u.behaviors.some((b) => b.kind === 'support_movement'),
+    );
+    if (!strikers) return false;
+    this.pressOn = { state: 'offered' };
+    this.bus.emit('press:offered', { camps: camps.map((c) => ({ campId: c.id, defId: c.defId })) });
+    return true;
   }
 
   /**
@@ -1757,32 +1885,33 @@ export class World {
       if (this._combatBegan) this.emitBattleEnded('draw', 'mutualWipe');
       return;
     }
-    // A decisive end waits while the winner still has an uncleared camp
-    // fight open, and the battle runs on until the camp is cleared: with no
-    // way to disengage from a half-fought camp, a win landing mid-fight felt
-    // bad, not merciful. Checked here, not in the loop above, whose early
-    // return would cut the scan short, and only on the decisive path: after a
-    // mutual wipe nobody is left to fight the camp, and the driver's tick cap
-    // still ends a stalemate as a draw, so a battle stays bounded.
-    if (this.hasUnclearedHostileCamp(playerAlive ? 'player' : 'enemy')) {
-      return;
-    }
+    // A player's win waits while a camp stands and the squad is asked to
+    // press on, or is pressing. An enemy's waits while it has a camp fight
+    // open, so the camp it was pulled onto is cleared or the turn's limit
+    // ends it. Checked here, not in the loop above, whose early return would
+    // cut the scan short, and only on the decisive path: after a mutual wipe
+    // nobody is left to fight the camp.
+    if (playerAlive ? this.holdsForCamps() : this.hasUnclearedHostileCamp('enemy')) return;
     this.emitBattleEnded(playerAlive ? 'player' : 'enemy', 'decisive');
   }
 
   /**
-   * Ends a battle that reached no decisive end as a draw at the tick cap.
+   * Ends a battle at the tick cap, as the capped draw it is, or as the
+   * player's win when the enemies have all fallen and the squad was pressing
+   * on: the cap's charge for who is left standing is for a fight nobody won.
    * The driver calls it (Run's per-turn tick budget, through BattleScene or a
    * harness); a mutual wipe ends earlier, in `checkBattleEnd`. Nothing once
    * ended.
    */
-  resolveAsDraw(): void {
-    this.emitBattleEnded('draw', 'cap');
+  resolveAtCap(): void {
+    if (this.pressOn !== null) this.emitBattleEnded('player', 'decisive');
+    else this.emitBattleEnded('draw', 'cap');
   }
 
   /**
-   * The one emit of `battle:ended`, for `checkBattleEnd` and `resolveAsDraw`.
-   * Nothing once ended, so a tick cap racing a natural end can't emit twice.
+   * The one emit of `battle:ended`, for `checkBattleEnd`, a `withdraw` and
+   * `resolveAtCap`. Nothing once ended, so a tick cap racing a natural end
+   * can't emit twice.
    * Every battle's awards are paid, win or lose, to survivors and fallen
    * alike (`computeXpAwards`), since the roster outlives a battle.
    */
@@ -1792,6 +1921,7 @@ export class World {
   ): void {
     if (this._ended) return;
     this._ended = true;
+    this.pressOn = null;
     const livingPlayerIds = new Set<number>();
     for (const u of this.units) {
       if (u.team === 'player' && u.currentHp > 0) livingPlayerIds.add(u.id);
@@ -1812,7 +1942,7 @@ export class World {
     this.bus.emit('battle:ended', {
       winner,
       // Why it ended, beside who won: a draw is a mutual wipe
-      // (`checkBattleEnd`) or the tick cap (`resolveAsDraw`), and the chip
+      // (`checkBattleEnd`) or the tick cap (`resolveAtCap`), and the chip
       // rule's survivors surcharge keys on the cap alone (a mutual wipe is
       // the heaviest casualty turn there is, never a stall).
       reason,
@@ -2339,6 +2469,7 @@ export class World {
         killedBy: c.killedBy,
       })),
       campRng: this._campRng === null ? null : this._campRng.toJSON(),
+      pressOn: this.pressOn,
     };
   }
 
@@ -2478,6 +2609,7 @@ export class World {
       });
     }
     world._campRng = snap.campRng === null ? null : RNG.fromJSON(snap.campRng);
+    world.pressOn = snap.pressOn;
     // A camp member whose instance isn't in the registry is a corrupt save —
     // hostility reads would fall back to passive (`campHostileTo` answers
     // false for an unknown id), the quiet mis-decode the version check

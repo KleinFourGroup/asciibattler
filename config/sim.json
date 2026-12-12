@@ -16,6 +16,7 @@
   "campWanderChancePerSecond": 0.64,
   "enemyPullChance": 0.25,
   "campsStartHostile": 0,
+  "pressStallSeconds": 10,
   "spawnDurationSeconds": 0.5,
   "rangedLeashCells": 3
 }

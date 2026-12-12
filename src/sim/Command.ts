@@ -12,8 +12,20 @@ import type { ObjectiveTeam, TeamObjective } from './objective';
  * as `setObjective` with `{ mode: 'atWill' }`, and the objective UI and the
  * bot drivers send it. `noop` changes nothing, so a test can exercise the
  * channel without touching play.
+ *
+ * `pressOn` and `withdraw` answer the press-on offer (`press:offered`), made
+ * when the last enemy falls with a camp standing: go on and take the camp,
+ * or take the win and leave. With no offer standing they change nothing.
  */
 export type WorldCommand =
   | { readonly kind: 'noop' }
   | { readonly kind: 'setObjective'; readonly team: ObjectiveTeam; readonly objective: TeamObjective }
-  | { readonly kind: 'clearObjective'; readonly team: ObjectiveTeam };
+  | { readonly kind: 'clearObjective'; readonly team: ObjectiveTeam }
+  | { readonly kind: 'pressOn' }
+  | { readonly kind: 'withdraw' };
+
+/** Does `command` answer a press-on offer? A replay asks its battle's
+ *  recorded commands, since only a battle that was asked holds an answer. */
+export function answersPressOn(command: WorldCommand): boolean {
+  return command.kind === 'pressOn' || command.kind === 'withdraw';
+}

@@ -816,7 +816,7 @@ META-ROADMAP §"Round 24 — Onboarding & Feel" names each group (the old Round 
   (eyeball-verify); candidate slot: a later UI/polish round.
 
 - [ ] **Stalled-battle draw prompt (live-game UX).** The only stall guard is
-  the per-turn tick cap (`resolveAsDraw`, driver-owned) — a player who hits a
+  the per-turn tick cap (`resolveAtCap`, driver-owned) — a player who hits a
   genuine stall IRL is stuck watching until the cap expires, with no engine
   heuristic to offer "this looks stalled; accept a draw?" earlier. Idea
   (user): a cheap no-progress read (e.g. no damage/pool movement for N

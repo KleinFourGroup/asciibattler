@@ -34,6 +34,9 @@ export interface Plants {
   /** True to apply that tick's orders while the battle is parked (the live
    *  scene's countdown and pause), not in the tick's own drain. */
   readonly parked?: (battle: number, tick: number) => boolean;
+  /** The answer to battle `battle`'s press-on offer. Without it the battles
+   *  don't ask, as a bot's don't. */
+  readonly press?: (battle: number, world: World) => 'pressOn' | 'withdraw';
   /** Run commands to send once `tick` ticks of battle `battle` have run. */
   readonly commands?: (battle: number, tick: number, run: Run) => readonly JournaledCommand[];
   /** Abandon the run once `tick` ticks of battle `battle` have run. */
@@ -104,6 +107,7 @@ export function driveRun(options: DriveOptions): DriveResult {
           });
     bus.on('battle:started', ({ encounter }) => {
       world = battleWorld(bus, encounter);
+      world.offersPressOn = plants.press !== undefined;
       spawnEncounter(world, encounter);
     });
     return { bus, recorder };
@@ -144,6 +148,7 @@ export function driveRun(options: DriveOptions): DriveResult {
       for (const command of plants.commands?.(battle, ran, run) ?? []) send(command);
       const next = ran + 1;
       for (const order of plants.orders?.(battle, next, w) ?? []) w.enqueueCommand(order);
+      if (w.pressOffered) w.enqueueCommand({ kind: plants.press!(battle, w) });
       if (plants.parked?.(battle, next)) w.drainCommands();
       tickTurn(w);
     }

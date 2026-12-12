@@ -138,7 +138,7 @@ prize for the enemy, wounds that carry, split orders, camp cards.
   either side's hand, its loot paid once or lost (Run v53).
 - ◐ **179e — the stuck squad** (`batch`): an ordered squad freezes before a
   passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8.
-- ☐ **179f — press on, the sim** (`none`): the offer, both answers, the
+- ☑ **179f — press on, the sim** (`none`): the offer, both answers, the
   10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
 - ☐ **179g — press on, the screen** (`stop`): the buttons, what it can
   cost, each camp's name and prize; 179d and 179e read beside it.

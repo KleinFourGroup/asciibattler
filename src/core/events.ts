@@ -57,8 +57,8 @@ export interface GameEvents extends Record<string, unknown> {
     /**
      * Why the battle ended: `'decisive'`, one team wiped
      * (`checkBattleEnd`); `'mutualWipe'`, both teams' last units fell
-     * together; `'cap'`, the driver's per-turn tick budget ran out
-     * (`World.resolveAsDraw`). The cap's survivors surcharge keys on `'cap'`
+     * together; `'cap'`, the driver's per-turn tick budget ran out with an
+     * enemy still standing or queued (`World.resolveAtCap`). The cap's survivors surcharge keys on `'cap'`
      * alone: a mutual wipe is the largest casualty turn there is, never a
      * stall.
      */
@@ -393,6 +393,15 @@ export interface GameEvents extends Record<string, unknown> {
    * No sim or run code subscribes.
    */
   'command:applied': { tick: number; command: WorldCommand };
+
+  /**
+   * The last enemy has fallen with `camps` still standing, in id order: the
+   * squad may press on or withdraw. The battle's clock stands still until a
+   * `pressOn` or `withdraw` command answers. Emitted only to a driver that
+   * asks (`World.offersPressOn`), and again after each camp it clears while
+   * another stands.
+   */
+  'press:offered': { camps: readonly { campId: number; defId: string }[] };
 
   'run:started': { seed: number };
   'run:victory': Record<string, never>;

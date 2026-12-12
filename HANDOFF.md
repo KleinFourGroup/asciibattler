@@ -6,11 +6,11 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — 179f, then 179g's stop, where 179d ◐ and 179e ◐ are read too**: the re-cut (179d to 179h) and its reads are signed (ROADMAP §179; WORKLOG §179, "The re-cut"). 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — 179g's stop, where 179d ◐ and 179e ◐ are read too**: the re-cut (179d to 179h) and its reads are signed (ROADMAP §179; WORKLOG §179, "The re-cut"). 151f, the units' lines, lands when the user writes them.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
-- **Snapshots:** WorldSnapshot **v45** (no player keeps one; 175c, the team split) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
-- **Tests:** **4435 main** in 309 files at `1f4209a3` (179b, its hook), **589 fuzz:smoke** in 60 at `b51b7091` (its hook), **1 fuzz:jobs-parity** at `b51b7091` (its hook); typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 178o's `b51b7091` (frailty's numbers and the user's layout edit: the 16 journals that reach ravine, forestShrine, fountain or tavern moved in play, the other 18 in the config stamp alone; replay about 76 s), 0 of 34 differing on it.
+- **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
+- **Tests:** at 179f, its hook: **4478 main** in 310 files, **589 fuzz:smoke** in 60, **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 179f (one journal moved in play, a half-fought camp no longer holding a won turn open; 16 now hold a press-on answer), 0 of 34 differing on it.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
 - **Last phase: §178**, totems, closed 2026-12-11: a totem is scenery that carries an aura, read from the player's side, in wood with no glow (Mend, the Wellspring's `wellwater`, frailty at radius 2 lingering 1 s); a layout places them and names its trees and shrub; the user's four layouts in every pool; the bots leave totems ([archive/worklog-phase-178.md](archive/worklog-phase-178.md)).
 

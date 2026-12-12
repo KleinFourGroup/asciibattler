@@ -38,7 +38,7 @@
  *   wipes would chip nothing forever. At the cap the player wins only with
  *   the larger remaining pool fraction; a tie is a loss.
  * - `maxTurnSeconds` — a turn's time budget, and its one source: a battle
- *   not over by then is resolved as a draw (`World.resolveAsDraw`) by every
+ *   not over by then is resolved as a draw (`World.resolveAtCap`) by every
  *   driver, the game and the fuzz harness, through `tickTurn`. Authored in
  *   seconds; `MAX_TURN_TICKS` in sim/battleSetup.ts is its one conversion
  *   (gotcha #6).

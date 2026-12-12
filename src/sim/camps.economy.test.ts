@@ -1,7 +1,8 @@
 /**
  * The sim half of the run economy: the `campKills` payload on
- * `battle:ended` (omitted when empty — camp-free byte-identity), the hold on a
- * decisive end while the winner has an uncleared hostile camp, and the
+ * `battle:ended` (omitted when empty — camp-free byte-identity), the hold on
+ * an enemy's decisive end while it has an uncleared hostile camp (the
+ * player's choice to go on is in pressOn.test.ts), and the
  * `enemyPullChance` seam (an ordered engage on the pulled camp's primed
  * member, reverting when that member dies).
  *
@@ -87,8 +88,6 @@ describe('the campKills payload', () => {
   });
 
   it('an un-wiped camp (members alive or pending) contributes nothing', () => {
-    // Killing m1 aggros the camp, so the win is HELD while m2 lives; the turn
-    // cap then ends the battle with the camp un-wiped.
     const { world, bus } = freshWorld();
     spawnCamps(world, [ANCHOR], [{ campId: 'bandit-squatters' }], 42, 1);
     const [m1] = dripBoth(world);
@@ -99,8 +98,6 @@ describe('the campKills payload', () => {
     kill(world, player, m1); // m2 still alive → no stamp
     kill(world, player, enemy);
     world.tick();
-    expect(payloads).toHaveLength(0);
-    world.resolveAsDraw();
     expect(payloads).toHaveLength(1);
     expect('campKills' in payloads[0]!).toBe(false);
   });
@@ -136,25 +133,25 @@ describe('a tile order parked on a camp anchor, once the camp is cleared', () =>
 });
 
 describe('the hold on an uncleared hostile camp', () => {
-  it('a decisive win is HELD while an uncleared hostile camp remains, and lands once cleared', () => {
+  it('an enemy win is HELD while an uncleared hostile camp remains, and lands once cleared', () => {
     const { world, bus } = freshWorld();
     spawnCamps(world, [ANCHOR], [{ campId: 'bandit-squatters' }], 42, 1);
     const [m1, m2] = dripBoth(world);
     const player = spawnAt(world, 'player', { x: 1, y: 1 });
     const enemy = spawnAt(world, 'enemy', { x: 10, y: 10 });
-    world.markCampHostile(1, 'player');
+    world.markCampHostile(1, 'enemy');
     const payloads: Ended[] = [];
     bus.on('battle:ended', (e) => payloads.push(e));
-    kill(world, player, enemy);
+    kill(world, enemy, player);
     for (let t = 0; t < 3; t++) world.tick();
     expect(payloads).toHaveLength(0); // held open — the camp fight is unfinished
-    kill(world, player, m1);
-    kill(world, player, m2);
+    kill(world, enemy, m1);
+    kill(world, enemy, m2);
     world.tick();
     expect(payloads).toHaveLength(1);
-    expect(payloads[0]!.winner).toBe('player');
+    expect(payloads[0]!.winner).toBe('enemy');
     expect(payloads[0]!.campKills).toEqual([
-      { campId: 1, defId: 'bandit-squatters', killedBy: 'player' },
+      { campId: 1, defId: 'bandit-squatters', killedBy: 'enemy' },
     ]);
   });
 

@@ -318,7 +318,7 @@ describe('serialization (the battleRules snapshot fields)', () => {
     const payloads: GameEvents['battle:ended'][] = [];
     bus.on('battle:ended', (p) => payloads.push(p));
     world.applyDamage(player.id, enemy, 3, { crit: false });
-    world.resolveAsDraw();
+    world.resolveAtCap();
     expect(payloads).toHaveLength(1);
     expect(payloads[0]!.tallies).toEqual({ bits: 1 });
     // A copy, not the live accumulator.

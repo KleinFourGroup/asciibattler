@@ -135,6 +135,7 @@ export const SILENT_EVENTS: Readonly<
   'objective:set': 'bookkeeping',
   'objective:cleared': 'bookkeeping',
   'command:applied': 'bookkeeping',
+  'press:offered': 'candidate',
 
   'run:started': 'bookkeeping',
   'run:bitsChanged': 'candidate', // a positive-delta coin cue; overlaps `pickup`

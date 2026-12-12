@@ -377,13 +377,15 @@ export const MAX_TURN_TICKS = secondsToTicks(HEALTH.maxTurnSeconds);
 
 /**
  * One tick of a turn's battle, then the turn's cap: a battle not over once
- * `currentTick` reaches `cap` is resolved as a draw, which chips both pools,
- * and the run goes on. `resolveAsDraw` does nothing once the battle has
- * ended, so a tick that ends it cannot resolve it twice.
+ * `currentTick` reaches `cap` is resolved as a draw, which chips both pools
+ * (or, with the enemies fallen and the squad at a camp, as its win), and the
+ * run goes on. `resolveAtCap` does nothing once the battle has ended, so a
+ * tick that ends it cannot resolve it twice. While a press-on offer stands,
+ * a call changes nothing until a command answers it.
  */
 export function tickTurn(world: World, cap = MAX_TURN_TICKS): void {
   world.tick();
-  if (!world.ended && world.currentTick >= cap) world.resolveAsDraw();
+  if (!world.ended && world.currentTick >= cap) world.resolveAtCap();
 }
 
 /**

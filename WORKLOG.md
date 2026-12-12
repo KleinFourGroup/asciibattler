@@ -444,3 +444,43 @@ since its heal fills its cadence and outranks the yield at every poll; and a
 
 *The read,* at 179g's stop: `?layout=labyrinth`, order the squad onto a
 camp. Wrong: it stands still.
+
+### 179f — press on, the sim (2026-12-12)
+
+**Built as signed, with two changes inside its intent.**
+
+- **Who is asked is the driver's setting** (`World.offersPressOn`, off), as
+  the turn gates are. Every bot, rollout and harness leaves it off and so
+  takes its win the tick the last enemy falls. The journal's replay reads it
+  from the journal: a battle that holds an answer was asked.
+- **The offer stops the clock.** `tick()` changes nothing while it stands,
+  so a withdrawal ends the turn on the tick the last enemy fell on, with the
+  same `battle:ended` a bot gets (pinned in `pressOn.test.ts`).
+- **Change 1: a squad of healers only isn't asked.** The cut says "a player
+  unit standing". Neither the healer nor the druid can strike, so they would
+  stand by the camp until the limit (179e's 11 of 39).
+- **Change 2: while the squad presses, a camp that falls to a blow whose
+  striker is gone is the player's kill.** A burn or an arrow whose owner has
+  died credits nobody, so the camp pays nobody; one press in 650 cleared its
+  camp that way. In the fight itself the old rule stands.
+
+**How presses end** (the seeded player pressing at every offer, 120 runs, no
+orders given, 650 presses in 111 of them): 590 cleared (90.8 %), 50 lost the
+squad (7.7 %), 5 gave up, 4 hit the turn's limit, 1 was the uncredited clear
+above. A press that clears takes 12 s at the median, 26 s at the 90th
+percentile and 50 s at most, and costs 0.35 of a unit; one that loses the
+squad costs 2.0. A swap counts as a step, so a squad could shuffle without
+ever giving up; at most the 4 at the limit did (not traced). These are runs
+on easy boards and hard ones together, so they are no guide to the prize's
+size; 179h's probe is.
+
+**The proof a withdrawal changes nothing else:** 33 of the 34 stored journals
+replay event for event. The one that moved ended its battle at tick 373 with
+no enemy left and one ghoul of a half-fought nest alive, the signed
+exception. Then re-recorded; 16 of the 34 now hold an answer. The chaos
+driver answers at random and sends answers nobody asked for: 330 runs of
+scanning, none failing, each replayed from its journal. Two of its five
+pinned seeds were re-picked (`chaos.test.ts`).
+
+**Left for 179g:** the battle scene doesn't ask yet, so until then the game
+withdraws. The pane kit's row for the answers comes with the buttons.

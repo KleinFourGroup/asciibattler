@@ -142,7 +142,7 @@ describe('World battle-end detection', () => {
     expect(ends[0]!.survivorPower).toEqual({ player: 0, enemy: enemy.stats.power });
   });
 
-  it('resolveAsDraw ends the turn as a draw, reports both survivor powers, and still awards player XP', () => {
+  it('resolveAtCap ends the turn as a draw, reports both survivor powers, and still awards player XP', () => {
     // The driver's per-turn tick cap force-resolves a turn that hasn't
     // resolved decisively. Both sides chip the opposing pool by Σpower; XP is
     // awarded regardless of winner.
@@ -156,7 +156,7 @@ describe('World battle-end detection', () => {
 
     w.tick(); // far apart — both still alive, no decisive end
     expect(w.ended).toBe(false);
-    w.resolveAsDraw();
+    w.resolveAtCap();
 
     expect(ends).toHaveLength(1);
     expect(ends[0]!.winner).toBe('draw');
@@ -169,7 +169,7 @@ describe('World battle-end detection', () => {
     expect(w.ended).toBe(true);
   });
 
-  it('resolveAsDraw is a no-op once the battle already ended naturally', () => {
+  it('resolveAtCap is a no-op once the battle already ended naturally', () => {
     const bus = new EventBus<GameEvents>();
     const rng = new RNG(1);
     const w = new World(bus, rng);
@@ -178,7 +178,7 @@ describe('World battle-end detection', () => {
     bus.on('battle:ended', (p) => ends.push(p));
 
     w.tick(); // lone player → decisive player win, single emit
-    w.resolveAsDraw(); // already ended → must not emit again
+    w.resolveAtCap(); // already ended → must not emit again
 
     expect(ends).toHaveLength(1);
     expect(ends[0]!.winner).toBe('player');
@@ -1109,7 +1109,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
 
   it('the driver\'s tick cap is reason cap: nobody fell, both survive', () => {
     const { w, player, enemy, ends } = pair();
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends).toHaveLength(1);
     expect(ends[0]!.winner).toBe('draw');
     expect(ends[0]!.reason).toBe('cap');
@@ -1126,7 +1126,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     neutral.currentHp = 0;
     w.tick(); // reaped; both combatants still stand → no end
     expect(w.ended).toBe(false);
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: 0 });
   });
 
@@ -1141,7 +1141,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     minion.currentHp = 0;
     w.tick(); // reaped; the summoner still stands → no end
     expect(w.ended).toBe(false);
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: 0 });
   });
 
@@ -1152,7 +1152,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     fielded.currentHp = 0;
     w.tick(); // reaped; the other enemy still stands → no end
     expect(w.ended).toBe(false);
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: fielded.effectiveStats.power });
     expect(fielded.effectiveStats.power).toBe(ARCHETYPE_CONFIG.ghoul.baseStats.power);
     expect(fielded.effectiveStats.power).toBeGreaterThan(0);
@@ -1169,7 +1169,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     boss.currentHp = 0;
     w.tick(); // reaped; the other enemy still stands → no end
     expect(w.ended).toBe(false);
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: OVERRIDE });
   });
 
@@ -1275,7 +1275,7 @@ describe('the fallen-power ledger + the battle:ended reason (the casualty rule\'
     const byId = new Map(deaths.map((d) => [d.unitId, d] as const));
     expect(byId.get(minion.id)).toMatchObject({ team: 'enemy', archetype: 'ghoul', power: 0, summoned: true });
     expect(byId.get(neutral.id)).toMatchObject({ team: 'scenery', archetype: 'mercenary', power: 0, summoned: false });
-    w.resolveAsDraw();
+    w.resolveAtCap();
     expect(ends[0]!.fallenPower).toEqual({ player: 0, enemy: 0 });
   });
 });

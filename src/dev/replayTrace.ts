@@ -30,7 +30,7 @@
 import type { World } from '../sim/World';
 import { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
-import type { WorldCommand } from '../sim/Command';
+import { answersPressOn, type WorldCommand } from '../sim/Command';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../sim/battleSetup';
 import { configHash } from '../config/configHash';
 import type { BattleTrace } from './TraceRecorder';
@@ -84,6 +84,8 @@ export function replayTrace(
 
   const { encounter } = trace;
   const world = battleWorld(bus, encounter);
+  // Only a battle that was asked to press on holds an answer.
+  world.offersPressOn = trace.commands.some(({ command }) => answersPressOn(command));
   spawnEncounter(world, encounter);
 
   const byTick = new Map<number, WorldCommand[]>();

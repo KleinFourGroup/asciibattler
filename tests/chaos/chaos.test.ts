@@ -50,6 +50,10 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 // puma's pounce moved them and it stopped clearing one; seed 8 is the
 // shortest of 40 that clears one (0.6 s alone), the decline left then to
 // seed 11.
+// Once a won battle could offer to press on and a half-fought camp stopped
+// holding it open, seed 8 stopped clearing a sector and seed 150 buying a
+// unit. Seeds 41 and 164 took their slots: of 622 sets that keep the other
+// three and leave both lists as they are, the one with the least time.
 //
 // A seed takes under 1 s alone and up to about 3 s beside the whole suite,
 // which failed the default 5 s under load with nothing wrong. 15 s leaves
@@ -59,8 +63,8 @@ const SEED_TIMEOUT_MS = 15_000;
 const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
   [32, 'hops=3&layout=procedural'],
   [18, ''],
-  [8, 'sectorHops=2'],
-  [150, 'character=gambler&bits=300'],
+  [41, 'sectorHops=2'],
+  [164, 'character=gambler&bits=300'],
   [116, 'character=gambler&bits=300'],
 ];
 
@@ -107,6 +111,8 @@ describe('115c — the chaos driver', () => {
       'focus neutral',
       'focus tile',
       'hold',
+      'pressOn',
+      'withdraw',
     ]);
   });
 

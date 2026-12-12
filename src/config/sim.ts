@@ -98,6 +98,10 @@
  *   it harmlessly. A number and not a boolean, so `--set` can address it; it
  *   draws nothing.
  *
+ * - `pressStallSeconds` — how long a squad pressing on against a camp may
+ *   go with nobody stepping or striking before it withdraws
+ *   (`World.holdsForCamps`), so one that can't get there doesn't sit out
+ *   the turn's limit. Converted to `pressStallTicks`.
  * - `spawnDurationSeconds` — the lockout of a unit that joins a battle under
  *   way (a reinforcement from the overflow queue, a camp's drip, a
  *   summon): its first action is a `SpawnAction` this long, and the
@@ -139,6 +143,7 @@ const SimSchema = z.object({
   campWanderChancePerSecond: z.number().min(0).max(1),
   enemyPullChance: z.number().min(0).max(1),
   campsStartHostile: z.number().min(0).max(1),
+  pressStallSeconds: z.number().positive(),
   spawnDurationSeconds: z.number().positive(),
   rangedLeashCells: z.number().int().positive(),
 });
@@ -164,6 +169,7 @@ export const SIM = {
   campWanderChancePerTick: 1 - (1 - parsed.campWanderChancePerSecond) ** (1 / TICK_RATE),
   enemyPullChance: parsed.enemyPullChance,
   campsStartHostile: parsed.campsStartHostile,
+  pressStallTicks: secondsToTicks(parsed.pressStallSeconds),
   spawnDurationTicks: secondsToTicks(parsed.spawnDurationSeconds),
   rangedLeashCells: parsed.rangedLeashCells,
 };

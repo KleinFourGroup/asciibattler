@@ -81,10 +81,15 @@ const ILLEGAL_SHARE = 0.4;
 /** Per battle tick: an order, a stray run command. */
 const ORDER_CHANCE = 0.03;
 const BATTLE_COMMAND_CHANCE = 0.01;
+/** Per battle tick with no press-on offer standing: an answer to one. */
+const STRAY_ANSWER_CHANCE = 0.003;
 /** In a battle the one legal command is a discard, which at the gates' share
  *  empties the cache before any gate can use a packet; so mostly illegal. */
 const BATTLE_ILLEGAL_SHARE = 0.9;
 const MAX_STEPS = 20_000;
+/** Frames a battle may stand at its press-on offers, at even odds of an
+ *  answer in each: enough that only a lost answer reaches it. */
+const MAX_OFFER_FRAMES = 200;
 
 export interface ChaosOptions {
   readonly seed: number;
@@ -136,6 +141,9 @@ export function chaosRun(options: ChaosOptions): ChaosResult {
   const config = parseRunConfig(new URLSearchParams(dials));
   // The driver's own stream; the run's streams derive from its seed apart.
   const rng = new RNG(seed);
+  // Its own stream, so a battle that never offers a press draws as it would
+  // with no answers sent.
+  const answerRng = new RNG(~seed);
   const pick = pickerFor('seeded', seed);
   const bus = new EventBus<GameEvents>();
 
@@ -152,6 +160,7 @@ export function chaosRun(options: ChaosOptions): ChaosResult {
   let world: World | null = null;
   bus.on('battle:started', ({ encounter }) => {
     world = battleWorld(bus, encounter);
+    world.offersPressOn = true;
     spawnEncounter(world, encounter);
   });
 
@@ -199,12 +208,21 @@ export function chaosRun(options: ChaosOptions): ChaosResult {
   const fight = (battle: number): void => {
     const w = world as World | null;
     if (w === null) throw new Error('a fight with no World');
-    for (let n = 0; !w.ended; n++) {
-      if (n >= MAX_TURN_TICKS) throw new Error(`battle ${battle}: the turn ran past its cap of ${MAX_TURN_TICKS} ticks`);
-      if (rng.next() < ORDER_CHANCE) {
-        const order = randomOrder(w, rng);
+    // Frames the clock should have moved in; it stands while an offer does.
+    let frames = 0;
+    let offerFrames = 0;
+    while (!w.ended) {
+      if (w.pressOffered ? ++offerFrames > MAX_OFFER_FRAMES : ++frames > MAX_TURN_TICKS) throw new Error(`battle ${battle}: the turn ran past its cap of ${MAX_TURN_TICKS} ticks`);
+      const sendOrder = (order: WorldCommand): void => {
         orders[orderName(order)] = (orders[orderName(order)] ?? 0) + 1;
         w.enqueueCommand(order);
+      };
+      if (rng.next() < ORDER_CHANCE) sendOrder(randomOrder(w, rng));
+      // An answer to the press-on offer, or one nobody asked for, which must
+      // change nothing. Half the time the offer stands another frame, so
+      // orders and commands come while it does.
+      if (answerRng.next() < (w.pressOffered ? 0.5 : STRAY_ANSWER_CHANCE)) {
+        sendOrder({ kind: answerRng.next() < 0.5 ? 'pressOn' : 'withdraw' });
       }
       if (rng.next() < BATTLE_COMMAND_CHANCE) {
         const { command, illegal } = randomCommand(run, rng, BATTLE_ILLEGAL_SHARE);

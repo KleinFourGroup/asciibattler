@@ -8112,3 +8112,37 @@ deltas. The pre-X H7c→O log lives at
   *Not covered:* idols, packets, bosses and elites, act 2, a player who
   picks the turn and the camp. 83e's "net-negative" ran under the
   survivors rule, with every camp hostile from the start.
+
+- **2026-12-12 — pressing on after the enemy falls, against a raid in the
+  fight** (§179, 179c), at `f74cab66`. The raid probe again, with two arms
+  (read by `read-press.cjs` and `read-press2.cjs`): *press* keeps the turn
+  open when the last enemy falls and sends the survivors, with the wounds
+  they have, at the nearest standing camp; *fit* does so only with half the
+  squad's starting HP left. Same nine boards and 690 pairs, every camp
+  made bigger by the camp dial. Camps still stand again each turn.
+
+  | Every camp | Raid adds (a camp) | Press adds (a camp) | Fit adds (a camp) |
+  |---|---|---|---|
+  | +2 bodies | 2.75 ± 0.31 (1.25) | 1.74 ± 0.12 (0.84) | 0.86 ± 0.09 (0.58) |
+  | +2 bodies, +5 levels | 4.11 ± 0.36 (2.04) | 2.50 ± 0.15 (1.31) | 1.46 ± 0.12 (1.03) |
+
+  **A press is a gamble the player can read off the health bars** (+2
+  bodies, 1,708 presses):
+
+  | Squad HP at the press | Units lost | Camp cleared |
+  |---|---|---|
+  | under 25 % | 1.35 of 2.1 | 39 % |
+  | 25 to 50 % | 0.95 of 3.5 | 77 % |
+  | 50 to 75 % | 0.73 of 4.8 | 92 % |
+  | over 75 % | 0.30 of 5.6 | 97 % |
+
+  **Which is cheaper turns on the board:** press less raid is −4.40 ± 0.88
+  on the fountain and −4.40 ± 1.15 in the ravine, +3.04 ± 1.00 at the
+  forest shrine and +0.95 ± 0.70 in the tavern, the two boards where a
+  camp falls before the enemy arrives. The enemy clears a camp in 192 of
+  690 fights with no raid; 28 of 690 run past four turns.
+  *Controls:* the rows shared with the earlier runs are unchanged on 352
+  of 352 checked. *Predictions:* a press costing more a camp than a raid
+  was wrong; its cost falling steeply with HP held. Twelve presses began
+  above 100 % HP and are in no band. *Not covered:* as in the entry above,
+  and a fight whose camps stay dead.

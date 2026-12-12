@@ -278,3 +278,29 @@ rule rests on camps standing again each turn (the session's lean); a
 with the wounds they have; wounds that carry between turns, which is
 Round 16's question; a prize for the enemy when it clears a camp. Split
 orders alone are not the fix: a split raid costs more than a whole one.
+
+#### The user's calls on the fixes (2026-12-12)
+
+- **Bigger camps that pay once a fight, and "press on": both liked.** A
+  camp that dies is gone for the fight. A respawn after about four turns,
+  if boards feel empty, is later, not the first draft (TODO).
+- Wounds that carry: a later investigation, as Round 16 has it. A prize
+  for the enemy: liked, and needs more thought.
+- **Asked, and answered with a lean, unsigned:** press on is offered each
+  turn, when the last enemy falls and a camp still stands, not once at the
+  encounter's end; and camps are visible and can be raided during the
+  fight, as now.
+
+**What the probe adds** (BALANCE 2026-12-12, "pressing on after the enemy
+falls"). The worry was that a raid in the fight would always be cheaper,
+so nobody would press on. It is the other way on most boards, and a raid is
+cheaper where the camp can fall before the enemy arrives, so each has its
+place. A press costs little with a healthy squad and most of a hurt one,
+which the health bars show before the choice.
+
+**The seams.** `hasUnclearedHostileCamp` already holds a turn open for a
+camp, and a camp's number on the board is stable within a fight, so "gone
+for the fight" is a list on the Run that `spawnCamps` skips. Press on
+needs a paused state at the turn's end, a battle command with its journal,
+bot and chaos rows, and the two buttons. Both are expected to move the save
+format, so they would land before one upload.

@@ -453,6 +453,13 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   (163d) and from Round 13 at its close (172d), with 6 of 48 units
   carrying a line; it lands when the user writes them.
 
+- [ ] **A camp that comes back after about four turns.** The user,
+  2026-12-12, on camps that stay dead for the fight: if boards start to
+  feel empty once the camps are gone, give them a respawn timer; not in
+  the first draft. Normal fights seldom last that long (28 of 690 in the
+  probe ran past four turns), so it would act in elite and boss fights
+  (WORKLOG §179, "The user's calls on the fixes").
+
 ## Round 15 — The split
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
@@ -467,8 +474,9 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   drive `Run.ts` and the split's proof runs through the harness. Tooling
   and doctrine only: a retune the new system suggests waits for a round
   with an upload. A rework larger than a phase or two becomes Round 15.5.
-  What raised it: a camp's cost is mostly the attention it pulls from the
-  enemy, which no bot arm measures, and the bots order nothing at a
+  What raised it: a camp's cost was taken to be mostly the attention it
+  pulls from the enemy (measured 2026-12-12 as the camp's own strikes,
+  BALANCE), and no bot arm measures a raid, and the bots order nothing at a
   totem. Round 14's closing board is the current system's last full
   reading, the audit's before picture. Placed in Round 15's charter at
   Round 14's close (WORKLOG §173, in `archive/worklog-phase-174.md`

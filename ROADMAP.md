@@ -152,7 +152,7 @@ current system's last full reading before Round 15's balance audit. **Risk:** me
 The cut, signed 2026-12-14 (the bar, the predictions and the leans in
 WORKLOG §180, "The kickoff"):
 
-- ☐ **180a — a row a turn** (`none`): `fights.csv` in every batch, with the
+- ☑ **180a — a row a turn** (`none`): `fights.csv` in every batch, with the
   layout, the encounter, the squad's level and the cost; inserted, since no
   board file could answer the Tavern and Rats' Nest reads.
 - ☐ **180b — the prior table v12** (`none`): the druid's row, 45 items.

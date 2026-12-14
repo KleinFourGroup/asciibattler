@@ -180,3 +180,41 @@ layouts shift the layout rolls.
 the bar for Tavern and Rats' Nest, and the eight leans, with 180a to 180e
 unattended to the stop at 180f, `main` pushed and the boxes rented for
 180b and 180d.
+
+### 180a — a row a turn, `fights.csv` (2026-12-14)
+
+Every batch now writes `fights.csv` (`tests/fuzz/fights.ts`): a row a turn
+with the encounter, the layout, the squad's size and mean level entering
+it, who won and why, the pool it cost, and the camps standing and who
+cleared them. The cost is the chip rule's charge off `pools:chipped`,
+taken on every batch, since the act 1 board rows run without the
+telemetry that held it before. `--jobs` and `--merge-stages` carry the
+file.
+
+*Against a known answer.* On sixteen arbitrated walks (seeds 1 to 16, 887
+turns, 267 visits), the visits, the wins, the turns and the cost an
+encounter summed from `fights.csv` equal `pacing.csv`'s on all 27
+encounters (`scratch/180/fights-vs-pacing.mjs`); with one turn of cost 2
+left out, the check fails on that encounter. `fights.test.ts` holds the
+same on three short runs with its own dropped turn, holds each turn's
+charge against the pool the next turn starts from, and holds the file the
+same with the telemetry off. The serial, `--jobs` and merged files are
+equal byte for byte in the two parity tests.
+
+*Nothing else moved*, against `450fd25d` (the cut's commit; `src/`,
+`tests/`, `config/` and `scripts/` as at `96bd1773`): on four arbitrated
+walks the summary, decisions, rosters, pacing, encounter and alpha-strike
+files are the same bytes, and `perf-oracle.sh` passes on its two shapes.
+
+*A walk costs more than at §171, by being longer.* Seeds 1 to 4 on
+`8eac10f5` and on `450fd25d`, run side by side with four workers each:
+593 s of play against 1,379. Three of the four died early then and
+complete now (14 of the 16 above complete), and the acts they now reach
+cost more a tick. Seed 4 completes on both at about one length, at 12.1 ms
+a tick against 12.3. So the board will likely run longer than §171's; 180b's
+step zero puts the number on it for lean 3's cap.
+
+*Found while writing 180d's queues:* the deployed vector's half of lean 2's
+pair is the board's own `arb-walk-deploy` row, seeds 1 to 120 at the same
+HEAD. So the third box plays the derived vector alone and reads it against
+that row, and the pair's second 120 runs are saved.

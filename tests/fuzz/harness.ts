@@ -115,6 +115,11 @@ export interface BattleResult {
    *  balance frame's connective tissue (encounter damage → trajectory →
    *  reach × wall). Captured where `playerLevels` is, pre-damage. */
   poolAtStart: number;
+  /** The chip rule's uncapped charge to the player's pool this turn, and the
+   *  enemy's pool after it (`pools:chipped`), on every arm: `fights.csv`'s
+   *  cost columns. Absent only on the hang guard's record. */
+  playerCharge?: number;
+  enemyPoolAfter?: number;
 }
 
 export interface RecruitChoice {
@@ -713,6 +718,18 @@ function runOneInner(
     });
     currentBattle = null;
     currentWorld = null;
+  });
+
+  // `pools:chipped` comes from inside Run's own `battle:ended` handler, after
+  // the one above has pushed this turn's record and before the next battle
+  // starts, so the last record is this turn's.
+  bus.on('pools:chipped', ({ playerCharge, enemyAfter }) => {
+    const turn = battles[battles.length - 1];
+    if (!turn || turn.playerCharge !== undefined) {
+      throw new Error('harness: pools:chipped with no unpaid battle record (event order)');
+    }
+    turn.playerCharge = playerCharge;
+    turn.enemyPoolAfter = enemyAfter;
   });
 
   // L1c3 — resolve the daemon arm into the RunConfig override. `random`/absent

@@ -73,6 +73,7 @@ import {
 import { bail, range, type CliArgs } from './args';
 import { writeAggregateAnalyses, writeDecisionsSidecar } from './run';
 import { PARTITION_FLAG_PREFIXES, writeBatchManifest } from '../manifest';
+import { FIGHTS_FILE } from '../fights';
 import type { RunResult } from '../harness';
 
 export type ParallelRunArgs = Pick<
@@ -189,6 +190,9 @@ export async function runParallelRunCli(args: ParallelRunArgs): Promise<void> {
   // (pinned in parallelRun.test.ts).
   if (shardDirs.every((d) => existsSync(join(d, 'rosters.csv')))) {
     writeFileSync(join(args.outDir, 'rosters.csv'), mergeSummaries(shardDirs, 'rosters.csv'));
+  }
+  if (shardDirs.every((d) => existsSync(join(d, FIGHTS_FILE)))) {
+    writeFileSync(join(args.outDir, FIGHTS_FILE), mergeSummaries(shardDirs, FIGHTS_FILE));
   }
 
   // 68e — the aggregate analyses over the round-tripped results (must run

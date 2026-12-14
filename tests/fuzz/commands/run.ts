@@ -9,6 +9,7 @@ import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { runOne } from '../harness';
 import { writeBatchManifest } from '../manifest';
+import { FIGHTS_FILE, renderFightsCsv } from '../fights';
 import { parseScriptsSpec } from '../scriptSubset';
 import type { FuzzStrategy } from '../Strategy';
 import type { RunResult, HarnessOptions } from '../harness';
@@ -493,6 +494,11 @@ export function runRunCli(args: RunModeArgs): void {
         ),
       ),
     ].join('\n') + '\n',
+  );
+
+  writeFileSync(
+    join(args.outDir, FIGHTS_FILE),
+    renderFightsCsv(allResults, characterLabel(character)),
   );
 
   // 86e1 — the per-batch machine manifest (provenance for the fail-closed

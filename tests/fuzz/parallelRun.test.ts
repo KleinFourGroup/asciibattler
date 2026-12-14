@@ -82,6 +82,11 @@ describe('run-mode --jobs parity', () => {
       expect(serialRosters.trim().split('\n').length).toBeGreaterThan(1);
       expect(readFileSync(join(parallelDir, 'rosters.csv'), 'utf8')).toBe(serialRosters);
 
+      // The per-turn sidecar too: deterministic, a row a battle, as rosters.
+      const serialFights = readFileSync(join(serialDir, 'fights.csv'), 'utf8');
+      expect(serialFights.split('\n').length).toBe(serialRosters.split('\n').length);
+      expect(readFileSync(join(parallelDir, 'fights.csv'), 'utf8')).toBe(serialFights);
+
       // The shard scratch dir is cleaned up on success.
       expect(existsSync(join(parallelDir, 'shards'))).toBe(false);
 

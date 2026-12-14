@@ -50,6 +50,7 @@ import {
 import { join, resolve } from 'node:path';
 import { bail, type CliArgs } from './args';
 import { mergeSummaries } from './parallel';
+import { FIGHTS_FILE } from '../fights';
 import { poolPacingCsv } from '../reporters';
 import {
   MANIFEST_FILE,
@@ -65,8 +66,15 @@ export type MergeStagesArgs = Pick<CliArgs, 'mergeStages' | 'outDir' | 'outDirEx
 
 /** The per-run-row csvs the shard regroup reproduces byte-for-byte.
  *  87a: rosters.csv joins (per-battle rows, same seed,strategy leading
- *  columns — the decisions.csv multi-row shape). */
-const MERGEABLE = ['summary.csv', 'timings.csv', 'decisions.csv', 'k-flips.csv', 'rosters.csv'];
+ *  columns — the decisions.csv multi-row shape), and fights.csv with it. */
+const MERGEABLE = [
+  'summary.csv',
+  'timings.csv',
+  'decisions.csv',
+  'k-flips.csv',
+  'rosters.csv',
+  FIGHTS_FILE,
+];
 
 interface Stage {
   readonly dir: string;

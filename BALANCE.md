@@ -637,6 +637,12 @@ re-read:
 - `npm run fuzz -- --per-encounter | --per-layout | --per-hop` — pool-damage +
   outcome rollups (`--per-encounter` = X2a: player pool damage TAKEN per instance +
   per wave, keyed by encounter id; the other two pre-built).
+- Every batch writes `fights.csv`, a row a turn: the encounter, the layout, the
+  squad's size and mean level entering it, who won, what it charged the player's
+  pool, and the camps standing and who cleared them
+  ([tests/fuzz/fights.ts](tests/fuzz/fights.ts)). One visit to an encounter is the
+  rows that share seed, strategy, sector and hop: `playerCharge` summed over them is
+  the cost the per-kind bands compare, and a last `enemyPoolAfter` of 0 is a win.
 - `--seed-offset=N` — base the eval seeds past the tuned range (the config-overfit
   holdout); run / search / sweep. *(built — X2c)*
 - `--sector-hops=N` — N hops per act, N+N+N since 145g (67c); run / search /

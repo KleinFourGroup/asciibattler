@@ -741,6 +741,14 @@ goes to the user or a doc, write beside it what it counts, in what a player
 would feel, and everything that differs between its two sides; when two
 things differ, it shows neither's effect alone. The lean: sign it.
 
+*Answered 2026-12-14*: dropped. The user asked whether the evidence rules
+don't already cover it, and they do: AGENTS "Evidence" was loaded at all six
+slips, so a rule was not what was missing, and `process/oracles.md` is read
+before a probe is built, not when its numbers are told. The habit instead: a
+probe's own table names who fights (the squad and its level), not only the
+act. If the pattern comes back on §180's board, the next step is a guard, not
+a line.
+
 **Sessions.** One session, from the kickoff (2026-12-12) to the close,
 through eight compactions. Its report and the phase summary are in
 retro/sessions.md.

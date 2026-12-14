@@ -141,9 +141,9 @@ prize for the enemy, wounds that carry, split orders, camp cards.
   missed at 39 and read as good.
 - ☑ **179f — press on, the sim** (`none`): the offer, both answers, the
   10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
-- ◐ **179g — press on, the screen** (`stop`): read 2026-12-14 as mostly
+- ☑ **179g — press on, the screen** (`stop`): read 2026-12-14 as mostly
   good; the `-post` makes a click on a camp's unit the way to press on and
-  shows names without prizes (WORKLOG 179g-post), to be played.
+  shows names without prizes (WORKLOG 179g-post), read good the same day.
 - ☐ **179h — the sizes and the prizes** (`stop`): by the probe, then by
   play; whether a camp follows the squad's level.
 

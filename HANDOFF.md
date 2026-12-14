@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — AT 179g's STOP: the user plays 179g-post ◐ (a click on a camp presses on; names without prizes)**, then 179h, the sizes and the prizes; the re-cut and its reads are signed (ROADMAP §179; WORKLOG §179, "The re-cut"). 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — 179h NEXT, the sizes and the prizes (`stop`), under way**; the re-cut and its reads are signed (ROADMAP §179; WORKLOG §179, "The re-cut"). 151f, the units' lines, lands when the user writes them.
 - **In flight:** none.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

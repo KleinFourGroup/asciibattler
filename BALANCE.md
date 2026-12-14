@@ -8188,7 +8188,7 @@ deltas. The pre-X H7c→O log lives at
   none of 970 to 8 of 1,565 in act 3.
   **What sets the price.** Following the level alone takes a press to 0.75
   and 0.18. Bodies then do more than levels, and no size tried closed the
-  gap between the acts: 3 more of each camp's first member, following, cost
+  gap between the acts (the squads', mostly: the next entry): 3 more of each camp's first member, following, cost
   2.17 in act 1 (283 wipes of 2,107 over both acts) and 0.82 in act 3.
   **A fight that leaves camps alone** hardly moves: −0.21 ± 0.07 morale in
   act 1 and −0.08 ± 0.18 in act 3, at the nearest size tried on the same
@@ -8203,3 +8203,53 @@ deltas. The pre-X H7c→O log lives at
   No prediction was written down beforehand. *Not covered:* act 2, bosses,
   Escalation, a player who picks the camp's own moment, what the prizes
   are worth to one who spends them.
+
+- **2026-12-14 — why act 3's camps read easier: the healer** (§179, 179h),
+  at `f8b71701`. The entry above fights act 1 with four mercenaries and two
+  archers (*early*) and act 3 with two of each, a healer and a ronin
+  (*late*), so its two columns differ in squad, level and enemy at once.
+  Four probes take them apart (`scratch/179/`).
+  **The squads swapped** (`swap-probe.ts`, the same 21 cells, seeds 21 to
+  50; 72 of 72 control rows match the entry above), morale a press:
+
+  | Fights | early squad | late squad |
+  |---|---|---|
+  | act 1, level 5 | 1.20 ± 0.05 | 0.33 ± 0.04 |
+  | act 3, level 11 | 0.98 ± 0.07 | 0.21 ± 0.07 |
+
+  **The level** (`lv-camp.ts`: a squad alone on an open board against each
+  of the 8 camps, 300 seeds), HP lost at squad levels 5, 8, 11, 14: early
+  12.1, 11.2, 12.9, 12.1 %; late 5.7, 5.3, 5.9, 5.6 %. So a camp at the
+  squad's level stays as hard as the levels rise. By camp it drifts: the
+  pumas 12.1 to 20.0 %, the frost coven 15.6 to 9.3 % (early).
+  **The unit** (`lv-who.ts`, level 5 and 11): one mercenary swapped for a
+  healer, 12.1 to 5.4 % and 12.9 to 5.8 %; for a ronin, 11.6 and 12.5 %.
+  **Real squads** (`lv-real.ts`, the roster table's, 300 a point, errors
+  over squads):
+
+  | Squad from | Level | With a healer | HP lost | with one | without |
+  |---|---|---|---|---|---|
+  | act 1, start | 5.0 | 0 % | 11.9 ± 0.1 % | | 11.9 |
+  | act 1, end | 8.5 | 21 % | 9.1 ± 0.2 % | 5.6 | 10.1 |
+  | act 2, middle | 10.1 | 20 % | 9.1 ± 0.2 % | 5.5 | 10.0 |
+  | act 3, start | 11.2 | 43 % | 8.4 ± 0.2 % | 5.8 | 10.4 |
+  | act 3, middle | 12.1 | 37 % | 7.4 ± 0.2 % | 5.0 | 8.8 |
+
+  So camps do get easier over a run, by about a third, and the entry
+  above's act 3 column, where every squad has a healer, overstates it. Of
+  the fall since act 1's start, more healers are 2.0 of 3.5 points at act
+  3's start and 1.4 of 4.5 by its middle; the rest is the other units
+  drafted, since squads without a healer lose less too.
+  **Encounters** (`lv-enc.ts`: every normal, 120 seeds, and elite, 60, whole,
+  on two boards with no camps), morale lost at levels 5, 8, 11, 14: early
+  12.6, 12.5, 12.4, 12.7; late 11.0, 10.5, 9.7, 10.1. The level budget holds
+  on average here too, and the healer helps here too (the entry above's
+  fights with camps left alone: 5.20 to 3.71 in act 1, 12.52 to 8.74 in act
+  3). What keeps act 3 harder is its own list: the early squad at level 5
+  loses 4.4 to act 1's normals and 14.9 to act 3's. The same 8 camps serve
+  every act.
+  *One drifts inside its own act:* Rats' Nest costs the early squad 0.8 at
+  level 5 and 7.8 at level 8 (its budget puts a rat at about four times the
+  squad's mean level, so the gap widens as the squad levels).
+  *Not covered:* idols, commands, bosses, Escalation, a press by a real
+  squad; the roster table's squads are the bots' drafts, not a player's.

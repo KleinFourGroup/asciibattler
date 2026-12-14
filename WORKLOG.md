@@ -662,4 +662,26 @@ a level 11 one, at a factor of 1.2 a member. On the ladder a camp falls
 behind the enemy beside it. The fielded team carries no Escalation number
 into battle setup, so it needs a field on `BattleEncounter`; v53 is not yet
 in a public build, so the field costs no second break if it lands before the
-upload. Put to the user with the lean to build it.
+upload. Put to the user with the lean to build it; the lean turned the same
+day (next).
+
+**"Why is act 3 easier?" (the user, 2026-12-14): the squad, not the
+budget.** The size probe's act 3 squad always had a healer and its act 1
+squad never did. With the squads swapped, the gap between the acts goes with
+the squad (a press 0.33 in act 1 with the healer's squad, 0.98 in act 3
+without it). Levels do their job: the same squad loses about the same HP to
+a camp at level 5 as at 14, and encounters hold on average too (BALANCE
+2026-12-14, the second entry). Among squads the bots draft, camps get about a
+third easier from the start of act 1 to act 3, where about 4 in 10 have a
+healer, so the probe's 0.21 for act 3 overstates it. Healers are between a
+third and a half of that fall; the rest is the other units drafted. My first guess, that bandits
+and rats grow slower a level than mercenaries and so fall behind, was wrong
+for camps as a whole.
+
+Encounters have the same healer effect and hide it: each act has its own
+list, and act 3's is harder at any level. The 8 camps serve all three acts.
+
+**So a level budget would not change act 3**; what it adds over the build is
+Escalation's extra levels and bodies. The lean is now to leave it out: a
+better squad finding camps cheaper is a payoff for drafting well. If act 3's camps
+read as too easy in play, the lever is more bodies there. With the user.

@@ -12,6 +12,10 @@ quality.
   shape, not a time estimate: per-seed cost depends on the arm, and a
   concurrent pre-commit run steals CPU, so estimates miss for reasons you
   only see mid-flight.
+- A local batch of any kind (a probe, a seed scan) runs on 12 worker
+  processes at most, counted over everything running at once, since the
+  user works on the same 32-thread machine. One that needs more than that
+  to finish in about 20 minutes goes to the box.
 - A local batch that runs past twice its estimate gets killed and re-run on
   the box. Determinism makes the restart free, and killing mid-batch leaves
   nothing half-written.

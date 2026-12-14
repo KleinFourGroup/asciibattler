@@ -613,9 +613,11 @@ over 5.4 fights, so pressing on at every one was the answer to every offer.
 an elite, could offer the same idol twice, since each roll left out only the
 idols owned. No camp paid one until now.
 
-**Act 3 stays cheap to press in** (0.21 a camp). The only lever that would
-close it is levels by act, which 179c's call set aside, so it is left for
-the user.
+**Act 3 stays cheap to press in** (0.21 a camp), and levels are not the
+lever. Bringing act 3's camps from level 1 or 2 up to the squad's 11 took a
+press there from −0.14 ± 0.07 to 0.18 ± 0.08; three more bodies on top took
+it to 0.82 ± 0.12 (the same seeds). So it would take more members in act 3,
+as 179c had it. Left for the user.
 
 **A camp's size shows late.** Members come in through one tile, so the
 countdown shows one of them; the rats, the slowest, are all in after 4.4 s.
@@ -639,3 +641,25 @@ command kinds.
 on the reward screen at the squad's level 5, and in the roster once taken;
 the tavern's two camps full by 5.5 s at their levels. Not checked: Firefox,
 the idol's row from a camp, feel.
+
+**The user's read (2026-12-14):** "feeling pretty good, actually!", and one
+member at the countdown is fine. Open: they remembered camps scaling by a
+level budget, as encounters do.
+
+**What was signed on that.** A camp-side level budget was a session's
+recorded lean at 75j (2026-08-09), deferred until a deficit was measured,
+and an arm of the spec's E2. It was never signed. 174a signed a level offset
+by act if a deficit showed, 179c dropped it, and the re-cut signed "whether
+members follow the squad's level as the enemy's waves do", lean yes, which
+is what was built.
+
+**What a budget would change.** A wave spends a factor times the roster's
+mean level times the hand, times Escalation's level multiplier (1.1 to 1.2),
+and Escalation raises its headcount too. A camp adds a fixed 0 or 1 to the
+squad's mean and sees no Escalation. In the base game the two are close: five
+bandits are 30 levels against 30 for a level 5 squad, and 60 against 66 for
+a level 11 one, at a factor of 1.2 a member. On the ladder a camp falls
+behind the enemy beside it. The fielded team carries no Escalation number
+into battle setup, so it needs a field on `BattleEncounter`; v53 is not yet
+in a public build, so the field costs no second break if it lands before the
+upload. Put to the user with the lean to build it.

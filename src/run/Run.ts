@@ -2729,11 +2729,15 @@ export class Run {
       // the camps and the win share.
       const rewardRng = this.streamRng('reward', this.sectorIndex, this.currentNodeId, this.turnIndex);
       const rewardBitsRng = this.streamRng('rewardBits', this.sectorIndex, this.currentNodeId, this.turnIndex);
+      // One turn's camps and its win are one offer on the screen, so what one
+      // of them pays is left out of the next one's roll, as an owned daemon is.
+      const ownedOrOffered = (): ReadonlySet<string> =>
+        new Set([...this.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
       for (const kill of campKills ?? []) {
         if (kill.killedBy !== 'player') continue;
         const refs = getCamp(kill.defId)?.rewards;
         if (refs === undefined || refs.length === 0) continue;
-        const loot = rollRewards(refs, rewardTableById, this.ownedDaemonIds(), rewardRng, rewardBitsRng);
+        const loot = rollRewards(refs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng);
         portions.push(...loot.map((portion) => ({ ...portion, camp: kill.defId })));
       }
       // A won encounter rolls its rewards here, at the boundary rather than
@@ -2747,7 +2751,7 @@ export class Run {
         const rewardRefs: readonly EncounterRewardRef[] =
           this.pendingRewardOverride ?? this.selectedEncounter?.rewards ?? [];
         portions.push(
-          ...rollRewards(rewardRefs, rewardTableById, this.ownedDaemonIds(), rewardRng, rewardBitsRng),
+          ...rollRewards(rewardRefs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng),
         );
       }
       this.pendingRewards = portions.length > 0 ? portions : null;

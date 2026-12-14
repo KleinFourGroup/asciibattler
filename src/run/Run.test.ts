@@ -25,7 +25,8 @@ import type { EmpowerConfig } from '../config/empower';
 import { DAEMONS, daemonById, type DaemonConfig } from '../config/daemons';
 import { characterById, DEFAULT_CHARACTER_ID } from '../config/characters';
 import { PACKETS, packetById } from '../config/packets';
-import { rewardTableById } from '../config/rewards';
+import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
+import { getCamp } from '../config/camps';
 import { daemonRedrawHook, daemonEmpowerHook } from './daemon';
 import { RUN_STAT_BASES } from './runStats';
 import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
@@ -6616,6 +6617,36 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
     const camps = run.pendingRewards!.map((p) => p.camp);
     expect(camps[1]).toBe('bandit-squatters');
     expect(camps.at(-1)).toBeUndefined();
+  });
+
+  it('offers no idol twice in one turn, over its camps and its win', () => {
+    const elite = ENCOUNTERS.find((e) => e.kind === 'elite' && e.rewards?.some((r) => r.table === 'daemons'))!;
+    const camp = getCamp('bandit-squatters') as { rewards?: readonly EncounterRewardRef[] };
+    const shipped = camp.rewards;
+    camp.rewards = [{ table: 'daemons', trigger: { chance: 1 } }];
+    try {
+      for (let seed = 1; seed <= 12; seed++) {
+        const { run, bus } = freshRunWithBus(seed, {
+          daemon: null,
+          hopCount: 2,
+          firstNodeKind: 'elite',
+          forcedEncounterId: elite.id,
+        });
+        run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+        bus.emit('battle:ended', {
+          winner: 'player',
+          xpAwards: [],
+          survivorPower: { player: 1_000, enemy: 0 },
+          fallenPower: { player: 0, enemy: 1_000 },
+          campKills: [1, 2, 3, 4].map((campId) => ({ campId, defId: 'bandit-squatters', killedBy: 'player' as const })),
+        });
+        const idols = run.pendingRewards!.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []));
+        expect(idols).toHaveLength(5);
+        expect(new Set(idols).size, `seed ${seed}: ${idols.join()}`).toBe(5);
+      }
+    } finally {
+      camp.rewards = shipped!;
+    }
   });
 });
 

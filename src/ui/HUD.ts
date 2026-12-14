@@ -24,8 +24,8 @@ import {
 import { EMPOWER_DISPLAY } from '../render/statusDisplay';
 import { readUnitStatuses } from '../sim/statusReadout';
 import { createPoolGauge, type PoolGaugeHandle } from './poolGauge';
-import { PressOffer } from './pressOffer';
-import type { CampText } from './campText';
+import { PressOffer, clearTop } from './pressOffer';
+import type { ScreenBox } from '../render/BattleRenderer';
 import {
   bookedImmediateLoss,
   lossEventsAtEnd,
@@ -140,10 +140,12 @@ export class HUD {
   private inCountdown = false;
   /** Last whole-second painted into the readout, to skip redundant DOM writes. */
   private countdownShown = -1;
-  /** The press-on offer, under the enemy's gauge in place of its cards:
-   *  shown while the World holds the offer (`refreshOffer`). */
+  /** The press-on offer, under the enemy's gauge in place of its cards or
+   *  over the player's: shown while the World holds it (`refreshOffer`). */
   private readonly offer: PressOffer;
   private offerShown = false;
+  /** Whether the offer's strip has its place; a resize takes it away. */
+  private offerPlaced = false;
   /** Tears down the watch that places the countdown or the offer under the
    *  enemy's pane (the pane's ResizeObserver and the window's resize
    *  listener); null while neither shows. */
@@ -341,19 +343,18 @@ export class HUD {
     this.countdownEl.append(countdownLabel, this.countdownCount, fightNow);
     mount.appendChild(this.countdownEl);
 
-    // The press-on offer: its two buttons and their keys are the only way
-    // on while it stands.
-    this.offer = new PressOffer(
-      { onPress: () => this.answerOffer('pressOn'), onWithdraw: () => this.answerOffer('withdraw') },
-      {
-        press: () => keybindings.labelFor('pressOn'),
-        withdraw: () => keybindings.labelFor('withdraw'),
-      },
-    );
+    // The press-on offer's strip: Withdraw, by its button or its key, and a
+    // click on a camp's unit (ObjectiveController) are the only ways on while
+    // it stands.
+    const withdraw = (): void => {
+      if (!this.offerShown) return;
+      this.objective.withdraw();
+      this.offerAnswered();
+    };
+    this.offer = new PressOffer(withdraw, () => keybindings.labelFor('withdraw'));
     this.subscriptions.push(
       keybindings.onChange(() => this.offer.paintKeys()),
-      keybindings.on('pressOn', () => this.answerOffer('pressOn')),
-      keybindings.on('withdraw', () => this.answerOffer('withdraw')),
+      keybindings.on('withdraw', withdraw),
     );
 
     // The objective pane: Engage and Focus arm a target pick (the next left
@@ -738,39 +739,55 @@ export class HUD {
   /** Show the press-on offer while the World holds one, and hide it once it
    *  is answered. BattleScene calls this each frame of the fight. It reads
    *  the World rather than the event, so a battle restored at its offer, and
-   *  an answer from anywhere, show right. `textOf` words a camp def. */
-  refreshOffer(textOf: (campDefId: string) => CampText): void {
+   *  an answer from anywhere, show right. `campBoxes` is where the standing
+   *  camps are on the screen, their labels included, which the strip keeps
+   *  clear of: they are what the player clicks. */
+  refreshOffer(campBoxes: () => readonly ScreenBox[]): void {
     const offered = this.world?.pressOffered === true;
-    if (offered === this.offerShown) return;
-    this.offerShown = offered;
-    // The offer stands where the enemy's cards are, all of them dead by now,
-    // so it covers no more of the board than they did.
-    this.enemyCardRow.classList.toggle('is-cleared', offered);
-    if (!offered) {
-      this.unwatchAnchor();
-      this.offer.hide();
-      return;
+    if (offered !== this.offerShown) {
+      this.offerShown = offered;
+      if (offered) {
+        // Every enemy is dead from here to the turn's end, so their cards go
+        // for good: the strip's first place is where they stood, and a camp
+        // behind them is what the player clicks and then watches.
+        this.enemyCardRow.classList.add('is-cleared');
+        this.offer.show(
+          pressCost(
+            this.poolAtStart ?? Infinity,
+            this.world!.fallenPowerSoFar().player,
+            this.world!.powerAtStake('player'),
+          ),
+        );
+        this.watchAnchor(() => {
+          this.offerPlaced = false;
+        });
+      } else {
+        this.unwatchAnchor();
+        this.offer.hide();
+      }
     }
-    const world = this.world!;
-    this.offer.show(
-      world.unclearedCamps().map((camp) => textOf(camp.defId)),
-      pressCost(
-        this.poolAtStart ?? Infinity,
-        world.fallenPowerSoFar().player,
-        world.powerAtStake('player'),
-      ),
-    );
-    this.watchAnchor(() => {
-      const gaugeBottom = this.enemyPoolWrap.getBoundingClientRect().bottom;
-      this.offer.el.style.top = `${Math.round(gaugeBottom + 12)}px`;
-    });
+    // Placed once as it shows and once after a resize, here rather than in
+    // the resize's handler, since by now the camps' overlays have moved too.
+    // It stays put otherwise, so a camp that scrolls under it doesn't make it
+    // jump.
+    if (offered && !this.offerPlaced) {
+      this.offerPlaced = true;
+      const strip = this.offer.el.getBoundingClientRect();
+      const underGauge = this.enemyPoolWrap.getBoundingClientRect().bottom + 12;
+      const overCards = this.playerCardPane.getBoundingClientRect().top - 12 - strip.height;
+      const top = clearTop(strip, [underGauge, overCards], campBoxes());
+      this.offer.el.style.top = `${Math.round(top)}px`;
+    }
   }
 
-  /** The offer's two answers (button and hotkey). Both also end a pause the
-   *  player set while the board was held: an answer means go. */
-  private answerOffer(answer: 'pressOn' | 'withdraw'): void {
-    if (!this.offerShown) return;
-    this.objective[answer]();
+  /** Whether the offer takes a click yet. */
+  get offerReady(): boolean {
+    return this.offer.ready;
+  }
+
+  /** Either answer also ends a pause the player set while the board was
+   *  held: an answer means go. */
+  offerAnswered(): void {
     this.playback.resume();
     this.renderSpeedPane();
   }

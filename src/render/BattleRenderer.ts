@@ -10,14 +10,13 @@ import { MOTES_A_FOE, MOTE_BLOOM, MOTE_SIZE_FROM, MOTE_SIZE_TO, stealMote } from
 import { RING_LIFT, RING_MOTES, RING_MOTE_BLOOM, RING_MOTE_SIZE, ringMote } from './healRing';
 import type { AbilityDef } from '../sim/effects/schema';
 import type { World } from '../sim/World';
-import type { ObjectiveTarget } from '../sim/objective';
 import type { Unit } from '../sim/Unit';
 import type { SpriteHandle, SpriteRenderer } from './SpriteRenderer';
 import { t } from '../i18n/ui';
 import { aboveAnchor } from './anchor';
 import { BASE_ANCHOR_Y } from './glyphs';
 import type { PickCandidate } from './pick';
-import type { CampLabelText, UnitOverlayHandle, UnitOverlayLayer } from './UnitOverlayLayer';
+import type { UnitOverlayHandle, UnitOverlayLayer } from './UnitOverlayLayer';
 import { campLabelBearers, type CampMemberOnScreen } from './campLabels';
 import type { TerrainRenderer } from './TerrainRenderer';
 import type { Renderer } from './Renderer';
@@ -39,6 +38,7 @@ import {
 import { reducedMotion } from './motion';
 import { TICK_RATE, ticksToSeconds } from '../config';
 import { ABILITY_DEFS } from '../config/abilities';
+import { campName } from '../config/camps';
 import { STATUS_DEFS } from '../config/statuses';
 import { MOVE_ACTION_ID } from '../sim/actions/MoveAction';
 import { SPAWN_ACTION_ID } from '../sim/actions/SpawnAction';
@@ -204,6 +204,14 @@ interface MarkSpec {
   readonly fixed: { readonly x: number; readonly z: number } | null;
 }
 
+/** A box on the screen, in CSS pixels. */
+export interface ScreenBox {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
 export class BattleRenderer {
   private readonly handles = new Map<number, SpriteHandle>();
   /** unitId → its ground mark, for every body in `handles`. */
@@ -272,20 +280,16 @@ export class BattleRenderer {
    *  `scratchPos` so the two can't alias mid-frame. */
   private readonly homingScratch = new THREE.Vector3();
   /**
-   * The player's objective target and its marker sprite, an `X` billboard
-   * (`!` for focus) that `updateObjectiveMarker` places every frame: a tile
-   * stays put, an enemy mark tracks the target's live position. Driven by
-   * `objective:set` / `objective:cleared` alone, so the marker is right
-   * however the objective was set (mouse, hotkey, AI, fuzz). Only the
-   * player's objective draws one, and only one with a target (`engage` or
-   * `focus`).
+   * The mark of the player's objective, an `X` (`!` for focus): on a tile a
+   * billboard, which `updateTileMarker` keeps on its cell; on a unit a mark
+   * in the unit's overlay, which follows it. Driven by `objective:set` /
+   * `objective:cleared` alone, so it is right however the objective was set
+   * (mouse, hotkey, AI, fuzz). Only the player's objective draws one, and
+   * only one with a target (`engage` or `focus`). At most one of the two is
+   * set.
    */
-  private objective: ObjectiveTarget | null = null;
-  private objectiveMarker: SpriteHandle | null = null;
-  /** The marker's glyph ('X' engage, '!' focus), so the placement can
-   *  subtract that glyph's own ink-bottom lift (the terminal cell's room) and
-   *  stand the ink, not the anchor, at the designed gap. */
-  private objectiveMarkerGlyph: string = OBJECTIVE_MARKER_GLYPH;
+  private tileMarker: { readonly cell: GridCoord; readonly glyph: string; readonly handle: SpriteHandle } | null = null;
+  private markedOverlay: UnitOverlayHandle | null = null;
   /**
    * The currently-attached battle World. Null when no battle is running (map
    * screen, defeat state). Set by `attach`, cleared by `detach`.
@@ -391,9 +395,7 @@ export class BattleRenderer {
     this.updateAuraFx(dt);
     this.updateAuraPulseParticles(dt);
     this.updateOverlays(dt);
-    // After overlays so an enemy mark reads the target's already-lerped position
-    // this frame (no one-frame lag behind the unit it's pinned to).
-    this.updateObjectiveMarker();
+    this.updateTileMarker();
     // After every sprite has moved and faded for this frame.
     this.updateGroundMarks();
   }
@@ -702,119 +704,71 @@ export class BattleRenderer {
     }
   }
 
-  /** Record the new objective target, spawning the marker sprite if there is
-   *  none (one a battle, reused across re-sets); `updateObjectiveMarker`
-   *  places it. Only the player's objective draws a marker, and an objective
-   *  with no target (`atWill`, `hold`) drops it like a clear. */
+  /** Mark the new objective's target, and take the last one's mark off. Only
+   *  the player's objective is marked, and one with no target (`atWill`,
+   *  `hold`) drops the mark like a clear. The glyph reads the mode: 'X' for
+   *  engage, '!' for focus. */
   private onObjectiveSet = ({ team, objective }: GameEvents['objective:set']): void => {
     if (team !== 'player') return;
-    if (objective.mode !== 'engage' && objective.mode !== 'focus') {
-      this.dropObjectiveMarker();
+    this.dropObjectiveMark();
+    if (objective.mode !== 'engage' && objective.mode !== 'focus') return;
+    const glyph = objective.mode === 'focus' ? OBJECTIVE_MARKER_FOCUS_GLYPH : OBJECTIVE_MARKER_GLYPH;
+    const target = objective.target;
+    if (target.kind !== 'tile') {
+      const overlay = this.overlayHandles.get(target.unitId);
+      if (!overlay) return;
+      this.overlays.setOrderMark(overlay, glyph);
+      this.markedOverlay = overlay;
       return;
     }
-    this.objective = objective.target;
-    // The glyph reads the mode: 'X' for engage, '!' for focus. The one marker
-    // sprite is reused across re-sets, so the glyph swaps in place when the
-    // mode flips rather than the sprite being made again.
-    const glyph = objective.mode === 'focus' ? OBJECTIVE_MARKER_FOCUS_GLYPH : OBJECTIVE_MARKER_GLYPH;
-    this.objectiveMarkerGlyph = glyph;
-    if (!this.objectiveMarker) {
-      // Seed at the origin; `updateObjectiveMarker`, at this handler's end,
-      // moves it before it is drawn. Base-anchored: the X or ! stands on the
-      // marker position (its ink's own lift is subtracted there, per glyph, so
-      // the glyph swap below needs nothing more).
-      this.objectiveMarker = this.sprites.addSprite(
-        glyph,
-        OBJECTIVE_MARKER_COLOR,
-        this.scratchPos.set(0, 0, 0),
-        'base',
-      );
-      this.sprites.updateSprite(this.objectiveMarker, { bloomIntensity: OBJECTIVE_MARKER_BLOOM });
-    } else {
-      this.sprites.updateSprite(this.objectiveMarker, { glyph });
-    }
-    this.updateObjectiveMarker();
+    // Seeded at the origin; `updateTileMarker` moves it before it is drawn.
+    const handle = this.sprites.addSprite(
+      glyph,
+      OBJECTIVE_MARKER_COLOR,
+      this.scratchPos.set(0, 0, 0),
+      'base',
+    );
+    this.sprites.updateSprite(handle, {
+      bloomIntensity: OBJECTIVE_MARKER_BLOOM,
+      size: OBJECTIVE_MARKER_TILE_SIZE,
+    });
+    this.tileMarker = { cell: target.cell, glyph, handle };
+    this.updateTileMarker();
   };
 
-  /** The objective is gone (the player reverted it to at-will, or an enemy
-   *  mark reverted on the target's death): drop the marker. An enemy team's
-   *  objective never draws one. */
+  /** The objective is gone (the player reverted it to at-will, or its target
+   *  died): drop the mark. An enemy team's objective never draws one. */
   private onObjectiveCleared = ({ team }: GameEvents['objective:cleared']): void => {
     if (team !== 'player') return;
-    this.dropObjectiveMarker();
+    this.dropObjectiveMark();
   };
 
-  /** Clear the player's objective marker, its state and its sprite. */
-  private dropObjectiveMarker(): void {
-    this.objective = null;
-    if (this.objectiveMarker) {
-      this.sprites.removeSprite(this.objectiveMarker);
-      this.objectiveMarker = null;
-    }
+  private dropObjectiveMark(): void {
+    if (this.tileMarker) this.sprites.removeSprite(this.tileMarker.handle);
+    this.tileMarker = null;
+    if (this.markedOverlay) this.overlays.setOrderMark(this.markedOverlay, null);
+    this.markedOverlay = null;
   }
 
   /**
-   * Place the objective marker for this frame. A tile objective's marker
-   * sits, larger, on its rally cell; an enemy's rides above the target's
-   * glyph, tracking its live position. A target with no sprite hides the
-   * marker rather than strand it at a stale spot.
+   * Place a tile objective's marker for this frame. It is base-anchored, and
+   * its INK must stand OBJECTIVE_MARKER_TILE_LIFT above the cell's ground
+   * point (camera-up, so it hugs its cell at the screen edges too). The X's
+   * ink starts at the font baseline, `inkBottomLift` above its quad bottom,
+   * so the anchor drops by that much × the marker's size; without it the X
+   * floats a quarter-cell up.
    */
-  private updateObjectiveMarker(): void {
-    const marker = this.objectiveMarker;
-    const obj = this.objective;
-    if (!marker || !obj || !this.world) return;
-
-    if (obj.kind === 'tile') {
-      // The marker is base-anchored, and its INK must stand
-      // OBJECTIVE_MARKER_TILE_LIFT above the cell's ground point (camera-up, so
-      // it hugs its cell at the screen edges too). The X's ink starts at the
-      // font baseline, `inkBottomLift` above its quad bottom, so the anchor
-      // drops by that much × the marker's size; without it the X floats a
-      // quarter-cell up.
-      const pos = aboveAnchor(
-        this.tileGroundPos(obj.cell),
-        OBJECTIVE_MARKER_TILE_LIFT -
-          this.sprites.atlas.inkBottomLift(this.objectiveMarkerGlyph) * OBJECTIVE_MARKER_TILE_SIZE,
-        this.renderer.camera,
-        this.scratchPos,
-      );
-      this.sprites.updateSprite(marker, {
-        position: pos,
-        size: OBJECTIVE_MARKER_TILE_SIZE,
-        alpha: 1,
-      });
-      return;
-    }
-
-    const handle = this.handles.get(obj.unitId);
-    const anchor = handle ? this.sprites.getPosition(handle, this.scratchPos) : null;
-    if (!anchor) {
-      this.sprites.updateSprite(marker, { alpha: 0 });
-      return;
-    }
-    // The mark's ink stands OBJECTIVE_MARKER_ENEMY_LIFT above the target
-    // glyph's visible ink top, lifted along camera-up (`aboveAnchor`). The
-    // target's ground anchor is live (it tracks the slide). Both ends are
-    // ink-true: the target's ink top by `inkTopLift`, and the mark's own
-    // `inkBottomLift` subtracted so its ink, not its quad's bottom, sits the
-    // gap above.
-    const target = this.world.findUnit(obj.unitId);
-    const inkTop = target
-      ? this.sprites.atlas.inkTopLift(target.glyph) * footprintOf(target)
-      : 2 * GLYPH_HALF_HEIGHT;
+  private updateTileMarker(): void {
+    const marker = this.tileMarker;
+    if (!marker || !this.world) return;
     const pos = aboveAnchor(
-      anchor,
-      inkTop +
-        OBJECTIVE_MARKER_ENEMY_LIFT -
-        this.sprites.atlas.inkBottomLift(this.objectiveMarkerGlyph) * OBJECTIVE_MARKER_ENEMY_SIZE,
+      this.tileGroundPos(marker.cell),
+      OBJECTIVE_MARKER_TILE_LIFT -
+        this.sprites.atlas.inkBottomLift(marker.glyph) * OBJECTIVE_MARKER_TILE_SIZE,
       this.renderer.camera,
-      anchor,
+      this.scratchPos,
     );
-    this.sprites.updateSprite(marker, {
-      position: pos,
-      size: OBJECTIVE_MARKER_ENEMY_SIZE,
-      alpha: 1,
-    });
+    this.sprites.updateSprite(marker.handle, { position: pos });
   }
 
   /**
@@ -874,15 +828,11 @@ export class BattleRenderer {
 
   /**
    * Put each camp's label where `campLabelBearers` says, and take the last
-   * frame's off where it no longer goes. `textOf` words a camp def; a label
-   * is worded once, when it goes up, and the one of the camp pointed at
+   * frame's off where it no longer goes. The one of the camp pointed at
    * paints over the HUD. A member that dies wearing one keeps it through its
    * fade.
    */
-  updateCampLabels(
-    show: { readonly all: boolean; readonly hovered: number | null },
-    textOf: (campDefId: string) => CampLabelText,
-  ): void {
+  updateCampLabels(show: { readonly all: boolean; readonly hovered: number | null }): void {
     const world = this.world;
     if (!world) return;
     const members: CampMemberOnScreen[] = [];
@@ -906,10 +856,32 @@ export class BattleRenderer {
       const overlay = this.overlayHandles.get(unitId);
       const camp = world.campById(campId);
       if (!overlay || !camp) continue;
-      if (overlay.campLabel === null) this.overlays.setCampLabel(overlay, textOf(camp.defId));
+      if (overlay.campLabel === null) this.overlays.setCampLabel(overlay, campName(camp.defId));
       this.overlays.setRaised(overlay, campId === pointedCamp);
     }
     this.campLabelOn = bearers;
+  }
+
+  /** Where each living camp member is on the screen, its bars and its camp's
+   *  label included, in CSS pixels. */
+  campBoxes(): ScreenBox[] {
+    const out: ScreenBox[] = [];
+    for (const { id, position } of this.campBillboards()) {
+      const overlay = this.overlayHandles.get(id);
+      const foot = this.overlays.projectToCss(position);
+      if (!overlay || !foot) continue;
+      // A hidden part (the action bar, the pips) measures as an empty box at 0, 0.
+      const parts = [...overlay.root.firstElementChild!.children]
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.width > 0);
+      out.push({
+        left: Math.min(...parts.map((p) => p.left)),
+        right: Math.max(...parts.map((p) => p.right)),
+        top: Math.min(...parts.map((p) => p.top)),
+        bottom: foot.y,
+      });
+    }
+    return out;
   }
 
   /**
@@ -977,8 +949,8 @@ export class BattleRenderer {
     this.progress.clear();
     this.reaims.clear();
     this.renderClockMs = 0;
-    // Drop the objective marker and its state so the next battle starts clean.
-    this.dropObjectiveMarker();
+    // Drop the objective's mark so the next battle starts clean.
+    this.dropObjectiveMark();
     this.world = null;
   }
 
@@ -2590,17 +2562,15 @@ const CATAPULT_DUD_BLOOM = 0.3;
 const GLYPH_HALF_HEIGHT = 0.5;
 
 /**
- * The in-battle objective marker (an `X` billboard), render constants rather
- * than config:
+ * The objective's mark, render constants rather than config. A unit's is its
+ * overlay's (`setOrderMark`, styled by ui.css's `.order-mark`); these size
+ * and tint the billboard on a tile:
  * - `_COLOR` — amber, so it reads as a waypoint apart from the player's green
  *   and the enemy's red; `_BLOOM` gives it a faint glow.
- * - the sizes — a rally tile's draws larger (a big X on the ground); an enemy
- *   mark rides smaller, just above the target glyph.
+ * - `_TILE_SIZE` — larger than a unit, a big X on the ground.
  * - `_TILE_LIFT` — the camera-up gap the rally X's ink stands above its
  *   cell's ground point (base-anchored, less the glyph's own `inkBottomLift`
  *   × size, so the gap is ink-true).
- * - `_ENEMY_LIFT` — the camera-up gap the enemy mark rides above the target
- *   glyph's ink top (`updateObjectiveMarker`).
  */
 /** The world-space quad extent of a unit billboard for the click hit-test:
  *  uSpriteSize (1) × the default instanceSize (1). A 1×1 unit draws at the
@@ -2615,12 +2585,7 @@ const OBJECTIVE_MARKER_FOCUS_GLYPH = '!';
 const OBJECTIVE_MARKER_COLOR = COLORS.TERMINAL_AMBER;
 const OBJECTIVE_MARKER_BLOOM = 0.6;
 const OBJECTIVE_MARKER_TILE_SIZE = 1.6;
-const OBJECTIVE_MARKER_ENEMY_SIZE = 0.5;
 const OBJECTIVE_MARKER_TILE_LIFT = 0.1;
-/** The camera-up gap between the target glyph's visible ink top and the
- *  enemy mark's own ink (both ends ink-true: the target's top by
- *  `inkTopLift`, the mark's bottom by `inkBottomLift`). */
-const OBJECTIVE_MARKER_ENEMY_LIFT = 0.2;
 
 /**
  * Grid → world coordinates (XZ only). Cells are 1×1; the grid is centered

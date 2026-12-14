@@ -531,3 +531,58 @@ The recorder's single battles turn the offer off, since nobody is there to
 answer: labyrinth, seed 2 ends at its next screen (45 s), and without the
 line runs to the time limit. A commit from before the offer still records.
 `__probe.drive` withdraws, or presses with `press: 'pressOn'`.
+
+### 179g-post — pick a camp to press on (2026-12-14)
+
+**The user's read:** the loop is "mostly good", which closes 179d and 179e.
+Three changes: no prizes, since no encounter shows its own and a player
+should work them out; being asked again after every camp is tedious, if
+perhaps unavoidable before retreating is looked at; and the camp a press
+picks is often not the one they would, which on a close board is too late to
+change.
+
+**Measured** (the seeded player, 120 runs, 648 presses, no orders): the
+first blow lands within 1 s in 26 % and within 2 s in 35 %, the same on
+boards under 300 cells and over, so it is how near the squad stands when the
+last enemy falls, not the board. Of the 373 turns asked, 175 asked again. The
+player could already point the squad before pressing, but nothing said so, and
+the mark that shows an order on a unit was hidden by its HP bar.
+
+**Built, signed the same day:**
+
+- A click on a camp's unit while the offer stands is the order and the press
+  together; a right click, or Focus armed, presses on with a focus. Anywhere
+  else it does nothing. The Press on button and its key are gone. A repeat
+  costs the click the player would make anyway.
+- The panel is a strip, under the enemy's gauge or, where a camp stands
+  behind that (tavern), over the player's cards.
+- A camp shows its name alone, and the reward screen names the camp on its
+  rewards (`RewardPortion.camp`, an optional field, so no version moves).
+- The mark of an order on a unit is in the unit's overlay, over its bars, on
+  a plate. Enemies get it too.
+
+**Rejected: asking once, with the clock running and Withdraw standing.** With
+one healer in the squad and an order to hold, 4 of 5 hurt squads were back to
+full when the press gave up, 10 to 24 s on. Retreating will meet the same
+thing.
+
+**Found in the page and fixed:** the dead enemies' cards came back as the
+press began, over the camp just clicked, with a tooltip. They stay gone to
+the turn's end.
+
+**The sim's rules are unchanged.** A `pressOn` with no order on a camp still
+goes for the nearest, which only the harnesses send now. Eleven of the 34
+journals moved, the ones with a camp's loot in them; with the new field mapped
+off the reward events, none did (`scratch/179/corpus-camp.ts`). Baseline retaken. A
+save from before the field loads and settles the same: the journals' 24 offers
+with a camp's loot, loaded with the field taken off.
+
+**The new tests' control:** eight breaks planted in a worktree (the order or
+the press left out, a click on the ground pressing, the strip in the worse
+place, loot without its camp, and the like), each caught by a test of its own.
+
+**Checked** in Chromium, hidden pane: a press by glyph with each button, one
+from a pause, clicks on the ground and on the strip's words, tavern and
+labyrinth at 1280 × 720, labyrinth at 800 × 600 and at 150 % text, both
+reward rows, the next turn's cards, the mark of an order on a tile and on an
+enemy, the settings' keys. Not checked: Firefox, touch, feel.

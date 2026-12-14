@@ -229,8 +229,8 @@ body {
   gap: 2px;
 }
 
-/* A camp's label, over the bars of the member that wears it: the camp's
-   name, and what clearing it pays. Wider than the stack, and centred on it.
+/* A camp's label, its name, over the bars of the member that wears it.
+   Wider than the stack, and centred on it.
    The one the pointer is on paints over the HUD, as a tooltip does, since a
    camp high on the board stands behind the enemy's cards. */
 .unit-overlay.is-raised {
@@ -244,16 +244,28 @@ body {
   background: rgba(0, 0, 0, 0.85);
   border: 1px solid var(--color-dark-terminal-amber);
   color: var(--color-terminal-amber);
-  font-size: var(--text-11);
+  font-size: var(--text-12);
+  font-weight: bold;
+  letter-spacing: 0.06em;
   line-height: 1.4;
   text-align: center;
   white-space: nowrap;
 }
 
-.camp-label__name {
-  font-size: var(--text-12);
+/* The player's order on this unit, the `X` or `!` a tile's order draws on
+   the board, in the stack so no bar covers it. Dark on a solid plate, since
+   in a huddle it stands over a neighbour's glyph, which can be as amber as
+   the mark. */
+.order-mark {
+  align-self: center;
+  padding: 1px 5px;
+  margin-bottom: 1px;
+  background: var(--color-terminal-amber);
+  color: var(--color-black);
+  font-size: var(--text-14);
   font-weight: bold;
-  letter-spacing: 0.06em;
+  line-height: 1.1;
+  box-shadow: 0 0 6px rgb(from var(--color-terminal-amber) r g b / 0.6);
 }
 
 .unit-overlay .level-badge {
@@ -2368,9 +2380,10 @@ body {
   box-shadow: 0 0 6px rgb(from var(--color-terminal-green) r g b / 0.5);
 }
 
-/* The press-on offer, under the enemy's gauge in place of its cards (HUD's
-   `refreshOffer` sets its `top` and clears the row). Out of sight it is
-   hidden, not just faded, so its buttons leave the Tab order. */
+/* The press-on offer: a strip under the enemy's gauge in place of its
+   cards, or over the player's cards where a camp stands behind the first
+   place (HUD's `refreshOffer` sets its `top` and clears the row). Out of
+   sight it is hidden, not just faded, so its button leaves the Tab order. */
 .press-offer {
   position: absolute;
   top: 110px;
@@ -2379,11 +2392,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   box-sizing: border-box;
   width: max-content;
   max-width: 94vw;
-  padding: 14px 24px;
+  padding: 8px 16px;
   background: rgba(0, 0, 0, 0.8);
   border: 1px solid var(--color-terminal-amber);
   font-family: var(--font-mono);
@@ -2396,29 +2409,36 @@ body {
     visibility 0s 180ms;
 }
 
+/* Only the button takes the pointer, and only once the offer has stood a
+   moment (`is-ready`, pressOffer.ts), since it comes up in the middle of a
+   fight the player may be clicking on. A click on the words goes to the
+   board, where the other answer is. */
 .press-offer.is-visible {
   visibility: visible;
+  pointer-events: none;
   transition: opacity 180ms ease;
 }
 
-.press-offer__title {
-  font-size: var(--text-12);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.press-offer.is-ready button {
+  pointer-events: auto;
+}
+
+/* Slimmer than the walk-on button's look: the strip has to fit between the
+   two chrome columns. */
+.press-offer button {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: var(--text-13);
+  letter-spacing: 0.06em;
 }
 
 .press-offer__answers {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
-}
-
-/* The buttons take clicks only once the offer has stood a moment
-   (`is-ready`, pressOffer.ts): it comes up in the middle of a fight the
-   player may be clicking on. */
-.press-offer:not(.is-ready) button {
-  pointer-events: none;
+  gap: 4px 12px;
 }
 
 .press-offer__ends {
@@ -3335,8 +3355,9 @@ body {
 }
 
 /* The press-on offer stands where the cards are, every one of them dead by
-   then, so they make way for it and come back with its answer. The row keeps
-   its box: the last falls' loss orbs leave from the cards. */
+   then, so they make way for it, and for the camps behind them, until the
+   turn ends. The row keeps its box: the last falls' loss orbs leave from the
+   cards. */
 .hud-enemy-cards {
   transition: opacity 0.18s ease;
 }

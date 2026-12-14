@@ -26,7 +26,6 @@ export const KEYBIND_ACTIONS = [
   'focusObjective',
   'holdObjective',
   'stopObjective',
-  'pressOn',
   'withdraw',
   'toggleSectorMap',
   'showTooltip',
@@ -56,10 +55,9 @@ const KeybindingsSchema = z.object({
   holdObjective: z.string().min(1),
   /** Return the team to the at-will default. */
   stopObjective: z.string().min(1),
-  /** Answer the press-on offer: go on at the camps still standing. Does
-   *  nothing while no offer stands, as `withdraw` doesn't. */
-  pressOn: z.string().min(1),
-  /** Answer the press-on offer: end the turn. */
+  /** Answer the press-on offer: end the turn. Does nothing while no offer
+   *  stands. The other answer is a click on a camp's unit, so it has no
+   *  key. */
   withdraw: z.string().min(1),
   /** Toggle the read-only sector map. `Game` subscribes it, not a scene, so
    *  the map opens from any screen. */

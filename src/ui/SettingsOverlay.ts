@@ -117,12 +117,12 @@ const SHAKE_LABEL: Readonly<Record<ShakeChoice, string>> = {
   none: t('settings.shake.none'),
 };
 
-// The key rows' names, in the order they are drawn: the time controls, the
-// map and the tooltip key down the first column, the orders and the press-on
-// offer's two answers down the second.
+// The key rows' names, in the order they are drawn: the time controls and
+// the map down the first column, the orders, Withdraw and the tooltip key down
+// the second.
 // One literal key per action, so a new action fails to compile until it has
-// its row. Pause, the orders, the answers and the map take the words the HUD
-// and the map chip use; the speeds and the tooltip key have their own.
+// its row. Pause, the orders, Withdraw and the map take the words the HUD and
+// the map chip use; the speeds and the tooltip key have their own.
 const KEY_NAME: Readonly<Record<KeybindAction, string>> = {
   togglePause: t('hud.pause.pause'),
   speedHalf: t('settings.key.speed', { speed: 0.5 }),
@@ -130,13 +130,12 @@ const KEY_NAME: Readonly<Record<KeybindAction, string>> = {
   speed2: t('settings.key.speed', { speed: 2 }),
   speed3: t('settings.key.speed', { speed: 3 }),
   toggleSectorMap: t('sectormap.chipTooltip'),
-  showTooltip: t('settings.key.tooltip'),
   engageObjective: t('hud.objective.engage'),
   focusObjective: t('hud.objective.focus'),
   holdObjective: t('hud.objective.hold'),
   stopObjective: t('hud.objective.stop'),
-  pressOn: t('hud.offer.press'),
   withdraw: t('hud.offer.withdraw'),
+  showTooltip: t('settings.key.tooltip'),
 };
 const KEY_ROWS = Object.keys(KEY_NAME) as KeybindAction[];
 

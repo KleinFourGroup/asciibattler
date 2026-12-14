@@ -1778,7 +1778,7 @@ export class World {
   }
 
   /** The camps not cleared, in id order. */
-  unclearedCamps(): CampInstance[] {
+  private unclearedCamps(): CampInstance[] {
     return this.campsList().filter((c) => !this.campCleared(c));
   }
 

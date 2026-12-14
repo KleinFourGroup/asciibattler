@@ -159,6 +159,11 @@ export function getCamp(id: string): CampDef | undefined {
   return CAMPS_BY_ID[id];
 }
 
+/** A camp's name for the screen; an id the catalog lost shows as itself. */
+export function campName(id: string): string {
+  return getCamp(id)?.name ?? id;
+}
+
 assertLayoutCampRefs(LAYOUTS, CAMP_IDS);
 
 /**

@@ -6558,6 +6558,10 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
     expect(run.phase).toBe('reward');
     expect(run.pendingRewards).not.toBeNull();
     expect(run.pendingRewards!.length).toBeGreaterThanOrEqual(1);
+    // Each portion names its camp, for the reward screen, and a save keeps it.
+    expect(run.pendingRewards!.every((p) => p.camp === 'bandit-squatters')).toBe(true);
+    const loaded = Run.fromJSON(JSON.parse(JSON.stringify(run.toJSON())), new EventBus<GameEvents>());
+    expect(loaded.pendingRewards).toEqual(run.pendingRewards);
     acceptAllRewards(run);
     // bits-small rolls bits OR a packet (balance-proof: don't pin the entry
     // the seed drew) — either way SOMETHING landed.
@@ -6608,6 +6612,10 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
     // at chance 1), tally leading.
     expect(run.pendingRewards!.length).toBeGreaterThanOrEqual(3);
     expect(run.pendingRewards![0]).toEqual({ kind: 'bits', base: 6 });
+    // The camp is named on its own portions alone.
+    const camps = run.pendingRewards!.map((p) => p.camp);
+    expect(camps[1]).toBe('bandit-squatters');
+    expect(camps.at(-1)).toBeUndefined();
   });
 });
 

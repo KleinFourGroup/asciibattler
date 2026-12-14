@@ -134,14 +134,16 @@ prize for the enemy, wounds that carry, split orders, camp cards.
   `?campExtra=` (WORKLOG 179b).
 - ☑ **179c — the read** (`stop`): no level change for camps as they stand;
   the wager itself is what is missing (WORKLOG §179, "The user's read").
-- ◐ **179d — a dead camp stays dead** (`batch`): gone for the fight, by
+- ☑ **179d — a dead camp stays dead** (`batch`): gone for the fight, by
   either side's hand, its loot paid once or lost (Run v53).
-- ◐ **179e — the stuck squad** (`batch`): an ordered squad freezes before a
-  passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8.
+- ☑ **179e — the stuck squad** (`batch`): an ordered squad freezes before a
+  passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8, was
+  missed at 39 and read as good.
 - ☑ **179f — press on, the sim** (`none`): the offer, both answers, the
   10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
-- ◐ **179g — press on, the screen** (`stop`): the buttons, what it can
-  cost, each camp's name and prize; 179d and 179e read beside it.
+- ◐ **179g — press on, the screen** (`stop`): read 2026-12-14 as mostly
+  good; the `-post` makes a click on a camp's unit the way to press on and
+  shows names without prizes (WORKLOG 179g-post), to be played.
 - ☐ **179h — the sizes and the prizes** (`stop`): by the probe, then by
   play; whether a camp follows the squad's level.
 

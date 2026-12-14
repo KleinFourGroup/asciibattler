@@ -9,8 +9,9 @@ import { t } from '../i18n/ui';
 
 /**
  * The DOM overlay over each unit: its level badge, status pips, action bar
- * and HP bar. Each unit gets one `<div class="unit-overlay">` holding one
- * stack of the four; each frame BattleRenderer sets the overlay's `transform`
+ * and HP bar, and at times over those a camp's name or the mark of the
+ * player's order. Each unit gets one `<div class="unit-overlay">` holding one
+ * stack of them; each frame BattleRenderer sets the overlay's `transform`
  * from the projected ink top of the unit's sprite, so the overlay follows the
  * sprite through its slides. One projection per unit per frame, not one per
  * element, and the stack's layout is CSS alone.
@@ -19,12 +20,6 @@ import { t } from '../i18n/ui';
  * and `#scanlines` rakes across it with the rest of the page. The hitsplats
  * share its world-to-screen projection.
  */
-
-/** A camp label's two lines: the camp's name, and what clearing it pays. */
-export interface CampLabelText {
-  readonly name: string;
-  readonly prize: string;
-}
 
 export interface UnitOverlayHandle {
   readonly id: number;
@@ -55,6 +50,8 @@ export interface UnitOverlayHandle {
   statusTick: number;
   /** The camp label this member wears, or null (`setCampLabel`). */
   campLabel: HTMLDivElement | null;
+  /** The mark of the player's order on this unit, or null (`setOrderMark`). */
+  orderMark: HTMLDivElement | null;
   /** A destructible neutral (one with HP, such as rubble or a breakable
    *  wall): its HP bar shows only while damaged (`hpPct < 1`), so a board
    *  full of rubble stays uncluttered. `false` for a combatant, whose bar
@@ -159,6 +156,7 @@ export class UnitOverlayLayer {
       statusTick: -1,
       destructible: false,
       campLabel: null,
+      orderMark: null,
     };
     this.overlays.set(id, handle);
     this.applyHp(handle, 1);
@@ -317,26 +315,38 @@ export class UnitOverlayLayer {
     handle.progressPct = clamped;
   }
 
-  /** Put a camp's label (its name over its prize) at the top of this
+  /** Put a camp's label (its `name`) at the top of this
    *  member's stack, or take it off with null. The member that wears one goes
    *  last in the layer, so its label paints over its neighbours' bars. */
-  setCampLabel(handle: UnitOverlayHandle, label: CampLabelText | null): void {
-    if (label === null) {
+  setCampLabel(handle: UnitOverlayHandle, name: string | null): void {
+    if (name === null) {
       handle.campLabel?.remove();
       handle.campLabel = null;
     } else if (handle.campLabel === null) {
       const el = document.createElement('div');
       el.className = 'camp-label';
-      const name = document.createElement('div');
-      name.className = 'camp-label__name';
-      name.textContent = label.name;
-      const prize = document.createElement('div');
-      prize.textContent = label.prize;
-      el.append(name, prize);
+      el.textContent = name;
       handle.root.firstElementChild!.prepend(el);
       this.root.appendChild(handle.root);
       handle.campLabel = el;
     }
+  }
+
+  /** Stand the player's order over this unit's bars, as `glyph`, or take it
+   *  off with null. It is part of the stack, under a camp's label, so neither
+   *  the bars nor the label can cover it; a glyph on the board above the
+   *  unit's own would sit behind them. The unit goes last in the layer, so
+   *  its neighbours' bars don't cover it either. */
+  setOrderMark(handle: UnitOverlayHandle, glyph: string | null): void {
+    handle.orderMark?.remove();
+    handle.orderMark = null;
+    if (glyph === null) return;
+    const el = document.createElement('div');
+    el.className = 'order-mark';
+    el.textContent = glyph;
+    handle.levelBadge.before(el);
+    this.root.appendChild(handle.root);
+    handle.orderMark = el;
   }
 
   /** Paint this unit's overlay over the HUD, or back under it. */

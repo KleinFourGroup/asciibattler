@@ -1,5 +1,5 @@
 /**
- * Which camp member wears its camp's label (the name and the prize, over its
+ * Which camp member wears its camp's label (its name, over the member's
  * bars). A camp has no card, so the board is where it says what it is.
  *
  * With `all`, every camp with a living member has one label, on the member

@@ -110,10 +110,10 @@ export function installSeams(game: Game, dials: () => DialState, onFrame: () => 
   const atlas = sprites.atlas;
 
   // --- the two unit lifts scale with the glyph -------------------------------
-  // `inkTopLift` (bars, hitsplats, the marker over its target) and
+  // `inkTopLift` (bars, hitsplats) and
   // `inkCenterLift` (FX endpoints) are world units at size 1, so a scaled quad's
   // ink top and centre are `scale` × further up. `inkBottomLift` is not
-  // patched: its one consumer is the objective marker's own glyph, which keeps
+  // patched: its one consumer is a tile objective's marker, which keeps
   // its own size.
   const inkTopLiftAtSize1 = atlas.inkTopLift.bind(atlas);
   const inkCenterLiftAtSize1 = atlas.inkCenterLift.bind(atlas);

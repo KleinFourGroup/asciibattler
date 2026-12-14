@@ -32,6 +32,7 @@
  * handler, and its rows have to tick off all the same.
  */
 
+import { campName } from '../config/camps';
 import { daemonById } from '../config/daemons';
 import { t } from '../i18n/ui';
 import { packetById } from '../config/packets';
@@ -207,6 +208,11 @@ export class RewardScreen extends Screen {
           desc.textContent = packet.description;
           body.appendChild(desc);
         }
+      }
+      // A camp's loot says whose it was: the offer names no prize, so this
+      // is how the player learns what a kind of camp is worth.
+      if (portion.camp !== undefined) {
+        body.querySelector('.reward-portion__title')!.prepend(`${campName(portion.camp)} — `);
       }
       row.appendChild(body);
 

@@ -52,13 +52,18 @@ import { pickWeighted } from './sectorWalk';
  *   settled by `Run.appendRosterUnit`.
  * - `poolHealth` — settled through the instant ops, which cap the pool at its
  *   maximum.
+ *
+ * Any of them may carry `camp`, the def id of the camp whose loot it is, set
+ * by `Run.handleTurnEnded` for the reward screen to name; the settle ignores
+ * it.
  */
-export type RewardPortion =
+export type RewardPortion = { readonly camp?: string } & (
   | { readonly kind: 'bits'; readonly base: number; readonly source?: string }
   | { readonly kind: 'daemon'; readonly daemonId: string }
   | { readonly kind: 'packet'; readonly packetId: string }
   | { readonly kind: 'unit'; readonly template: UnitTemplate }
-  | { readonly kind: 'poolHealth'; readonly amount: number };
+  | { readonly kind: 'poolHealth'; readonly amount: number }
+);
 
 /**
  * Roll reward refs into portions, in the refs' authored order. `tableById` is

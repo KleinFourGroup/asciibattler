@@ -28,7 +28,6 @@ const DEFAULTS: Record<KeybindAction, string> = {
   focusObjective: 'KeyF',
   holdObjective: 'KeyH',
   stopObjective: 'KeyT',
-  pressOn: 'BracketLeft',
   withdraw: 'BracketRight',
   toggleSectorMap: 'KeyM',
   showTooltip: 'Slash',

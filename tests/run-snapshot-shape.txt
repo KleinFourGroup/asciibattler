@@ -2,6 +2,7 @@
 # tests/save-fingerprint.test.ts holds this file against the types: a change of
 # shape fails until RUN_SCHEMA_VERSION is bumped and this file is re-pinned with
 #   npm run save:fingerprint
+# re-pinned without a bump: RewardPortion.camp is optional and only names the camp on the reward screen; a v53 save without it loads, its rows unnamed, and settles the same
 RUN_SCHEMA_VERSION 53
 
 RunSnapshot = {
@@ -194,7 +195,7 @@ PromotionInfo = {
   rosterIndex: number
 }
 
-RewardPortion = { amount: number; kind: "poolHealth" } | { base: number; kind: "bits"; source?: string | undefined } | { daemonId: string; kind: "daemon" } | { kind: "packet"; packetId: string } | { kind: "unit"; template: UnitTemplate }
+RewardPortion = { amount: number; camp?: string | undefined; kind: "poolHealth" } | { base: number; camp?: string | undefined; kind: "bits"; source?: string | undefined } | { camp?: string | undefined; daemonId: string; kind: "daemon" } | { camp?: string | undefined; kind: "packet"; packetId: string } | { camp?: string | undefined; kind: "unit"; template: UnitTemplate }
 
 RewardTrigger = {
   chance: number

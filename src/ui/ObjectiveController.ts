@@ -15,7 +15,10 @@
  * - Hold and Stop need no target and apply at once; `stop()` reverts to
  *   at-will.
  *
- * The press-on offer's two answers (`pressOn`, `withdraw`) go the same way.
+ * While the press-on offer stands, a click of either button answers it: on a
+ * camp's unit it is the order and `pressOn` together, so the squad goes for
+ * the unit clicked, and anywhere else it does nothing (`pressFromClient`).
+ * `withdraw` is the HUD's button.
  *
  * Everything goes through `world.enqueueCommand`, so the change lands at the
  * deterministic drain at the top of a tick, never mid-tick.
@@ -34,14 +37,13 @@ export type ObjectiveArmMode = 'engage' | 'focus';
 
 /** The HUD's slice: arm a target pick (engage, focus), set an objective on a
  *  known target (an enemy card's click), apply hold or stop at once, or
- *  answer the press-on offer. The HUD's buttons, hotkeys and cards call
+ *  withdraw at the press-on offer. The HUD's buttons, hotkeys and cards call
  *  these; it never sees the pointer plumbing. */
 export interface ObjectiveControls {
   arm(mode: ObjectiveArmMode): void;
   setOn(mode: ObjectiveArmMode, target: ObjectiveTarget): void;
   hold(): void;
   stop(): void;
-  pressOn(): void;
   withdraw(): void;
 }
 
@@ -58,6 +60,10 @@ export class ObjectiveController implements ObjectiveControls {
    * controller works headless / unwired.
    */
   onArmedChange: (mode: ObjectiveArmMode | null) => void = () => {};
+  /** Set by the owner, as the offer's strip is the HUD's: whether the offer
+   *  takes a click yet, and what follows one that presses on. */
+  pressReady: () => boolean = () => true;
+  onPress: () => void = () => {};
 
   constructor(
     private readonly world: World,
@@ -75,6 +81,9 @@ export class ObjectiveController implements ObjectiveControls {
      *  supplied the same way, so a manual Focus or Engage can order an attack
      *  on one. Ranked after the enemies in the hit-test. */
     private readonly destructibleBillboards: () => readonly PickCandidate[],
+    /** The living camp members' billboards, the press-on offer's only
+     *  targets: a wall in front of a camp must not take the click. */
+    private readonly campBillboards: () => readonly PickCandidate[],
   ) {
     const canvas = this.renderer.webgl.domElement;
     canvas.addEventListener('contextmenu', this.onContextMenu);
@@ -123,14 +132,8 @@ export class ObjectiveController implements ObjectiveControls {
     this.disarm();
   }
 
-  /** Answer the press-on offer: fight on at the camps. The World takes it
-   *  only while the offer stands. */
-  pressOn(): void {
-    this.world.enqueueCommand({ kind: 'pressOn' });
-    this.disarm();
-  }
-
-  /** Answer the press-on offer: end the turn with the win. */
+  /** Answer the press-on offer: end the turn with the win. The World takes
+   *  it only while the offer stands. */
   withdraw(): void {
     this.world.enqueueCommand({ kind: 'withdraw' });
     this.disarm();
@@ -194,6 +197,8 @@ export class ObjectiveController implements ObjectiveControls {
    *      tile.
    */
   private setFromClient(clientX: number, clientY: number, mode: ObjectiveArmMode): boolean {
+    if (this.world.pressOffered) return this.pressFromClient(clientX, clientY, mode);
+
     const enemyId = this.renderer.pickInstance(clientX, clientY, this.enemyBillboards());
     if (enemyId !== null) {
       this.enqueueObjective(mode, { kind: 'enemy', unitId: enemyId });
@@ -220,9 +225,31 @@ export class ObjectiveController implements ObjectiveControls {
     return true;
   }
 
+  /**
+   * A click while the press-on offer stands. On a camp's unit, by its glyph
+   * or a cell it covers, it orders the squad onto that unit and presses on;
+   * anywhere else it is no answer, and does nothing.
+   */
+  private pressFromClient(clientX: number, clientY: number, mode: ObjectiveArmMode): boolean {
+    if (!this.pressReady()) return false;
+    let unitId = this.renderer.pickInstance(clientX, clientY, this.campBillboards());
+    if (unitId === null) {
+      const cell = this.renderer.pickCell(clientX, clientY, this.terrain.mesh);
+      const members: NeutralAtCell[] = this.world.units
+        .filter((u) => u.campId !== null && u.currentHp > 0)
+        .map((u) => ({ id: u.id, cells: cellsOccupiedBy(u) }));
+      const at = cell && objectiveAtCell(cell, [], members);
+      if (at?.kind !== 'neutral') return false;
+      unitId = at.unitId;
+    }
+    this.enqueueObjective(mode, { kind: 'neutral', unitId });
+    this.world.enqueueCommand({ kind: 'pressOn' });
+    this.onPress();
+    return true;
+  }
+
   /** Enqueue a player `setObjective` command in `mode`, for the drain at the
-   *  top of a tick: the one place `setFromClient`'s three paths and `setOn`
-   *  set an objective. */
+   *  top of a tick: the one place a click and `setOn` set an objective. */
   private enqueueObjective(mode: ObjectiveArmMode, target: ObjectiveTarget): void {
     this.world.enqueueCommand({ kind: 'setObjective', team: 'player', objective: { mode, target } });
   }

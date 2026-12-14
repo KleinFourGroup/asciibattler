@@ -26,7 +26,6 @@ import type { ApronRenderer } from '../render/ApronRenderer';
 import type { BackdropRenderer } from '../render/BackdropRenderer';
 import { HUD } from '../ui/HUD';
 import { ObjectiveController } from '../ui/ObjectiveController';
-import { campText, type CampText } from '../ui/campText';
 import type { Renderer } from '../render/Renderer';
 import type { PlaybackSpeed } from '../ui/PlaybackSpeed';
 import { TICK_RATE } from '../config';
@@ -73,8 +72,6 @@ export class BattleScene implements Scene {
   private countdown: PreBattleCountdown | null = null;
   /** Held for the pick under the pointer, which the camp labels read. */
   private renderer: Renderer | null = null;
-  /** Words a camp's label, its bits priced as this run would settle them. */
-  private campText: (campDefId: string) => CampText = () => ({ name: '', prize: '' });
 
   /** The after-turn outro's own settle: resolves once the HUD's loss orbs
    *  have landed, the ghost has committed and the settle beat has passed,
@@ -97,7 +94,6 @@ export class BattleScene implements Scene {
     // battle with a camp still standing.
     this.world.offersPressOn = true;
     this.renderer = ctx.renderer;
-    this.campText = (defId) => campText(defId, (base) => run.effectiveBits(base));
     this.clock = new Clock(TICK_RATE, () => {
       const w = this.world;
       if (w && !w.ended) tickTurn(w);
@@ -126,7 +122,10 @@ export class BattleScene implements Scene {
       // click targets too, so a manual Engage or Focus can order an attack
       // on one.
       () => this.battleRenderer?.destructibleBillboards() ?? [],
+      () => this.battleRenderer?.campBillboards() ?? [],
     );
+    this.objective.pressReady = () => this.hud?.offerReady === true;
+    this.objective.onPress = () => this.hud?.offerAnswered();
     this.hud = new HUD(
       ctx.uiMount,
       ctx.bus,
@@ -281,13 +280,14 @@ export class BattleScene implements Scene {
     // The compact cards' status rows, which the HUD repaints only when the
     // sim's tick has moved.
     this.hud?.refreshStatuses();
-    this.hud?.refreshOffer(this.campText);
+    // The labels first: the offer's strip keeps clear of them.
     this.updateCampLabels();
+    this.hud?.refreshOffer(() => this.battleRenderer?.campBoxes() ?? []);
     this.advanceShaderTime(dtScaled);
   }
 
   /**
-   * The camps' labels, each camp's name and prize. While the board stands
+   * The camps' labels, each camp's name. While the board stands
    * still for the player to read it (the countdown, a pause, the press-on
    * offer) every standing camp shows its own; in the fight, the one under
    * the pointer does. So the pause key is the route to them without a mouse.
@@ -303,7 +303,7 @@ export class BattleScene implements Scene {
       at && this.renderer && this.battleRenderer
         ? this.renderer.pickInstance(at.x, at.y, this.battleRenderer.campBillboards())
         : null;
-    this.battleRenderer?.updateCampLabels({ all, hovered }, this.campText);
+    this.battleRenderer?.updateCampLabels({ all, hovered });
   }
 
   /**

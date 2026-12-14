@@ -276,6 +276,6 @@ export const VIEW_DIALS: readonly DialKey[] = ['proj', 'fov', 'pitch', 'yaw'];
 export const KNOWN_ARTEFACTS: readonly string[] = [
   'any dial change: an FX already in flight (bolt, lob, splat) was lifted on the OLD camera-up and lands there; the next one is right',
   'glyph scale: the fit box is one tile tall, so a scaled far-row glyph can graze the frame margin',
-  'glyph scale: the objective marker keeps its own size; only its target lifts',
+  'glyph scale: the marker of an order on a tile keeps its own size',
   'glyph scale: posed units and live units scale; a posed sprite still has no click box',
 ];

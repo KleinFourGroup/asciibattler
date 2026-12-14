@@ -2733,9 +2733,8 @@ export class Run {
         if (kill.killedBy !== 'player') continue;
         const refs = getCamp(kill.defId)?.rewards;
         if (refs === undefined || refs.length === 0) continue;
-        portions.push(
-          ...rollRewards(refs, rewardTableById, this.ownedDaemonIds(), rewardRng, rewardBitsRng),
-        );
+        const loot = rollRewards(refs, rewardTableById, this.ownedDaemonIds(), rewardRng, rewardBitsRng);
+        portions.push(...loot.map((portion) => ({ ...portion, camp: kill.defId })));
       }
       // A won encounter rolls its rewards here, at the boundary rather than
       // at the gate, so the state saved at the gate holds the offer. An

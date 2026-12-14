@@ -483,10 +483,14 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   with an upload. A rework larger than a phase or two becomes Round 15.5.
   What raised it: a camp's cost was taken to be mostly the attention it
   pulls from the enemy (measured 2026-12-12 as the camp's own strikes,
-  BALANCE), and no bot arm measures a raid, and the bots order nothing at a
-  totem. Round 14's closing board is the current system's last full
-  reading, the audit's before picture. Placed in Round 15's charter at
-  Round 14's close (WORKLOG §173, in `archive/worklog-phase-174.md`
+  BALANCE), and the bots say little of a raid (the ARM weighs one at each
+  battle on a board that can hold a camp, and took 35 of 12,384 at §171's
+  board), press on never, and order nothing at a totem. For the audit too:
+  the soldier's two act 1 ARM rows replay the first act of the two ARM walk
+  rows, the same winner on 120 of 120 seeds each, for 5.9 of the board's
+  37.8 CPU-hours (WORKLOG §180, the kickoff). Round 14's closing board is
+  the current system's last full reading, the audit's before picture.
+  Placed in Round 15's charter at Round 14's close (WORKLOG §173, in `archive/worklog-phase-174.md`
   after §174's close).
 
 - [ ] **Split `Run.ts` and `World.ts`.** The two longest files in `src`

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §180, the closing board — the kickoff**: the audit and the cut, put to the user (ROADMAP §180; §179's close in [archive/worklog-phase-179.md](archive/worklog-phase-179.md), "The §179 close"). 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §180, the closing board — the cut waits for the user's sign** (put 2026-12-14; [WORKLOG.md](WORKLOG.md) §180, "The kickoff"). On the sign: the cut into ROADMAP §180, then 180a. 151f, the units' lines, lands when the user writes them.
 - **In flight:** nothing.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

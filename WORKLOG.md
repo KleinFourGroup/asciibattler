@@ -82,7 +82,7 @@ the rarity verification protocol (BALANCE) for the druid; what §178 and
   sizes, levels and prizes. No encounter and no price but the druid's.
   Camps can stand on 10 of 17 boards by weight, from 6 of 13.
 
-**The cut** (unsigned):
+**The cut** (signed, below):
 
 - **180a — a row a fight** (`none`).
   - *The change:* every batch writes `fights.csv`, a row a turn: the seed,
@@ -173,3 +173,10 @@ layouts shift the layout rolls.
    (all Round 15's audit); acts 2 and 3 tuned; a pair at Escalation 3.
 
 *The stretch the cut opens:* 180a to 180e, to the stop at 180f.
+
+### The cut signed (2026-12-14)
+
+**Signed** (the user: "Signed as leaned! 😁"): the cut as put, its reads,
+the bar for Tavern and Rats' Nest, and the eight leans, with 180a to 180e
+unattended to the stop at 180f, `main` pushed and the boxes rented for
+180b and 180d.

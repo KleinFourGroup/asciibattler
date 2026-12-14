@@ -149,6 +149,22 @@ Nest, dearer by about 7 morale from level 5 to 8 (BALANCE 2026-12-14); the
 current system's last full reading before Round 15's balance audit. **Risk:** medium (sized at its kickoff).
 **Exit:** the board read and signed.
 
+The cut, signed 2026-12-14 (the bar, the predictions and the leans in
+WORKLOG §180, "The kickoff"):
+
+- ☐ **180a — a row a turn** (`none`): `fights.csv` in every batch, with the
+  layout, the encounter, the squad's level and the cost; inserted, since no
+  board file could answer the Tavern and Rats' Nest reads.
+- ☐ **180b — the prior table v12** (`none`): the druid's row, 45 items.
+- ☐ **180c — the desk read and the census** (`none`).
+- ☐ **180d — the board and the derive on the box** (`none`): the search on
+  the board's flags, its vector paired with the deployed one on 120 seeds.
+- ☐ **180e — the roster table v11** (`none`).
+- ☐ **180f — the board read** (`stop`, the decision point).
+- ☐ **180g — the sheet amended** (`stop`), if 180f signs a re-pin.
+- ☐ **180h — content changes** (`stop`), only if 180f signs any.
+- ☐ **180i — the verify board** (`none`), only after 180h.
+
 ## Phase 181 — the close
 
 `0.7.0` and its upload, the round's exit by clause, Round 15's charter

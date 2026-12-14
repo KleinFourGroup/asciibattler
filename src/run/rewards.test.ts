@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { LEVELING } from '../config/leveling';
 import type { EncounterRewardRef, RewardEntry, RewardTable } from '../config/rewards';
 import { RNG } from '../core/RNG';
 import { rollRewards } from './rewards';
@@ -258,6 +259,25 @@ describe('rollRewards (the pure roller)', () => {
       expect(p.template.level).toBe(4);
       expect(a.tableMoved).toBe(false); // singleton — no sampling draw
       expect(a.bitsMoved).toBe(true); // the level-up stat rolls
+    });
+
+    it("a levelDelta is over the squad's level, between 1 and the cap", () => {
+      const at = (squadLevel: number, levelDelta: number): number => {
+        const [p] = rollRewards(
+          [ref('t')],
+          lookup(table('t', [{ kind: 'unit', weight: 1, archetype: 'healer', levelDelta }])),
+          NONE,
+          new RNG(5),
+          new RNG(6),
+          squadLevel,
+        );
+        if (p!.kind !== 'unit') throw new Error('expected unit');
+        return p!.template.level;
+      };
+      expect(at(7, 0)).toBe(7);
+      expect(at(7, 2)).toBe(9);
+      expect(at(2, -4)).toBe(1);
+      expect(at(LEVELING.levelCap, 3)).toBe(LEVELING.levelCap);
     });
 
     it('units have NO exclusion — the same archetype drops from every ref in one roll', () => {

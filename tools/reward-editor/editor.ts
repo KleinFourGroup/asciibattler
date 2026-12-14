@@ -250,7 +250,7 @@ function makeEntryRow(entry: WorkingEntry, index: number): HTMLDivElement {
     case 'unit': {
       // 74c — a select over the combatant catalog + an OPTIONAL level (0 in
       // the input = unset → key omitted → level 1; matches the formatter's
-      // absent-default rule).
+      // absent-default rule), or a level over the squad's.
       const sel = el('select', 'unit-sel');
       for (const [id, def] of Object.entries(UNIT_DEFS)) {
         sel.appendChild(option(id, `${def.name} (${id})`));
@@ -261,10 +261,22 @@ function makeEntryRow(entry: WorkingEntry, index: number): HTMLDivElement {
         refreshDerived();
       });
       row.appendChild(sel);
+      const basis = el('select', 'unit-level-basis');
+      basis.append(option('level', 'level (0 = 1)'), option('levelDelta', "over the squad's"));
+      basis.value = entry.levelDelta === undefined ? 'level' : 'levelDelta';
+      basis.addEventListener('change', () => {
+        delete entry.level;
+        if (basis.value === 'levelDelta') entry.levelDelta = 0;
+        else delete entry.levelDelta;
+        buildEntries();
+        refreshDerived();
+      });
+      row.appendChild(basis);
       row.appendChild(
-        numField('level (0 = 1)', entry.level ?? 0, 1, (v) => {
+        numField('', entry.levelDelta ?? entry.level ?? 0, 1, (v) => {
           const lvl = Math.trunc(v);
-          if (lvl >= 1) entry.level = lvl;
+          if (entry.levelDelta !== undefined) entry.levelDelta = lvl;
+          else if (lvl >= 1) entry.level = lvl;
           else delete entry.level;
           refreshDerived();
         }),
@@ -418,7 +430,9 @@ function describeEntry(e: WorkingEntry): string {
     case 'daemon':
       return `daemon ${DAEMONS.find((d) => d.id === e.daemon)?.name ?? e.daemon}`;
     case 'unit':
-      return `unit ${UNIT_DEFS[e.archetype]?.name ?? e.archetype} L${e.level ?? 1}`;
+      return `unit ${UNIT_DEFS[e.archetype]?.name ?? e.archetype} ${
+        e.levelDelta === undefined ? `L${e.level ?? 1}` : `at the squad's level${e.levelDelta === 0 ? '' : ` ${e.levelDelta > 0 ? '+' : '−'}${Math.abs(e.levelDelta)}`}`
+      }`;
     case 'poolHealth':
       return `+${e.amount} pool health`;
   }

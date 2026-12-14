@@ -20,6 +20,9 @@ import { SIM } from '../config/sim';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
 import type { GameEvents } from '../core/events';
+import { twoBanditSquatters } from '../../tests/camps.fixture';
+
+twoBanditSquatters();
 
 const BASE: UnitStats = {
   constitution: 60, strength: 40, ranged: 0, magic: 0, luck: 0, defense: 0,

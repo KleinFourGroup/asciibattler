@@ -12,7 +12,7 @@
  *  - Camp key order: `id / name / description? / leashRadius / units /
  *    rewards?` (optional keys appear only when present).
  *  - Arrays expand one element per line; the LEAF objects stay inline: each
- *    `units` entry (`{ "archetype": …, "count": …?, "level": …? }` — the
+ *    `units` entry (`{ "archetype": …, "count": …?, "levelDelta": …? }` — the
  *    optional fields emitted only when present, so a bare default entry
  *    round-trips bare) and each `rewards` ref
  *    (`{ "table": …, "trigger": { "chance": … } }`).
@@ -35,13 +35,13 @@ function arrBlock(pad: string, elems: string[]): string {
   return `[\n${elems.join(',\n')}\n${pad}]`;
 }
 
-/** One `units` entry, inline. `count` / `level` are emitted only when present
- *  (absent = the schema's default 1), in the `archetype / count / level` key
- *  order the committed file uses. */
+/** One `units` entry, inline. `count` / `levelDelta` are emitted only when
+ *  present (absent = one unit, at the squad's level), in the key order the
+ *  committed file uses. */
 function inlineUnit(u: CampUnit): string {
   let body = `"archetype": ${JSON.stringify(u.archetype)}`;
   if (u.count !== undefined) body += `, "count": ${JSON.stringify(u.count)}`;
-  if (u.level !== undefined) body += `, "level": ${JSON.stringify(u.level)}`;
+  if (u.levelDelta !== undefined) body += `, "levelDelta": ${JSON.stringify(u.levelDelta)}`;
   return `{ ${body} }`;
 }
 

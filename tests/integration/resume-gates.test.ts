@@ -115,14 +115,13 @@ function resumed(save: string, config: RunConfig): Emitted[] {
 // Step zero (WORKLOG §115a): a `sectorHops=2` run clears its first sector in
 // about fifteen battles; no short run met a port, so one full-length run is
 // here for that gate, and for the rest, which neither two-hop run meets:
-// seed 9, the smallest whose run meets both since the bow and five other
-// weapons freed their wielders between shots (seed 1 was). The first run must reach the end of the walk for the
-// `complete` gate: since act 1 went in front that is three bosses. Since a
-// cleared camp stays dead for its fight, seed 27 is the quickest of the
-// four of 80 that clear them (6, 24, 27 and 30). Any change to play can
-// move it: scan again and take the quickest.
+// seed 9, whose run meets both. The first run must reach the end of the
+// walk for the `complete` gate: since act 1 went in front that is three
+// bosses. At the camps' present sizes seed 30 is the quickest of the four of
+// 84 that clear them (11, 12, 24 and 30). Any change to play can move it:
+// scan again and take the quickest.
 const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [27, 'sectorHops=2&character=soldier'],
+  [30, 'sectorHops=2&character=soldier'],
   [1, 'sectorHops=2&character=soldier'],
   [9, 'character=soldier'],
 ];

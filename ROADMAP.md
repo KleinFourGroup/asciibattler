@@ -144,8 +144,9 @@ prize for the enemy, wounds that carry, split orders, camp cards.
 - ☑ **179g — press on, the screen** (`stop`): read 2026-12-14 as mostly
   good; the `-post` makes a click on a camp's unit the way to press on and
   shows names without prizes (WORKLOG 179g-post), read good the same day.
-- ☐ **179h — the sizes and the prizes** (`stop`): by the probe, then by
-  play; whether a camp follows the squad's level.
+- ◐ **179h — the sizes and the prizes** (`stop`): every camp bigger and
+  level with the squad; an idol, a captive and an elite's pay from the three
+  worst (BALANCE 2026-12-14, WORKLOG 179h). Unread.
 
 ## Phase 180 — the closing board
 

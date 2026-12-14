@@ -6619,6 +6619,32 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
     expect(camps.at(-1)).toBeUndefined();
   });
 
+  it("a captive a camp pays joins at the roster's mean level, rounded", () => {
+    const camp = getCamp('bandit-squatters') as { rewards?: readonly EncounterRewardRef[] };
+    const shipped = camp.rewards;
+    camp.rewards = [{ table: 'captives', trigger: { chance: 1 } }];
+    try {
+      const { run, bus } = freshRunWithBus(1, { daemon: null });
+      // Levels 9, 7, 7 and so on: a mean over 7 by two over the roster's
+      // size, so rounding shows only as the 7 it goes back to.
+      const team = run.team as { level: number }[];
+      team.forEach((u, i) => (u.level = i === 0 ? 9 : 7));
+      expect(team.length).toBeGreaterThan(4);
+      run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+      bus.emit('battle:ended', {
+        winner: 'player',
+        xpAwards: [],
+        survivorPower: { player: 1_000, enemy: 0 },
+        fallenPower: { player: 0, enemy: 1_000 },
+        campKills: CAMP_KILL,
+      });
+      const captives = run.pendingRewards!.flatMap((p) => (p.kind === 'unit' ? [p.template.level] : []));
+      expect(captives).toEqual([7]);
+    } finally {
+      camp.rewards = shipped!;
+    }
+  });
+
   it('offers no idol twice in one turn, over its camps and its win', () => {
     const elite = ENCOUNTERS.find((e) => e.kind === 'elite' && e.rewards?.some((r) => r.table === 'daemons'))!;
     const camp = getCamp('bandit-squatters') as { rewards?: readonly EncounterRewardRef[] };

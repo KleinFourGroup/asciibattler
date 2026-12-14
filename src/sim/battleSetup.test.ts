@@ -15,6 +15,8 @@ import {
 } from './environment';
 import { rollUnit, type Archetype } from './archetypes';
 import { deriveRng } from '../core/RNG';
+import campsJson from '../../config/camps.json';
+import { LAYOUTS } from '../config/layouts';
 import { TERRAIN } from '../config/terrain';
 import { NEUTRAL_DEFS } from '../config/units';
 import type { GameEvents } from '../core/events';
@@ -170,6 +172,36 @@ describe("a layout's own trees and shrub", () => {
   it('spawns each in the turn of the plain one, with its id, cell and team', () => {
     const where = (world: World) => world.units.map((u) => [u.id, u.position, u.team]);
     expect(where(spawn(named))).toEqual(where(spawn(plain)));
+  });
+});
+
+describe('a camp and the squad it meets', () => {
+  it("stands at the squad's mean level, rounded, plus each member's own delta", () => {
+    const campsAt = (levels: readonly number[]): number[][] => {
+      const e: BattleEncounter = {
+        worldSeed: 1,
+        terrainSeed: 1,
+        layoutId: 'ravine',
+        gridW: LAYOUTS.find((l) => l.id === 'ravine')!.gridW,
+        gridH: LAYOUTS.find((l) => l.id === 'ravine')!.gridH,
+        theme: 'barren',
+        playerTeam: levels.map((level, i) => rollUnit('mercenary', new RNG(i + 1), level)),
+        enemyTeam: [rollUnit('bandit', new RNG(9))],
+      };
+      const world = battleWorld(new EventBus<GameEvents>(), e);
+      spawnEncounter(world, e);
+      return world.campsList().map((c) => [
+        ...world.units.filter((u) => u.campId === c.id).map((u) => u.level),
+        ...c.pending.map((p) => p.level),
+      ]);
+    };
+    // The ravine's camps, as the raw catalog lists them.
+    const tollPost = campsJson.find((c) => c.id === 'toll-post')!.units as { count?: number; levelDelta?: number }[];
+    const deltas = tollPost.flatMap((u) => Array.from({ length: u.count ?? 1 }, () => u.levelDelta ?? 0));
+    const four = (level: number): number[][] => Array.from({ length: 4 }, () => deltas.map((d) => level + d));
+    expect(campsAt([5, 6, 8])).toEqual(four(6));
+    expect(campsAt([5, 6, 9])).toEqual(four(7));
+    expect(campsAt([1])).toEqual(four(1));
   });
 });
 

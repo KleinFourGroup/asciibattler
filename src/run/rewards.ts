@@ -29,6 +29,7 @@
  *   changes the draw count.
  */
 
+import { LEVELING } from '../config/leveling';
 import type { EncounterRewardRef, RewardTable } from '../config/rewards';
 import type { RNG } from '../core/RNG';
 import type { UnitTemplate } from '../sim/Unit';
@@ -65,6 +66,12 @@ export type RewardPortion = { readonly camp?: string } & (
   | { readonly kind: 'poolHealth'; readonly amount: number }
 );
 
+/** The level a unit entry's recruit joins at (`UnitRewardEntry`). */
+function unitLevel(entry: { readonly level?: number; readonly levelDelta?: number }, squadLevel: number): number {
+  if (entry.levelDelta === undefined) return entry.level ?? 1;
+  return Math.min(LEVELING.levelCap, Math.max(1, squadLevel + entry.levelDelta));
+}
+
 /**
  * Roll reward refs into portions, in the refs' authored order. `tableById` is
  * the registry's lookup; every authored ref's table is checked at load
@@ -77,6 +84,8 @@ export function rollRewards(
   ownedDaemonIds: ReadonlySet<string>,
   tableRng: RNG,
   bitsRng: RNG,
+  /** The squad's level, which a unit entry's `levelDelta` is over. */
+  squadLevel = 1,
 ): RewardPortion[] {
   const portions: RewardPortion[] = [];
   // Owned ids, and ids granted earlier in this roll (the header).
@@ -104,7 +113,7 @@ export function rollRewards(
       // exclusion: duplicate recruits are legal.
       portions.push({
         kind: 'unit',
-        template: rollUnit(entry.archetype as Archetype, bitsRng, entry.level ?? 1),
+        template: rollUnit(entry.archetype as Archetype, bitsRng, unitLevel(entry, squadLevel)),
       });
     } else if (entry.kind === 'poolHealth') {
       // A flat heal: no draw, no exclusion; the settle caps it.

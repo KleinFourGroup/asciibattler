@@ -54,6 +54,10 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 // holding it open, seed 8 stopped clearing a sector and seed 150 buying a
 // unit. Seeds 41 and 164 took their slots: of 622 sets that keep the other
 // three and leave both lists as they are, the one with the least time.
+// Once the camps grew, seed 18 stopped empowering a unit and seed 164 buying
+// one and paying to remove one. Seeds 55 and 40 took their slots: of 301
+// pairs (120 seeds with no dials, 300 Gamblers) that keep the other three
+// and leave both lists as they are, the one with the least time.
 //
 // A seed takes under 1 s alone and up to about 3 s beside the whole suite,
 // which failed the default 5 s under load with nothing wrong. 15 s leaves
@@ -62,9 +66,9 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 const SEED_TIMEOUT_MS = 15_000;
 const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
   [32, 'hops=3&layout=procedural'],
-  [18, ''],
+  [55, ''],
   [41, 'sectorHops=2'],
-  [164, 'character=gambler&bits=300'],
+  [40, 'character=gambler&bits=300'],
   [116, 'character=gambler&bits=300'],
 ];
 

@@ -5,8 +5,8 @@
  * loaded), so every camp the page spawns is the changed one and no sim code
  * knows of it:
  *
- * - `?campLevel=<n>` — every member's level, n higher (lower for a negative
- *   n), held between 1 and the level cap.
+ * - `?campLevel=<n>` — every member's level over the squad's, n higher
+ *   (lower for a negative n); a camp holds the sum between 1 and the cap.
  * - `?campExtra=<n>` — n more of each camp's first-listed member, up to the
  *   catalog's own count limit.
  *
@@ -16,7 +16,6 @@
  */
 
 import { CAMPS, CAMP_UNIT_MAX_COUNT, type CampDef } from '../config/camps';
-import { LEVELING } from '../config/leveling';
 
 /** The whole number a query asks for; 0 when absent or not one. */
 function asked(search: string, param: string): number {
@@ -33,10 +32,8 @@ export function applyCampDial(search: string, camps: readonly CampDef[] = CAMPS)
   const extra = Math.max(0, asked(search, 'campExtra'));
   if (level === 0 && extra === 0) return;
   for (const camp of camps) {
-    const units = camp.units as unknown as { level?: number; count?: number }[];
-    for (const unit of units) {
-      unit.level = Math.min(LEVELING.levelCap, Math.max(1, (unit.level ?? 1) + level));
-    }
+    const units = camp.units as unknown as { levelDelta?: number; count?: number }[];
+    for (const unit of units) unit.levelDelta = (unit.levelDelta ?? 0) + level;
     const first = units[0]!;
     first.count = Math.min(CAMP_UNIT_MAX_COUNT, (first.count ?? 1) + extra);
   }

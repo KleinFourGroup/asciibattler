@@ -40,6 +40,14 @@ describe('the reward-table schema', () => {
     ).toBe(true);
   });
 
+  it("takes a unit's level or its level over the squad's, not both", () => {
+    const unit = { kind: 'unit', weight: 1, archetype: 'healer' };
+    expect(parses([unit])).toBe(true);
+    expect(parses([{ ...unit, level: 3 }])).toBe(true);
+    expect(parses([{ ...unit, levelDelta: -1 }])).toBe(true);
+    expect(parses([{ ...unit, level: 3, levelDelta: 0 }])).toBe(false);
+  });
+
   it('accepts a degenerate bits range (min == max — a fixed grant)', () => {
     expect(parses([{ kind: 'bits', weight: 1, min: 7, max: 7 }])).toBe(true);
   });

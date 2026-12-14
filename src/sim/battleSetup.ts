@@ -23,7 +23,7 @@ import { RNG, deriveRng } from '../core/RNG';
 import type { GridCoord } from '../core/types';
 import { World, type CampInstance, type CampPendingUnit } from './World';
 import { secondsToTicks } from '../config';
-import { getCamp } from '../config/camps';
+import { campUnitLevel, getCamp } from '../config/camps';
 import { HEALTH } from '../config/health';
 import { createMovementBehavior } from './behaviors/registry';
 import type { Team, UnitTemplate } from './Unit';
@@ -153,6 +153,7 @@ export function applyTerrain(
     encounter.worldSeed,
     encounter.kind !== 'boss',
     encounter.clearedCamps,
+    squadLevelOf(encounter.playerTeam),
   );
   return terrain.spawnRegions;
 }
@@ -173,6 +174,11 @@ export function applyTerrain(
  * `deriveRng(terrainSeed, 'campSetup', turn)`; build it only if that call is
  * reopened, not as a fix.
  *
+ * The members stand at the level of the squad they meet (`squadLevel`, the
+ * turn's hand, its mean rounded) plus their own `levelDelta`, as a wave's
+ * levels follow the roster's, so a camp is worth the same thought in the
+ * last act as in the first. It draws nothing.
+ *
  * A camp cleared on an earlier turn (`clearedCamps`, by its number) is left
  * out. Every tile's camp is rolled first, so the ones still standing keep
  * the number and the kind they had.
@@ -190,6 +196,7 @@ export function spawnCamps(
   // ever. A parameter, not the encounter, so a test can pass it.
   pullEligible = true,
   clearedCamps: readonly number[] = [],
+  squadLevel = 1,
 ): void {
   if (campSpawns.length === 0) return;
   if (campRefs.length === 0) {
@@ -211,7 +218,7 @@ export function spawnCamps(
     for (const u of def.units) {
       const count = u.count ?? 1;
       for (let k = 0; k < count; k++) {
-        pending.push({ archetype: u.archetype, level: u.level ?? 1 });
+        pending.push({ archetype: u.archetype, level: campUnitLevel(u, squadLevel) });
       }
     }
     return {
@@ -267,6 +274,13 @@ export function spawnCamps(
       }
     }
   }
+}
+
+/** A squad's level: its units' mean, rounded, as a recruit's is
+ *  (`run/Recruitment`'s `avgTeamLevel`, which sim can't import). An empty
+ *  squad, which a test's hand-built encounter may have, is level 1. */
+function squadLevelOf(team: BattleEncounter['playerTeam']): number {
+  return team.length === 0 ? 1 : Math.round(team.reduce((sum, u) => sum + u.level, 0) / team.length);
 }
 
 /**

@@ -2,10 +2,10 @@
   {
     "id": "bandit-squatters",
     "name": "Bandit Squatters",
-    "description": "A pair of bandits holed up off the beaten path.",
+    "description": "A band of bandits holed up off the beaten path.",
     "leashRadius": 2,
     "units": [
-      { "archetype": "bandit", "count": 2 }
+      { "archetype": "bandit", "count": 5, "levelDelta": 1 }
     ],
     "rewards": [
       { "table": "bits-small", "trigger": { "chance": 1 } },
@@ -15,15 +15,15 @@
   {
     "id": "ghoul-nest",
     "name": "Ghoul Nest",
-    "description": "Shambling ghouls and their warlock keeper.",
+    "description": "Shambling ghouls, their warlock keeper, and whoever they caught.",
     "leashRadius": 3,
     "units": [
-      { "archetype": "ghoul", "count": 2, "level": 2 },
+      { "archetype": "ghoul", "count": 5, "levelDelta": 1 },
       { "archetype": "warlock" }
     ],
     "rewards": [
-      { "table": "bits-large", "trigger": { "chance": 1 } },
-      { "table": "packets-large", "trigger": { "chance": 0.5 } }
+      { "table": "captives", "trigger": { "chance": 1 } },
+      { "table": "bits-small", "trigger": { "chance": 1 } }
     ]
   },
   {
@@ -32,11 +32,11 @@
     "description": "Bandit archers who tax anyone walking the pocket road.",
     "leashRadius": 3,
     "units": [
-      { "archetype": "bandit", "level": 2 },
+      { "archetype": "bandit", "levelDelta": 1 },
       { "archetype": "archer", "count": 2 }
     ],
     "rewards": [
-      { "table": "bits-small", "trigger": { "chance": 1 } },
+      { "table": "bits-medium", "trigger": { "chance": 1 } },
       { "table": "packets-small", "trigger": { "chance": 0.3 } }
     ]
   },
@@ -46,37 +46,35 @@
     "description": "Ice mages and their shaman, dug into the cold.",
     "leashRadius": 3,
     "units": [
-      { "archetype": "ice_mage", "count": 2, "level": 2 },
+      { "archetype": "ice_mage", "count": 2 },
       { "archetype": "shaman" }
     ],
     "rewards": [
       { "table": "bits-large", "trigger": { "chance": 1 } },
-      { "table": "packets-large", "trigger": { "chance": 0.5 } }
+      { "table": "packets-elite", "trigger": { "chance": 1 } }
     ]
   },
   {
     "id": "banshee-barrow",
     "name": "Banshee Barrow",
-    "description": "A wailing barrow-haunt and the ghouls it keeps.",
+    "description": "A wailing barrow, its ghouls, and what was buried there.",
     "leashRadius": 2,
     "units": [
-      { "archetype": "banshee", "level": 2 },
-      { "archetype": "ghoul", "count": 2, "level": 2 }
+      { "archetype": "banshee", "count": 2, "levelDelta": 1 },
+      { "archetype": "ghoul", "count": 3, "levelDelta": 1 }
     ],
     "rewards": [
-      { "table": "bits-large", "trigger": { "chance": 1 } },
-      { "table": "packets-large", "trigger": { "chance": 0.5 } },
-      { "table": "bits-small", "trigger": { "chance": 1 } },
-      { "table": "packets-small", "trigger": { "chance": 0.3 } }
+      { "table": "daemons", "trigger": { "chance": 1 } },
+      { "table": "bits-small", "trigger": { "chance": 1 } }
     ]
   },
   {
     "id": "wolf-den",
     "name": "Wolf Den",
-    "description": "A pair of wolves bedded down in the undergrowth.",
+    "description": "A pack of wolves bedded down in the undergrowth.",
     "leashRadius": 3,
     "units": [
-      { "archetype": "wolf", "count": 2 }
+      { "archetype": "wolf", "count": 5, "levelDelta": 1 }
     ],
     "rewards": [
       { "table": "bits-small", "trigger": { "chance": 1 } },
@@ -89,7 +87,7 @@
     "description": "Giant rats boiling out of a hole in the roots.",
     "leashRadius": 2,
     "units": [
-      { "archetype": "giant_rat", "count": 3 }
+      { "archetype": "giant_rat", "count": 7 }
     ],
     "rewards": [
       { "table": "bits-small", "trigger": { "chance": 1 } },
@@ -99,14 +97,14 @@
   {
     "id": "puma-lair",
     "name": "Puma's Lair",
-    "description": "A lone puma, guarding its kill.",
+    "description": "Two pumas, guarding their kill.",
     "leashRadius": 2,
     "units": [
-      { "archetype": "puma", "level": 2 }
+      { "archetype": "puma", "count": 2, "levelDelta": 1 }
     ],
     "rewards": [
       { "table": "bits-small", "trigger": { "chance": 1 } },
-      { "table": "packets-small", "trigger": { "chance": 0.3 } }
+      { "table": "packets-large", "trigger": { "chance": 1 } }
     ]
   }
 ]

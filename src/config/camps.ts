@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { prose } from '../i18n/prose';
 import { loadProse } from '../i18n/locale';
 import campsJson from '../../config/camps.json';
+import { LEVELING } from './leveling';
 import { UNIT_DEFS } from './units';
 import { LAYOUTS, type LayoutDef, type CampRef } from './layouts';
 import { TERRAIN } from './terrain';
@@ -50,8 +51,10 @@ export interface CampUnit {
   readonly archetype: Archetype;
   /** How many of this archetype spawn (default 1). */
   readonly count?: number;
-  /** The spawned units' level (default 1). */
-  readonly level?: number;
+  /** The spawned units' level, over (or under, below zero) the squad's that
+   *  fights the battle: its mean, rounded (default 0). `campUnitLevel`
+   *  holds the sum between 1 and the level cap. */
+  readonly levelDelta?: number;
 }
 
 export interface CampDef {
@@ -76,7 +79,7 @@ export interface CampDef {
 const CampUnitSchema = z.object({
   archetype: ArchetypeSchema,
   count: z.number().int().positive().max(CAMP_UNIT_MAX_COUNT).optional(),
-  level: z.number().int().positive().optional(),
+  levelDelta: z.number().int().optional(),
 }) as z.ZodType<CampUnit>;
 
 const CampDefSchema = z.object({
@@ -157,6 +160,11 @@ for (const camp of CAMPS_LIST) CAMPS_BY_ID[camp.id] = camp;
 
 export function getCamp(id: string): CampDef | undefined {
   return CAMPS_BY_ID[id];
+}
+
+/** The level a camp's member stands at before a squad of `squadLevel`. */
+export function campUnitLevel(unit: CampUnit, squadLevel: number): number {
+  return Math.min(LEVELING.levelCap, Math.max(1, squadLevel + (unit.levelDelta ?? 0)));
 }
 
 /** A camp's name for the screen; an id the catalog lost shows as itself. */

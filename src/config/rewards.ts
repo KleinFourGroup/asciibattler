@@ -57,13 +57,16 @@ interface DaemonRewardEntry {
 
 /** A roster grant. The archetype's template rolls when the reward is
  *  offered, on the reward-bits stream, as a port's stock does, and the
- *  portion carries the rolled `UnitTemplate`. `level` absent is 1.
- *  Duplicates are legal: nothing is excluded, as owned daemons are. */
+ *  portion carries the rolled `UnitTemplate`. `level` is the unit's
+ *  level; `levelDelta`, in its place, is over the squad's (the roster's
+ *  mean, rounded, a recruit's basis), held between 1 and the cap. Neither is
+ *  level 1. Duplicates are legal: nothing is excluded, as owned daemons are. */
 interface UnitRewardEntry {
   readonly kind: 'unit';
   readonly weight: number;
   readonly archetype: string;
   readonly level?: number;
+  readonly levelDelta?: number;
 }
 
 /** A flat heal to the player's pool, capped at the maximum when the
@@ -123,6 +126,7 @@ const UnitEntrySchema = z.object({
   weight: WeightSchema,
   archetype: z.string().min(1),
   level: z.number().int().positive().optional(),
+  levelDelta: z.number().int().optional(),
 });
 
 const PoolHealthEntrySchema = z.object({
@@ -131,8 +135,9 @@ const PoolHealthEntrySchema = z.object({
   amount: z.number().int().positive(),
 });
 
-/** The min ≤ max check is on the union, not the object, because a zod
- *  discriminatedUnion's members must be plain ZodObjects. */
+/** The checks over two fields (min ≤ max, one level or the other) are on the
+ *  union, not the object, because a zod discriminatedUnion's members must be
+ *  plain ZodObjects. */
 const RewardEntrySchema = z
   .discriminatedUnion('kind', [
     BitsEntrySchema,
@@ -147,6 +152,9 @@ const RewardEntrySchema = z
         code: 'custom',
         message: `bits entry: min (${entry.min}) must be <= max (${entry.max})`,
       });
+    }
+    if (entry.kind === 'unit' && entry.level !== undefined && entry.levelDelta !== undefined) {
+      ctx.addIssue({ code: 'custom', message: 'unit entry: level or levelDelta, not both' });
     }
   }) as z.ZodType<RewardEntry>;
 

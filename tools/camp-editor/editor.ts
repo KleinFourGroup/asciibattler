@@ -210,9 +210,9 @@ function refreshTabs(): void {
 
 // ---- Units panel ----
 // One row per roster entry: archetype dropdown (combatants only — UNIT_DEFS
-// is the combatant view, so the neutral defs can't be picked) + count + level.
-// Count/level are optional (blank = the schema default 1), so a bare entry
-// saves — and re-loads — bare.
+// is the combatant view, so the neutral defs can't be picked) + count + level
+// over the squad's. Both are optional (blank = one unit, at the squad's
+// level), so a bare entry saves — and re-loads — bare.
 
 function addUnit(): void {
   camp().units.push({ archetype: ARCHETYPE_IDS[0]! });
@@ -244,15 +244,15 @@ function makeUnitRow(u: WorkingUnit, index: number): HTMLDivElement {
   row.appendChild(sel);
 
   row.appendChild(
-    optionalIntControl('count', u.count, 1, CAMP_UNIT_MAX_COUNT, (v) => {
+    optionalIntControl('count', u.count, '1', 1, CAMP_UNIT_MAX_COUNT, (v) => {
       if (v === undefined) delete u.count;
       else u.count = v;
     }),
   );
   row.appendChild(
-    optionalIntControl('level', u.level, 1, undefined, (v) => {
-      if (v === undefined) delete u.level;
-      else u.level = v;
+    optionalIntControl('level +', u.levelDelta, '0', undefined, undefined, (v) => {
+      if (v === undefined) delete u.levelDelta;
+      else u.levelDelta = v;
     }),
   );
 
@@ -271,7 +271,9 @@ function makeUnitRow(u: WorkingUnit, index: number): HTMLDivElement {
 function optionalIntControl(
   label: string,
   value: number | undefined,
-  min: number,
+  /** What a blank box means. */
+  absent: string,
+  min: number | undefined,
   max: number | undefined,
   set: (v: number | undefined) => void,
 ): HTMLLabelElement {
@@ -279,10 +281,10 @@ function optionalIntControl(
   wrap.append(el('span', undefined, label));
   const num = el('input', 'kn-num');
   num.type = 'number';
-  num.min = String(min);
+  if (min !== undefined) num.min = String(min);
   if (max !== undefined) num.max = String(max);
   num.step = '1';
-  num.placeholder = '1';
+  num.placeholder = absent;
   num.value = value !== undefined ? String(value) : '';
   num.addEventListener('input', () => {
     const v = Number.parseInt(num.value, 10);

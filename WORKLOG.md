@@ -586,3 +586,56 @@ from a pause, clicks on the ground and on the strip's words, tavern and
 labyrinth at 1280 × 720, labyrinth at 800 × 600 and at 150 % text, both
 reward rows, the next turn's cards, the mark of an order on a tile and on an
 enemy, the settings' keys. Not checked: Firefox, touch, feel.
+
+### 179h — the sizes and the prizes (2026-12-14)
+
+**The premise held, and more than it said.** With press on built, the camps
+as they stood cost 0.39 morale a camp in act 1 and nothing in act 3 (BALANCE
+2026-12-14). A path meets about six camps an act, from 1.05 to 1.12 a fight
+over 5.4 fights, so pressing on at every one was the answer to every offer.
+
+**Built, each on its lean:**
+
+- **A camp follows the squad's level** (the signed lean). `levelDelta` in
+  `camps.json` is over the squad's rounded mean, held between 1 and the cap.
+- **Sizes** in the BALANCE table. The aim was a press in act 1 at about 1
+  for a small camp, 1.5 for a middle one and 4 for a large one, against a
+  pool of 40.
+- **Prizes by danger.** Rats, wolves and bandits pay a normal fight's bits
+  (8 to 15) and its packet at 30 %; pumas, the bits and a large packet; the
+  toll post, 16 to 26 bits. The ghoul nest pays a captive (healer, mage,
+  ronin, druid, or at half the odds a corrupter) who joins at the squad's
+  level, which a `unit` reward can now say; the frost coven, an elite's bits
+  and packet, both certain; the banshee barrow, an idol. A path meets about
+  one of the last three an act.
+
+**Found on the way and fixed:** a turn that cleared two camps, or a camp and
+an elite, could offer the same idol twice, since each roll left out only the
+idols owned. No camp paid one until now.
+
+**Act 3 stays cheap to press in** (0.21 a camp). The only lever that would
+close it is levels by act, which 179c's call set aside, so it is left for
+the user.
+
+**A camp's size shows late.** Members come in through one tile, so the
+countdown shows one of them; the rats, the slowest, are all in after 4.4 s.
+A raid ordered at the countdown is ordered blind, a press never is. Left
+as it is; filling a camp before the countdown is the fix if it plays badly.
+
+**Rejected:** eight rats, five wolves and five bandits two levels over the
+squad (no dearer to press than one over); three pumas three levels over
+(5.03 in act 1, 71 of 188 presses wiped); three archers at the toll post (5.68 in act 1, 191 of
+648 wiped); three ice mages (7.31). Camp-only units as captives (a wolf, a
+puma): they have no recruit card, rarity or price, so that is a piece of
+work of its own.
+
+**Tests:** the tests of a camp's drip, wake, death and pay used the shipped
+bandit squatters as a camp of two; they have a fixture now
+(`tests/camps.fixture.ts`). Five tests' seeds moved with the play and were
+scanned again. The corpus is recorded anew, 34 journals reaching all 21
+command kinds.
+
+**Checked** in Chromium, hidden pane, 1280 × 720: the ghoul nest's captive
+on the reward screen at the squad's level 5, and in the roster once taken;
+the tavern's two camps full by 5.5 s at their levels. Not checked: Firefox,
+the idol's row from a camp, feel.

@@ -2733,11 +2733,12 @@ export class Run {
       // of them pays is left out of the next one's roll, as an owned daemon is.
       const ownedOrOffered = (): ReadonlySet<string> =>
         new Set([...this.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
+      const squadLevel = Math.round(avgTeamLevel(this.team));
       for (const kill of campKills ?? []) {
         if (kill.killedBy !== 'player') continue;
         const refs = getCamp(kill.defId)?.rewards;
         if (refs === undefined || refs.length === 0) continue;
-        const loot = rollRewards(refs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng);
+        const loot = rollRewards(refs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng, squadLevel);
         portions.push(...loot.map((portion) => ({ ...portion, camp: kill.defId })));
       }
       // A won encounter rolls its rewards here, at the boundary rather than
@@ -2751,7 +2752,7 @@ export class Run {
         const rewardRefs: readonly EncounterRewardRef[] =
           this.pendingRewardOverride ?? this.selectedEncounter?.rewards ?? [];
         portions.push(
-          ...rollRewards(rewardRefs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng),
+          ...rollRewards(rewardRefs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng, squadLevel),
         );
       }
       this.pendingRewards = portions.length > 0 ? portions : null;

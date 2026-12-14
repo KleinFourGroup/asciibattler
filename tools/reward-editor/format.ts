@@ -32,10 +32,11 @@ function inlineEntry(entry: RewardEntry): string {
       parts.push(`"daemon": ${JSON.stringify(entry.daemon)}`);
       break;
     case 'unit':
-      // 74c — schema key order: archetype, then level ONLY when authored
-      // (absent = 1; an emitted default would break hand-edit byte-fidelity).
+      // 74c — schema key order: archetype, then level or levelDelta ONLY when
+      // authored (absent = 1; an emitted default would break hand-edit byte-fidelity).
       parts.push(`"archetype": ${JSON.stringify(entry.archetype)}`);
       if (entry.level !== undefined) parts.push(`"level": ${JSON.stringify(entry.level)}`);
+      if (entry.levelDelta !== undefined) parts.push(`"levelDelta": ${JSON.stringify(entry.levelDelta)}`);
       break;
     case 'poolHealth':
       parts.push(`"amount": ${JSON.stringify(entry.amount)}`);

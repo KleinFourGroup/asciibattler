@@ -10,11 +10,15 @@ import { World, type CampInstance } from './World';
 import { isCombatant, sameSide } from './Unit';
 import { spawnCamps } from './battleSetup';
 import { spawnWall } from './environment';
+import { LEVELING } from '../config/leveling';
 import { getCamp } from '../config/camps';
 import { SIM } from '../config/sim';
 import { EventBus } from '../core/EventBus';
 import { RNG } from '../core/RNG';
 import type { GameEvents } from '../core/events';
+import { twoBanditSquatters } from '../../tests/camps.fixture';
+
+twoBanditSquatters();
 
 const freshWorld = (): World => new World(new EventBus<GameEvents>(), new RNG(1));
 
@@ -96,14 +100,15 @@ describe('spawnCamps (the setup-time roll)', () => {
     expect(camps[0]!.anchor).toEqual({ x: 3, y: 3 });
     expect(camps[1]!.anchor).toEqual({ x: 8, y: 8 });
     // Pending derives from the catalog def (balance-proof: computed, not
-    // hardcoded — count expands, absent level defaults to 1). The
+    // hardcoded — count expands, each member at the squad's level, 1 here,
+    // plus its own delta). The
     // HEAD of each expansion is PRIMED onto the grid at setup, so pending
     // holds the tail; the primed member stands on the anchor.
     const def = getCamp('ghoul-nest')!;
     const expected = def.units.flatMap((u) =>
       Array.from({ length: u.count ?? 1 }, () => ({
         archetype: u.archetype,
-        level: u.level ?? 1,
+        level: 1 + (u.levelDelta ?? 0),
       })),
     );
     expect(camps[0]!.pending).toEqual(expected.slice(1));
@@ -113,6 +118,22 @@ describe('spawnCamps (the setup-time roll)', () => {
     expect(primed[0]!.position).toEqual({ x: 3, y: 3 });
     expect(camps[0]!.hostileTo.size).toBe(0);
     expect(camps[0]!.killedBy).toBeNull();
+  });
+
+  it("stands every member at the squad's level plus its delta, between 1 and the cap", () => {
+    const at = (squadLevel: number): number[] => {
+      const world = freshWorld();
+      spawnCamps(world, [{ x: 3, y: 3 }], [{ campId: 'ghoul-nest' }], 42, 1, true, [], squadLevel);
+      const seated = world.units.filter((u) => u.campId !== null).map((u) => u.level);
+      return [...seated, ...world.campsList()[0]!.pending.map((p) => p.level)];
+    };
+    const deltas = getCamp('ghoul-nest')!.units.flatMap((u) =>
+      Array.from({ length: u.count ?? 1 }, () => u.levelDelta ?? 0),
+    );
+    expect(deltas.some((d) => d > 0)).toBe(true);
+    expect(at(7)).toEqual(deltas.map((d) => 7 + d));
+    expect(at(-40)).toEqual(deltas.map(() => 1));
+    expect(at(LEVELING.levelCap)).toEqual(deltas.map(() => LEVELING.levelCap));
   });
 
   it('is deterministic per terrainSeed (the weighted roll included)', () => {

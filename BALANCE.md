@@ -8155,3 +8155,51 @@ deltas. The pre-X H7c→O log lives at
   within 2 points of the table. 80 of 1,730 presses stuck: 43 of 222 on
   the labyrinth, 16 of 177 on the icebergs, 9 of 209 in the ravine, 8 of
   207 on the quarry, 2 each on the pond and in the tavern, none elsewhere.
+
+- **2026-12-14 — the camps' sizes, taken in the fight and after it** (§179,
+  179h), at `c441b626` with camps that follow the squad's level (its mean,
+  rounded). Whole encounters on the real rules with each size written into
+  the catalog: 21 pairs of a board and one of its camps × 2 fights in act 1
+  (brigands, wolfpack; a level 5 squad) and 2 in act 3 (miscreants, the
+  elemental trio; level 11). Three arms a seed: *none* leaves camps alone;
+  *raid* orders the squad onto the nearest camp from the start of each turn;
+  *press* presses on after the enemy falls while the squad holds half its
+  starting HP. The cost is morale lost over *none*, a camp cleared. The
+  sizes were picked on seeds 1 to 20 and read on 21 to 50
+  (`scratch/179/size-probe.ts`, `sz-read.cjs`).
+
+  | Camp | Was | Is (levels over the squad's) | Raid | Press, act 1 | Press, act 3 |
+  |---|---|---|---|---|---|
+  | Rat burrow | 3 rats | 7 rats (0) | 0.96 ± 0.24 | 0.39 ± 0.09 | 0.04 ± 0.13 |
+  | Wolf den | 2 wolves | 5 wolves (+1) | 6.01 ± 0.76 | 0.77 ± 0.11 | 0.58 ± 0.40 |
+  | Bandit squatters | 2 bandits | 5 bandits (+1) | 1.62 ± 0.19 | 0.86 ± 0.08 | 0.13 ± 0.11 |
+  | Puma lair | 1 puma | 2 pumas (+1) | 4.52 ± 0.46 | 1.12 ± 0.15 | 0.42 ± 0.30 |
+  | Ghoul nest | 2 ghouls, warlock | 5 ghouls (+1), warlock (0) | 2.68 ± 0.39 | 1.35 ± 0.13 | 0.10 ± 0.23 |
+  | Toll post | bandit, 2 archers | the same (+1, 0) | 2.95 ± 0.25 | 1.62 ± 0.09 | 0.30 ± 0.12 |
+  | Banshee barrow | banshee, 2 ghouls | 2 banshees, 3 ghouls (+1) | 4.01 ± 0.84 | 3.80 ± 0.76 | 0.63 ± 0.87 |
+  | Frost coven | 2 ice mages, shaman | the same (0) | 8.09 ± 1.88 | 4.53 ± 0.81 | −0.29 ± 0.60 |
+  | **Every camp** | | | 2.73 ± 0.13 | 1.20 ± 0.05 | 0.21 ± 0.07 |
+
+  *As they stood* (levels fixed at 1 or 2, seeds 1 to 20): a raid 0.89 ±
+  0.12, a press 0.39 in act 1 and −0.14 in act 3, so pressing on was close
+  to free. Units lost a press went from 0.39 to 1.03 in act 1 and from 0.06
+  to 0.36 in act 3; squads wiped out by one, from 9 of 973 to 54 of 1,546
+  in act 1, 33 of them by the frost coven (of 76 presses on it), and from
+  none of 970 to 8 of 1,565 in act 3.
+  **What sets the price.** Following the level alone takes a press to 0.75
+  and 0.18. Bodies then do more than levels, and no size tried closed the
+  gap between the acts: 3 more of each camp's first member, following, cost
+  2.17 in act 1 (283 wipes of 2,107 over both acts) and 0.82 in act 3.
+  **A fight that leaves camps alone** hardly moves: −0.21 ± 0.07 morale in
+  act 1 and −0.08 ± 0.18 in act 3, at the nearest size tried on the same
+  seeds.
+  **Over whole runs** (the sizes and prizes as built; 196 seeds from act 1, the seeded player, who picks
+  its path, recruits and spending at random and never wins): pressing on
+  while fit costs 0.33 ± 0.12 of 10.06 nodes and leaves 137 bits against
+  82; at every offer, 0.55 ± 0.16. With the old camps, 0.12 ± 0.16 and 0.38
+  ± 0.16, so a run does not tell the two sizes apart.
+  *Control:* with the old numbers in the catalog and the squad's level
+  pinned to 1, 0 of 34 corpus journals differ from the tree before.
+  No prediction was written down beforehand. *Not covered:* act 2, bosses,
+  Escalation, a player who picks the camp's own moment, what the prizes
+  are worth to one who spends them.

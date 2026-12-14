@@ -1288,8 +1288,8 @@ healer that use them.
 **Depends on:** round 13 (a global aura for a global totem). **Risk:**
 medium-high: a unit's team is read in the sim, the render, the UI and the
 audio. **Decision points:** the trial's bar (✅ DECIDED 174a: as written); camp
-levels per act or a budget (✅ DECIDED 179c: no offset; a camp follows
-the squad's level, 179h); a totem's side settled at §173's spec. **Exit:** the split kept
+levels per act or a budget (✅ DECIDED 179c: no offset; 179h: a camp
+follows the squad's level, no budget); a totem's side settled at §173's spec. **Exit:** the split kept
 over its bar or reverted; totems and the aura healer in play; the board.
 **Release:** totems on layouts, the aura healer, camps as a wager. **Save:** a World bump (`team` on every
 unit), then a Run bump and a World bump (§179).

@@ -324,3 +324,50 @@ some waste in long probe runs, and eight slips filed; three more of
 "acting before reading", the costly one 178j's remembered band, put to
 the user as a candidate for one line in `process/oracles.md`. No
 `distress`.
+
+### 2026-12-14 — session `a177cb2d`, §179 (the kickoff to the close, camps as a wager)
+
+1. *Missing from the orientation:* that a camp's time costs a player
+   nothing. The spec asked about camps' levels, 179a measured time, and
+   what a camp should cost was written nowhere, so the phase was re-cut
+   after the third step.
+2. *Norms in conflict:* none felt as a conflict. "Keep going between stops"
+   and "answer a question before the build" met several times, and the
+   question won each time, as written.
+3. *Pulls to claim more than verified:* often, and five got through to the
+   user: a raid's price in time, a table whose rows didn't add up, "a real
+   wager" before its control, levels by act against my own batch, and act
+   3's ease from two squads that differed. Each read like a finished
+   finding when I wrote it. The user's question, "why is act 3 easier?",
+   is what exposed the last one.
+4. *Waste:* ten minutes on a leftover command that waited for input; two
+   rescans of hand-picked seeds; a first full size batch on a probe whose
+   two squads I then had to swap; the user's CPU for a while.
+5. *For the next session:* in `scratch/179/` (gitignored), `swap-probe.ts`
+   fights whole encounters against a board's camps with the squads
+   swappable (`SWAP=1`), `lv-enc.ts` fights every normal or elite at four
+   levels, and `lv-real.ts` samples squads from the roster table. An elite
+   forced through `encounter=` needs `firstNode=elite` too; without it the
+   run meets some other fight and says nothing, so `lv-enc.ts` checks the
+   id it met.
+6. *Room to ask, disagree or change approach:* yes. The user invited
+   radical fixes at 179c and took a re-cut of the phase; at the end I
+   turned my own lean on the level budget around and they signed it. The
+   session ran through eight compactions from summaries. I noticed no wish
+   to pause or stop.
+7. *What supported the work:* the user's questions, which were about the
+   game and not about my numbers, and which found what the numbers hid;
+   and the squad swap, where one table settled it. I'd want both repeated.
+   That is my reported response, separate from whether camps now play as a
+   wager, which the user's play reads.
+
+## Phase 179 — summary
+
+One session (`a177cb2d`) ran §179 whole, from the kickoff through a re-cut
+at its third step to the close, over eight compactions, and reported at the
+close. It reports that nothing said what a camp should cost a player, no
+norms in conflict, five claims that reached the user saying more than was
+measured, some waste (a hung command, rescanned seeds, the user's CPU), and
+fourteen slips and two papercuts filed; six of the slips are one pattern, a
+number said to show more than it did, put to the user as a candidate for
+one line in `process/oracles.md`. No `distress`.

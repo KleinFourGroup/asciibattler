@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §179, camps as a wager — 179h's one open call: whether camps get a level budget, Escalation included, as encounters do** (WORKLOG 179h, "Why is act 3 easier?"; the lean is now no, close as built); then §180, the closing board. 151f, the units' lines, lands when the user writes them.
-- **In flight:** ◐ 179h, its sizes, prizes and countdown read as good, its levels open.
+- **NEXT — ROUND 14 (Neutrals): §180, the closing board — the kickoff**: the audit and the cut, put to the user (ROADMAP §180; §179's close in [archive/worklog-phase-179.md](archive/worklog-phase-179.md), "The §179 close"). One candidate waits on the user: a line in `process/oracles.md` on naming what a comparison varies. 151f, the units' lines, lands when the user writes them.
+- **In flight:** nothing.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
 - **Tests:** at 179h (`712fd753`), its hook: **4504 main** in 313 files, **589 fuzz:smoke** in 60, **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 179h (the camps' sizes and levels move the play; with the old numbers none had moved), 0 of 34 differing on it.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §178**, totems, closed 2026-12-11: a totem is scenery that carries an aura, read from the player's side, in wood with no glow (Mend, the Wellspring's `wellwater`, frailty at radius 2 lingering 1 s); a layout places them and names its trees and shrub; the user's four layouts in every pool; the bots leave totems ([archive/worklog-phase-178.md](archive/worklog-phase-178.md)).
+- **Last phase: §179**, camps as a wager, closed 2026-12-14: a camp cleared by either side is gone for the fight and pays once; when the last enemy falls with one standing the player clicks it to press on, or withdraws, and the bots withdraw; camps bigger and level with the squad, the three worst paying an idol, a captive or an elite's purse; no level budget ([archive/worklog-phase-179.md](archive/worklog-phase-179.md)).
 
 ## Current state
 

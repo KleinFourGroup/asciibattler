@@ -465,7 +465,7 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
   feel empty once the camps are gone, give them a respawn timer; not in
   the first draft. Normal fights seldom last that long (28 of 690 in the
   probe ran past four turns), so it would act in elite and boss fights
-  (WORKLOG §179, "The user's calls on the fixes").
+  (`archive/worklog-phase-179.md`, "The user's calls on the fixes").
 
 ## Round 15 — The split
 
@@ -520,6 +520,13 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   `RunConfig.ts`'s parse, the sixth: the parse and its inverse are still
   written field by field, and §142 added `script` and `act` in the same
   shape (`parseRunConfig`, `runConfigToQueryString`).
+
+- [ ] **One script that rescans the tests' hand-picked seeds.** A change
+  meant to move play breaks the seeds in `chaos`, `resume-gates`,
+  `continuation`, `journal-across-loads` and `journal-replay`; §179 rescanned
+  them twice, about 15 minutes and four one-off scanners a time. Before the
+  balance rework, which will move them all (`archive/worklog-phase-179.md`,
+  the close).
 
 ## Round 16 — The turn
 
@@ -1228,3 +1235,6 @@ The inbox for a new row until the next pass places it.
   makes a camp harder to engage. Both want an enemy that uses a totem,
   which the bots' rework (Round 15) may bring (WORKLOG §178, "The cut
   signed, as revised").
+- [ ] **`tests/build-id.test.ts` times out beside the whole suite**: 15.8 s
+  against its 15 at 179g-post, and at 133f before the limit was raised; 4 s
+  alone. Fewer git processes in the test, or a longer limit.

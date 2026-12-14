@@ -117,45 +117,36 @@ pool, the old layouts' totems gone; the bots leave totems
   frailty at radius 2 lingering 1 s; the user's shrine breakable, and
   their trees.
 
-## Phase 179 — camps as a wager
+## Phase 179 — camps as a wager ✅ (closed 2026-12-14)
 
-Was "camps by level": the read (179a to 179c) found a raid's price in a
-camp's strikes and near nothing beside its pay, so the phase is re-cut. A
-camp pays once a fight, is worth fearing, and can be taken after the enemy
-falls with the squad as it stands. Re-cut and its reads signed 2026-12-12
-(WORKLOG §179, "The re-cut"). **Risk:** medium: a change to movement, two
-save formats, a new pause in the battle. **Predicted:** Run v53 (179d),
-World v46 (179f), no new stream. **Not in it:** a respawn timer (TODO), a
-prize for the enemy, wounds that carry, split orders, camp cards.
+A camp pays once a fight and is worth fearing; when the last enemy falls
+with one standing, the player presses on with the squad as it stands or
+withdraws. Camps bigger and level with the squad, the three worst paying an
+idol, a captive or an elite's purse; no level budget (Run v53, World v46;
+`archive/worklog-phase-179.md`).
 
 - ☑ **179a — the probe** (`none`): no deficit by the time a camp holds the
-  squad, which 179c found costs nothing (BALANCE 2026-12-12).
-- ☑ **179b — the dial** (`none`): a dev-only module, `?campLevel=` and
-  `?campExtra=` (WORKLOG 179b).
-- ☑ **179c — the read** (`stop`): no level change for camps as they stand;
-  the wager itself is what is missing (WORKLOG §179, "The user's read").
-- ☑ **179d — a dead camp stays dead** (`batch`): gone for the fight, by
-  either side's hand, its loot paid once or lost (Run v53).
-- ☑ **179e — the stuck squad** (`batch`): an ordered squad freezes before a
-  passive camp in 1 press of 20; the bar, 80 stuck of 1,730 down to 8, was
-  missed at 39 and read as good.
-- ☑ **179f — press on, the sim** (`none`): the offer, both answers, the
-  10 s give-up, no time-limit charge on a fallen enemy; the bots withdraw.
-- ☑ **179g — press on, the screen** (`stop`): read 2026-12-14 as mostly
-  good; the `-post` makes a click on a camp's unit the way to press on and
-  shows names without prizes (WORKLOG 179g-post), read good the same day.
-- ◐ **179h — the sizes and the prizes** (`stop`): every camp bigger and
-  level with the squad; an idol, a captive and an elite's pay from the three
-  worst (BALANCE 2026-12-14, WORKLOG 179h). Read good 2026-12-14; open:
-  whether camps get a level budget.
+  squad, which 179c found costs nothing.
+- ☑ **179b — the dial** (`none`): `?campLevel=` and `?campExtra=`, dev-only.
+- ☑ **179c — the read** (`stop`): the wager is what is missing; the re-cut.
+- ☑ **179d — a dead camp stays dead** (`batch`, read good at 179g).
+- ☑ **179e — the stuck squad** (`batch`, read good at 179g): 80 stuck
+  presses of 1,730 down to 39, the bar of 8 missed and read as good.
+- ☑ **179f — press on, the sim** (`none`): the bots withdraw.
+- ☑ **179g and 179g-post — press on, the screen** (`stop`, read good): a
+  click on a camp's unit presses on; names without prizes.
+- ☑ **179h — the sizes and the prizes** (`stop`, read good): a level budget
+  signed out 2026-12-14.
 
 ## Phase 180 — the closing board
 
 The derive ceiling's like-with-like run (TODO); the prior table and the
 roster table rebuilt, clearing the druid's PENDING rows (WORKLOG 177c);
 the rarity protocol's desk read; the board line for line against §171's,
-paired on its seeds; tavern's act 1 weight, 7.09 a fight against the band's 6 on 178o's probe (`archive/worklog-phase-178.md`, 178o); the current system's last full reading before
-Round 15's balance audit. **Risk:** medium (sized at its kickoff).
+paired on its seeds; tavern's act 1 weight, 7.09 a fight against the
+band's 6 on 178o's probe (`archive/worklog-phase-178.md`, 178o); Rats'
+Nest, dearer by about 7 morale from level 5 to 8 (BALANCE 2026-12-14); the
+current system's last full reading before Round 15's balance audit. **Risk:** medium (sized at its kickoff).
 **Exit:** the board read and signed.
 
 ## Phase 181 — the close

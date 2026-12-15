@@ -8292,3 +8292,115 @@ deltas. The pre-X H7c→O log lives at
   margin over items +2.4 → +4.9; idols +23.2 (13) → +17.8 (13), packets
   +3.1 (9) → +5.7 (9), units −10.2 (22) → −2.7 (23). The moves in
   their errors and the units' worth are 180c's desk read, below.
+
+  *The units' worth*, by `scratch/154/item-worth.mjs`. Its check: n and
+  meanΔ equal the table's on 23 of 23 units, 13 of 13 idols and 9 of 9
+  packets, 0 mismatches. Errors are clustered by run. v11's numbers in
+  brackets; the newcomer in bold (`scratch/180/desk-table.mjs`, which
+  reproduces v11's own counts below from v11's reader output):
+
+  | unit | rarity | all | recruit (free) | port (bought) |
+  |---|---|---|---|---|
+  | healer | common | +14.1 ± 12 [+25.3] | +11.8 ± 14 (360) [+18.0] | +20.2 ± 19 (137) [+44.1] |
+  | rioter | common | +6.9 ± 8 [−4.2] | +9.4 ± 10 (405) [+3.0] | +2.7 ± 17 (254) [−13.8] |
+  | archer | common | −6.3 ± 10 [−6.3] | −9.5 ± 14 (382) [−6.1] | −0.4 ± 15 (213) [−6.6] |
+  | rogue | common | −21.6 ± 9 [−22.4] | −24.9 ± 12 (339) [−12.8] | −18.0 ± 14 (299) [−33.8] |
+  | mercenary | common | −24.5 ± 10 [−17.9] | −11.2 ± 12 (367) [−15.7] | −48.3 ± 15 (205) [−21.3] |
+  | **druid** | uncommon | +17.2 ± 11 | +22.1 ± 13 (221) | +4.9 ± 19 (89) |
+  | grenadier | uncommon | +10.7 ± 12 [+13.1] | +25.0 ± 15 (193) [+20.5] | −14.2 ± 19 (111) [−3.9] |
+  | gunslinger | uncommon | +8.8 ± 12 [+4.5] | +10.1 ± 16 (207) [+12.4] | +6.7 ± 18 (125) [−14.9] |
+  | adventurer | uncommon | +8.8 ± 12 [−10.8] | +15.1 ± 15 (210) [−10.0] | −3.3 ± 20 (110) [−12.8] |
+  | ninja | uncommon | +7.4 ± 13 [−12.6] | −6.2 ± 18 (190) [+2.1] | +36.4 ± 21 (89) [−40.2] |
+  | mage | uncommon | +7.1 ± 12 [−2.3] | +5.8 ± 15 (212) [−3.9] | +10.5 ± 18 (79) [+1.0] |
+  | ronin | uncommon | −11.3 ± 12 [+3.5] | −20.2 ± 15 (204) [+18.6] | +8.8 ± 18 (90) [−24.3] |
+  | halberdier | rare | +30.8 ± 12 [−10.5] | +31.2 ± 18 (91) [+18.1] | +30.3 ± 17 (67) [−50.6] |
+  | officer | rare | +17.6 ± 15 [+23.1] | +21.0 ± 17 (96) [+31.3] | +10.0 ± 32 (43) [+8.0] |
+  | reaver | rare | +2.7 ± 20 [−39.6] | −3.6 ± 17 (103) [−27.0] | +12.6 ± 41 (65) [−66.3] |
+  | catapult | rare | −0.7 ± 14 [−18.0] | −0.7 ± 17 (105) [−16.2] | −0.6 ± 26 (60) [−22.9] |
+  | vampire | rare | −2.8 ± 15 [−19.6] | +8.0 ± 20 (100) [−24.9] | −26.2 ± 24 (46) [−9.3] |
+  | commissar | rare | −10.8 ± 17 [+10.0] | −14.1 ± 19 (119) [+28.9] | −1.0 ± 30 (40) [−80.5] |
+  | corrupter | rare | −33.9 ± 14 [+3.0] | −43.8 ± 19 (104) [+7.7] | −15.9 ± 29 (57) [−11.4] |
+  | telekinetic | rare | −42.2 ± 16 [−67.2] | −40.1 ± 22 (124) [−60.7] | −47.1 ± 16 (53) [−81.7] |
+  | cavalier | rare | −46.5 ± 16 [−53.8] | −63.8 ± 19 (96) [−42.3] | −10.2 ± 28 (46) [−83.8] |
+  | shaman | legendary | +12.3 ± 16 [−12.5] | +33.1 ± 14 (220) [−2.4] | −48.7 ± 34 (75) [−41.2] |
+  | stormcaller | legendary | −6.7 ± 14 [−9.2] | −16.9 ± 17 (241) [−4.2] | +27.1 ± 15 (73) [−20.2] |
+
+  *The druid against the uncommons, taken free* (the rarity protocol's
+  step 1): +22.1 ± 13 (221), the tier's second free row, under the
+  grenadier's +25.0 ± 15 by a fifth of an error; then the adventurer
+  +15.1, the gunslinger +10.1, the mage +5.8, the ninja −6.2 and the
+  ronin −20.2. Over both sites it is the tier's top row, +17.2 ± 11, and
+  the third of all 23 units, behind the halberdier and the officer.
+  Bought, +4.9 ± 19 (89). The free row is over 80, so no grant pair runs
+  (lean 5 of §180's cut).
+
+  *The moves against v11*, each in its clustered errors
+  (`scratch/154/move-z.mjs`): the 22 units v11 read move with an rms of
+  0.91, one past two, the halberdier −10.5 → +30.8, +41.3 ± 19.1 at 2.16
+  (one in 22 is what chance gives at that line); then the corrupter +3.0
+  → −33.9 at −1.60, the reaver −39.6 → +2.7 at 1.47 and the shaman −12.5
+  → +12.3 at 1.22. The 13 idols move with an rms of 0.84, none past two,
+  the largest Dis Pater +12.5 → −21.4 at −1.81 and the Leech Jar +94.3 →
+  +39.5 at −1.49; the 9 packets with an rms of 0.87, none past two, the
+  largest Reroute −12.7 → +5.9 at 1.36 and Cull −10.5 → +6.3 at 1.35.
+
+  *The watches.* The telekinetic −67.2 → −42.2 ± 16 (free −40.1 ± 22)
+  and the cavalier −53.8 → −46.5 ± 16 (free −63.8 ± 19) stay the rares'
+  two lowest rows, the corrupter third at −33.9 ± 14. The Leech Jar falls
+  from the top idol to the fourth, +39.5 ± 30.5 on 62 rows, under the
+  floor: bought +77.0 ± 77 (21), as a reward +20.3 ± 24 (41). The idols
+  by mean: Janus +77.9, Diana +50.3, Minerva +49.3, the Leech Jar +39.5,
+  Hecate +19.9, Mercury +19.2, the Patrician's Seal +10.6, Fortuna +9.2,
+  Laverna +5.9, the Cornucopia −5.4, Portunus −11.3, Moneta −12.1, Dis
+  Pater −21.4. The packets: Patch +40.2 ± 12.7, then Surge +6.4, Cull
+  +6.3, Reroute +5.9, Venom +3.8, Shield +1.7, Hype 0.0, Leech −2.5,
+  Overclock −10.2.
+
+  *Bought against kept bits* (TODO's Round 17 watch): 12 of the 23
+  units' bought rows sit below the null (mean −2.8), 12 of the 22 that
+  v11 read (mean −3.1; v11 19 of 22, −26.7). Taken free, 12 of 23 sit
+  below (mean −2.7; v11 12 of 22, −3.0). So the bought rows rose by
+  about 24 on average and the free rows held. Round 14's content and the
+  prior the bank ran under ride together, so this is not isolated; camps
+  that pay bits are one candidate, not measured.
+
+  *The fire census* (`scratch/180/fire-census.ts`, 171c's extended to
+  Round 14's mechanics): seeds 1–20 of the deploy vector, full runs,
+  local at `0a623929`, whose code the board's HEAD keeps (the census
+  reads no prior table), 58 s, 432 battles. Every run ends in defeat, 16
+  in act 1 and 4 in act 2. 171c's checks hold: falls 28 and 28; dodges
+  85 on the wrap of `applyDamage`, 85 `unit:missed` and 85 predicted from
+  the meters; steals 31 calls and 125 HP on both surfaces; 29,771 spawns,
+  0 mismatched; no caster unresolved; every draftee called by a
+  commissar. Round 14's checks, each on a second surface: the status
+  heals less the status damage equal the HP `applyPeriodicEffects` moved
+  (2,641 − 10,843 = −8,202); frailty only in battles on a layout the raw
+  config gives a frailty totem (278 applications, all on the player's
+  side, in 31 of 31 such battles); each camp kill on the bus a camp the
+  world holds cleared at the battle's end (18 of 18, none uncredited);
+  each cleared camp's sure prize from the raw config offered (14 of 14).
+  Each check has a planted control that fails it and no other.
+
+  *Status heals*, HP healed in ticks (of which on a full bar): the
+  druid's Bloom on the player's units 1,184 HP in 1,329 ticks (1,082),
+  and on camp members 33 in 134 (127), since its aura reaches neutrals;
+  the wellspring totem's Wellwater on the enemy 673 in 1,864 (1,191) and
+  on camp members 103 in 117 (14); the healing totem's Rejuvenate on the
+  enemy 321 in 1,004 (683) and on camp members 1 in 4; Rejuvenate from a
+  tile on the player 172, on the enemy 154. The druid was fielded in 29
+  of the player's battles.
+
+  *Camps*: 391 stood through their battle and 18 were cleared, 10 by the
+  enemy (pumas 4, rats 2, the toll post 2, bandits 1, wolves 1) and 8 by
+  the player (pumas 4, and the banshee barrow, the ghoul nest, rats and
+  wolves 1 each), which paid 107 bits and their sure prizes: an idol from
+  the barrow, a unit from the nest, a packet from each puma lair. No
+  totem was broken.
+
+  *Dodges*, by the struck unit, dodged of evadable strikes: the player's
+  ninja 49 of 171 (0.29), rogue 3 of 13; the enemy's rogue 29 of 140
+  (0.21), adventurer 4 of 38 (0.11). *Steals*: the vampire's Bite 31
+  steals, 125 HP, in the 4 battles that fielded one; Leech and the Leech
+  Jar stole nothing in these runs (171c's: 167 and 33). *Falls*: 28 in
+  10 battles, 25 of them the enemy's; by pusher the player's grenadiers
+  25, the enemy's 2, the enemy's adventurer 1.

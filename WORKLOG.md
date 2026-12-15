@@ -343,3 +343,59 @@ so lean 5 names none of them and they stay directional. The coverage
 test failed on the druid's PENDING line (its control) and passed without
 it. The bank's completions, the table's level and the box time are in
 BALANCE's v12 entry; the desk read is 180c's.
+
+### 180d — the cohorts launched, and the project's core limit (2026-12-15)
+
+Run before 180c's desk read, since 180d does not depend on it: lean 5's
+grant pair was settled at 180b, and the desk read is docs only. Pushed at
+`81e38688`, 180b's commit. `balance:board -- --plan` printed the kickoff's
+17 rows, the same lines; `scratch/180/make-queue.mjs` wrote the four
+queues byte-identical to the kickoff's, and `split-board.mjs` split the
+board's 27 lines into 14 and 13 (each line in exactly one). Three
+detached worktrees at `81e38688` with junctions (138 entries each):
+`../asciibattler-180d-a`, `-b` and `-derive`.
+
+Board A launched at 08:16Z and board B at 08:18Z, each with `--poll=120`.
+The derive's box then failed to create: "shared core limit exceeded"
+(`resource_limit_exceeded`) in each location. The project allows two
+`cpx42`s at once, 16 shared cores, which is what §171 ran side by side.
+With two slots, the derive and then the pair are the longest chain,
+about 7.3 hours at 1.10 times §171's speed, and board B behind board A is
+about 6. So board B's driver was stopped 3 minutes into its first batch,
+its box destroyed (nothing fetched), and the derive launched in its slot
+at 08:21Z. Board B's queue runs from its worktree when board A drains,
+and the pair when the derive does. The box hours are as approved; the
+wait to 180f is about 7.3 hours where both boards first would have made
+it about 11. The anchors run locally in `-b`'s worktree, at the same HEAD.
+Logs: `scratch/180/180d-*-drive.log`, the stopped and the refused ones
+kept beside them.
+
+### 180c — the desk read on v12 (2026-12-15)
+
+v12's rows by `scratch/154/item-worth.mjs`, its check 0 mismatches on 23
+units, 13 idols and 9 packets; the moves against v11 by
+`scratch/154/move-z.mjs` from 171c's reader outputs; the units' table by
+`scratch/180/desk-table.mjs`, which reproduces v11's published counts of
+rows below the null (19 of 22 bought, mean −26.7; 12 of 22 free, −3.0)
+from v11's reader output, its known answer. The numbers are in BALANCE's
+v12 entry with the census. What 180f takes from it:
+
+- The druid is the uncommons' second free row (+22.1 ± 13, 221), a fifth
+  of an error under the grenadier, and the tier's top row over both
+  sites (+17.2 ± 11), third of all 23 units.
+- The halberdier moved +41.3 ± 19.1 (z 2.16), the one move past two of
+  22; the units' rms is 0.91, the idols' 0.84, the packets' 0.87.
+- The telekinetic (−42.2) and the cavalier (−46.5) stay the rares'
+  lowest rows; the corrupter is third at −33.9 (moved −36.9, z −1.60).
+- The Leech Jar fell from the top idol (+94.3) to the fourth (+39.5 ±
+  30.5) and under the floor at 62 rows (z −1.49).
+- The bought rows rose: 12 of 23 below the null (mean −2.8) against
+  v11's 19 of 22 (−26.7), while the free rows held (12 of 23, −2.7).
+  Not isolated; camps that pay bits are one candidate.
+- Bloom heals camp members (33 HP in 20 runs), since its aura's
+  `affects` takes neutrals.
+
+*Calls made*: no grant pair (the druid's free row is 221); the four idols
+under the floor are not Round 14's newcomers, so lean 5 names none of
+them and they stay directional; the halberdier's move is put to 180f,
+not read as a change, since one past two in 22 is what chance gives.

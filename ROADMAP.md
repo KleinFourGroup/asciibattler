@@ -157,8 +157,7 @@ WORKLOG §180, "The kickoff"):
   board file could answer the Tavern and Rats' Nest reads.
 - ☑ **180b — the prior table v12** (`none`): the druid's row, 45 items; 221 rows taken free, so no grant pair (WORKLOG 180b).
 - ☑ **180c — the desk read and the census** (`none`): the druid the uncommons' second free row; the bought rows up (WORKLOG 180c).
-- ☐ **180d — the board and the derive on the box** (`none`): the search on
-  the board's flags, its vector paired with the deployed one on 120 seeds.
+- ☑ **180d — the board and the derive on the box** (`none`): integrity PASS on 17 rows; the derive ties the deployed vector, 83 to 82 of 120; box B a slow machine (WORKLOG 180d).
 - ☐ **180e — the roster table v11** (`none`).
 - ☐ **180f — the board read** (`stop`, the decision point).
 - ☐ **180g — the sheet amended** (`stop`), if 180f signs a re-pin.

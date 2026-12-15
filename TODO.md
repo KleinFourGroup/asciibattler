@@ -411,16 +411,7 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
 
 - ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (`archive/worklog-phase-176.md`, 176b).
 
-- [ ] **The board's derive ceiling, read like with like.** The registry's
-  `--search` line runs on seeds 1001 and up without the board's
-  `--redraw` and `--empower` flags, so its train rate does not compare
-  with the walk-deploy row's wins; §162's read set them side by side. At
-  171f the derived vector was run on the walk-deploy row's line locally
-  (40 seeds, about 25 min) and paired on the seeds. The next closing
-  board's cut names that run as a step, or the search takes the board's
-  flags (friction log, 171f; WORKLOG 171f, in
-  `archive/worklog-phase-171.md`). Placed here, with Round 14's closing
-  board, at 172d.
+- ✅ **The board's derive ceiling, read like with like** — 180d: the search on the board's flags, and its vector paired with the deployed one on `walk-deploy`'s line at 120 seeds each; the registry's derive row says so (BALANCE, 2026-12-15, the closing board at v12).
 
 - [ ] **A proof that sees scenery beside a camp member.** Neither the
   corpus nor the fuzz diff compares a scenery piece and a camp member by
@@ -548,6 +539,13 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   first measure is the hit rate on both commits. Nor why pathfinding grew.
   A fix that changes no byte is a perf-oracle job; one that changes what
   the bots read is a behaviour change, for a round with a board after it.
+  The closing board's 27 lines, each against the same line on §171's
+  board (`scratch/180/slowdown-lines.mjs`): ticks played 1.04 times; run
+  time 1.25 times on box A (lines 1.05 to 1.68, 1.20 per tick), whose
+  speed a third box matched on identical runs; 2.54 times on box B, a
+  slow machine (BALANCE, 2026-12-15, the closing board at v12). So on a
+  typical box the slowdown is about a quarter, on every line rather than
+  a few; how much of it is today's boxes against §171's is not separated.
   The user asked for
   it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
   "180b's step zero, and lean 3's cap").

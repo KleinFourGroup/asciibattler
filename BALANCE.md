@@ -291,7 +291,7 @@ has someone's attention).
 |---|---|---|---|---|
 | [tests/fuzz/board/prior-table.json](tests/fuzz/board/prior-table.json) (v12, measured @`3f3b7f1a` — 180b, by the recipe at §180's HEAD (23 draftable units: the druid in; Round 14's camps, totems and layouts), 45 items, 41 over the floor, Diana (66), Janus (73), the Leech Jar (62) and Minerva (66) under it, every draftable with a row; v11, the table 180b's bank ran under, is in git at `61ad291b`; v11, measured @`c00fd459` — 171b, by the recipe at §171's HEAD (22 draftable units: the vampire and the commissar in; the Leech Jar and Leech in the pools; the round's kits), 44 items, 40 over the floor, Diana (72), Dis Pater (67), Hecate (72) and Janus (71) under it, every draftable with a row; v10, the table 171b's bank ran under, is in git at `000cd3b1`; v10, measured @`c339879d` — 162a, by the recipe at §161.5's HEAD (20 draftable units: the grenadier, the ninja, the telekinetic and the cavalier in; the adventurer's Snag, the ronin's whirlwind), 40 items, 38 over the floor, Mercury (77) and Minerva (70) under it, every draftable with a row; v9, the table 162a's bank ran under, is in git at `5ca1b705`; v9, measured @`07ce8ed5` — 154g, by the recipe after §154's kits (blind, the officer's +1 DEF, Hecate +4 MAG, the area locks retuned and unhasted, the wolf's Harry), 36 items, 35 over the floor, Hecate under it at 65; v8, the table 154a's ARM rows and v9's bank ran under, is in git at `07ce8ed5`; v8, measured @`3f051b43` — 153g, by the recipe at §153's tuned act 1, power by rarity at 1/1/2/3, 36 items, 34 over the floor, Diana and Hecate measured for the first time; v7, the table 153c's and 153f's ARM rows ran under, is in git at `3f051b43`; v7, 151b: v6's three batches rebuilt under the catalog without the bandit in the draft, `unit:bandit`'s row dropped and every other row as v6; v6, measured @`4c4fecec` — 150h, under the ARM with doctrine's pick as the null, on the three-act map, committed before the board that runs under it; v5, measured @`4d3fa22` off the 94h signing board's shadow leg, is kept as [tests/fuzz/fixtures/prior-table-v5.json](tests/fuzz/fixtures/prior-table-v5.json): every ARM row from that signing to 150g's ran under it, and `--prior-table=<file>` with `--arb-null=pass` hands those rows back; v4, measured @`7dc07a3` at 92g, is kept as [tests/fuzz/fixtures/prior-table-v4.json](tests/fuzz/fixtures/prior-table-v4.json), the table the 94h signing board's arbitrated rows ran under; v3 @`251514d` was the survivors era) | per acquirable item (`daemon:*` · `packet:*` · `unit:*`), the paired long-horizon holding margin under the deployed ARM — the §85 fold input | any acquirable-catalog MEMBERSHIP change (`daemons.json` · `packets.json` · a `units.json` `draftable` flip · a character blacklist); any ARM-semantics change (λ_prior, the walker, the deployed vector — the 85h deployed-semantics rule: measure under what ships); any sim/run change that plausibly moves item values (re-measure at the next amendment board) | the 85g2b shape on the TRAIN bank under the deploy vector, seeds 1001 to 1120: `scripts/box-drive.sh <queue>` with three lines, `--count=40 --seed-offset=1000` (then 1040, 1080) `--character=soldier --strategy=tests/fuzz/fixtures/92c2-winner.json` + the ARM + `--shadow-horizon=run --jobs=8` (v6: 4 h 38 min of `cpx42`, 31.2 CPU-hours; v8: 5 h 4 min, 33.7; v9: 4 h 54 min, 32.3; v10: 4 h 34 min, 30.9; v11: 5 h 34 min, 36.5; v12: 6 h 5 min, 40.1) → `npm run prior:table -- <the three batch dirs> --note=…` → commit the table with its run-log entry | [tests/prior-table-coverage.test.ts](tests/prior-table-coverage.test.ts): every acquirable id has a row or an explicit PENDING acknowledgment (config-derived; `daemon:mars` = the soldier's start idol, structurally unmeasurable on an all-soldier bank) · no stale rows · PENDING honesty. Rides `npm test`. |
 | [tests/fuzz/board/roster-table.json](tests/fuzz/board/roster-table.json) (v10, measured @`8eac10f5` — 171e, off §171's closing board's eight ARM rows, under the prior table v11 with Round 13's vampire and commissar draftable, 27,682 battles in 52 buckets, 2.5 MB; each newcomer drafted by all three characters (the vampire in 902 battles: soldier 661, priest 114, gambler 127; the commissar in 529: soldier 354, priest 95, gambler 80), so their PENDING acknowledgments are gone; v9, measured @`5f277acc` — 162d, off §162's closing board's eight ARM rows, under the prior table v10 with Round 12's four newcomers draftable, 26,985 battles in 52 buckets, 2.4 MB; each newcomer drafted by all three characters (the grenadier in 1,973 battles, the ninja 1,508, the telekinetic 784, the cavalier 386), so their PENDING acknowledgments are gone; v8, measured @`5d3bcba8` — 155b, off §155's closing board's eight ARM rows, under the prior table v9 with the officer's base mobility 3, 27,485 battles in 52 buckets, 2.4 MB; the officer in 856 of its battles across all three characters (soldier 585, priest 153, gambler 118), so no PENDING acknowledgment; v7, 151b: v6's eight sidecars rebuilt under the catalog without the bandit in the draft, the 66 battles holding him dropped, 28,485 battles in 52 buckets, every other row as v6; v6, measured @`8a63a20e` — 150h, off §150's board's eight ARM rows, the ARM with doctrine's pick as the null, 28,551 battles in 52 buckets, 2.6 MB; written a row a line since 135a, its provenance naming the sector ids by position, since a bucket key holds a sector's index; the officer in 24 of its battles, all the soldier's, the first ARM rows to draft him since rule C, so his PENDING acknowledgment is gone; v5 @`3476d272` was 146f, 25,657 battles in 52 buckets, the officer PENDING; v4 @`d4b2af3a` was 146c, 23,471 battles in 52 buckets, the first on three acts; v3 @`4d3fa22` was 94h, 21,221 battles in 41 buckets on two acts, v2 @`9c6c60d` was 92h, v1 @`8c47b73` was 87c, survivors era) | per (character, sector, hop) the REALIZED roster distribution under the 8 ARM board rows — the `--roster=sampled` source | any change to recruitment / draft pools / prices / the archetype catalog / the ARM | the 87b capture cohort → `npm run roster:table -- <board-dir>/arb-regen <board-dir>/arb-deploy <board-dir>/arb-priest-regen <board-dir>/arb-priest-deploy <board-dir>/arb-gambler-regen <board-dir>/arb-gambler-deploy <board-dir>/arb-walk-regen <board-dir>/arb-walk-deploy`, the eight ARM rows named, since every board row carries `rosters.csv` and the CLI sweeps every one under a directory it is given | `tests/roster-table-coverage.test.ts` (135b), the prior tripwire's twin: every draftable archetype in a recorded roster or acknowledged PENDING, no archetype a player can no longer hold (the draftable, and what an event grants, a reward table holds or a character starts with), every bucket inside the characters and the map, and the sector ids the map walks; `makeRosterSampler` refuses a sector mismatch at launch as well |
-| [tests/fuzz/fixtures/85g5-finalist-56.json](tests/fuzz/fixtures/85g5-finalist-56.json) (the DEPLOYED searched vector) | the searched-upper ceiling on the act-1 shape, at derive time | a frozen vector's ceiling DRIFTS with every balance change (the pre55ReachRef lesson, 83f→85g5) | at every amendment/re-pin board, a FRESH `--search` derive as the ceiling READ (the `88d2-derive.queue` line: `--search --refine --searcher --audition --preset=heavy --vectors=96 --seeds=32 --sampler-seed=85 --seed-offset=1000 --jobs=8`, its fetch checking `best-strategy.json`, a search line's own artifact since 135c, ~2.7 h box); DEPLOYING a new vector is its own decision — the 85g5 arbitrated-selection cohort + a sheet re-anchor | the board integrity protocol's fresh-derive requirement (above); no test — a derive is a box run |
+| [tests/fuzz/fixtures/85g5-finalist-56.json](tests/fuzz/fixtures/85g5-finalist-56.json) (the DEPLOYED searched vector) | the searched-upper ceiling on the act-1 shape, at derive time | a frozen vector's ceiling DRIFTS with every balance change (the pre55ReachRef lesson, 83f→85g5) | at every amendment/re-pin board, a FRESH `--search` derive as the ceiling READ (the `88d2-derive.queue` line with the board's flags since §180: `--search --refine --searcher --audition --redraw=level:2 --empower=level:hi --preset=heavy --vectors=96 --seeds=32 --sampler-seed=85 --seed-offset=1000 --jobs=8`, its fetch checking `best-strategy.json`, a search line's own artifact since 135c, 8 h 18 min of `cpx42` at 180d), then its vector paired with the deployed one on the board's `walk-deploy` line, seeds 1 to 120 each, the derived file sent with `--carry` (39 min at 180d); DEPLOYING a new vector is its own decision — the 85g5 arbitrated-selection cohort + a sheet re-anchor | the board integrity protocol's fresh-derive requirement (above); no test — a derive is a box run |
 | [tests/fuzz/board/signed-sheet.json](tests/fuzz/board/signed-sheet.json) | NOT derived — the hand-signed refs + bands | — (amended at board runs, user-signed) | — | the board's DRIFT table |
 
 
@@ -8404,3 +8404,55 @@ deltas. The pre-X H7c→O log lives at
   Jar stole nothing in these runs (171c's: 167 and 33). *Falls*: 28 in
   10 battles, 25 of them the enemy's; by pusher the player's grenadiers
   25, the enemy's 2, the enemy's adventurer 1.
+
+- **2026-12-15 — the closing board at v12** (§180, 180d to 180f).
+  §171's board line for line at `81e38688`, under the prior table v12:
+  the 15 box rows at n=40, the ten checked rows and the fire channel's
+  two rows extended to n=120, 27 batches over two `cpx42`s (14 and 13,
+  the project's limit of two at once), the two anchors locally; a fresh
+  `--search` derive on the board's flags (`--redraw=level:2
+  --empower=level:hi` added, lean 2), its vector paired with the
+  deployed one on `walk-deploy`'s line, seeds 1 to 120 each. Every batch
+  fetched with exit 0 at that HEAD; no driver died. Box time: board A
+  3 h 49 min, board B 7 h 23 min, the derive 8 h 18 min, the pair
+  39 min, and 3 minutes of board B's first box, stopped for the derive;
+  with 180b's 6 h 5 min, §180's cohorts came to about 26.3 box hours.
+  Pooled into `output/board-runs/180d/` by
+  `scratch/180/assemble-board.mjs` (each batch matched to its queue line
+  by its `args`, a row with two stages pooled by `--merge-stages`, as
+  `scratch/146/merge.mjs` does for one box); `--report` integrity PASS on
+  all 17 rows, 0 WARN; DRIFT 0 FAIL, 13 WARN.
+
+  *The derive* (`20261215-082151-81e38688`): refined train 76.9 % →
+  84.6 % on 26 seeds, 4 of 6 held out. §171's ran without the two flags
+  in 5 h 33 min, so neither its rates nor its time compare.
+
+  *The pair*, seeds 1 to 120 on `walk-deploy`'s line: the deployed
+  vector completes 82, the derived 83; 61 both, 21 : 22 (only the
+  deployed : only the derived), 16 neither, p 1.00. The search finds
+  nothing above the deployed vector, as at 171f (24 against 29 of 40).
+  The deployed half's seeds 1 to 40 replay the board's `walk-deploy`
+  row from box A on the pair's box: summary 40 of 40 rows, `fights.csv`
+  2,065 of 2,065, `rosters.csv` 2,065 of 2,065, identical
+  (`scratch/180/pair-check.mjs`); its control, the derived half's seeds
+  1 to 40, differs in all 40 summary rows with the strategy column
+  dropped.
+
+  *The slowdown, line by line* (`scratch/180/slowdown-lines.mjs`): each
+  line's summed run time (`timings.csv`) against the same line on 171d,
+  matched by argv, the same seeds. Ticks played are 1.04 times §171's on
+  both boxes; the time splits by box. Box A's 14 lines: 1.25 times
+  (lines 1.05 to 1.68), 1.20 per tick. Box B's 13: 2.54 times (2.14 to
+  3.14), 2.45 per tick. The same line on other seeds follows the box
+  (regen 2.66 on B, its seeds 41 to 120 1.12 on A; wall-king 1.05 on A,
+  its extension 2.14 on B). The pair's box ran the same 40 runs as box
+  A's `walk-deploy` in 1.02 times its time (per seed median 1.00, 0.93
+  to 1.11), so box B alone is slow: it and the pair's box report AMD
+  EPYC-Genoa, box B showed no steal at 16:42Z, and box A's CPU was not
+  read. Nothing in `src/sim`, `bot`, `run` or `core` reads the clock,
+  and the fuzz harness reads it only for `timings.csv` and progress
+  lines, so a slow box changes the wait, not the results.
+
+  Artifacts (ignored, this machine): the 27 board batches, the derive's
+  and the pair's, `output/box-batches/20261215-*-81e38688/`; the pooled
+  board and its report in `output/board-runs/180d/`.

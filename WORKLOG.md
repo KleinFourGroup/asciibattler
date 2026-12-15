@@ -417,3 +417,37 @@ hour of box time against the ARM reading's 1.1 hours. The deployed half's
 seeds 1 to 40 must equal the board's `walk-deploy` row, a check that comes
 free. The anchors ran in `-b`'s worktree at `81e38688`, clean, 2 min 16 s
 and 2 min 23 s, exit 0.
+
+### 180d — the board, the derive and the pair (2026-12-15)
+
+Board A drained at 12:04Z and board B's 13 lines ran in its slot from
+12:06Z; the derive drained at 16:39Z and the pair ran in its slot, the
+derived vector carried (sha256 `8c072804`), its keys checked against the
+deployed vector's first. Every batch at `81e38688` with exit 0, no driver
+died, and no box is left. The 30 batches and the pooled board are in the
+main tree's `output/`, each diffed against its worktree's copy. The
+numbers are in BALANCE's "the closing board at v12"; what 180f takes:
+
+- Integrity PASS on all 17 rows, 0 WARN, which is 180d's exit. DRIFT
+  reads 0 FAIL and 13 WARN (171d: 12).
+- The derive ceiling is a tie: the derived vector completes 83 of 120 on
+  `walk-deploy`'s line, the deployed one 82 (21 : 22 on the seeds). The
+  deployed vector stays at the ceiling, as at 171f.
+- Box B ran every one of its lines at about twice box A's pace, so board
+  B took 7 h 23 min where box A's pace gives about 3.4 hours, and 180f
+  comes about four hours after the 16:00Z said when board A drained. No
+  result moves with a box's speed: the pair's deployed half replays box
+  A's `walk-deploy` row on seeds 1 to 40 on a third box, row for row, and
+  nothing in the sim, the bots or the run reads the clock. In the friction
+  log, with a first measure that would show a slow box in its first
+  minutes; a guard on it is a new rule, the user's call.
+- The slowdown's TODO has the board's read: about a quarter on a typical
+  box, on every line.
+
+*Calls made*: board B's last lines stayed on the slow box, since moving
+them saved little once the pair's slot came free and needed a third
+driver started mid-queue. The board was pooled by a new
+`scratch/180/assemble-board.mjs`, written before finding that
+`scratch/146/merge.mjs` does the same for one box; the report's
+integrity check reads either's output, and the slip is in the friction
+log.

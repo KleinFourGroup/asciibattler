@@ -399,3 +399,21 @@ v12 entry with the census. What 180f takes from it:
 under the floor are not Round 14's newcomers, so lean 5 names none of
 them and they stay directional; the halberdier's move is put to 180f,
 not read as a change, since one past two in 22 is what chance gives.
+
+### 180d — the pair's line, corrected (2026-12-15)
+
+180a's note above ("Found while writing 180d's queues") read the cut's
+"walk-deploy row's line" as the `arb-walk-deploy` row, so only the derived
+vector would have run, under the ARM. The cut means the board's own
+`walk-deploy` row, the searcher without the ARM: it says "seeds 1 to 120
+each", which only fits a row the board plays at n=40; 171f ran its derived
+vector on that line; and the kickoff's "about 25 minutes" was that run's
+time. The ARM reading would have read the ceiling unlike with like, which
+is what TODO's derive-ceiling row asks to stop. So the pair is two lines,
+both vectors on `walk-deploy`'s line at seeds 1 to 120
+(`scratch/180/180d-pair.queue`), the derived one carried to the box; at
+§171's speed `walk-deploy` took 4.9 min for 40 seeds, so about half an
+hour of box time against the ARM reading's 1.1 hours. The deployed half's
+seeds 1 to 40 must equal the board's `walk-deploy` row, a check that comes
+free. The anchors ran in `-b`'s worktree at `81e38688`, clean, 2 min 16 s
+and 2 min 23 s, exit 0.

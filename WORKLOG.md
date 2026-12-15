@@ -218,3 +218,71 @@ step zero puts the number on it for lean 3's cap.
 pair is the board's own `arb-walk-deploy` row, seeds 1 to 120 at the same
 HEAD. So the third box plays the derived vector alone and reads it against
 that row, and the pair's second 120 runs are saved.
+
+*A correction to 180a's commits.* The fixture fix's message said the old
+fixture failed "every time"; it was measured once. Rerun, the eight camp
+files in one worker failed 3 of 5 times on the old fixture and passed 7 of 7
+on the new one. Neither commit was pushed, so the two were rewritten with the
+same trees (`04c9bf79`, `0a623929`); the step zero below names `682c3dc4`,
+the same tree as `0a623929`.
+
+### 180b's step zero, and lean 3's cap (2026-12-14)
+
+The recipe's first line at four seeds (1001 to 1004, `--jobs=4`), locally
+at `682c3dc4` with nothing else running: all four runs complete, **33 min
+28 s**, exit 0 (§171: 19 min). Its `decisions.csv` holds 4,715 rows, 749 at
+the `run` horizon, and names the druid there: 11 recruit rows and 4 at the
+port. So the line runs on today's catalog and the shadow prices the druid
+(`scratch/180/step0/`).
+
+*Lean 3's measure.* 33.5 against 19 min is 1.76; §171's cohorts' 18.7 box
+hours times 1.76 is 32.9, and the pair adds about 1.9 (below), so **34.8,
+past the cap of 30.** The session stops before launching, as the lean says.
+
+*The same line at §171's commit, here, today* (`c00fd459`, in a detached
+worktree): 23 min 53 s, not 19. So the machine runs slower today than on
+2 December, and the like-for-like ratio is 1.40 (seed by seed 1.41, 1.56,
+1.13, 1.51; the same runs, each complete in 50 to 68 battles on both). By
+that ratio the cohorts come to 26.2 hours and the pair to 1.5: **27.7.**
+The two measures fall on either side of the cap.
+
+*Where the time went.* The four runs play about as many ticks as on §171's
+commit (86,407 against 95,470), so the cost is in the shadow rollouts that
+play each decision out to the run's end. They end much as before
+(completing 0.47 of the time against 0.43, 14.6 hops left on average either
+way). The plain walk does not show it: seed 4 completes on both commits at
+12.1 ms a tick against 12.3. A CPU profile of seed 1004's whole run on both
+commits (`scratch/180/prof/`, read by `scratch/180/prof-top.mjs`), 1,352 s
+against 1,875: the bots' choke read doubled (`chokeHold`'s evaluate 200 to
+396 s with what it calls; `armyMinCut` 66 to 127 s of its own), pathfinding
+grew by a quarter (its three functions 454 to 569 s of their own), and no
+other function's own time grew by more than 20 s. The memo on the choke read is keyed on every unit's
+position (`chokeKey`), so a camp member's every step is a miss, and 179h
+made the camps 5 to 7 bodies on more boards. That link is read from the code
+and the config, not measured; the profile shows where the time went, not
+why. The refactor between (175c, scenery for inert neutrals) changes no
+key.
+
+*The pair, resized.* The kickoff put the pair at about 25 minutes; §171's
+`arb-walk-deploy` row took 8.7 CPU-hours for 120 seeds, about 1.1 box hours
+at eight workers, a vector. Since 180a found the deployed half is the
+board's own row, the pair is one vector: 1.1 hours at §171's speed.
+
+### 180c — the fire census (2026-12-14)
+
+`scratch/180/fire-census.ts`, 171c's extended to Round 14's mechanics
+(Bloom and the totems' heals, frailty, totems broken, camps cleared and
+what they paid). Seeds 1 to 20 of the deploy vector, full runs, local at
+`0a623929`, whose code the board will run (the census reads no prior
+table): 58 s, 432 battles, every run a defeat, 16 in act 1 and 4 in act 2.
+Every check holds, each on a second surface: the status heals less the
+status damage equal the HP moved in `applyPeriodicEffects` (2,641 − 10,843
+= −8,202); frailty only on a layout the raw config gives a frailty totem
+(31 battles of 31); each camp kill on the bus a camp the world holds
+cleared at the battle's end (18 of 18, none uncredited); the camps' sure
+prizes, from the raw config, all offered (14 of 14); and 171c's falls,
+dodges, the meters, steals and spawns. Each check has a planted control
+that fails it and no other: Bloom's ticks read a point high, the frailty
+layouts read as none (278 off-layout), an enemy's camp kill dropped, a sure
+prize read as two, and 171c's two. The numbers go to BALANCE with v12's
+entry, beside the desk read.

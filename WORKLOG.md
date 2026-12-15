@@ -323,3 +323,23 @@ waiting about 5 minutes; 180d's board drivers poll every 120 s. Each
 driver runs from its own worktree: `box-batch.sh` names a batch by its
 launch second and HEAD, so two drivers in one tree could fetch into one
 folder.
+
+### 180b — the prior table v12 (2026-12-15)
+
+The driver drained the queue with exit 0: three batches fetched and
+verified, the box destroyed at 08:05Z, 6 h 5 min from creation, no resume
+needed; `box-launch.sh list` shows no box. The batches ran 113, 109 and
+116 min, about 171b's 111, for 40.1 CPU-hours against v11's 36.5: 1.10
+times, where step zero's four seeds read 1.40. So the cap's stop rested
+on an estimate from four seeds that spread from 1.13 to 1.56, and the TODO
+now gives both figures. The batches were copied from the worktree to the
+main tree's `output/box-batches/` and checked identical by `diff -r`.
+
+`npm run prior:table` from the main tree: 45 items, as predicted, 41 over
+the floor. The druid's row is n=310, 221 taken free, so lean 5 runs no
+grant pair at 180d. Four idols fall under the floor (Diana, Janus, the
+Leech Jar, Minerva); the Leech Jar is Round 13's newcomer, not Round 14's,
+so lean 5 names none of them and they stay directional. The coverage
+test failed on the druid's PENDING line (its control) and passed without
+it. The bank's completions, the table's level and the box time are in
+BALANCE's v12 entry; the desk read is 180c's.

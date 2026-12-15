@@ -8459,6 +8459,93 @@ deltas. The pre-X H7c→O log lives at
   and the fuzz harness reads it only for `timings.csv` and progress
   lines, so a slow box changes the wait, not the results.
 
+  *Against 171d* (`output/board-runs/171d/`), paired on the seeds
+  (`scratch/146/pair.mjs`, only 171d : only 180d; its control, a row
+  against itself, reads 0 : 0 on 98 wins), wins of 120 or 40:
+
+  | row | 171d | 180d | paired | p |
+  |---|---|---|---|---|
+  | arb-regen | 90 | 98 | 14 : 22 | 0.24 |
+  | arb-deploy | 115 | 115 | 5 : 5 | 1.0 |
+  | wall-king | 88 | 86 | 21 : 19 | 0.87 |
+  | wall-queen | 30 | 48 | 7 : 25 | 0.0021 |
+  | arb-priest-regen | 81 | 86 | 18 : 23 | 0.53 |
+  | arb-priest-deploy | 108 | 110 | 9 : 11 | 0.82 |
+  | arb-gambler-regen | 87 | 95 | 16 : 24 | 0.27 |
+  | arb-gambler-deploy | 110 | 112 | 6 : 8 | 0.79 |
+  | arb-walk-regen | 27 | 30 | 16 : 19 | 0.74 |
+  | arb-walk-deploy | 87 | 90 | 21 : 24 | 0.77 |
+  | regen | 80 | 83 | 20 : 23 | 0.76 |
+  | deploy (40) | 39 | 39 | 1 : 1 | 1.0 |
+  | fire-ablated | 63 | 78 | 14 : 29 | 0.032 |
+  | walk-regen (40) | 4 | 4 | 4 : 4 | 1.0 |
+  | walk-deploy (40) | 29 | 26 | 9 : 6 | 0.61 |
+  | anchor-random (40) | 11 | 6 | 8 : 3 | 0.23 |
+  | anchor-greedy (40) | 8 | 8 | 4 : 4 | 1.0 |
+
+  Two of 17 under 0.05: the forced Queen and the fire channel's ablated
+  row, each up.
+
+  *Act 1 on the ARM walk rows*, pooled (`scratch/155/act1-pooled.mjs`,
+  which gives 171d's 1.87 and 1.99 on 171d's rows), turns per won
+  instance / pool an instance, 171d's cost in brackets: the King 5.32 /
+  14.13 [15.47], the bear 5.22 / 11.62 [12.49], the cats 4.56 / 15.55
+  [16.35], the Vermin Lords 4.25 / 5.64 [7.09], the poachers 3.00 / 4.70
+  [4.77], the brigands 3.00 / 4.62 [4.62], the rat hunt 3.00 / 2.64
+  [2.68], the canids 3.00 / 2.04 [1.87], the wolfpack 3.01 / 2.09 [1.99],
+  the rats' nest 3.02 / 2.31 [2.09]. Every fight inside its turn target;
+  one cost outside its band, the Vermin Lords under the elite floor of
+  6.0 (on the six act 1 ARM rows 6.41 ± 0.41, inside); the canids and the
+  wolfpack back over the floor.
+
+  *The bar for Tavern and Rats' Nest* (`scratch/180/bar-read.mjs`, the
+  six act 1 ARM rows, a fight's cost its turns' summed charge, errors
+  clustered on the run; its check: on the four walk rows, every sector,
+  each encounter's fights and mean cost equal `pacing.csv`'s, 108 of
+  108, and with one turn's charge dropped it fails on that encounter).
+  Act 1's normal fights cost 3.19 ± 0.06 (3,220). Tavern's: 5.30 ± 0.35
+  (178, the six rows 4.81 to 5.96), not over 6 by two errors, so the row
+  closes. Rats' Nest by the squad's mean level entering: under 6, 0.80 ±
+  0.07 (252), under the floor of 2 by far more than two errors; 6 to 8,
+  3.37 ± 0.23 (276); over 8, 4.26 ± 0.47 (90). Its fights under 6 fall
+  mostly at hop 1 (132 of 252). The other five normal fights cost 1.68
+  to 4.87 under level 6 and change little with level; Rats' Nest's
+  cost climbs with it (its waves are 1.4 rats a squad member on a level
+  budget of 5.775 times the squad's mean level).
+
+  *The new layouts* (178k's four) against the rest, act 1's normal
+  fights: 3.91 ± 0.14 (748) against 2.97 ± 0.06 (2,472), 0.94 dearer on
+  23 % of them, so about 0.22 on act 1's mean (the kickoff predicted
+  about 0.3). By layout, Tavern the dearest of all 16 at 5.30, then
+  junctionAmbush 4.16; ravine 3.64, forestShrine 3.61 and fountain 3.21
+  in the middle; spiralFireLife the cheapest, 0.60.
+
+  *The sheet* (171g's): every act 1 win ref, bank, fires and the King
+  inside its band. Four WARNs new since 171g's proof: the deploy row's
+  transactions 0.692 (band 0.72 to 0.92), the forced Queen 0.400 (0.15 to
+  0.35), the regen walk's act 1 wall 0.148 (0.15 to 0.31, signed at
+  155g) and the fire channel. The nine 171g left stand: the terminal pair
+  and derived win on both walk rows, the deploy walk's elite turns 3.87
+  (4.0 to 5.0), and the ceilings on regen (+0.125) and walk-regen
+  (+0.125).
+
+  *The fire channel*, regen − fire-ablated on 120 shared seeds: +0.042
+  (13 : 8, p 0.38), against the signed +0.10 (band 0.05 to 0.15); 171d
+  +0.142 (18 : 1, p 0.0001). The ablated row rose, 63 to 78 (p 0.032);
+  regen 80 to 83.
+
+  *The parity gaps*, the class against the soldier on the same seeds
+  (only the class : only the soldier): the priest −10.0 on regen (86
+  against 98; 9 : 21, p 0.043) and −4.2 on deploy (110 against 115; 3 :
+  8, p 0.23); the gambler −2.5 (95; 7 : 10, p 0.63) and −2.5 (112; 3 : 6,
+  p 0.51). 171d: the priest −7.5 and −5.8, the gambler −2.5 and −4.2.
+  None of four clears the Bonferroni line (0.0125).
+
+  *Acts 2 and 3*, recorded, arrivals of 120 and wall: the regen walk 70
+  (0.386) and 33 (0.091), 171d 58 (0.379) and 31 (0.129); the deploy walk
+  109 (0.128) and 93 (0.032), 171d 106 (0.123) and 91 (0.044); seam 2
+  16.33 and 22.65 of 40 (171d 16.56, 22.59).
+
   Artifacts (ignored, this machine): the 27 board batches, the derive's
   and the pair's, `output/box-batches/20261215-*-81e38688/`; the pooled
   board and its report in `output/board-runs/180d/`.

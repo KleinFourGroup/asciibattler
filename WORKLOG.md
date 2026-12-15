@@ -467,3 +467,43 @@ flag's tests pass (22, under `vitest.fuzz.config.ts`), and
 `--roster=sampled:2:5 --act=3` loads bucket `soldier|2|5` and plays a
 seed (exit 0); its control, `--roster=sampled:7:5`, is refused (exit 1,
 no rows for `soldier|7|5`).
+
+### 180f — the board read, put to the user (2026-12-15)
+
+The numbers are BALANCE's "the closing board at v12"; 180c's desk read
+holds the druid and the watches. What closes on the read alone: Tavern
+(5.30 ± 0.35, the bar's row closes); the derive ceiling (a tie, the
+deployed vector stays); the halberdier's move (one past two in 22);
+the parity gaps (none of four past the Bonferroni line, the priest's
+regen gap −10.0 at p 0.043); acts 2 and 3, recorded.
+
+Put, each with the session's lean:
+
+1. *The sheet.* Lean: re-pin the two refs that moved with Round 14, the
+   deploy row's transactions (0.692) and the forced Queen (0.400), as
+   171g re-pinned at the board's values; hold the regen walk's act 1 wall
+   (0.148, a hair under a band signed at 155g) and the nine 171g left.
+2. *The fire channel*, +0.042 against the signed +0.10, the ablated row
+   up. Lean: hold the signed value, name it a miss and carry it to Round
+   15's balance rework; what lifted the ablated row is not read.
+3. *Rats' Nest under level 6*, 0.80 ± 0.07: the bar puts a lever. Lean:
+   a lever, chosen by a local probe before the change, since the band is
+   signed and the other normal fights sit in it at the start; its waves
+   scale on the squad's size and level, and over level 8 (4.26) has room
+   under 6. The other answer is to keep it as act 1's gentle opener.
+4. *The Vermin Lords*, 5.64 under the elite floor on the walk rows, 6.41
+   on the act 1 rows. Lean: name the miss and hold, as 171g named the
+   canids and the wolfpack.
+5. *The druid.* Lean: hold at uncommon, a named watch at the next prior
+   table (the uncommons' second free row, inside an error of the
+   grenadier, third of 23 over both sites). Bloom heals camp members (33
+   HP in 20 runs): lean, restrict its aura to allies if 180h runs anyway,
+   else carry it.
+6. *The three watches.* The telekinetic and the cavalier, the rares'
+   lowest on a third table: lean, carry them into Round 15 as kit
+   questions. The Leech Jar, fourth idol and under the floor: lean, close
+   its watch, held at 40. The bought-rows watch stays, its rows up.
+
+A content change (3, or 5's aura) means 180h and the board again at
+180i: about 7.5 box hours at box A's pace, about 4 hours of waiting on
+two boxes, more on a slow one.

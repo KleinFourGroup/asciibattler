@@ -286,3 +286,16 @@ that fails it and no other: Bloom's ticks read a point high, the frailty
 layouts read as none (278 off-layout), an enemy's camp kill dropped, a sure
 prize read as two, and 171c's two. The numbers go to BALANCE with v12's
 entry, beside the desk read.
+
+### The user's call on the cap (2026-12-14)
+
+Put to them: launch 180b to 180e as cut, past the 30-hour cap (about 28
+to 35 box hours, under $5), with the board's 27 lines split over two
+boxes, which keeps the box hours and saves about 5 hours of waiting
+before 180f. The user: "Yes, fully approved", and the slowdown noted
+formally as a TODO. It is filed under Round 15, as engine work before
+the balance rework, with the profile and what is not measured.
+
+So 180d runs on four boxes: the board's lines over two, the derive on a
+third, and the derived vector's pair on a short fourth once the derive
+has written it; the anchors locally.

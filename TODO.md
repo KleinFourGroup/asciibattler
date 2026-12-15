@@ -532,6 +532,24 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   balance rework, which will move them all (`archive/worklog-phase-179.md`,
   the close).
 
+- [ ] **The bots' rollouts got 1.4 times slower between §171 and §180; find
+  why.** The prior table's first line at seeds 1001 to 1004 took 33.5 min
+  at `682c3dc4` against 23.9 min at §171's `c00fd459`, on the same machine
+  the same day; the plain game is not slower per tick (12.1 against
+  12.3 ms), so the cost is in the shadow rollouts. A profile of seed 1004's
+  whole run on both commits: `chokeHold`'s evaluate 200 to 396 s with what
+  it calls, `armyMinCut` 66 to 127 s of its own, `computeChokeRead` 36 to
+  84 s, pathfinding's three functions 454 to 569 s, nothing else up by more
+  than 20 s. Not measured: that `chokeKey`, which holds every unit's
+  position, misses on each camp member's step now that 179h's camps are 5
+  to 7 bodies on more boards; `chokeMemoStats` counts the hits, so the
+  first measure is the hit rate on both commits. Nor why pathfinding grew.
+  A fix that changes no byte is a perf-oracle job; one that changes what
+  the bots read is a behaviour change, for a round with a board after it.
+  It cost Round 14's closing board about 8 box hours. The user asked for
+  it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
+  "180b's step zero, and lean 3's cap").
+
 ## Round 16 — The turn
 
 META-ROADMAP §"Round 16 — The turn" names each row's place.

@@ -6,8 +6,8 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §180, the closing board — stopped before 180b's launch on lean 3's cap, the user's call** (step zero put the box past 30 hours by the signed measure, under it like for like; [WORKLOG.md](WORKLOG.md) §180, "180b's step zero"). 180a done, 180c's census run; on the user's word, 180b to 180e unattended to the stop at 180f. 151f, the units' lines, lands when the user writes them.
-- **In flight:** nothing.
+- **NEXT — ROUND 14 (Neutrals): §180, the closing board — 180b's cohort on a box, then 180c to 180e unattended to the stop at 180f** (the user approved the launch past lean 3's cap; [WORKLOG.md](WORKLOG.md) §180, "The user's call on the cap"). 180a done, 180c's census run. 151f, the units' lines, lands when the user writes them.
+- **In flight:** 180b's three prior-table batches on one `cpx42`, launched 2026-12-15 02:01Z, about 8 h; driven from `../asciibattler-180b`, log `scratch/180/180b-drive.log`. A dead driver resumes once, from that worktree, with `HCLOUD_CONTEXT=asciibattler` and `--resume=<the box's name>` (`box-launch.sh list` names it).
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
 - **Tests:** at 180a (`0a623929`), its hook: **4504 main** in 313 files, **592 fuzz:smoke** in 61, **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 179h (the camps' sizes and levels move the play; with the old numbers none had moved), 0 of 34 differing on it.

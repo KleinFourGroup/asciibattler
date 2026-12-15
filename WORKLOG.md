@@ -299,3 +299,27 @@ the balance rework, with the profile and what is not measured.
 So 180d runs on four boxes: the board's lines over two, the derive on a
 third, and the derived vector's pair on a short fourth once the derive
 has written it; the anchors locally.
+
+### 180b — the cohort launched (2026-12-15)
+
+*Launched* at `3f3b7f1a`, pushed, from a detached worktree at
+`../asciibattler-180b` with a `node_modules` junction (138 entries on both
+sides): the three lines of `scratch/180/180b.queue`, 171b's byte for byte,
+on one `cpx42`. The first launch stopped before creating anything: the
+active `hcloud` context was another project's, so the launcher found no
+ssh key there. The driver runs with `HCLOUD_CONTEXT=asciibattler`, which
+selects the project for its own process and leaves the user's global
+context alone (friction log). The `--jobs` parity test passed in the
+worktree, and batch 1 launched at 02:01Z. At the like-for-like ratio a
+batch takes about 2.6 hours (171b's 111 min times 1.40), about 8 in all.
+The drive log is `scratch/180/180b-drive.log`.
+
+*180d's split, set while it runs.* `scratch/180/split-board.mjs` splits the
+board's 27 lines over two boxes by §171's wall time per line (each batch's
+manifest time less its launch time): 14 lines and 2.69 hours on one, 13
+and 2.67 on the other, of 5.36 in all. §171's board took 7 h 35 min on its
+box for those 5.36 hours, since its 600 s poll left each finished batch
+waiting about 5 minutes; 180d's board drivers poll every 120 s. Each
+driver runs from its own worktree: `box-batch.sh` names a batch by its
+launch second and HEAD, so two drivers in one tree could fetch into one
+folder.

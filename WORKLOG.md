@@ -451,3 +451,19 @@ driver started mid-queue. The board was pooled by a new
 `scratch/146/merge.mjs` does the same for one box; the report's
 integrity check reads either's output, and the slip is in the friction
 log.
+
+### 180e — the roster table v11 (2026-12-15)
+
+`npm run roster:table`, the eight ARM rows of `output/board-runs/180d/`
+named as the registry's recipe says: 28,039 battles in 52 buckets (v10:
+27,682 in 52), the raw sidecars' row count the same, its provenance at
+measurement HEAD `81e38688`. The druid is drafted by all three
+characters, counted in the raw sidecars and again from the table's
+compositions with the same result: 1,479 battles (soldier 1,114, priest
+226, gambler 139). The coverage test failed on the druid's PENDING line
+with the new table (rule 5, naming only `unit:druid`, the control) and
+passed, 14 of 14, once it was dropped. The table's and the sampled
+flag's tests pass (22, under `vitest.fuzz.config.ts`), and
+`--roster=sampled:2:5 --act=3` loads bucket `soldier|2|5` and plays a
+seed (exit 0); its control, `--roster=sampled:7:5`, is refused (exit 1,
+no rows for `soldier|7|5`).

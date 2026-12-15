@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §180, the closing board — 180e, the roster table v11 from `output/board-runs/180d/`'s eight ARM rows, then the stop at 180f, the board read** ([WORKLOG.md](WORKLOG.md) §180). 180a to 180d done. 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §180, the closing board — the stop at 180f, the board read: Tavern and Rats' Nest against the signed bar, the DRIFT WARNs, the druid, and any dispositions put to the user** ([WORKLOG.md](WORKLOG.md) §180). 180a to 180e done. 151f, the units' lines, lands when the user writes them.
 - **In flight:** nothing on a box (none rented). The board, pooled at `81e38688`, and its report are in `output/board-runs/180d/`.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

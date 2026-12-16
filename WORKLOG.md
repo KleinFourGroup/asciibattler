@@ -669,3 +669,13 @@ reading the delta and the count's factor from the spec: it fails on the
 old config and passes on the new. The authored config replays the
 probe's arm byte for byte on seeds 1 to 20 of both shapes (fights,
 rosters, summary); shipped's rows differ.
+
+*The corpus.* On the lever's commit 7 of 34 journals differ: six
+diverge at a battle (player-5 now at its fourth, before Bloom's), and
+chaos-13 at Bloom's battle 14. Driven again with `--record`, as a
+behaviour change; the new corpus replays 0 of 34 differing.
+
+*180i waits on the user.* Lean 3 stops before launching past 30 box
+hours in all, and the approval at 180b covered 180b to 180e (about 26.3
+box hours). The verify board is about 7.5 more at box A's pace, about
+34 in all.

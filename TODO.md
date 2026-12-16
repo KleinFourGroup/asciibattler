@@ -550,6 +550,24 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
   "180b's step zero, and lean 3's cap").
 
+- [ ] **The fire channel, a named miss** (the user's call at 180f,
+  2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
+  closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10
+  (band 0.05 to 0.15), where §171's read +0.142 (18 : 1). The ablated row
+  rose, 63 to 78 of 120 (p 0.032), regen 80 to 83; what lifted the row
+  that cannot fire is not read (camps that pay bits are one candidate).
+  The signed value holds; the balance rework decides whether firing
+  should be worth more or the target less (BALANCE 2026-12-15; the sheet's
+  180g entry).
+
+- [ ] **The telekinetic and the cavalier, kit questions** (watches since
+  §171, carried here by the user's call at 180f, 2026-12-16). The rare
+  tier's two lowest rows on a third prior table running: on v12, taken
+  free, the telekinetic −40.1 ± 22 (n 124) and the cavalier −63.8 ± 19
+  (96), over both sites −42.2 ± 16 and −46.5 ± 16 (v11 free −60.7 and
+  −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
+  row as a kit question (BALANCE 2026-12-15, the prior table v12).
+
 ## Round 16 — The turn
 
 META-ROADMAP §"Round 16 — The turn" names each row's place.
@@ -573,7 +591,10 @@ META-ROADMAP §"Round 17 — Deck and daemons" names each row's place.
   null (mean −32.4; v8 13 of 16, −23.0), against 11 of 16 taken free
   (mean −6.3): a price level, not one unit's. The rarity protocol calls
   it a price question only with a grant read beside it (step 3), so read
-  the grant first (BALANCE 2026-11-10; signed at 154g, 2026-11-11).
+  the grant first (BALANCE 2026-11-10; signed at 154g, 2026-11-11). On
+  v12 the bought rows rose: 12 of 23 below the null (mean −2.8) against
+  v11's 19 of 22 (−26.7), the free rows level (12 of 23, −2.7); kept as
+  a watch at 180f (BALANCE 2026-12-15).
 
 - [ ] **The idols' rows swing past their errors between prior tables.**
   Each item's move in its clustered errors has an rms of 1.45 over the
@@ -1106,20 +1127,11 @@ META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
 
 Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
-- [ ] **The telekinetic and the cavalier, kit watches** (carried from
-  §171, the user's call at 171f, 2026-12-03). Reopens at the next prior
-  table. On v11, taken free, the telekinetic −60.7 ± 29 and the cavalier
-  −42.3 ± 25, the rare tier's two lowest rows on a second table running
-  (v10: −32.0 and −40.7), inside an error of the reaver (−27.0 ± 24);
-  the rarity protocol reads a negative free row as a kit question (BALANCE
-  2026-12-02).
-
-- [ ] **The Leech Jar, a named watch** (carried from §171, the user's
-  call at 171f, 2026-12-03). Reopens at the next prior table. On v11 it
-  is the top idol, +94.3 ± 20.5 (n 108), not told apart from Minerva's
-  +58.8 ± 18.5; the ARM takes it in 20.3 % of its runs at §171's board,
-  the second idol after Fortuna; held at 40 (BALANCE 2026-12-02 and
-  2026-12-03).
+- [ ] **The druid, a named watch** (the user's call at 180f, 2026-12-16).
+  Reopens at the next prior table. Held at uncommon: on v12, taken free,
+  +22.1 ± 13 (n 221), the uncommons' second row inside an error of the
+  grenadier (+25.0 ± 15), and over both sites +17.2 ± 11, third of the
+  23 units (BALANCE 2026-12-15, the prior table v12).
 
 - [ ] **TypeScript 7, held at 6.0.3 at §129** (signed 2026-10-23). The
   7.0.2 package's root exports a version stub and its compiler API sits

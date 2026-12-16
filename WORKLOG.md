@@ -507,3 +507,27 @@ Put, each with the session's lean:
 A content change (3, or 5's aura) means 180h and the board again at
 180i: about 7.5 box hours at box A's pace, about 4 hours of waiting on
 two boxes, more on a slow one.
+
+### The user's calls at 180f (2026-12-16)
+
+The user: "Signing all of your leans!" So: the two refs re-pin at 180g
+and the rest of the sheet holds, the Vermin Lords and the regen walk's
+act 1 wall named and held; the fire channel a named miss carried to
+Round 15 (TODO); Rats' Nest under level 6 takes a lever at 180h, chosen
+by a local probe before the change; the druid held at uncommon with a
+named watch at the next prior table (TODO, Watches), and Bloom's aura
+restricted to allies at 180h, since 180h runs; the telekinetic and the
+cavalier carried into Round 15 as kit questions (TODO); the Leech Jar's
+watch closed, held at 40; the bought-rows watch kept, with v12's rows
+added.
+
+### 180g — the sheet re-pinned at v12 (2026-12-16)
+
+`scratch/180/amend-sheet.mjs`, 171g's script with 171g's values as the
+old ones: the deploy row's transactions 0.817 → 0.692 and the forced
+Queen 0.250 → 0.400, the misses named in the sheet's entry, the parity
+notes extended; a second run refuses. Under the amended sheet the 180d
+board reads 0 FAIL and 11 WARN, both re-pins PASS; the control, 171d's
+board, WARNs on both (BALANCE 2026-12-16). Both report runs wrote over
+the boards' own `board-report.txt`, a trap 171g met and noted; restored,
+and filed as a slip.

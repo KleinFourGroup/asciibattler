@@ -8549,3 +8549,31 @@ deltas. The pre-X H7c→O log lives at
   Artifacts (ignored, this machine): the 27 board batches, the derive's
   and the pair's, `output/box-batches/20261215-*-81e38688/`; the pooled
   board and its report in `output/board-runs/180d/`.
+
+- **2026-12-16 — the sheet re-pinned at v12** (§180, 180g, user-signed
+  at 180f). Two refs at the closing board's values, no content moved:
+  the deploy row's transaction rate 0.817 → 0.692 (83 of 120 runs buy)
+  and the forced Queen 0.250 → 0.400 (48 of 120; the King 0.733 held, his
+  0.717 in band). Every other act 1 ref is in band and held. The misses
+  are named in the sheet's entry and held: the Vermin Lords' cost 5.64
+  on the walk rows under the elite floor (6.41 ± 0.41 on the act 1
+  rows), the fire channel +0.042 against the signed +0.10 (carried to
+  Round 15), the regen walk's act 1 wall 0.148 against 0.15. Rats' Nest
+  under level 6 goes to a lever at 180h. The values are the sheet's
+  (`tests/fuzz/board/signed-sheet.json`, its 2026-12-16 entry), written
+  by `scratch/180/amend-sheet.mjs`, 171g's script with 171g's values as
+  the old ones, which checks every old value and refuses a second run
+  (it did, on the transaction rate).
+
+  *The proof:* `--report` on `output/board-runs/180d/` under the amended
+  sheet: 0 FAIL, 11 WARN (13 before), both re-pinned entries PASS (the
+  transactions in 0.59 to 0.79, the Queen in 0.30 to 0.50;
+  `scratch/180/180g-report-180d.txt`). The eleven: the nine 171g left,
+  the regen walk's act 1 wall and the fire channel. The control, the same
+  sheet on 171d's board: both re-pinned entries WARN (0.817, 0.250), 11
+  in all (`scratch/180/180g-report-171d.txt`). Integrity reads one WARN
+  on each, the measurement HEAD against this tree's, which the re-pin
+  answers by citing `81e38688`. Both runs wrote over their board's own
+  `board-report.txt`; each is restored, 180d's from the first run's
+  output (`scratch/180/board-report-180d-original.txt`), 171d's from
+  `scratch/171/board-report-171d-original.txt`.

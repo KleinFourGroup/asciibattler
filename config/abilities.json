@@ -1430,7 +1430,7 @@
   "bloom": {
     "id": "bloom",
     "name": "Bloom",
-    "description": "Mends everyone nearby but its foes, itself included.",
+    "description": "Mends its allies nearby, itself included.",
     "cooldownSeconds": 1,
     "rangeCells": 3,
     "target": { "kind": "self" },
@@ -1440,7 +1440,7 @@
     "orphanPolicy": "commit-at-cast",
     "priority": 0,
     "effects": [],
-    "aura": { "radius": 3, "statusId": "blooming", "affects": ["allies", "neutrals", "self"] }
+    "aura": { "radius": 3, "statusId": "blooming", "affects": ["allies", "self"] }
   },
   "totem_mend": {
     "id": "totem_mend",

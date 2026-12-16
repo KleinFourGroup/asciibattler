@@ -1,6 +1,6 @@
 /**
- * The druid: its aura, Bloom, sustains `blooming` on its allies, itself and
- * the members of a camp that doesn't fight its team, and on no one else;
+ * The druid: its aura, Bloom, sustains `blooming` on its allies and itself,
+ * and on no one else, a neutral camp member included;
  * `blooming` heals by the druid's magic, and a second druid takes it over
  * when the first falls; and its support movement holds within the aura's
  * radius of a wounded ally, since the aura's `rangeCells` is written as that
@@ -61,16 +61,16 @@ const RADIUS = BLOOM.aura!.radius as number;
 const BLOOMING = STATUS_DEFS[BLOOM.aura!.statusId]!;
 
 describe('the druid', () => {
-  it('carries Bloom alone, an aura on allies, neutrals and itself, its rangeCells its radius', () => {
+  it('carries Bloom alone, an aura on its allies and itself, its rangeCells its radius', () => {
     expect(UNIT_DEFS.druid?.abilities).toEqual(['bloom']);
     expect(BLOOM.effects).toEqual([]);
     expect(BLOOM.target.kind).toBe('self');
     expect(BLOOM.aura?.statusId).toBe('blooming');
-    expect(BLOOM.aura?.affects).toEqual(['allies', 'neutrals', 'self']);
+    expect(BLOOM.aura?.affects).toEqual(['allies', 'self']);
     expect(BLOOM.rangeCells).toBe(RADIUS);
   });
 
-  it('mends an ally, a neutral camp member and itself, and not an enemy, a hostile camp member, scenery or an ally past its radius', () => {
+  it('mends an ally and itself, and not an enemy, a camp member neutral or hostile, scenery or an ally past its radius', () => {
     const world = new World(new EventBus<GameEvents>(), new RNG(1), 16, 16);
     const druid = spawnDruid(world, { x: 5, y: 5 });
     const u = {
@@ -104,8 +104,8 @@ describe('the druid', () => {
 
     tickFor(world, 3);
 
-    const mended = { druid, ally: u.ally, neutral: u.neutral };
-    const unmended = { far: u.far, enemy: u.enemy, hostile: u.hostile, rubble: u.rubble, bareScenery: u.bareScenery };
+    const mended = { druid, ally: u.ally };
+    const unmended = { far: u.far, enemy: u.enemy, neutral: u.neutral, hostile: u.hostile, rubble: u.rubble, bareScenery: u.bareScenery };
     for (const [key, unit] of Object.entries(mended)) {
       expect(unit.effects.map((e) => e.key), key).toContain('blooming');
       expect(unit.currentHp, key).toBeGreaterThan(before.get(unit.id)!);

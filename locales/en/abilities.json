@@ -101,7 +101,7 @@
   "abilities.rake.description": "Raking claws; the wounds bleed.",
   "abilities.maul.description": "A crushing blow.",
   "abilities.bite.description": "Drinks back all the health it takes.",
-  "abilities.bloom.description": "Mends everyone nearby but its foes, itself included.",
+  "abilities.bloom.description": "Mends its allies nearby, itself included.",
   "abilities.totem_mend.description": "Mends your foes nearby.",
   "abilities.totem_wellspring.description": "Mends your foes wherever they stand.",
   "abilities.totem_wither.description": "Weakens the defense of your units nearby."

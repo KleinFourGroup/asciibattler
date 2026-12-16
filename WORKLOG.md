@@ -657,3 +657,15 @@ hand with a cap that sets every rat's level:
 
 The same change reaches the event that leads to a Rats' Nest fight.
 Whichever is signed, 180i's board reads it with the ARM.
+
+*The user's call at 180h (2026-12-16):* "C sounds good to me; I agree
+with your lean!" So C, the roster cap + 24.
+
+*Rats' Nest's lever* (built): the budget 9 × the mean × the hand and a
+`roster` level cap of + 24, so every rat stands at the roster's highest
+level + 24. `src/run/encounters/ratsNest.test.ts` pins that on five
+rosters (the start, a promoted unit, a first hand of 9, mid-act, late),
+reading the delta and the count's factor from the spec: it fails on the
+old config and passes on the new. The authored config replays the
+probe's arm byte for byte on seeds 1 to 20 of both shapes (fights,
+rosters, summary); shipped's rows differ.

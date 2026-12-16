@@ -884,8 +884,9 @@
           {
             "kind": "wave",
             "spec": {
-              "levelBudget": { "kind": "mean", "factor": 5.775 },
+              "levelBudget": { "kind": "mean", "factor": 9 },
               "count": { "kind": "hand", "factor": 1.4 },
+              "levelCap": { "kind": "roster", "delta": 24 },
               "units": [
                 { "archetype": "giant_rat", "count": { "kind": "weight", "weight": 1 }, "level": { "kind": "weight", "weight": 1 } }
               ]

@@ -8577,3 +8577,50 @@ deltas. The pre-X H7c→O log lives at
   `board-report.txt`; each is restored, 180d's from the first run's
   output (`scratch/180/board-report-180d-original.txt`), 171d's from
   `scratch/171/board-report-171d-original.txt`.
+
+- **2026-12-16 — Rats' Nest's lever, probed locally** (§180, 180h; the
+  bars in WORKLOG 180h, each committed before its run). The fuzz CLI with
+  Rats' Nest's wave spec patched in-process (`scratch/180/rats-probe.ts`):
+  the soldier, the regen vector, the searcher, audition, redraw, empower,
+  no arbitrator (it refuses a forced encounter). *Early*: the natural
+  start, `--hops=3 --encounter=rats-nest`, one Rats' Nest fight at hop 1,
+  every one at level 5.00. *Late*: the same with `--roster=sampled:10`,
+  the board's act 1 rosters at hop 10 (33 fights at 6 to 8, 47 over 8).
+  Seeds 1 to 80 each; a fight's cost is its summed `playerCharge`
+  (`scratch/180/rats-read.mjs`, whose grouping matches `pacing.csv` on the
+  board's four walk rows; a planted drop fails it). "Won" counts fights
+  whose last turn was won: no Rats' Nest fight ended a run in any arm
+  (each one "lost" ended in its third turn with the player's pool at 25 to
+  40 before it), and the three early runs lost were lost at the boss. The
+  late columns pair with shipped by seed (a seed keeps its roster).
+
+  | arm | early | won | late 6–8 | vs shipped | late over 8 | vs shipped | lost vs shipped | bar 2 |
+  |---|---|---|---|---|---|---|---|---|
+  | shipped | 0.74 ± 0.11 | 80 | 4.30 ± 0.89 | | 6.32 ± 1.00 | | (3 lost) | |
+  | budget × 1.25 | 1.29 ± 0.15 | 80 | 10.42 ± 1.50 | +6.12 ± 1.04 | 15.00 ± 1.84 | +8.68 ± 1.32 | +8 | fail |
+  | budget × 1.5 | 8.16 ± 0.70 | 70 | 22.39 ± 1.99 | +18.09 ± 1.83 | 26.38 ± 1.98 | +20.06 ± 1.63 | +17 | fail |
+  | count × 1.25 | 0.51 ± 0.08 | 80 | 0.76 ± 0.16 | −3.55 ± 0.78 | 2.06 ± 0.41 | −4.26 ± 0.92 | −2 | fail |
+  | count × 1.5 | 0.61 ± 0.10 | 80 | 0.97 ± 0.22 | −3.33 ± 0.75 | 1.53 ± 0.53 | −4.79 ± 0.97 | −2 | fail |
+  | cap 28 | 1.40 ± 0.16 | 80 | 0.88 ± 0.25 | −3.42 ± 0.72 | 1.15 ± 0.27 | −5.17 ± 0.93 | −3 | fail |
+  | cap 29 | 4.04 ± 0.36 | 78 | 2.79 ± 0.51 | −1.52 ± 0.52 | 2.02 ± 0.37 | −4.30 ± 0.86 | −2 | PASS |
+  | cap 30 | 4.42 ± 0.39 | 76 | 2.85 ± 0.53 | −1.45 ± 0.49 | 2.26 ± 0.40 | −4.06 ± 0.84 | −2 | PASS |
+  | cap 32 | 7.53 ± 0.57 | 69 | 4.79 ± 0.89 | +0.48 ± 0.43 | 3.81 ± 0.64 | −2.51 ± 0.81 | 0 | fail |
+  | roster + 23 | 2.06 ± 0.26 | 79 | 4.91 ± 0.91 | +0.61 ± 0.42 | 4.06 ± 0.62 | −2.26 ± 0.75 | 0 | PASS |
+  | roster + 24 | 4.14 ± 0.36 | 78 | 5.52 ± 1.10 | +1.21 ± 0.49 | 4.17 ± 0.65 | −2.15 ± 0.76 | −2 | fail |
+  | roster + 25 | 5.10 ± 0.47 | 69 | 5.03 ± 1.07 | +0.73 ± 0.54 | 4.17 ± 0.66 | −2.15 ± 0.71 | 0 | fail |
+  | roster + 27 | 7.70 ± 0.59 | 67 | 5.55 ± 1.08 | +1.24 ± 0.51 | 5.32 ± 0.86 | −1.00 ± 0.52 | +1 | fail |
+
+  "Cap N": every rat at level N (`levelCap` fixed N, with the budget at
+  9 × the mean × the hand: 6.75 × the mean a rat at a hand of 6, past
+  every cap here at level 5); "roster + D": every rat at the roster's
+  highest level + D, the same budget. The four count and budget arms also fail the first bar (late
+  at most 6.0 absolute), which shipped itself fails on the late shape
+  (6.32). Controls: patched replays shipped byte for byte on both shapes
+  in both runs; every arm differs from shipped; shipped on the tree with
+  Bloom restricted replays the first run byte for byte. The fight lasts
+  3.00 to 3.19 turns early in every arm but the count's (2.00); late,
+  3.00 to 3.10 under shipped and every cap, 3.52 and 4.58 under the
+  budget's, 2.01 under the count's. Caps 29 and
+  roster + 24 were added after the second read, between the arms beside
+  them. Outputs: `scratch/180/probe/`, `scratch/180/probe2/`, the reads
+  `scratch/180/probe-read-{1,2,3}.txt`.

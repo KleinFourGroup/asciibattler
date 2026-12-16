@@ -583,15 +583,10 @@ Bloom's change). The controls hold: patched replays shipped byte for byte
 on both shapes, and every lever arm differs; the reader's grouping matches
 `pacing.csv` on the board's four walk rows, and a planted drop fails it.
 Calibration passes: shipped's early cost 0.74 ± 0.11 (80 of 80 won)
-against the board's 0.80. No lever passes:
-
-| arm | early (level 5) | won | late 6–8 (n 33) | late over 8 (n 47) |
-|---|---|---|---|---|
-| shipped | 0.74 ± 0.11 | 80 | 4.30 ± 0.89 | 6.32 ± 1.00 |
-| budget × 1.25 | 1.29 ± 0.15 | 80 | 10.42 ± 1.50 | 15.00 ± 1.84 |
-| budget × 1.5 | 8.16 ± 0.70 | 70 | 22.39 ± 1.99 | 26.38 ± 1.98 |
-| count × 1.25 | 0.51 ± 0.08 | 80 | 0.76 ± 0.16 | 2.06 ± 0.41 |
-| count × 1.5 | 0.61 ± 0.10 | 80 | 0.97 ± 0.22 | 1.53 ± 0.53 |
+against the board's 0.80. No lever passes (the numbers in BALANCE
+2026-12-16, "Rats' Nest's lever, probed locally"). The budget × 1.25
+lifts early only to 1.29 and late over level 8 to 15.0; × 1.5 lifts
+early to 8.16.
 
 The budget is steep at every level, and more so late. More rats with the
 same levels cost less: the pool of 20 drains in 2 turns, not 3. The first
@@ -623,3 +618,42 @@ Seeds and shapes as before (`scratch/180/probe2/`).
 3. The lean: the early cost nearest 4; between a fixed and a roster cap
    within 0.5 of each other, the roster cap, which keeps the late fight
    nearest today's.
+
+*Bloom, to its allies only* (built; the user's call at 180f). Its aura
+reaches `allies` and `self`, no longer `neutrals`; its description reads
+"Mends its allies nearby, itself included." in the config and the locale,
+and DESIGN's druid line says the same. `src/sim/druid.test.ts` now holds
+the neutral camp member unmended; with the old reach put back it fails
+twice (the reach, and the neutral blooming), and passes on the new.
+Committed alone (`8fe61564`); on it the journal corpus differs on 2 of
+34 journals (player-5 in battles 19, 21 and 22; chaos-13 in battle 14),
+re-recorded once the lever lands, so one baseline takes both.
+
+*The second and third reads* (BALANCE 2026-12-16, "Rats' Nest's lever,
+probed locally"). Under the second bar three arms pass: a fixed cap at
+29 (early 4.04 ± 0.36) and at 30 (4.42 ± 0.39), and the roster cap + 23
+(2.06 ± 0.26). The fixed caps make the late fight cheaper than shipped's
+on the same seeds (−1.5 at levels 6 to 8, about −4 over 8); the roster
+cap keeps it nearest (+0.61 and −2.26). The roster cap + 24 reads early
+4.14 ± 0.36 and fails one check: +1.21 ± 0.49 at levels 6 to 8 against
+the ceiling of +1.0. Caps 29 and roster + 24 were run after the second
+read, between the arms beside them. The bar's "won" counts a fight whose
+last turn was won; no Rats' Nest fight ended a run in any arm. By the
+bar's lean, the early cost nearest 4, the lever is the fixed cap at 29.
+
+*Put to the user.* Three levers, each a budget of 9 × the mean × the
+hand with a cap that sets every rat's level:
+
+- **A, a fixed cap at 29** (the bar's lean): early about 4; the late
+  fight cheaper than today's, perhaps under the floor of 2 over level 8
+  on the board, which reads 4.26 there today against the probe's 6.32
+  for shipped. The game's first fixed cap: a Rats' Nest no harder at
+  level 9 than at level 5.
+- **B, the roster cap + 23**: early 2.06, on the floor with its error
+  below it; late nearest today's. Caps at the roster's highest level are
+  the game's existing kind (two encounters, at + 2).
+- **C, the roster cap + 24** (my preference): early about 4, late in
+  between; it misses the bar's late ceiling by 0.21, inside its error.
+
+The same change reaches the event that leads to a Rats' Nest fight.
+Whichever is signed, 180i's board reads it with the ARM.

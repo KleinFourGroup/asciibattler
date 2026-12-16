@@ -160,8 +160,8 @@ WORKLOG §180, "The kickoff"):
 - ☑ **180d — the board and the derive on the box** (`none`): integrity PASS on 17 rows; the derive ties the deployed vector, 83 to 82 of 120; box B a slow machine (WORKLOG 180d).
 - ☑ **180e — the roster table v11** (`none`): 28,039 battles in 52 buckets; the druid in 1,479, drafted by all three characters (WORKLOG 180e).
 - ☑ **180f — the board read** (`stop`, the decision point): Tavern closes, Rats' Nest under level 6 takes a lever; every lean signed 2026-12-16 (WORKLOG, "The user's calls at 180f").
-- ◐ **180g — the sheet amended** (`stop`): the deploy row's transactions and the forced Queen re-pinned, 13 → 11 WARN; the misses named (WORKLOG 180g).
-- ☐ **180h — content changes** (`stop`): Rats' Nest under level 6, a lever chosen by a local probe; Bloom's aura to allies only.
+- ☑ **180g — the sheet amended** (`stop`): the deploy row's transactions and the forced Queen re-pinned, 13 → 11 WARN; the misses named (WORKLOG 180g). Read by the user's go, 2026-12-16.
+- ◐ **180h — content changes** (`stop`): Bloom's aura to allies only, built; Rats' Nest under level 6, three levers from a local probe put to the user (WORKLOG 180h).
 - ☐ **180i — the verify board** (`none`), only after 180h.
 
 ## Phase 181 — the close

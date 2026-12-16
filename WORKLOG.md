@@ -531,3 +531,49 @@ board reads 0 FAIL and 11 WARN, both re-pins PASS; the control, 171d's
 board, WARNs on both (BALANCE 2026-12-16). Both report runs wrote over
 the boards' own `board-report.txt`, a trap 171g met and noted; restored,
 and filed as a slip.
+
+### 180h — Rats' Nest's probe: step zero and the bar (2026-12-16)
+
+*Step zero.* Rats' Nest is one looped wave of giant rats: the count 1.4 ×
+the hand, the level budget 5.775 × the roster's mean level × the hand,
+spread evenly (no cap), so at a hand of 6 it fields 8 rats of level 21 or
+22 at a roster of level 5 and 8 of level 39 at level 9. Its pool of 20
+lasts three turns at every level. On the board's six act 1 ARM rows its
+252 fights under level 6 are the run's first fights (hops 1 to 5, 223 at
+hops 1 to 3), at a mean level of 5.20, every one won, 55 % at no cost;
+each row reads 0.72 to 0.94. Over level 8 the regen rows read 3.67,
+5.65 and 5.10 (n 21, 23, 31) and the deploy rows 0.67 to 1.71 (n 3 to
+7). The roster table puts every soldier roster at hop 1 at level 5 and
+over level 8 from hop 4 on, most at hops 9 and 10.
+
+*The probe* (`scratch/180/rats-probe.ts`, ignored): the fuzz CLI with
+Rats' Nest's wave spec patched in-process, `--jobs=1`. The arbitrator
+refuses a forced encounter, so the bot is the board's without it: the
+soldier, the regen vector, the searcher, audition, redraw, empower. Two
+shapes, seeds 1 to 80 each: *early*, the natural start with
+`--hops=3 --encounter=rats-nest`, one Rats' Nest fight at hop 1 at level
+5; *late*, the same with `--roster=sampled:10`, the board's act 1
+rosters at hop 10 (levels 7.2 to 9.5). The arms: shipped; patched (the
+shipped values written back); the level budget at 7.2 and 8.7 (× 1.25,
+× 1.5); the count at 1.75 and 2.1 (× 1.25, × 1.5; the same levels over
+more rats).
+
+*The bar,* written before the first lever run:
+
+0. Controls: patched replays shipped byte for byte on both shapes
+   (fights, rosters, summary); each lever arm differs from shipped on
+   both; the wave each arm resolves on two reference rosters matches the
+   spec's arithmetic (shipped: 8 rats summing 173 levels at level 5, 312
+   at level 9; checked by hand).
+1. Calibration: shipped's early cost within 0.5 of the board's 0.80.
+   The late shape's cost over level 8 is read beside the board's regen
+   rows (3.7 to 5.7), not gated. A miss on the early check means the
+   levers are read against the probe's own shipped arm, and the report
+   says so.
+2. A lever passes when its early cost is at least 2.0 (the normal
+   band's floor), its late cost over level 8 and from 6 to 8 at most 6.0,
+   and the early fight is won in at least 95 % of runs.
+3. The lean among passing levers: the early cost nearest 4, the normal
+   target; one knob over two. If none passes, none is put as passing: the
+   report gives the read and a shaped lever for a second probe (part of
+   the wave at a fixed level, which does not grow with the roster).

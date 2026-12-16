@@ -539,7 +539,7 @@ the hand, the level budget 5.775 × the roster's mean level × the hand,
 spread evenly (no cap), so at a hand of 6 it fields 8 rats of level 21 or
 22 at a roster of level 5 and 8 of level 39 at level 9. Its pool of 20
 lasts three turns at every level. On the board's six act 1 ARM rows its
-252 fights under level 6 are the run's first fights (hops 1 to 5, 223 at
+252 fights under level 6 are the run's first fights (hops 1 to 5, 222 at
 hops 1 to 3), at a mean level of 5.20, every one won, 55 % at no cost;
 each row reads 0.72 to 0.94. Over level 8 the regen rows read 3.67,
 5.65 and 5.10 (n 21, 23, 31) and the deploy rows 0.67 to 1.71 (n 3 to
@@ -577,3 +577,49 @@ more rats).
    target; one knob over two. If none passes, none is put as passing: the
    report gives the read and a shaped lever for a second probe (part of
    the wave at a fixed level, which does not grow with the roster).
+
+*The first read* (`scratch/180/probe-read-1.txt`; the tree before
+Bloom's change). The controls hold: patched replays shipped byte for byte
+on both shapes, and every lever arm differs; the reader's grouping matches
+`pacing.csv` on the board's four walk rows, and a planted drop fails it.
+Calibration passes: shipped's early cost 0.74 ± 0.11 (80 of 80 won)
+against the board's 0.80. No lever passes:
+
+| arm | early (level 5) | won | late 6–8 (n 33) | late over 8 (n 47) |
+|---|---|---|---|---|
+| shipped | 0.74 ± 0.11 | 80 | 4.30 ± 0.89 | 6.32 ± 1.00 |
+| budget × 1.25 | 1.29 ± 0.15 | 80 | 10.42 ± 1.50 | 15.00 ± 1.84 |
+| budget × 1.5 | 8.16 ± 0.70 | 70 | 22.39 ± 1.99 | 26.38 ± 1.98 |
+| count × 1.25 | 0.51 ± 0.08 | 80 | 0.76 ± 0.16 | 2.06 ± 0.41 |
+| count × 1.5 | 0.61 ± 0.10 | 80 | 0.97 ± 0.22 | 1.53 ± 0.53 |
+
+The budget is steep at every level, and more so late. More rats with the
+same levels cost less: the pool of 20 drains in 2 turns, not 3. The first
+bar's late ceiling was miscalibrated for its shape: shipped itself reads
+6.32 over level 8 there, past the absolute 6.0, against 3.7 to 5.7 on
+the board's regen rows (why the late shape reads higher is not read; its
+rosters come without the run's items and idols, and its bot without the
+arbitrator).
+
+*The second probe.* The shaped lever the spec already has is the per-rat
+level cap: a budget high enough to reach the cap (9 × the mean × the
+hand) puts every rat at the cap, so the fight no longer grows with the
+roster as shipped's does. Six arms: a fixed cap at 28, 30 and 32, and a
+cap at the roster's highest level + 23, 25 and 27 (the same three at
+level 5; 32, 34 and 36 at a uniform level 9, where shipped fields 39).
+Shipped and patched run again, since this tree has Bloom restricted.
+Seeds and shapes as before (`scratch/180/probe2/`).
+
+*The second bar,* written before its run:
+
+0. Controls as before; the waves at three reference rosters match the
+   spec's arithmetic (checked by hand: at level 5, eight rats each at
+   its cap).
+1. Calibration as before.
+2. A lever passes when its early cost is at least 2.0, its early fight
+   is won in at least 95 % of runs, and its late cost, from 6 to 8 and
+   over 8, is at most shipped's + 1.0 on the same seeds (paired), with
+   no more than two more runs lost over level 8.
+3. The lean: the early cost nearest 4; between a fixed and a roster cap
+   within 0.5 of each other, the roster cap, which keeps the late fight
+   nearest today's.

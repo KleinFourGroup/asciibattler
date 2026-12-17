@@ -273,7 +273,7 @@ function act1Posture(
   if (character === 'soldier' && posture === 'deploy') {
     checks.push(
       ref('terminalBank', refs.bankRefs.shopper, BANK_TOL, '171g re-pin at the 171d board: the deploy row banks ~83 after act 1 (85 at 162c)'),
-      ref('transactionRate', refs.shopperTransactionRate, 0.1, '171g re-pin at the 171d board: the deploy vector shops in ~82% of runs (88% at 162c)'),
+      ref('transactionRate', refs.shopperTransactionRate, 0.1, '180g re-pin at the 180d board: the deploy vector shops in ~69% of runs (82% at 171d, 88% at 162c)'),
       ref('firesPerRun', 5.11, 1.0, '171g re-pin at the 171d board: ~5.1 arbitrated fires a run (5.3 at 162c)'),
     );
   }
@@ -482,7 +482,7 @@ export function buildBoard(
       'bandit-king',
       sheet,
       walk,
-      '171g re-pin at the 171d board: the doctrine arm at n=120, the King at act 1 (0.625 at 162c, 88 of 120 here against 75)',
+      '180i re-pin at the 180i board: the doctrine arm at n=120, the King at act 1 (75 of 120; 88 at 171d, 86 at 180d; 0.625 at 162c), moved with the Rats\' Nest cap, the mechanism not read',
     ),
     forcedBoss(
       'wall-queen',
@@ -490,7 +490,7 @@ export function buildBoard(
       'banditQueen',
       sheet,
       walk,
-      '171g re-pin at the 171d board: the doctrine arm at n=120, the Queen at act 3 (0.283 at 162c, 0.408 at 155a; 30 of 120 here, no cause read for the fall since 155a); the King>Queen order is the durable check',
+      '180g re-pin at the 180d board: the doctrine arm at n=120, the Queen at act 3 (48 of 120; 30 at 171d, 0.283 at 162c, 0.408 at 155a; no cause read for either move); the King>Queen order is the durable check',
     ),
     act1Posture('priest', 'regen', act1, sheet),
     act1Posture('priest', 'deploy', act1, sheet),

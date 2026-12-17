@@ -736,3 +736,15 @@ the leg as an instrument for a bisect.
    171g; it moved by less than its noise.
 
 Then §180 closes, and §181 opens the round's close.
+
+### 180i signed: the King re-pinned (2026-12-17)
+
+The user: "Signing both of your leans!" The King's ref re-pins at 0.625
+and the regen walk's elite turns hold, named in the sheet's entry beside
+the deploy walk's. On the 180i board the amended sheet reads 0 FAIL and 9
+WARN, the King PASS; on 171d's board, the control, the King WARNs at
+0.733 (BALANCE 2026-12-17, "the King re-pinned"). The report's notes
+for the Queen and the deploy row's transactions still cited 171d's
+values after 180g's re-pin; they cite 180g's now, beside the King's.
+This time each board's report was copied out before the proof ran, so
+neither record was lost.

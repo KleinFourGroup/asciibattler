@@ -8735,3 +8735,30 @@ deltas. The pre-X H7c→O log lives at
   `output/box-batches/2026121*-6389d091/`; the anchors,
   `output/180i-anchors/`; the pooled board and its report,
   `output/board-runs/180i/`.
+
+- **2026-12-17 — the King re-pinned** (§180, 180i, user-signed). One ref
+  at the verify board's value, no content moved: the forced King 0.733 →
+  0.625 (75 of 120; 86 at 180d, 88 at 171d, 0.625 at 162c), which moved
+  with the signed Rats' Nest cap, 13 : 2 against 180d on the seeds. The
+  King>Queen order holds, 0.625 against 0.400. Named and held: the regen
+  walk's elite turns 3.98 under 4.00, beside the deploy walk's 3.86 (held
+  since 171g); the Vermin Lords' cost 5.27 on the walk rows under the
+  elite floor. The fire channel's +0.050 sits on its band's floor and
+  stays the named miss carried to Round 15. The values are the sheet's
+  (`tests/fuzz/board/signed-sheet.json`, its 2026-12-17 entry), written
+  by `scratch/180/amend-sheet-180i.mjs`, 180g's script with 180g's values
+  as the old ones, which refused its second run (on the King). The
+  report's notes in `tests/fuzz/board/board.ts` cite the re-pins that set
+  them: the King's here, and the Queen's and the deploy row's
+  transactions at 180g, which 180g had left citing 171d.
+
+  *The proof:* `--report` on `output/board-runs/180i/` under the amended
+  sheet: 0 FAIL, 9 WARN (10 before), the King PASS in 0.525 to 0.725
+  (`scratch/180/180i-report-180i-repinned.txt`). The nine: the terminal
+  pair on both walk rows, the deploy walk's derived win, both walks'
+  elite turns, and the two regen ceilings. The control, the same sheet on
+  171d's board: the King WARN at 0.733, 12 in all
+  (`scratch/180/180i-report-171d.txt`). Integrity reads one WARN on each,
+  the measurement HEAD against this tree's, which the entry answers by
+  citing `6389d091`. Each board's own `board-report.txt` was copied out
+  before its run and put back after, both checked byte for byte.

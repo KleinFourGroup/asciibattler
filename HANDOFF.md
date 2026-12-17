@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §180, the closing board — 180i's two new WARNs wait on the user: the King 0.625 (lean: re-pin) and the regen walk's elite turns 3.980 (lean: hold, named)** ([WORKLOG.md](WORKLOG.md) §180, "180i"). The verify board ran: Rats' Nest closes in every level group, 0 FAIL, 10 WARN. Then §180 closes and §181, the round's close. Open ◐: 180i. 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §180's close** ([process/planning.md](process/planning.md), "Phase close"); 180i signed, the King re-pinned at 0.625, 0 FAIL, 9 WARN ([WORKLOG.md](WORKLOG.md) §180, "180i signed"). Then §181, the round's close. No open ◐. 151f, the units' lines, lands when the user writes them.
 - **In flight:** nothing on a box (none rented). The verify board, pooled at `6389d091`, and its report are in `output/board-runs/180i/`.
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

@@ -371,3 +371,59 @@ measured, some waste (a hung command, rescanned seeds, the user's CPU), and
 fourteen slips and two papercuts filed; six of the slips are one pattern, a
 number said to show more than it did, put to the user as a candidate for
 one line in `process/oracles.md`. No `distress`.
+
+### 2026-12-17 — session `fd2c4fdd`, §180 (the kickoff to the close, the closing board)
+
+1. *Missing from the orientation:* two facts about the box. The `hcloud`
+   context active on this machine is another project's, and the Hetzner
+   project holds two `cpx42`s at once. Neither was where the box procedure
+   is written. The second was findable from §171's two-box run, and the
+   first cost a failed launch.
+2. *Norms in conflict:* none felt as a conflict. The cut read 180i `none`,
+   and two refs left their bands; the rule that a re-pin is the user's
+   signature upgraded the read, and that worked as guidance.
+3. *Pulls to claim more than verified:* two claims reached the user
+   saying more than I had: at 180d the walk-deploy row read as the ARM's,
+   told as a finding, and at 180i a figure of 7.5 box hours taken from one
+   of the two paces its source recorded. The user signed on the second.
+   Whether I felt such a pull at other points I can't say: six
+   compactions' summaries keep what was done, not how it felt.
+4. *Waste:* about 7 box hours past the 180i ask; a failed create and a
+   reschedule at 180d; a second pooling tool where §171's would have done;
+   two boards' reports restored after a proof wrote over them; a script
+   re-sent four times at the backslash guard in one step.
+5. *For the next session:* in `scratch/180/` (gitignored),
+   `local-pace/run.sh` and `read.mjs` time one board line at two commits
+   on this PC with a replay control, about 2.5 minutes a commit, the leg a
+   bisect of the slowdown would use; `assemble-180i.mjs` pools a board
+   run over two boxes from their drive logs; `bar-read.mjs` reads a
+   fight's cost by layout and level from `fights.csv`;
+   `amend-sheet-180i.mjs` is the sheet's amend with old-value checks.
+   `--report` writes into the board it reads, so copy its report out
+   first.
+6. *Room to ask, disagree or change approach:* yes. When the 180i board
+   ran long I asked whether to let the boxes finish rather than decide,
+   and the user said yes. When the user offered the algorithm as the
+   cause, I answered with what the boards showed (within one commit, the
+   speed followed the box) and proposed a test; they took the test, and it
+   found both causes real. The
+   session ran through six compactions from summaries. I noticed no wish
+   to pause or stop.
+7. *What supported the work:* the user's hypothesis at 180i, which gave
+   me something to test rather than defend, and a deterministic replay as
+   the control: each timed leg replayed its own commit's box rows 20 of
+   20, which made the timing trustworthy. I'd want both repeated. That is
+   my reported response, separate from whether Rats' Nest now plays well,
+   which no one has played.
+
+## Phase 180 — summary
+
+One session (`fd2c4fdd`) ran §180 whole, from the kickoff to the close,
+over six compactions, and reported at the close. It reports two facts
+about the box missing from the orientation (another project's `hcloud`
+context, the project's two-box limit), no norms in conflict, two claims
+that reached the user saying more than was measured (a misread row, a box
+estimate from one of two paces), and waste mostly in box hours. Seven
+slips and five papercuts filed; two patterns, a box's pace and the board
+report writing into its board, put to the user as candidates for guards,
+and §179's pattern met once and answered by a TODO row. No `distress`.

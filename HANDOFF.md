@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §180's close** ([process/planning.md](process/planning.md), "Phase close"); 180i signed, the King re-pinned at 0.625, 0 FAIL, 9 WARN ([WORKLOG.md](WORKLOG.md) §180, "180i signed"). Then §181, the round's close. No open ◐. 151f, the units' lines, lands when the user writes them.
-- **In flight:** nothing on a box (none rented). The verify board, pooled at `6389d091`, and its report are in `output/board-runs/180i/`.
+- **NEXT — ROUND 14 (Neutrals): §181, the close — the kickoff**: the cut, put to the user (ROADMAP §181; §180's close in [archive/worklog-phase-180.md](archive/worklog-phase-180.md), "The §180 close"). Two candidates wait on the user, each a TODO row for Round 15 if signed: a pace leg on each new box, and `--report` refusing to overwrite a board's report. 151f, the units' lines, lands when the user writes them.
+- **In flight:** nothing (no box rented).
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
-- **Tests:** at 180h (`6f359654`), its hook: **4510 main** in 314 files, **592 fuzz:smoke** in 61, **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, run by hand, 34 journals, re-recorded at 180h (Rats' Nest's cap and Bloom's reach move the play; with the old journals 7 of 34 had moved), 0 of 34 differing on it.
+- **Tests:** at 180i (`a4f32dfe`), its hook: **4510 main** in 314 files, **592 fuzz:smoke** in 61, **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, run by hand at 180h (`6f359654`), 34 journals, re-recorded there (Rats' Nest's cap and Bloom's reach move the play; with the old journals 7 of 34 had moved), 0 of 34 differing on it.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §179**, camps as a wager, closed 2026-12-14: a camp cleared by either side is gone for the fight and pays once; when the last enemy falls with one standing the player clicks it to press on, or withdraws, and the bots withdraw; camps bigger and level with the squad, the three worst paying an idol, a captive or an elite's purse; no level budget ([archive/worklog-phase-179.md](archive/worklog-phase-179.md)).
+- **Last phase: §180**, the closing board, closed 2026-12-17: the board read against §171's; Tavern and Rats' Nest close in act 1, Rats' Nest's rats at the roster's highest level + 24 and Bloom's aura to allies only; the sheet re-pinned (the deploy row's transactions, the Queen, the King), 0 FAIL and 9 WARN; the slowdown split, the code's share 1.51 times per tick on one line ([archive/worklog-phase-180.md](archive/worklog-phase-180.md)).
 
 ## Current state
 

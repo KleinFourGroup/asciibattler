@@ -31,6 +31,9 @@ Boxes are created on demand and destroyed after use.
   automatically (fsn1 → nbg1 → hel1); a missing server type fails loudly
   and is never substituted, because cores, `--jobs` and price are the
   user's call.
+- The Hetzner project's core limit holds two `cpx42`s at once. A third
+  create is refused, and `box-launch.sh` reports it as the type
+  unavailable.
 - `scripts/box-setup.sh` provisions a box from scratch; its Node version
   must match local (Node 26.12, npm 11.20, as of 2026-10-25).
 - `scripts/box-batch.sh <user@host> launch|status|fetch|kill|run …` is the

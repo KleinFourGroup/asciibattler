@@ -138,31 +138,24 @@ idol, a captive or an elite's purse; no level budget (Run v53, World v46;
 - ☑ **179h — the sizes and the prizes** (`stop`, read good): a level budget
   signed out 2026-12-14.
 
-## Phase 180 — the closing board
+## Phase 180 — the closing board ✅ (closed 2026-12-17)
 
-The derive ceiling's like-with-like run (TODO); the prior table and the
-roster table rebuilt, clearing the druid's PENDING rows (WORKLOG 177c);
-the rarity protocol's desk read; the board line for line against §171's,
-paired on its seeds; tavern's act 1 weight, 7.09 a fight against the
-band's 6 on 178o's probe (`archive/worklog-phase-178.md`, 178o); Rats'
-Nest, dearer by about 7 morale from level 5 to 8 (BALANCE 2026-12-14); the
-current system's last full reading before Round 15's balance audit. **Risk:** medium (sized at its kickoff).
-**Exit:** the board read and signed.
+The closing board read against §171's, line for line, with the prior
+table v12 and the roster table v11 carrying the druid. Tavern closes, and
+Rats' Nest closes in every level group with its rats at the roster's
+highest level + 24; Bloom's aura mends allies only. The sheet re-pinned
+at 180g and 180i, 0 FAIL and 9 WARN; the slowdown split on one machine
+(`archive/worklog-phase-180.md`).
 
-The cut, signed 2026-12-14 (the bar, the predictions and the leans in
-WORKLOG §180, "The kickoff"):
-
-- ☑ **180a — a row a turn** (`none`): `fights.csv` in every batch, with the
-  layout, the encounter, the squad's level and the cost; inserted, since no
-  board file could answer the Tavern and Rats' Nest reads.
-- ☑ **180b — the prior table v12** (`none`): the druid's row, 45 items; 221 rows taken free, so no grant pair (WORKLOG 180b).
-- ☑ **180c — the desk read and the census** (`none`): the druid the uncommons' second free row; the bought rows up (WORKLOG 180c).
-- ☑ **180d — the board and the derive on the box** (`none`): integrity PASS on 17 rows; the derive ties the deployed vector, 83 to 82 of 120; box B a slow machine (WORKLOG 180d).
-- ☑ **180e — the roster table v11** (`none`): 28,039 battles in 52 buckets; the druid in 1,479, drafted by all three characters (WORKLOG 180e).
-- ☑ **180f — the board read** (`stop`, the decision point): Tavern closes, Rats' Nest under level 6 takes a lever; every lean signed 2026-12-16 (WORKLOG, "The user's calls at 180f").
-- ☑ **180g — the sheet amended** (`stop`): the deploy row's transactions and the forced Queen re-pinned, 13 → 11 WARN; the misses named (WORKLOG 180g). Read by the user's go, 2026-12-16.
-- ☑ **180h — content changes** (`stop`): Bloom's aura to allies only; Rats' Nest's rats at the roster's highest level + 24, lever C of three from a local probe, the user's call; the corpus re-recorded (WORKLOG 180h).
-- ☑ **180i — the verify board** (`none` → `stop`, two refs left their bands): Rats' Nest closes in every level group; the King re-pinned at 0.625 and the regen walk's elite turns held, signed 2026-12-17, 0 FAIL, 9 WARN; the slowdown split on one machine (WORKLOG 180i).
+- ☑ **180a — a row a turn** (`none`): `fights.csv` in every batch.
+- ☑ **180b — the prior table v12** (`none`): the druid's row; no grant pair.
+- ☑ **180c — the desk read and the census** (`none`): the druid the uncommons' second free row.
+- ☑ **180d — the board and the derive on the box** (`none`): integrity PASS on 17 rows; the derive ties the deployed vector.
+- ☑ **180e — the roster table v11** (`none`): the druid drafted by all three characters.
+- ☑ **180f — the board read** (`stop`, the decision point): Tavern closes; Rats' Nest under level 6 takes a lever; every lean signed.
+- ☑ **180g — the sheet amended** (`stop`): the deploy row's transactions and the Queen re-pinned.
+- ☑ **180h — content changes** (`stop`): Bloom's aura to allies only; Rats' Nest's rats at the roster's highest level + 24.
+- ☑ **180i — the verify board** (`none` → `stop`): Rats' Nest closes; the King re-pinned at 0.625.
 
 ## Phase 181 — the close
 

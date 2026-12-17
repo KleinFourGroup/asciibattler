@@ -561,6 +561,21 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
   "180b's step zero, and lean 3's cap").
 
+- [ ] **The box scripts run in whatever `hcloud` context is active.**
+  180b's first launch ran in another project's context, which held no ssh
+  key, so it stopped before creating anything; had that project held a
+  key, the box would have been made and billed there (friction log,
+  180b). The scripts could refuse unless `HCLOUD_CONTEXT` names the
+  context, whose name stays machine-local as the key's does. Before Round
+  15's first box launch.
+
+- [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
+  that turn's winner; a Rats' Nest fight ends when the enemy's pool is
+  gone, so 180h's reader counted fights lost by their last turn that had
+  been won (friction log, 180h). A fight's outcome, recorded in the batch,
+  would stop each reader deriving "won" its own way. Before the balance
+  audit reads `fights.csv`.
+
 - [ ] **The fire channel, a named miss** (the user's call at 180f,
   2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
   closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10
@@ -1283,3 +1298,10 @@ The inbox for a new row until the next pass places it.
 - [ ] **`tests/build-id.test.ts` times out beside the whole suite**: 15.8 s
   against its 15 at 179g-post, and at 133f before the limit was raised; 4 s
   alone. Fewer git processes in the test, or a longer limit.
+- [ ] **No check that a test file leaves the catalogs as it found them.**
+  179h's fixture changed the camp catalog in place and never put it back
+  (fixed at `04c9bf79`); since `isolate: false` (73a) shares modules
+  across a worker's files, it failed another file's test only when the
+  file order put the two together, so 179h's own hook passed (friction
+  log, 180a). A check after each file, the catalogs against their state
+  at its start, would catch the next one.

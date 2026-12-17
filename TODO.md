@@ -576,6 +576,28 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   would stop each reader deriving "won" its own way. Before the balance
   audit reads `fights.csv`.
 
+- [ ] **`--report` writes into the board it reads** (signed at §180's
+  close, 2026-12-17). `npm run balance:board -- --report` writes
+  `board-report.txt` into its `--dir`, so a proof run on an old board
+  overwrites that board's first read: 171g met it, 180g overwrote two
+  and restored them, 180i copied both out first
+  (`archive/worklog-phase-180.md`, "The §180 close"). The guard: refuse
+  to overwrite an existing report unless given a file to write. Before
+  the balance audit, whose work is re-reading old boards.
+
+- [ ] **A box's pace, revisited after the balance rework** (signed at
+  §180's close, 2026-12-17, as a revisit). Three of the five §180 boxes
+  whose speed was read ran at about half the others' speed, which nothing
+  inside the VM shows: 180d's results came about 3.5 hours later than
+  told, and 180i used about 7 box hours past the ask. The candidate guard:
+  `box-drive.sh` times a fixed short leg on each new box before its queue
+  and prints it against a fast box's, so a slow draw can be swapped in the
+  first minutes. Held because the rework may change what a board runs
+  and how often a box is needed (`archive/worklog-phase-180.md`, "The
+  §180 close"). Until then an ask for box hours quotes the range the run
+  log records, a slow box at about twice a fast one's time. Revisit when
+  the rework lands, before the first board under it.
+
 - [ ] **The fire channel, a named miss** (the user's call at 180f,
   2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
   closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10

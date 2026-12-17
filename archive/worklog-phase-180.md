@@ -826,6 +826,13 @@ Bloom's reach, read only on the board.
    a rule was not what was missing. The limit is now in
    `process/measurement.md`, and pattern 1's guard answers the third.
 
+*Answered 2026-12-17*: the user signed the second as leaned, a TODO row
+before the balance audit, whose work is re-reading old boards. The first
+is signed as a revisit after Round 15's balance rework, since the rework
+may change what a board runs and how often a box is needed; the TODO row
+holds it until then, and meanwhile an ask for box hours quotes the
+recorded range.
+
 *§179's pattern, watched.* §179's close said that if a number said to
 show more than it did came back on this board, the next step was a guard,
 not a line. It came back once in that shape: 180h's reader counted a Rats'

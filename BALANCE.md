@@ -8624,3 +8624,114 @@ deltas. The pre-X H7c→O log lives at
   roster + 24 were added after the second read, between the arms beside
   them. Outputs: `scratch/180/probe/`, `scratch/180/probe2/`, the reads
   `scratch/180/probe-read-{1,2,3}.txt`.
+
+- **2026-12-17 — the verify board** (§180, 180i). 180d's 27 lines, their
+  queue lines unchanged, at `6389d091`: Rats' Nest's rats at the roster's
+  highest level + 24, and Bloom mending its allies only (180h). Two
+  `cpx42`s (14 and 13 lines), the two anchors locally at the same HEAD;
+  every batch fetched with exit 0 at that HEAD, no driver died, and both
+  boxes were stood down. Box time: A 7 h 27 min, B 6 h 58 min, about 14.4
+  box hours where the ask said about 7.5 (both boxes slow, below), so
+  §180's cohorts came to about 40.7. Pooled into
+  `output/board-runs/180i/` by `scratch/180/assemble-180i.mjs` (180d's
+  assembler, run from the main tree: the 27 batches the drive logs
+  fetched, each matched to its queue line by its `args`, every head
+  checked); `--report` integrity PASS on all 17 rows, 0 WARN; DRIFT under
+  180g's sheet 0 FAIL, 10 WARN.
+
+  *The sheet* (180g's, under which 180d's board read 11 WARN). Three come
+  back in band: the regen walk's act 1 wall 0.167 (180d 0.148), its
+  derived win 0.292 (0.250), and the fire channel +0.050, on the band's
+  floor. Two are new, each just past a band's edge: the King 0.625 (75
+  of 120; band 0.63 to 0.83, 180d 0.717) and the regen walk's elite turns
+  3.980 (4.0 to 5.0, 180d 4.038). Eight of 171g's nine stand: the
+  terminal pair on both walk rows, the deploy walk's derived win and its
+  elite turns (3.856), and the ceilings on regen (+0.142) and walk-regen
+  (+0.175).
+
+  *The bar for Rats' Nest and Tavern* (`scratch/180/bar-read.mjs`, its
+  check 108 of 108 against `pacing.csv`). Rats' Nest by the squad's mean
+  level entering, 180d's in brackets: under 6, 4.74 ± 0.31 (246) [0.80];
+  6 to 8, 5.34 ± 0.29 (275) [3.37]; over 8, 3.37 ± 0.40 (92) [4.26]. Each
+  is inside 2 to 6, so the row closes. The probe's arm read 4.14 ± 0.36
+  at level 5 and, against shipped on the same seeds, +1.21 at 6 to 8 and
+  −2.15 over 8; the board moved +1.97 and −0.89, unpaired. Over all
+  levels 2.45 → 4.80, and act 1's normal fights 3.19 → 3.58 ± 0.07
+  (3,202). Tavern 5.30 → 5.84 ± 0.33 (174), not over 6 by two errors, so
+  it closes again; Rats' Nest's fights on its layout count in it. The
+  other normal fights move by at most 0.16 (the poachers, 4.61 → 4.45).
+
+  *Act 1 on the ARM walk rows*, pooled (`scratch/155/act1-pooled.mjs`),
+  turns per won instance / pool an instance, 180d's cost in brackets:
+  Rats' Nest 3.07 / 4.76 [2.31]; the King 5.31 / 13.46 [14.13]; the
+  Vermin Lords 4.21 / 5.27 [5.64], under the elite floor as named; the
+  wolfpack 3.00 / 1.93 [2.09], under the floor of 2 on these rows (2.17 ±
+  0.12 on the six act 1 ARM rows). Every fight inside its turn target.
+
+  *Against 180d*, paired on the seeds (`scratch/146/pair.mjs`, only 180d
+  : only 180i), wins of 120 or 40:
+
+  | row | 180d | 180i | paired | p |
+  |---|---|---|---|---|
+  | arb-regen | 98 | 95 | 8 : 5 | 0.58 |
+  | arb-deploy | 115 | 115 | 2 : 2 | 1.0 |
+  | wall-king | 86 | 75 | 13 : 2 | 0.0074 |
+  | wall-queen | 48 | 48 | 0 : 0 | 1.0 |
+  | arb-priest-regen | 86 | 87 | 7 : 8 | 1.0 |
+  | arb-priest-deploy | 110 | 110 | 1 : 1 | 1.0 |
+  | arb-gambler-regen | 95 | 87 | 12 : 4 | 0.077 |
+  | arb-gambler-deploy | 112 | 110 | 3 : 1 | 0.63 |
+  | arb-walk-regen | 30 | 35 | 10 : 15 | 0.42 |
+  | arb-walk-deploy | 90 | 84 | 13 : 7 | 0.26 |
+  | regen | 83 | 78 | 9 : 4 | 0.27 |
+  | deploy (40) | 39 | 38 | 1 : 0 | 1.0 |
+  | fire-ablated | 78 | 72 | 12 : 6 | 0.24 |
+  | walk-regen (40) | 4 | 3 | 2 : 1 | 1.0 |
+  | walk-deploy (40) | 26 | 25 | 3 : 2 | 1.0 |
+  | anchor-random (40) | 6 | 5 | 2 : 1 | 1.0 |
+  | anchor-greedy (40) | 8 | 6 | 3 : 1 | 0.63 |
+
+  One of 17 under 0.05, the King's row, short of the Bonferroni line
+  (0.0029); its act 1 boss wall 0.211 → 0.312 on 109 arrivals each. The
+  forced Queen replays seed for seed: neither change reaches a run that
+  starts at act 3. Summed over the 14 rows besides the Queen and the
+  anchors, 96 : 58 (the rows share their seeds, so not a test): act 1
+  is dearer, as the lever meant.
+
+  *The fire channel*, regen − fire-ablated on 120 shared seeds: +0.050
+  (12 : 6, p 0.24), 180d +0.042 (13 : 8, p 0.38), both rows down (regen
+  83 → 78, ablated 78 → 72). It passes on the band's floor; the named
+  miss stands.
+
+  *The druid*, counted (`scratch/180/druid-read.mjs`, the ten arb and
+  wall rows, 1,200 runs): runs fielding one 189 → 170; complete with one
+  0.772 → 0.712, without 0.716 → 0.704. Its watch reads at the next prior
+  table.
+
+  *The boxes*, batch by batch against 180d's same lines (the drive logs):
+  box A 1.96 times 180d's box A (each batch 1.76 to 2.34), box B 0.95
+  times 180d's box B (0.83 to 1.25), the box that ran 2.54 times §171.
+  Both report AMD EPYC-Genoa, 8 vCPUs, user 100 %, steal 0, read at launch
+  and about six hours in. On identical work the gap is the machine: the
+  wall-queen line played the same 438,255 ticks on both boards' box A,
+  2.20 times the time a tick at 180i.
+
+  *The slowdown on one machine* (`scratch/180/local-pace/`, `run.sh` and
+  `read.mjs`). The wall-queen line, box A's dearest against 171d at 180d
+  (run time 1.68 times, of 1.05 to 1.68), seeds 1 to 20, `--jobs=8`, on
+  the user's PC at §171's board commit (`8eac10f5`, in a worktree, its
+  dependencies the same but for the version) and at `6389d091`: a
+  discarded warm-up on each, then §171, HEAD, HEAD, §171. Every leg
+  replays its own commit's box batch, 20 of 20 summary rows, and 0 of 20
+  of the other commit's. Per tick 2.478 and 2.507 ms at §171, 3.758 and
+  3.754 at HEAD: 1.51 times, the repeats 1.00 and 1.01; ticks 1.09 times,
+  run time 1.65 times. Against this PC at the same commit on the same
+  seeds, a tick took 0.90 times as long on 171d's box, 0.83 on 180d's box
+  A, 1.74 on 180i's box A. So §171's box and 180d's fast one ran within
+  8 % of each other, the 1.51 per tick is the code's on this line, and
+  180i's box A ran at about half the fast boxes' speed.
+
+  Artifacts (ignored, this machine): the 27 batches,
+  `output/box-batches/2026121*-6389d091/`; the anchors,
+  `output/180i-anchors/`; the pooled board and its report,
+  `output/board-runs/180i/`.

@@ -678,4 +678,61 @@ behaviour change; the new corpus replays 0 of 34 differing.
 *180i waits on the user.* Lean 3 stops before launching past 30 box
 hours in all, and the approval at 180b covered 180b to 180e (about 26.3
 box hours). The verify board is about 7.5 more at box A's pace, about
-34 in all.
+34 in all. The user: "Launch it."
+
+### 180i — the verify board (2026-12-17)
+
+Launched at 18:57Z on two `cpx42`s at `6389d091`, pushed; both drivers
+drained and stood their boxes down (B at 01:56Z, A at 02:24Z), every
+batch with exit 0. The numbers are BALANCE's "the verify board"; what
+they say:
+
+- Rats' Nest closes in every level group: under 6 4.74, 6 to 8 5.34, over
+  8 3.37, each inside 2 to 6 (180d 0.80, 3.37, 4.26). Tavern closes
+  again at 5.84. Act 1's normal fights cost 3.58, up from 3.19.
+- Integrity PASS on 17 rows. DRIFT under 180g's sheet: 0 FAIL, 10 WARN
+  (180d's board 11). Three come back in band (the regen walk's act 1 wall
+  and derived win, the fire channel on its floor); two are new, each just
+  past an edge: the King 0.625 against 0.63 to 0.83, and the regen walk's
+  elite turns 3.980 against 4.0 to 5.0.
+- Against 180d on the seeds, the King's row alone is under 0.05 (13 : 2,
+  p 0.0074, short of the Bonferroni line over 17), its act 1 wall 0.211 →
+  0.312. The Queen's act 3 row replays seed for seed.
+- The druid, counted: fielded in 170 runs of 1,200 (180d 189), completing
+  0.712 with one and 0.704 without. Its watch reads at the next prior
+  table.
+
+*The read, upgraded to a stop.* The cut read 180i `none`, but two refs
+left their bands, and a re-pin or a hold is the user's signature.
+
+*The box hours.* The board took about 14.4 box hours where the ask said
+about 7.5, so §180 came to about 40.7 against the 34 approved. Both boxes
+were slow ones: box A at about half 180d's box A's pace, box B at the
+pace of 180d's slow box B. The ask priced both boxes at 180d's fast box,
+though 180d had drawn one slow box of two; the slip is in the friction
+log. Told at about 5.7 hours, the user let them finish.
+
+*The slowdown, split on one machine.* The user read three slow boxes of
+four as the code, not the hardware, or the fast box as the odd machine.
+To split the two, box A's line dearest against 171d (wall-queen) was timed on
+the user's PC at §171's board commit and at HEAD, 20 seeds, in a
+worktree. Per tick the code costs 1.51 times as much (the repeats within
+1.2 %, every leg replaying its own commit's box rows), and §171's box and
+180d's fast box ran within 8 % of each other on it. Both causes are real:
+the code, by about half on this line; the box, by about two on a slow
+draw, which nothing inside the VM shows. The slowdown's TODO has it, with
+the leg as an instrument for a bisect.
+
+*Put to the user*, the two new WARNs, each with the session's lean:
+
+1. *The King*, 0.625 (75 of 120) against 0.63 to 0.83, the ref 0.733.
+   The move is real on the seeds and came with the signed change to
+   Rats' Nest; how a dearer opener reaches the King is not read. Lean:
+   re-pin at 0.625, as 180g re-pinned the refs that moved with Round 14,
+   since a ref held a hair past its edge flips with noise at the next
+   board. It is 162c's value.
+2. *The regen walk's elite turns*, 3.980 against 4.0 to 5.0 (180d 4.038).
+   Lean: hold and name it beside the deploy walk's 3.856, held since
+   171g; it moved by less than its noise.
+
+Then §180 closes, and §181 opens the round's close.

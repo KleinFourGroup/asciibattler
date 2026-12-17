@@ -162,7 +162,7 @@ WORKLOG §180, "The kickoff"):
 - ☑ **180f — the board read** (`stop`, the decision point): Tavern closes, Rats' Nest under level 6 takes a lever; every lean signed 2026-12-16 (WORKLOG, "The user's calls at 180f").
 - ☑ **180g — the sheet amended** (`stop`): the deploy row's transactions and the forced Queen re-pinned, 13 → 11 WARN; the misses named (WORKLOG 180g). Read by the user's go, 2026-12-16.
 - ☑ **180h — content changes** (`stop`): Bloom's aura to allies only; Rats' Nest's rats at the roster's highest level + 24, lever C of three from a local probe, the user's call; the corpus re-recorded (WORKLOG 180h).
-- ☐ **180i — the verify board** (`none`), only after 180h.
+- ◐ **180i — the verify board** (`none` → `stop`, two refs left their bands): Rats' Nest closes in every level group; 10 WARN, two new, put to the user (the King 0.625, the regen walk's elite turns 3.980); the slowdown split on one machine (WORKLOG 180i).
 
 ## Phase 181 — the close
 

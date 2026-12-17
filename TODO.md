@@ -545,7 +545,18 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   speed a third box matched on identical runs; 2.54 times on box B, a
   slow machine (BALANCE, 2026-12-15, the closing board at v12). So on a
   typical box the slowdown is about a quarter, on every line rather than
-  a few; how much of it is today's boxes against §171's is not separated.
+  a few. Split on one machine at 180i (BALANCE, 2026-12-17, the verify
+  board): box A's line dearest against 171d (wall-queen), seeds 1 to 20 on
+  the user's PC, costs 1.51 times as much per tick at `6389d091` as at
+  §171's board commit `8eac10f5` (the repeats within 1.2 %), and §171's
+  box and 180d's box A ran within 8 % of each other on it, so the code's
+  share is real. Whether a tick holds more bodies or the same bodies cost
+  more is not read. The boxes are a second cause: three of the five §180
+  boxes whose speed was read ran at about half the others' speed, and
+  nothing inside the VM (its CPU model, steal) tells them apart. That leg
+  is a ready instrument for a bisect over the 150 commits between: about
+  2.5 minutes a commit, deterministic, about 1 % noise, read per tick
+  where the play changes along the way (`scratch/180/local-pace/`).
   The user asked for
   it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
   "180b's step zero, and lean 3's cap").

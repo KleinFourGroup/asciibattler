@@ -1298,22 +1298,36 @@ unit), then a Run bump and a World bump (§179).
 
 ## Round 15 — The split
 
-**Charter:** `Run.ts` (4,025 lines) and `World.ts` (2,432) split into
-parts a person can walk through, with no behaviour change, before rounds
-16 to 18 build on `Run.ts`. A split that helps a reader moves a phase's
-state and its share of the save into a second object, which this round
-allows.
+**Charter:** the balance structure audited and reworked, and `Run.ts`
+(4,317 lines at Round 14's close) and `World.ts` (2,675) split into parts
+a person can walk through, with no behaviour change, before rounds 16 to
+18 build on `Run.ts`. A split that helps a reader moves a phase's state
+and its share of the save into a second object, which this round allows.
+The order, signed at §173: the audit, which only reads; the split, on
+today's fuzz harness as its oracle; the rework after the split's proof
+lands, since the bots drive `Run.ts` and the split's proof runs through
+the harness.
 
-**In scope:** the split (U5), its first candidates the event phase, whose
-six fields are its own, and the deck; §123's comment-pass leads (U4)
-where they land in the files it touches. **Proof:** the journal corpus and
-the fuzz diff, byte-identical, with a declared mapping if the save's shape
-moves, and their planted controls (`process/oracles.md`, fitted to its
-size, and this one is large).
+**In scope:** the balance audit (TODO, Round 15): which content changes
+over Rounds 9 to 14 came from a board read and which from the user's
+play, and what each board cost, with Round 14's closing board (§180) as
+its before picture; the split (U5), its first candidates the event phase,
+whose six fields are its own, and the deck; §123's comment-pass leads
+(U4) where they land in the files it touches; the balance rework, tooling
+and doctrine only, so a retune the new system suggests waits for a round
+with an upload. **Proof:** for the split, the journal corpus and the fuzz
+diff, byte-identical, with a declared mapping if the save's shape moves,
+and their planted controls (`process/oracles.md`, fitted to its size, and
+this one is large); for the rework's tools, each its oracle and a planted
+control.
 
-**Risk:** medium (wide, but proven). **Decision points:** how far
-(`Run.ts` alone, or `World.ts` too); where the boundaries go. **Exit:**
-the proofs byte-identical with their controls. **Release:** none, the one
+**Risk:** medium (wide, but proven); the rework's size is unknown until
+the audit reads. **Decision points:** the audit's read, and with it the
+rework's scope (a rework larger than a phase or two becomes Round 15.5,
+signed at §173); how far the split goes (`Run.ts` alone, or `World.ts`
+too); where its boundaries go. **Exit:** the audit read and signed; the
+split's proofs byte-identical with their controls; the rework built with
+its proofs, or Round 15.5 inserted for it. **Release:** none, the one
 round with nothing for a player. **Save:** a Run bump only if the shape
 moves.
 
@@ -1815,6 +1829,7 @@ records an achievement on a clean machine.
 | Dodge as a passive special · terrain's combat effects back | §136's close, 2026-10-28 (the user) | 13 · 19 |
 | Euclidean distance · the half-tile grid | §133, 133c (the user) | TODO "Watches" |
 | The split of `Run.ts` and `World.ts` · §123's comment-pass leads | TODO, not yet placed until §133 | 15 |
+| The balance audit, then its rework | the user, 2026-12-04, at Round 14's kickoff; placed at §173, written into the charter at 181a | 15 |
 | Every other open TODO item | the Round 8.5 TODO pass (`archive/round-8.5-census.md` section 5), re-placed at §133 (`archive/post-118-worklog.md` §133, tranche 3) | 8.5 → 25, by TODO's sections |
 
 ## Explicitly deferred / out (signed)

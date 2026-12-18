@@ -162,3 +162,13 @@ at 180g and 180i, 0 FAIL and 9 WARN; the slowdown split on one machine
 `0.7.0` and its upload, the round's exit by clause, Round 15's charter
 against the code with the balance audit placed in it, the process read
 with the compactions' read, and the archive.
+
+The cut, signed 2026-12-17 (the audit and the leans in WORKLOG §181, "The
+kickoff's audit"):
+
+- ◐ **181a — the round's exit by clause, and Round 15's charter against the code** (`stop`): the exit met by every clause, §179's plants shown by a probe; the balance audit written into the charter, put to the user (WORKLOG 181a).
+- ☐ **181b — `0.7.0`, the tag and the zip** (`none`): a `0.6.0` run refused, a `0.7.0` run continued; the changelog drafted.
+- ☐ **181c — the smoke, the upload and the playtest** (`stop`, the user's): Firefox and Edge; `main` and the tag pushed at the user's word.
+- ☐ **181d — the process read** (`stop`, in two tranches): the keep test over 3 rows, the friction lines by trap, the compactions' read; then TODO's open and unplaced rows, each given a round.
+- ☐ **181e — the list built as signed** (`none`).
+- ☐ **181f — the archive and the round's close** (`stop`).

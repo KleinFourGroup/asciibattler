@@ -202,3 +202,153 @@ row's measure; 151f lands in §181 if the user writes the lines before
 181f, and otherwise its row carries to Round 15 as it stands; 181c's
 smoke is the round's playtest, and no audit round, since META-ROADMAP
 v2's rounds close no cluster.
+
+### The cut signed (2026-12-17)
+
+Signed: "That looks great, Claude! 😁 Signed!", over the cut as put and
+its seven leans. The stretch it opens runs to 181a's stop.
+
+### 181a — the round's exit by clause, and Round 15's charter against the code (2026-12-17)
+
+Read at `ccfbd84a`. The evidence for each seam was gathered from the
+six phase worklogs by a read-only agent and checked here against the
+lines it cited before any of it was written down. Where §179's record
+names no failing run, a probe ran each step's new tests on the code
+before it (below).
+
+**Round 14's exit (META-ROADMAP §"Round 14"), by clause:**
+
+| Clause | Holds? | Evidence |
+|---|---|---|
+| The split kept over its bar or reverted | yes, kept | §175: the four teams byte-identical under the declared mapping, the mapped replay 34 of 34 and the fuzz diff identical on both shapes; its plants caught (a camp member spawned as scenery, the replay 18 of 34 and the fuzz diff 3 of 5 files; camp members dropped from the targetable, 28 of 34), and `sameSide` as `===`, blind to both proofs, caught by its unit test (`archive/worklog-phase-175.md`, 175c and "§175's close") |
+| Totems and the aura healer in play | yes | at HEAD: the three totems on three new layouts (Fountain's Wellspring, Ravine's eight frailty, Forest Shrine's four healing), and all four new layouts in every act's pool (`config/sectors.json`); the druid uncommon and draftable, Bloom on its allies and itself since 180h, drafted by all three characters, in 1,479 of the roster table's 28,039 battles (180e); the druid read in play at 177d, the totems at 178o |
+| The board | yes | §180: §171's lines line for line at v12, paired on the seeds, 17 rows (BALANCE 2026-12-15: two under 0.05, the forced Queen alone past a Bonferroni line for 17, both up); read and signed at 180f, the sheet re-pinned at 180g and 180i, and the verify board after the content changes (BALANCE 2026-12-17) |
+
+**The spec's rules.** *Each seam with a headless test, its planted
+failure and a consumer in play*, phase by phase:
+
+- §175, the split: above. Its consumer is every team reader; the split
+  moved no byte, so it had no play read of its own, and §176 to §178
+  built on it.
+- §176, `affects` as flags: `affects.test.ts`, 576 checks of its
+  equivalence; twelve plants, each caught by the tests
+  (`scratch/176/plants.txt` holds twelve; the entry's "Thirteen" is a
+  miscount); in play in the attack editor (read good at §177's cut). The
+  camp-anchor revert's cut: its flipped test fails at `060a99dc`, read
+  good on rubbleQuarry.
+- §177, the aura healer: Inspire and Drive without `self` (three tests,
+  each failing on the old code), the druid's aura (four `affects` plants
+  failing), the readout's sources and `blooming`'s hand-over (each with
+  its plants); the druid read in play at 177d.
+- §178, totems: nine seams with their tests and plants, each caught
+  (the neutral auras from the scenery's viewpoint, a totem's colour and
+  `onBoard`, defense below 0, the layout's `totems` and the editors, the
+  shrub, the totem rule, authored trees, a neutral's colour and wood,
+  `wellwater`); in play on the three layouts, read at 178o.
+  The totem rule's consumer is the totem probe alone: unwired at 178n,
+  signed. `placeTotems`, a dev board's helper, records a control without
+  describing it; it ships nothing.
+- §179, camps as a wager: 179b's dial, four plants caught; 179d's six
+  new tests failed on the old code; 179g-post, eight breaks each caught.
+  For 179e, 179f, 179g and 179h the record names the tests but no
+  failing run, so the probe below. In play: the user's reads at 179g and
+  179h.
+- §180: `fights.csv` (a dropped turn fails `fights.test.ts`); Bloom to
+  allies only (the old reach put back fails `druid.test.ts` twice); Rats'
+  Nest's cap (`ratsNest.test.ts` fails on the old config). In play: read
+  on the board only; 181c is their first play.
+
+*§179's probe* (`scratch/181/plant-179.sh` for 179e, then
+`plant-179b.sh` and `plant-179-read.mjs` for the rest; a worktree in the
+session's scratchpad with a `node_modules` junction, both removed after).
+For each step: its parent's code with the step's own test files laid
+over it, then the step's commit as the control that must pass. 179e ran
+its test files together; the rest ran the step's `src` test files one
+at a time under a 120 s limit, since the first form hung on 179f, and
+left out the integration and chaos suites, which re-pin journals that
+move with any change in play.
+
+| Step | On the code before it | At the step |
+|---|---|---|
+| 179e, a squad sent at a camp gets there | 7 fail: four ordered-rubble tests, the ranged yield, the healer's two swaps | 44 of 44 |
+| 179f, press on in the sim | 10 fail (the cap's draw and the fallen ledger, the tally copied, an un-wiped camp paying nothing), and `pressOn.test.ts` never ends: it waits for an offer the old code never makes | 128 of 128 |
+| 179g, press on on the screen | 2 fail (a press's cost, what the offer puts at stake); two files can't load, their modules new | 85 of 85 |
+| 179h, the sizes and the prizes | 9 fail (the reward schema's level, the camp dial three times, a captive's level, `levelDelta`, a camp at the squad's level, the spawn's two) | 523 of 523 |
+
+So every §179 step's new tests can fail, and fail on the behaviour the
+step added. The record's gap was in what was written down, not in the
+tests.
+
+*The board as paired same-seed deltas against §171's:* the table's third
+row. *An upload:* 181b and 181c. *TODO's Round 14 rows:* the forest's
+half cover (178e, the shrub), the camp-anchor revert (cut at 176b), the
+derive ceiling (180d), each ticked; the units' lines (151f) carried; the
+compactions' read at 181d. *What Round 13 handed on:* the board aura's
+look, motes, signed at 178c; the camp shaman's reach kept as built,
+camps one side to each other (174a, B3); a `description` on each of the
+four new abilities (`bloom`, `totem_mend`, `totem_wellspring`,
+`totem_wither`); the druid's prior-table row at v12 (180b); no new
+ranged unit, so "snipers slow and heavy" met nothing (the druid's
+`ranged` is 0, Bloom an aura; a totem casts no shot).
+
+**The release line** ("totems on layouts, the aura healer, camps as a
+wager"), in config at HEAD: totems on Fountain, Ravine and Forest
+Shrine; the druid; a camp paying once a fight and staying dead, press
+on, camps level with the squad and three paying a prize. Beyond it: the
+shrub and authored trees, Tavern, Rats' Nest's cap, Bloom's reach.
+Units 48 → 53, abilities 49 → 53, statuses 12 → 15, layouts 11 → 15, no
+id removed (the kickoff's audit).
+
+**The save clause** (a World bump, then a Run bump and a World bump):
+World v44 → v45 at 175c (`90e4fa01`, the neutral team split into camp
+and scenery), Run v52 → v53 at 179d (`5defec62`) and World v45 → v46 at
+179f (`4c9ea55e`), as the charter predicted. 181b checks a `0.6.0` run
+in the built game.
+
+**The decision points.** The trial's bar: as written (174a). Camp levels
+per act or a budget: no offset (179c), a camp at the squad's level and
+no budget (179h). A totem's side: the enemy's (§173's spec, C1).
+
+**The scope guard.** The charter writes none.
+
+**Built otherwise than the charter wrote it**, each signed: the camp
+level fork re-cut as camps as a wager (179c); the aura healer's aura on
+a status of its own, `blooming`, not `rejuvenate` (177d), and since 180h
+on its allies and itself, not neutrals (180f); a third totem, frailty,
+and the bots' rule that breaks the enemy's totems first (the spec's C5)
+built and unwired, so the bots leave totems (178n); Inspire and Drive
+without `self`, their carriers' base stats raised (174a, B5; 177a).
+GOTCHAS.md gained no entry; four were brought up to date at 175c for the
+split.
+
+**Round 15's charter at HEAD**, written into META-ROADMAP as signed at
+§173 (the diff is this step's commit):
+
+- *The balance audit and its rework*, in the charter, its scope, its
+  decision points and its exit, in the order signed: the audit, the
+  split, the rework after the split's proof; a rework larger than a
+  phase or two becomes Round 15.5. A Coverage map row. One change from
+  §173's wording: the audit reads Rounds 9 to 14, not 9 to 13, since
+  §180 made two content changes from a board read and a probe (Rats'
+  Nest's cap, Bloom's reach).
+- *The split.* `Run.ts` 4,317 lines and `World.ts` 2,675 at HEAD
+  (Round 14 added 20 and 135). The charter's old count for `World.ts`,
+  2,432, transposed the 2,423 it had at `943c7cff` (TODO's figure); the
+  charter now gives today's. Its first candidates stand: the event
+  phase's fields (`eventStep`, `eventFlags`, `Run.ts:566`, `:576`) and
+  the deck (`deckShuffleIndex`, `drawTurnHand`).
+- *Release and save* unchanged: none, the one round with nothing for a
+  player (a retune the audit suggests waits for a round with an upload);
+  a Run bump only if the shape moves.
+- *TODO's Round 15*, 12 rows: the audit and the split, which the
+  charter names; §123's leads and the census's, which it names as U4;
+  the seed rescan script; the slowdown and its bisect; the box's
+  `hcloud` context, `fights.csv`'s outcome, the report guard and a box's
+  pace to revisit; the fire channel; the telekinetic and the cavalier.
+
+**The calls, with the session's leans:**
+
+1. *Round 14's exit* is met by every clause, with the record's gaps
+   named above and §179's closed by the probe. Lean: met.
+2. *Round 15's charter* stands as amended, with Rounds 9 to 14 for the
+   audit. Lean: sign it.

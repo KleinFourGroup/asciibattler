@@ -168,7 +168,7 @@ kickoff's audit"):
 
 - ☑ **181a — the round's exit by clause, and Round 15's charter against the code** (`stop`): signed 2026-12-23, the exit met by every clause, §179's plants shown by a probe; Round 15's charter standing with the balance audit written in, over Rounds 9 to 14 (WORKLOG 181a).
 - ☑ **181b — `0.7.0`, the tag and the zip** (`none`): `fff5ce3f`, tagged `v0.7.0`, `asciibattler-0.7.0_fff5ce3.zip` checked; a real `0.6.0` run refused in the pane, a `0.7.0` run continued, a fight won and a camp pressed on; the changelog drafted, with two seeds for the smoke.
-- ☐ **181c — the smoke, the upload and the playtest** (`stop`, the user's): Firefox and Edge; `main` and the tag pushed at the user's word.
+- ☑ **181c — the smoke, the upload and the playtest** (`stop`, the user's): read 2026-12-23, uploaded, the reads good on the user's word; `main` and `v0.7.0` pushed.
 - ☐ **181d — the process read** (`stop`, in two tranches): the keep test over 3 rows, the friction lines by trap, the compactions' read; then TODO's open and unplaced rows, each given a round.
 - ☐ **181e — the list built as signed** (`none`).
 - ☐ **181f — the archive and the round's close** (`stop`).

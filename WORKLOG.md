@@ -449,3 +449,16 @@ which 180h took away; the druid's own paragraph was right.
 
 **Not verified:** Firefox and Edge, the itch frame, sound by ear, a totem
 or a druid seen in this build, a prize camp: 181c.
+
+### 181c — the smoke, the upload and the playtest (2026-12-23, the user's)
+
+The user uploaded `asciibattler-0.7.0_fff5ce3.zip` and read the smoke as
+the session listed it (in Firefox and Edge: the build ID, a `0.6.0` run
+refused if one was on itch, a fight with sound, and the three seeds):
+"Smoke went perfectly, Claude! 😁 Everything is up on itch; let's push
+it!" Those reads stand on the user's word; the session saw no report of
+them. Which seeds were played, whether a `0.6.0` run was on itch to
+refuse, and what Rats' Nest's stronger rats and Bloom's reach felt like,
+asked with the smoke, are not recorded beyond "perfectly". By the cut's
+lean the smoke is the round's playtest. Pushed at that word: `main` at
+`54e3606a` and the tag `v0.7.0`, both read back from the remote.

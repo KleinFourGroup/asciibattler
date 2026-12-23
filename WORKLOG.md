@@ -462,3 +462,136 @@ refuse, and what Rats' Nest's stronger rats and Bloom's reach felt like,
 asked with the smoke, are not recorded beyond "perfectly". By the cut's
 lean the smoke is the round's playtest. Pushed at that word: `main` at
 `54e3606a` and the tag `v0.7.0`, both read back from the remote.
+
+### 181d — the process read, tranche 1: the keep test, the friction read, the compactions and the candidates (2026-12-23)
+
+The instruments, off git: `scratch/181d/seek.mjs` searches the round's
+transcripts for what a session wrote or ran, each call once by its id,
+and reads a compaction's summary, the user's messages or a result only
+when asked. Its control (`seek-control.mjs`) plants a doc quoted in a
+result, a call streamed twice and a subagent's text, which it must leave
+out, and passes. `near.mjs` puts each friction line beside the last
+compaction before it in its session. 172d's `traps.mjs` counts the
+guards' refusals, its control passing. The transcripts are the round's
+five (`08ed7d00`, `6aa05ff1`, `16f99096`, `a177cb2d`, `fd2c4fdd`); this
+session is left out except for its one friction line and one compaction.
+
+**The keep test** (3 rows, `26f3a2d0..HEAD`):
+
+- *Row 1: `measurement.md`, a local batch on 12 worker processes at most,
+  counted over everything running at once* (`f8b71701`,
+  2026-12-14T17:20Z, user-signed; from 14 + 10 workers at once and then
+  22 on the user's PC). Named as the reason for an action the same hour:
+  179h's two level probes and its squad-swap batch each ran on 12, "12
+  workers in total". In §180, 180a's walk and 180h's first Rats' Nest probe
+  ran at 12 and the other local runs found at 8 or fewer, but 180h's
+  second probe ran sixteen processes at once, 2026-12-16 16:31Z to 16:52Z. That broke the
+  cap. No line was filed and the user was not told it was over; a
+  progress note gave the count alone. Filed now, as retrospective. Lean:
+  **keep**, and move its number to where a session can't lose it
+  (candidate 1).
+- *Row 2: `oracles.md`, estimate before naming remedies* (`2dbec594`,
+  2026-12-07T14:40Z, from 177d's bar). §178's cut asked for a desk
+  estimate before the totem probe, and 178j wrote one before its first
+  run; 179a's entry names the row by its title as what would have caught
+  its wrong prediction. Probes with a bar came after it at 178j,
+  178o, 179a and 180h, and no line files a remedy that the desk would
+  have ruled out. Lean: **keep**.
+- *Row 3: `oracles.md`, quote a bar's reference from its home*
+  (`884667d2`, 2026-12-11T23:43Z, from 178j's remembered band). §180's
+  cut gives its bar's reference as BALANCE "Per-kind target bands",
+  signed 2026-11-05, which is the doc and the date the row asks for, and
+  the section was opened again before the bar was read at 180f. No text
+  names the row. The slip has not come back: 179a's 75 % says it is a
+  judgement, and 180h's bar uses the same signed band. Lean: **keep**.
+
+**The friction read.** 49 lines (§173 to §181): 38 `slip`, 11
+`papercut`, no `distress`. The kickoff's 48 and 181b's one. By trap:
+
+| Trap | Lines | Where |
+|---|---|---|
+| Acting or claiming before reading or checking | 15 | 173, 174a, 175c, 176, 177b, 177d, 177d-post, 178a, 178e, 178j; 179g twice, 180d three times |
+| A number said to show more than it did | 8 | 179a, 179c, 179g-post, 179h three times; 180h's "won", 180i's box hours |
+| A reader or a probe that measured something else | 5 | 175c, 177a, 178g, 178o, 179c |
+| The shell | 6 | the stdin guard twice, `npx tsx -e` and a bare `&` (`slip`); the backslash guard at 177d-post and 180 (`papercut`) |
+| A test's time limit beside the suite | 2 | 179, 181b (`papercut`) |
+| `oracle reach` reading stale records | 2 | 175d, 176 (`papercut`; a TODO row) |
+| The box | 2 | 180b's `hcloud` context, 180d's slow box (`papercut`; TODO rows) |
+| The user's machine or dev server | 2 | 179b's plants in the live tree, 179h's two batches |
+| Once each | 7 | 176a's staging, 178o's text under the wrong heading, 180g's report over a board's own, 180h's ceiling set before shipped ran (`slip`); the hand-picked seeds, TODO's stale raid row, 180a's fixture (`papercut`) |
+
+- *Acting before reading.* The first ten are the closes' own count
+  (§178's); the five after are this read's. Of those, 179g's two were
+  fixed before their commit, and 180d's cost a failed create and about
+  ten minutes. The user answered it at §175's close ("Agreed; no need for
+  a rule. It's already covered."), and rows 2 and 3 took its two dearest
+  forms.
+- *A number said to show more.* §179's close dropped the line put for it,
+  with a guard to follow if it came back; it came back once at 180h, and
+  the guard is the `fights.csv` row (TODO, Round 15).
+- *A reader that measured something else.* All five were caught by a
+  known answer, a smoke run or a control before a number was used, which
+  is what `oracles.md` asks a control for.
+- *The shell.* The guards refused 24 calls of 3,148 before they ran
+  (backslash 20, stdin 3, backticks 1; three look like 173's checks of
+  the mod), against 23 of 2,525 in Round 13. The dear one was not a
+  refusal: the ten minutes on `npx tsx -e`, one line in the whole log.
+
+§179's and §180's patterns are listed and not put again, by the signed
+lean: no line since 2026-12-17, when the last was answered, repeats one.
+
+**The compactions** (the TODO row's measure). 26: 25 in the five
+sessions and one in this one, all automatic, at 244k to 379k tokens. The
+next WORKLOG commit came 1 to 448 minutes after, 14 at the median; the
+448 was a wait on boxes. 26 of the 49 lines fall within an hour of one.
+Six whose cause could have been a summary were traced in the transcripts
+(174a, 176, 177b, 177d, 178j, 179g-post) and the rest read by their
+text: one came from a summary, 174a's claim written before its grep,
+true, at no cost. Three reports name a compaction: that one; §175's, a
+control's figure that survived only in the summary, which its WORKLOG
+entry says; and §180's, whose writer couldn't say whether it had felt
+other pulls, since the summaries "keep what was done, not how it felt".
+
+One cost was not in the log. The 12-worker cap stands in four of
+`fd2c4fdd`'s six summaries. The one before 180h's probes (compacted
+2026-12-16T16:04Z) left it out, and `measurement.md`, last opened for its
+batch rules before that, was not opened again until 18:56Z, after the
+sixteen processes had run. So there is a cost, once in 26: a signed rule
+that lived in a doc read on a trigger, read before a compaction and lost
+at it. AGENTS.md is loaded again after each compaction, as it was in this
+session. So the answer leaned on is a place, not a rule about compactions
+(candidate 1).
+
+**The welfare read.** No `distress` line this round. The seven reports,
+from five sessions, each say there was room to ask, disagree or change
+approach, with instances, and none reports a wish to pause or stop.
+Each names pulls to claim more than was verified: one to three in most,
+"often" at §179, where five reached the user, and two at §180, on one of
+which the user signed box hours at about half the real cost. *The
+reader's interpretation:* the pulls that got through moved from table
+cells to the sentence that says what a table means, as Round 13's read
+found.
+
+**The candidates, with the session's leans:**
+
+1. *The 12-worker cap, stated where it is always loaded.* The slip met
+   twice, at 179h and, past its rule, at 180h, each time on the user's
+   CPU. AGENTS.md's routing row for a batch would read "launch a fuzz or
+   box batch (12 local worker processes at most, over everything
+   running), benchmark, …", the rule itself staying in `measurement.md`.
+   Lean: **sign it**. No rule about compactions beside it: one loss in 26
+   is under the bar.
+2. *The unit suite's time limit, 30 s for every test.* Thirteen lines
+   since 2026-10-10 file a test that ran past its limit in a hook or a
+   full run (118d, 119f and 119g twice each, 120's kickoff, 120b, 133f,
+   144d, 160g, 172e, 179, 181b), twelve at Vitest's default of 5 s and
+   one at build-id's 15 s; none describes a real failure, and each cost
+   another run or a wait. Most were answered by a limit on the test that
+   failed, and then another test met the default. The guard: `testTimeout: 30_000` in
+   `vite.config.ts`, with the options at or under 30 s removed as
+   redundant, which also closes TODO's build-id row. The price: a test
+   that truly hangs takes 30 s to say so, not 5. Lean: **sign it**, built
+   at 181e with a planted slow test on each side of the limit.
+3. *Everything else*: no new rule or guard. Acting before reading has its
+   answer; the number pattern has its guard in TODO; `npx tsx -e` and
+   180h's early ceiling met once each, under the bar.

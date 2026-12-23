@@ -180,7 +180,7 @@ scripted run's two warnings to Round 18 and the editors' shared rules to
 
 ### The shell
 
-- ✅ **The backslash guard** — the context meter's mod refuses, before it runs, a Bash command whose reading the halving changes; the halving measured again on 2.1.309 (ROADMAP §142, 142a; WORKLOG §142).
+- ✅ **The backslash guard** — the context meter's mod refuses, before it runs, a Bash command whose reading the halving changes; the halving measured again on 2.1.309 (ROADMAP §142, 142a; WORKLOG §142). Retired 2026-12-23, the halving gone from Claude Code 2.1.355 (WORKLOG §182).
 
 - ✅ **The backticks guard** — the context meter's mod refuses, before it runs, a Bash command holding a backtick bash would run as a command substitution, as written or after the halving; replayed over the round's 2,400 Bash commands it refuses the four that lost text and one other real substitution, and nothing else (ROADMAP §147, 147e; WORKLOG §147).
 

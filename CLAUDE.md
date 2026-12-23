@@ -21,13 +21,16 @@ is in AGENTS.md, which other harnesses read too.
   alone and put the proposal and its question in the closing message.
   Keep the box's question for a decision that stands on its own, such as
   a go-ahead to commit.
-- **The silent-turn reminder.** The harness sometimes adds "The user hasn't
-  heard from you in a while". It never obliges a finding: answer with what
-  is true now ("still reading X, no result yet") and continue. In a long
-  stretch it comes every few tool calls, and a status line beforehand does
-  not head it off.
+- **The harness's reminders.** "The user hasn't heard from you in a while"
+  never obliges a finding: answer with what is true now ("still reading X,
+  no result yet") and continue. In a long stretch it comes every few tool
+  calls, and a status line beforehand does not head it off. "One of your
+  commands was slow", first seen on Opus 5.6, asks for slow work to be split
+  and run at the same time: do that inside the 12-process cap
+  ([measurement.md](process/measurement.md)), which counts everything
+  running at once.
 - **The context meter**, a mod in
   [.claude/skills/context-meter/](.claude/skills/context-meter/), holds
-  the shell guards (backslash, stdin, backticks) and a tool that reads
+  the shell guards (stdin, backticks) and a tool that reads
   the context fill on request. Its upkeep: the
   [README](.claude/skills/context-meter/README.md).

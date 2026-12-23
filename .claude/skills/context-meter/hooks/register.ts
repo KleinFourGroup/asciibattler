@@ -1,6 +1,5 @@
 import type { EngineInterface, Register } from 'claude-code'
-import { type Found, backtickBashRuns, backticksRefusal } from './backticks.ts'
-import { halvingNote, halvingRefusal } from './halving.ts'
+import { type Found, backticksRefusal, substitutedBacktick } from './backticks.ts'
 import { type Stall, stdinRefusal, stdinStall } from './stdin.ts'
 
 // A step that reads stdin with nothing to feed it can wait for good
@@ -15,24 +14,12 @@ function stallIn(command: string): Stall | undefined {
   }
 }
 
-// A command whose reading the Bash tool's halving changes is refused before it
-// runs (halving.ts has the model), and the PowerShell tool, which passes
-// backslashes whole, is not looked at. A fault in the model, or in reading the
-// version the refusal names, lets the command run, as the stdin guard's does.
-async function halvedIn($: EngineInterface, command: string): Promise<string | undefined> {
-  try {
-    return halvingRefusal(command, (await $.session.version()).version)
-  } catch {
-    return undefined
-  }
-}
-
 // A backtick bash would run as a command substitution is refused before it
 // runs (backticks.ts has the model); a fault in the model lets the command
 // run, as the stdin guard's does.
 function backtickIn(command: string): Found | undefined {
   try {
-    return backtickBashRuns(command)
+    return substitutedBacktick(command)
   } catch {
     return undefined
   }
@@ -71,41 +58,12 @@ export const register: Register = on => {
       return { deny: stdinRefusal(stall) }
     }
 
-    const halved = await halvedIn($, e.command)
-    if (halved !== undefined) {
-      $.ui.log('backslash guard: refused a command bash would read differently from how it was written')
-      return { deny: halved }
-    }
-
     const backtick = backtickIn(e.command)
     if (backtick !== undefined) {
       $.ui.log(`backticks guard: refused line ${backtick.line}, which bash would run as a command substitution`)
       return { deny: backticksRefusal(backtick) }
     }
 
-    return withHalvingNote($, e.command, await next(e))
+    return next(e)
   })
-}
-
-// The command ran as the Bash tool halved it; when bash read it differently
-// from how it was written, the result says so (halving.ts has the model).
-// Past the guard, that is a command that measures the halving, whose first
-// line is halving.ts's MEASURE_LINE: a harness fix would make the model
-// wrong, and the note is how a session sees it.
-async function withHalvingNote<R extends { deny?: string; context?: readonly string[] }>(
-  $: EngineInterface,
-  command: string,
-  ran: R,
-): Promise<R> {
-  if (ran.deny !== undefined) {
-    return ran
-  }
-
-  const note = halvingNote(command, (await $.session.version()).version)
-  if (note === undefined) {
-    return ran
-  }
-
-  $.ui.log('backslash note: bash read this command differently from how it was written')
-  return { ...ran, context: [...(ran.context ?? []), note] }
 }

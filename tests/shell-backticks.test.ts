@@ -3,11 +3,7 @@
 // (144c, 145g and 146g; archive/worklog-phase-147.md, 147d), and to the
 // places a backtick is only a character, which it must let through.
 import { describe, expect, it } from 'vitest';
-import {
-  backtickBashRuns,
-  backticksRefusal,
-  substitutedBacktick,
-} from '../.claude/skills/context-meter/hooks/backticks.ts';
+import { backticksRefusal, substitutedBacktick } from '../.claude/skills/context-meter/hooks/backticks.ts';
 
 describe('the backticks guard refuses a backtick bash would run as a command substitution', () => {
   it.each([
@@ -22,16 +18,6 @@ describe('the backticks guard refuses a backtick bash would run as a command sub
     ['the second line', 'cd /c/repo\nnode -e "console.log(`a`)"', 2],
   ])('%s', (_, cmd, line) => {
     expect(substitutedBacktick(cmd)).toMatchObject({ line });
-  });
-
-  it('reads the command as bash gets it after the halving (144c)', () => {
-    // Written as three backslashes and a backtick in double quotes, which bash
-    // reads as a backslash and a literal backtick; halved to two, it reads a
-    // backslash and a bare one.
-    const cmd = 'node -e "const a = \\\\\\`x\\\\\\`; console.log(a)"';
-    expect(substitutedBacktick(cmd)).toBeUndefined();
-    expect(backtickBashRuns(cmd)).toMatchObject({ line: 1, halved: true });
-    expect(backticksRefusal(backtickBashRuns(cmd)!)).toContain('after the Bash tool halves its backslashes');
   });
 
   it('names the line, what to send instead and the doc', () => {
@@ -51,6 +37,7 @@ describe('the backticks guard lets through a backtick that is only a character',
     ['a tab-stripped quoted heredoc', "cat > f.md <<-'EOF'\n\tthe `x` line\n\tEOF"],
     ['a substitution written as $( )', 'echo "today $(date)"'],
     ['an escaped backtick in double quotes', 'echo "a \\` b"'],
+    ['an escaped backtick behind an escaped backslash', 'node -e "const a = \\\\\\`x\\\\\\`; console.log(a)"'],
     ['an escaped backtick in a bare word', 'echo a\\`b'],
     ['ANSI-C quoting', "echo $'a`b'"],
     ['a comment', '# the `x` note\necho ok'],
@@ -58,10 +45,6 @@ describe('the backticks guard lets through a backtick that is only a character',
     ['no backtick at all', 'git status --short'],
   ])('%s', (_, cmd) => {
     expect(substitutedBacktick(cmd)).toBeUndefined();
-  });
-
-  it('passes one escaped backtick, which the halving leaves whole', () => {
-    expect(backtickBashRuns('echo "a \\` b"')).toBeUndefined();
   });
 
   it('reads past a quoted heredoc to a substitution after it', () => {

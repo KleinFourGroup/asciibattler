@@ -10,7 +10,7 @@ Claude Code's own tools.
 ## Any harness
 
 - **Shell quoting, as facts.** A stray quote ends a command and nothing
-  runs: retry. A backslash dropped in transit (below) leaves a regex
+  runs: retry. A backslash the shell's own quoting drops leaves a regex
   that still runs, so when code with an escape went through the shell,
   read back what landed. Your file-writing tool avoids both, and long quoted heredocs have
   been refused here. A multi-hunk patch is a small script that checks every
@@ -53,18 +53,10 @@ Claude Code's own tools.
   Edits, since a commit beside a missed Edit runs anyway. The Bash tool
   runs Git Bash: multi-line commit messages take several `-m` flags or a
   file, and PowerShell's `@'…'@` here-strings belong to the PowerShell
-  tool only. The Bash tool halves a run of backslashes, rounding up,
-  unless a double quote follows it, inside single quotes and a quoted
-  heredoc too, while the transcript shows the command as written; the
-  PowerShell tool passes them whole (measured 2026-10-23, Claude Code
-  2.1.308, `../archive/post-118-worklog.md` §130, 130e; again 2026-10-30,
-  2.1.309, `../archive/worklog-phase-142.md`, 142a). The context meter's mod refuses,
-  before it runs, a Bash command whose reading the halving changes,
-  showing each such line as written and as bash would get it; send the
-  text through a file the Write tool writes, or the command through the
-  PowerShell tool. A run a double quote follows, or a pair in double
-  quotes before a character that keeps a backslash (`"\\."`), reads the
-  same and passes.
+  tool only. The Bash tool passes a run of backslashes
+  whole (measured 2026-12-23, Claude Code 2.1.355; on 2.1.309 it halved
+  them). To measure it again, `printf '%s' 'a\\\\b' | wc -c` prints 6 when
+  they arrive whole and 4 when they are halved.
 - **Bash calls.** The Bash tool runs most commands with stdin on
   `/dev/null`, where a bare `cat > file` writes an empty file and moves
   on. A command holding a heredoc, and some others, reaches the shell
@@ -79,8 +71,7 @@ Claude Code's own tools.
   line. Bash runs the text between two backticks as a command and puts its
   output in their place, in a bare word, in double quotes and in an
   unquoted heredoc, so a markdown code span or a JS template literal sent
-  through `node -e "…"` or `git commit -m "…"` is lost; the halving can
-  also leave bare a backtick written escaped behind a run of backslashes.
+  through `node -e "…"` or `git commit -m "…"` is lost.
   The mod refuses such a command too, naming the line: send the text
   through the Write or Edit tool, or in single quotes or a quoted heredoc,
   and write a substitution you mean as `$( )`. A process spawn costs about 0.2 s in Git Bash

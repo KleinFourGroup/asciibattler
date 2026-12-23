@@ -35,7 +35,7 @@ step by step", "double-check", blanket style rules, delegation by default,
 invented limits) found one line in AGENTS.md, "if practicable", which is
 inside the filing text that S4 keeps verbatim.
 
-**Found, and put to the user (unsigned):**
+**Found, and put to the user:**
 
 - **P1, the backslash guard refuses commands for a fault that is gone.**
   On Claude Code 2.1.355 the Bash tool passes a run of backslashes whole:
@@ -66,7 +66,15 @@ inside the filing text that S4 keeps verbatim.
   from the repo. The rules in the rest have homes here. Put: remove the 14,
   keep the four that hold pointers and machine-local facts.
 
-**Fixed in this commit.** `process/session-end.md` said the session id is
+**Signed and done (2026-12-23).** The user signed all three. P1 and P2 are
+`33589699`: the stdin and backticks guards stay, and the edited mod
+type-checks against 2.1.355's declarations, a planted error caught as the
+control. P3: the 14 memories are removed and the listing read back shows the
+four kept. Of the transcripts retained here only this session was shown the
+archived ones, from 16:22Z, and it read five of them at its start. No copy
+of them was found in the local memory folders.
+
+**Fixed with the record (`27127931`).** `process/session-end.md` said the session id is
 the scratchpad directory's name; here that folder has a number of its own.
 `$CLAUDE_CODE_SESSION_ID` still holds the id and `$CLAUDE_SESSION_ID` is
 still empty. Also read true at 2.1.355: Node 26.12 and npm 11.20, the CLI

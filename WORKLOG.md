@@ -109,3 +109,71 @@ The split", signed as amended at 181a; its premises at HEAD,
 three checks placed before the split and the rows due before the round's
 first box launch and its first board; `process/planning.md` "Phase
 kickoff" and "The artifacts" (the spec first).
+
+### The spec proposed, and its premises at HEAD (2026-12-23)
+
+Read at `3a1f410f`. `git diff --stat ccfbd84a..HEAD -- src config tools
+tests scripts` lists 16 files, all under `tests/`, so 181a's read of the
+code stands. The spec is [round-15-spec.md](round-15-spec.md), proposed.
+
+**The instruments.** `scratch/182/coupling.ts` is 123n's counter
+(`scratch/123n/coupling.ts`) taught to read either class; `mk.mjs`
+beside it makes the change. Run as 123n ran it, it refused HEAD's
+`Run.ts`, naming five methods added since, which now form a group of
+their own (the run's script) but for `stockPort`, the port's. The groups
+for `World` are this session's, by reading the member names and the
+fields' comments, not every body. Known answers: 123n's fixture and two
+`Run` methods, and for `World` `queueLength` and `releaseClaim`. The
+control, `PLANT=1`, drops element access and fails on the fixture. A write
+through a local alias is not seen, so write counts are floors. The core
+and the save are left out as readers and writers, as in 123n's second
+view. `lines.mjs` gives the spans and the lines with code.
+
+**`Run`** (class lines in functions, by group): the turn 476, events 319,
+the encounter's start 215, packets 184, the port 181, grants 159, the
+economy 157, the encounter's end 157, rest 128, the roster 127, the map
+112, rewards 103, the deck 76, the script 60: 2,454, with the core and the
+save beside them. 61 fields: 18 written by no group, 20 by one, 23 by two
+or more.
+
+- *The events* alone reference `eventStep`, `activeEvent`, `eventFlags`,
+  `eventCatalog` and `rootStampedByDial`. The charter's sixth,
+  `forcedEventId`, left at 142c (`f3f17772`). They reference 13 private
+  members that are not theirs (123n counted nine); the four since are
+  `script`, `scriptAt`, `startAct` and `sectorIndex`.
+- *The deck* has no field of its own. The hand is also written by the
+  encounter's start, the packets, the grants and the roster; each pile by
+  the encounter's start and the roster; the shuffle's counter by the
+  encounter's start.
+- *What is left if the rest moves:* 4,317, less the types and the config
+  checks (389 and 229) and every group but the loop's three (1,606), is
+  2,093. Moved fields would lower it and the calls between the parts raise
+  it; neither is counted.
+
+**`World`**: spawning 346, the tick 280, statuses 216, camps 201, damage
+134, ledgers 130, movement 130, the end 103, actions 73, commands 64,
+objectives 64, press on 44. 32 fields: 10 written by no group, 20 by one,
+2 by more (`objectives` and `pressOn`). If spawning, statuses, camps,
+damage, the ledgers, movement and actions moved with the snapshot's types,
+about 1,250 of 2,675 would be left, by the same arithmetic.
+
+**The save's order.** `snapshotHash` (`src/journal/journal.ts`) is a hash
+of `JSON.stringify(snapshot)`, so a key that moved within the object would
+change every journal's end hash with nothing in play changed.
+
+**What the user said of the balance system** is quoted in the spec from
+the transcripts of 2026-12-04, 12-10 and 12-17 (`scratch/182/said.mjs`).
+Two later turns call it "a big overhaul" and "the major balancer
+overhaul", where the charter caps the rework at a phase or two, so the
+spec puts the size as a call (B3). No turn found says what the overhauled
+system should do (B1). The search read the user's messages in Round 14's
+five sessions and the one after them, for a list of words about balance;
+earlier rounds were not searched.
+
+**Left for the cut's audit**, after the spec's sign: a fresh reach record
+on `Run.ts` (the one on disk is from 2026-12-05 and the file has changed
+since), every method body of `World` read against its group, and where
+each of TODO's 17 rows goes.
+
+**Put to the user:** the spec, with tranche 1's calls (A1 to A5, B1 to
+B4) and the session's leans.

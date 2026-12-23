@@ -352,3 +352,7 @@ split.
    named above and §179's closed by the probe. Lean: met.
 2. *Round 15's charter* stands as amended, with Rounds 9 to 14 for the
    audit. Lean: sign it.
+
+**181a signed (2026-12-23)**, both calls (the user: "Absolutely and
+enthusiastically signed! 😁"). Round 14's exit is met. Round 15's charter
+stands as amended, its audit over Rounds 9 to 14.

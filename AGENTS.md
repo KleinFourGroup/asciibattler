@@ -253,7 +253,7 @@ with a failure in a file you didn't touch.
 | kick off, re-plan or close a phase or round; edit ROADMAP; sweep the scratchpad; ship a fix between rounds | [process/planning.md](process/planning.md) |
 | end a session: at a stop the user wants continued fresh, or with the work done | [process/session-end.md](process/session-end.md) |
 | run a shell command with quotes, backslashes or a heredoc; read a count through a pipe; start or stop a Node, Vite or background process; launch a subagent | [process/shell-and-windows.md](process/shell-and-windows.md) |
-| launch a fuzz or box batch, benchmark, profile or do other perf work, or edit balance config | [process/measurement.md](process/measurement.md), then [BALANCE.md](BALANCE.md) |
+| launch a fuzz or box batch (12 local worker processes at most, over everything running), benchmark, profile or do other perf work, or edit balance config | [process/measurement.md](process/measurement.md), then [BALANCE.md](BALANCE.md) |
 | claim a refactor or a deletion changes nothing, or build a probe or instrument that decisions will rest on | [process/oracles.md](process/oracles.md) |
 | verify in Claude Code's Browser pane | [process/browser-pane.md](process/browser-pane.md); for a build, the store, settings, data rows or a layout, then [process/browser-pane-recipes.md](process/browser-pane-recipes.md) |
 | file to the friction log; read it or the session reports at a mid-round or round-close read; run `phase-stats` or `friction-scan` | [process/welfare-and-efficacy.md](process/welfare-and-efficacy.md) |

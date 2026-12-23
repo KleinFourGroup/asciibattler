@@ -1315,8 +1315,13 @@ its before picture; the split (U5), its first candidates the event phase,
 whose six fields are its own, and the deck; §123's comment-pass leads
 (U4) where they land in the files it touches; the balance rework, tooling
 and doctrine only, so a retune the new system suggests waits for a round
-with an upload. **Proof:** for the split, the journal corpus and the fuzz
-diff, byte-identical, with a declared mapping if the save's shape moves,
+with an upload. Placed at 181d: before the split, three small checks its
+proof stands on (a proof that sees scenery beside a camp member, dates on
+`oracle reach`'s records, a check that a test file leaves the catalogs as
+it found them); and apart from it, the layout editor's symmetry and
+multi-tile brushes, a dev tool. **Proof:** for the split, the journal
+corpus and the fuzz diff, byte-identical, with a declared mapping if the
+save's shape moves,
 and their planted controls (`process/oracles.md`, fitted to its size, and
 this one is large); for the rework's tools, each its oracle and a planted
 control.
@@ -1360,6 +1365,12 @@ each a design round whose exit is a playtest verdict.
 - **A won turn's reward** (C22): a partial refund on a decisive win, or
   the enemy paying survivors on a loss, through the `poolHealth` portion,
   the feel re-read first.
+- **Bridges, roads and floors** (the user, 2026-12-11; placed at 181d): a
+  bridge a walkable tile over water or a chasm, a road or a floor a look
+  alone to start; a step apart from the designs above, before the board,
+  since new layouts move the layout rolls.
+- **A focus on scenery behind breakable cover breaks the cover** (178o;
+  placed at 181d), beside retreat's work on the orders.
 - Each new command takes its chaos-driver and probe-kit rows and a bot
   decision (gotcha #128).
 
@@ -1367,8 +1378,8 @@ each a design round whose exit is a playtest verdict.
 that moves every turn). **Decision points:** each design, a stop;
 retreat's exploit guard. **Exit:** each a playtest verdict; what is kept
 with its headless tests and the board. **Release:** the turn's new
-choices. **Save:** a Run bump and a World bump (retreat's turn-end reason
-and objective).
+choices, and bridges. **Save:** a Run bump and a World bump (retreat's
+turn-end reason and objective).
 
 ---
 
@@ -1441,6 +1452,10 @@ that grant abilities and XP, authored as events.
 - **The event screen on `run:cacheChanged`** (R23).
 - **The event `art` reader** (A13), what art is decided first.
 - **The grants authored as events** (N16).
+- **Claiming a totem, a camp's shrine, and a prize for the enemy at a
+  camp** (the user, 2026-12-10 and 12-12; placed at 181d beside the camp
+  encounters, and read again after round 15's audit): a claim is state on
+  the totem, so it shares the World bump.
 
 **Depends on:** round 15. **Risk:** medium. **Decision points:** whether a
 resumed page can fight; XP's targeting; what event art is. **Exit:** each
@@ -1482,6 +1497,10 @@ they share a round (principle #2).
 - **Moving N×N, the render** (S9): the mark is fixed at the spawn
   footprint, an enemy's pick box and a combatant's health bar are not
   scaled by its footprint.
+- **Three ways a squad still stands still** (179e; placed at 181d): a
+  healer in a one-wide gap that never yields, an archer that cannot back
+  off through its own healer, a focus waiting behind a camp; decided with
+  the yield rule.
 - **A guard that a draftable unit is 1×1** (S11), in place of the pin S8
   loosens.
 - **Ice under 1** (S6): `minCost × Chebyshev` in the heuristic, `minCost`
@@ -1830,6 +1849,7 @@ records an achievement on a clean machine.
 | Euclidean distance · the half-tile grid | §133, 133c (the user) | TODO "Watches" |
 | The split of `Run.ts` and `World.ts` · §123's comment-pass leads | TODO, not yet placed until §133 | 15 |
 | The balance audit, then its rework | the user, 2026-12-04, at Round 14's kickoff; placed at §173, written into the charter at 181a | 15 |
+| Bridges, roads and floors · a focus through breakable cover · claiming a totem, a camp's shrine, the enemy's prize · three ways a squad stands still · the layout editor's symmetry and brushes | the user, 2026-12-10 to 12-12, and §178 and §179; placed at 181d | 16 · 16 · 18 · 19 · 15 |
 | Every other open TODO item | the Round 8.5 TODO pass (`archive/round-8.5-census.md` section 5), re-placed at §133 (`archive/post-118-worklog.md` §133, tranche 3) | 8.5 → 25, by TODO's sections |
 
 ## Explicitly deferred / out (signed)

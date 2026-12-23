@@ -126,7 +126,6 @@ and §130 to §133 say which phase takes each row.
 
 - ✅ **Dev-toolchain `npm audit` debt** — 10 at §129's kickoff, 0 at 129f (`archive/post-118-worklog.md` §129).
 
-
 ## Round 9 — The frame and the misses (closed 2026-10-30)
 
 META-ROADMAP §"Round 9 — The frame and the misses" names each row's place.
@@ -396,67 +395,13 @@ META-ROADMAP §"Round 14 — Neutrals" names each row's place.
 
 ### At the round's close
 
-- [ ] **Read the compactions, and decide whether a rule is warranted.**
-  Signed at 172d with the hand-off trigger's retirement, since the harness
-  compacts under it (about 400k by default); the rule for a session's
-  records after a compaction was dropped there, with no cost recorded
-  (WORKLOG §172, "The amendment", in `archive/worklog-phase-172.md`). At the
-  process read, run `npm run friction-scan -- --since=<the round's
-  kickoff> --compactions` over the round's sessions and read each
-  compaction's depth and the minutes to the next WORKLOG commit against
-  the round's friction lines and session reports: a slip, a lost call or a report that names a compaction is the
-  cost a rule would answer. No cost, no rule.
+- ✅ **Read the compactions, and decide whether a rule is warranted** — read at 181d: 26, one cost found (the 12-worker cap lost at a summary); no rule about compactions, the cap stated in AGENTS' routing row instead (WORKLOG 181d).
 
 - ✅ **A forest's own half cover** — 178e: the shrub `♧`, signed at 178b, the half cover's def in a procedural forest board's windows (WORKLOG 178e).
 
 - ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (`archive/worklog-phase-176.md`, 176b).
 
 - ✅ **The board's derive ceiling, read like with like** — 180d: the search on the board's flags, and its vector paired with the deployed one on `walk-deploy`'s line at 120 seeds each; the registry's derive row says so (BALANCE, 2026-12-15, the closing board at v12).
-
-- [ ] **A proof that sees scenery beside a camp member.** Neither the
-  corpus nor the fuzz diff compares a scenery piece and a camp member by
-  side: thirteen naive plants at the team-comparison sites, and
-  `sameSide` as `a === b`, moved neither, so `sameSide`'s second clause
-  rests on its unit test (`camps.test.ts`). A journal or fuzz shape with
-  the two side by side at a yield, swap, heal or chain would see it.
-  §176's flags met the same gap: two of its plants, scenery a neutral
-  to a camp caster and allies by team equality, missed both proofs and
-  are held by `affects.test.ts` (`archive/worklog-phase-176.md`, 176a). Of Round 13's seven sites, the flee swap's partner test
-  (`MovementBehavior.ts:263`) is reached by no proof, the chain victim's
-  scan (`effects/targeting.ts:109`) by the corpus only (WORKLOG 175b,
-  175d, in `archive/worklog-phase-175.md`).
-
-- [ ] **`oracle reach` reads stale records undated.** With no
-  `--proofs`, `reach` tables every record in `output/reach/` and sums
-  them in its `any` row, a two-month-old `chaos` record beside the
-  day's corpus: `MovementBehavior.ts:263` read "any 100%" from it, which
-  no current proof reaches. Show each record's date and refuse (or mark)
-  one older than the file it reports on (friction log, 175d).
-
-- [ ] **A line for every unit, the user's to write.** A unit's
-  `description` (145c) is optional, and only the six beasts have one;
-  none of them is draftable, so in play the full card shows no line and
-  an enemy card's tooltip is the only place one appears. The user writes
-  a one-line summary for each unit in the archetype editor's Description
-  field, as a set, since a line on some player cards and not others reads
-  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
-  carried from Round 11 at its close as 151f, from Round 12 at its close
-  (163d) and from Round 13 at its close (172d), with 6 of 48 units
-  carrying a line; it lands when the user writes them.
-
-- [ ] **Three ways a squad still stands still** (179e, PATHING). A healer in
-  a one-wide gap with a hurt ally never yields to the fighters behind it:
-  the heal fills its cadence, so it is ready at every poll and outranks the
-  yield, as an archer's shot did before `YIELD_SWAP_SCORE`. An archer
-  pinned against an enemy can't back off through its own healer. A `focus`
-  (not an engage) on a peaceful camp member waits behind another of its
-  camp.
-- [ ] **A camp that comes back after about four turns.** The user,
-  2026-12-12, on camps that stay dead for the fight: if boards start to
-  feel empty once the camps are gone, give them a respawn timer; not in
-  the first draft. Normal fights seldom last that long (28 of 690 in the
-  probe ran past four turns), so it would act in elite and boss fights
-  (`archive/worklog-phase-179.md`, "The user's calls on the fixes").
 
 ## Round 15 — The split
 
@@ -616,11 +561,82 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
   row as a kit question (BALANCE 2026-12-15, the prior table v12).
 
+- [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
+  2026-12-11: "rather clunky ... adding support for rotational or
+  reflective symmetry, or having multi-tile brushes"; "it shouldn't wait
+  too long"). Placed at 181d, so the brushes are there before Round 16's
+  bridges are drawn.
+
+- [ ] **A line for every unit, the user's to write.** A unit's
+  `description` (145c) is optional, and only the six beasts have one;
+  none of them is draftable, so in play the full card shows no line and
+  an enemy card's tooltip is the only place one appears. The user writes
+  a one-line summary for each unit in the archetype editor's Description
+  field, as a set, since a line on some player cards and not others reads
+  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
+  carried from Round 11 at its close as 151f, from Round 12 at its close
+  (163d), from Round 13 at its close (172d) and from Round 14 at its
+  close (181d), with 6 of 53 units carrying a line; it lands when the
+  user writes them.
+
+### Before the split
+
+Placed at 181d ahead of it, since the split's proof stands on them.
+
+- [ ] **A proof that sees scenery beside a camp member.** Neither the
+  corpus nor the fuzz diff compares a scenery piece and a camp member by
+  side: thirteen naive plants at the team-comparison sites, and
+  `sameSide` as `a === b`, moved neither, so `sameSide`'s second clause
+  rests on its unit test (`camps.test.ts`). A journal or fuzz shape with
+  the two side by side at a yield, swap, heal or chain would see it.
+  §176's flags met the same gap: two of its plants, scenery a neutral
+  to a camp caster and allies by team equality, missed both proofs and
+  are held by `affects.test.ts` (`archive/worklog-phase-176.md`, 176a). Of Round 13's seven sites, the flee swap's partner test
+  (`MovementBehavior.ts:263`) is reached by no proof, the chain victim's
+  scan (`effects/targeting.ts:109`) by the corpus only (WORKLOG 175b,
+  175d, in `archive/worklog-phase-175.md`). The three layouts that hold
+  totems and camps together since §178 did not close it: the same
+  `sameSide` plant replays 0 of 34 differing at 181d.
+
+- [ ] **`oracle reach` reads stale records undated.** With no
+  `--proofs`, `reach` tables every record in `output/reach/` and sums
+  them in its `any` row, a two-month-old `chaos` record beside the
+  day's corpus: `MovementBehavior.ts:263` read "any 100%" from it, which
+  no current proof reaches. Show each record's date and refuse (or mark)
+  one older than the file it reports on (friction log, 175d and 176).
+
+- [ ] **No check that a test file leaves the catalogs as it found them.**
+  179h's fixture changed the camp catalog in place and never put it back
+  (fixed at `04c9bf79`); since `isolate: false` (73a) shares modules
+  across a worker's files, it failed another file's test only when the
+  file order put the two together, so 179h's own hook passed (friction
+  log, 180a). A check after each file, the catalogs against their state
+  at its start, would catch the next one.
+
 ## Round 16 — The turn
 
 META-ROADMAP §"Round 16 — The turn" names each row's place.
 
 - [ ] **A won-turn reward shape** (the user's §93 verdict item 3): under casualties a decisive win still books your own dead — candidates: a partial refund on a decisive win, or the enemy paying survivors on a loss (the surcharge machinery mixes rules per turn already). After the post-turn ledger screen lands (§94), re-read the feel before building.
+
+- [ ] **Bridges, roads and floors** (the user, 2026-12-11, at §178's
+  re-cut: "That's all new content, so it can wait, but I think it should
+  come sooner rather than later"). A bridge is a walkable tile over water
+  or a chasm; a road or a floor can start as a look alone. Placed at
+  181d as a step apart from the round's turn designs and before its
+  board, since new layouts move the layout rolls. A new tile kind bumps
+  no snapshot (`TileGrid.ts`).
+
+- [ ] **A focus on scenery behind breakable cover breaks the cover**
+  (§178, 178o). A unit focused on a totem it can't reach holds at the
+  nearest cell, ignoring every other hostile (`updateFocusTarget`), and
+  the ordered-rubble fallback that routes a focus on a camp member
+  through its gate skips a scenery target (`applyOrderedRubbleFallback`).
+  On forestShrine, where breakable half cover rings each totem, every
+  unit focused on the totems lost every fight of 80 (BALANCE
+  2026-12-11). The fallback could take a scenery target and breakable
+  cover as a gate. Placed at 181d as a step of its own, its failing test
+  first; it is in `0.7.0`.
 
 ## Round 17 — Deck and daemons
 
@@ -709,6 +725,26 @@ META-ROADMAP §"Round 18 — Events and rewards" names each row's place.
   `spawnFromQueue` reads it; only the bot's look-ahead copies a battle
   that way. Census F-1; `scratch/120f/queue-effects.ts` shows it.
 
+- [ ] **Claiming a totem, and a camp's shrine** (the user, 2026-12-10, at
+  §178's cut: "I also really like the idea of being able to claim them",
+  "definitely a future point"; "I really like that shrine idea"). A
+  totem reads its aura from the player's side because it has no owner
+  (§178): a claim would set the viewpoint to the claimer, so a healing
+  totem the enemy claims heals the enemy. The claim is state on the
+  totem, so a World bump. A shrine is a totem keyed to the camps, which
+  makes a camp harder to engage. Both want an enemy that uses a totem,
+  which the bots' rework (Round 15) may bring (WORKLOG §178, "The cut
+  signed, as revised"). Placed at 181d beside the camp encounters, and
+  read again after Round 15's audit, which may say what the enemy can
+  use.
+
+- [ ] **A prize for the enemy when it clears a camp** (179c, 2026-12-12:
+  the user liked it and wanted to think it over). §179's close named it as
+  left for later and no row held it until 181d. Today a camp the enemy
+  clears is loot the player loses for the fight, and no more (DESIGN,
+  "Camps"). Beside the claim, since both ask what the enemy gets from the
+  board.
+
 ## Round 19 — The ground
 
 META-ROADMAP §"Round 19 — The ground" names each row's place.
@@ -729,6 +765,15 @@ META-ROADMAP §"Round 19 — The ground" names each row's place.
   `src/sim/TileGrid.ts`'s tile table). Designed with ice and mud, which
   this round reworks (WORKLOG §136, "The trial rolled back, and the
   re-cut").
+
+- [ ] **Three ways a squad still stands still** (179e, PATHING). A healer in
+  a one-wide gap with a hurt ally never yields to the fighters behind it:
+  the heal fills its cadence, so it is ready at every poll and outranks the
+  yield, as an archer's shot did before `YIELD_SWAP_SCORE`. An archer
+  pinned against an enemy can't back off through its own healer. A `focus`
+  (not an engage) on a peaceful camp member waits behind another of its
+  camp. Placed at 181d with the yield rule this round decides; a
+  withdrawal that stalls in the same gaps (Round 16) brings it forward.
 
 ## Round 20 — The air
 
@@ -1050,7 +1095,6 @@ META-ROADMAP §"Round 24 — Onboarding & Feel" names each group (the old Round 
   it at the round's playtest (was any text too small; did anyone change
   Text size).
 
-
 ## Round 25 — Ship
 
 META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
@@ -1170,7 +1214,6 @@ META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
   stale-translation marks, the translators' credits), which only tests
   call today.
 
-
 ## Watches
 
 Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
@@ -1266,30 +1309,18 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
   with a player's report (moved from the HANDOFF Cursor at Round 10's
   close, WORKLOG §147, 147f).
 
+- [ ] **A camp that comes back after about four turns.** The user,
+  2026-12-12, on camps that stay dead for the fight: if boards start to
+  feel empty once the camps are gone, give them a respawn timer; not in
+  the first draft. Normal fights seldom last that long (28 of 690 in the
+  probe ran past four turns), so it would act in elite and boss fights
+  (`archive/worklog-phase-179.md`, "The user's calls on the fixes").
+  Reopens when the user or a player says a board feels empty once its
+  camps are gone (181d).
+
 ## Not yet placed
 
 The inbox for a new row until the next pass places it.
-
-- [ ] **Bridges, roads and floors** (the user, 2026-12-11, at §178's
-  re-cut: "That's all new content, so it can wait, but I think it should
-  come sooner rather than later"). A bridge is a walkable tile over water
-  or a chasm; a road or a floor can start as a look alone. Placed at
-  Round 14's close.
-
-- [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
-  2026-12-11: "rather clunky ... adding support for rotational or
-  reflective symmetry, or having multi-tile brushes"; "it shouldn't wait
-  too long"). Placed at Round 14's close.
-
-- [ ] **A focus on scenery behind breakable cover breaks the cover**
-  (§178, 178o). A unit focused on a totem it can't reach holds at the
-  nearest cell, ignoring every other hostile (`updateFocusTarget`), and
-  the ordered-rubble fallback that routes a focus on a camp member
-  through its gate skips a scenery target (`applyOrderedRubbleFallback`).
-  On forestShrine, where breakable half cover rings each totem, every
-  unit focused on the totems lost every fight of 80 (BALANCE
-  2026-12-11). The fallback could take a scenery target and breakable
-  cover as a gate.
 
 - [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
 
@@ -1307,23 +1338,4 @@ The inbox for a new row until the next pass places it.
   target, a self-heal abstaining at full health, a `self` heal healing its
   caster. Placed with the first unit or event that wants a self-buff.
 
-- [ ] **Claiming a totem, and a camp's shrine** (the user, 2026-12-10, at
-  §178's cut: "I also really like the idea of being able to claim them",
-  "definitely a future point"; "I really like that shrine idea"). A
-  totem reads its aura from the player's side because it has no owner
-  (§178): a claim would set the viewpoint to the claimer, so a healing
-  totem the enemy claims heals the enemy. The claim is state on the
-  totem, so a World bump. A shrine is a totem keyed to the camps, which
-  makes a camp harder to engage. Both want an enemy that uses a totem,
-  which the bots' rework (Round 15) may bring (WORKLOG §178, "The cut
-  signed, as revised").
-- [ ] **`tests/build-id.test.ts` times out beside the whole suite**: 15.8 s
-  against its 15 at 179g-post, and at 133f before the limit was raised; 4 s
-  alone. Fewer git processes in the test, or a longer limit.
-- [ ] **No check that a test file leaves the catalogs as it found them.**
-  179h's fixture changed the camp catalog in place and never put it back
-  (fixed at `04c9bf79`); since `isolate: false` (73a) shares modules
-  across a worker's files, it failed another file's test only when the
-  file order put the two together, so 179h's own hook passed (friction
-  log, 180a). A check after each file, the catalogs against their state
-  at its start, would catch the next one.
+- ✅ **`tests/build-id.test.ts` times out beside the whole suite** — 181e: every unit test has 30 s (`testTimeout` in `vite.config.ts`).

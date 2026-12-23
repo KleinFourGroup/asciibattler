@@ -671,9 +671,10 @@ given a place.
   of its files.
 
 *One row was missing.* The user liked a prize for the enemy when it
-clears a camp, and thought it needed more thought (179c, 2026-12-12); §179's close lists it as left for later in TODO,
-and TODO has no row for it. Lean: **a row in Round 18**, beside the
-claim, since both ask what the enemy gets from the board.
+clears a camp, and thought it needed more thought (179c, 2026-12-12);
+§179's close lists it as left for later in TODO, and TODO has no row for
+it. Lean: **a row in Round 18**, beside the claim, since both ask what
+the enemy gets from the board.
 
 Round 15's TODO goes from 12 rows to 17. The scenery proof, the reach
 dates and the catalog check are small and go before the split, because
@@ -710,3 +711,36 @@ The list 181e builds, if tranche 2 is signed on its leans:
 
 The oracle is the diff against this list, with the docs tests and the
 whole suite green.
+
+**Tranche 2 signed** (the user: "I'm in full agreement with all of your
+calls"), on every lean.
+
+### 181e — the list built as signed (2026-12-23)
+
+- *The time limit* (`319383b4`). `testTimeout: 30_000` in
+  `vite.config.ts`; the 21 options at or under 30 s that it makes
+  redundant removed from 13 test files, with the comments that explained
+  them. A planted test that waits 7 s and one that computes for 7 s pass
+  under it and fail when the same file runs at 5 s; one that waits 33 s
+  fails at 30,010 ms. The whole suite, in the commit's hook: 4510 tests in
+  314 files, green.
+- *One option kept that the list would have taken:* the chaos seeds' 15 s
+  (`chaos.test.ts`). The list removes them "as redundant", and this one
+  isn't: it is there to trip on a seed whose walk grew long, which 30 s
+  would let through. The two over 30 s stay, as the list says
+  (`journal-replay-full.test.ts` and `refs.test.ts`, 120 s each).
+- *The cap* in AGENTS.md's routing row for a batch, in the words signed.
+- *TODO*, by `scratch/181e/rows.mjs`, which moves whole rows and fails if
+  any row not on the list changes: the compactions' and build-id's rows
+  ticked; the scenery proof, the reach dates and the catalog check to
+  Round 15 under "Before the split", with the units' lines and the editor
+  beside them; bridges and the focus to Round 16; the claim and the new
+  row, a prize for the enemy, to Round 18; the still squads to Round 19;
+  the camp's return to Watches. Each moved row says where it was placed
+  and why. Open rows 101 to 100: two ticked, one new. "Not yet placed"
+  holds one open row, the self arm.
+- *META-ROADMAP:* a line in scope for each of Rounds 15, 16, 18 and 19,
+  "and bridges" in Round 16's release, and one Coverage map row.
+
+Nothing else in the rule docs changed: `git diff 72863bb7 -- AGENTS.md
+CLAUDE.md ROUND-RULES.md process/` is the one routing row.

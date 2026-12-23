@@ -781,3 +781,9 @@ By `process/planning.md` "Round close" and "Phase close":
 - *151f*, the units' lines, was not written before this step, so its row
   carries to Round 15, as signed.
 - *Not yet:* the push, at the user's read of this step.
+
+### 181f signed (2026-12-23)
+
+Signed: "Signed, Claude! 😁 Record it and push main", over the close as
+built at `6b368c27`, the chaos seeds' 15 s limit kept as put. §181 and
+Round 14 close with it, and `main` is pushed.

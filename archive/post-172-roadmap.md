@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-165.md` to
 `-172.md`) and its session reports beside it; before it
 [archive/post-156-roadmap.md](archive/post-156-roadmap.md) (Round 12).
 
-**Status: Round 14 closed 2026-12-23, its last step, 181f, at the user's read.**
+**Status: Round 14 closed 2026-12-23, its last step, 181f, signed 2026-12-23.**
 The spec is [round-14-spec.md](round-14-spec.md). The charter, the
 decision points, the exit and the release are in META-ROADMAP
 §"Round 14 — Neutrals", amended at the spec's sign; its riders are
@@ -157,7 +157,7 @@ at 180g and 180i, 0 FAIL and 9 WARN; the slowdown split on one machine
 - ☑ **180h — content changes** (`stop`): Bloom's aura to allies only; Rats' Nest's rats at the roster's highest level + 24.
 - ☑ **180i — the verify board** (`none` → `stop`): Rats' Nest closes; the King re-pinned at 0.625.
 
-## Phase 181 — the close
+## Phase 181 — the close ✅ (closed 2026-12-23)
 
 Round 14's exit met by every clause and Round 15's charter standing with
 the balance audit written in, over Rounds 9 to 14; `0.7.0` uploaded, a
@@ -175,4 +175,4 @@ kickoff's audit"):
 - ☑ **181c — the smoke, the upload and the playtest** (`stop`, the user's): read 2026-12-23, uploaded, the reads good on the user's word; `main` and `v0.7.0` pushed.
 - ☑ **181d — the process read** (`stop`, in two tranches): both signed 2026-12-23; the three rules kept, the 12-worker cap into AGENTS' routing row and a 30 s limit for the unit suite; TODO's open and unplaced rows each given a round (WORKLOG 181d).
 - ☑ **181e — the list built as signed** (`none`): the limit (`319383b4`), the routing row, TODO's and META-ROADMAP's rows (WORKLOG 181e).
-- ◐ **181f — the archive and the round's close** (`stop`): built, put to the user (WORKLOG 181f).
+- ☑ **181f — the archive and the round's close** (`stop`): signed 2026-12-23, the close as built at `6b368c27`; `main` pushed (WORKLOG 181f).

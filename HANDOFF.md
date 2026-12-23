@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — 181f's read (the user's), then ROUND 15 (The split): §182, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §182; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 15", signed as amended at 181a; TODO's Round 15 rows, three of them before the split). On 181f's sign: record it in `archive/worklog-phase-181.md` and `archive/post-172-roadmap.md`, and push. 151f, the units' lines, lands when the user writes them. **Open ◐:** 181f.
+- **NEXT — ROUND 15 (The split): §182, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §182; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 15", signed as amended at 181a; TODO's Round 15 rows, three of them before the split). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
 - **Tests:** **4510 main** in 314 files at `319383b4` (181e, its hook), **592 fuzz:smoke** in 61 and **1 fuzz:jobs-parity** at `a4f32dfe` (180i, its hook); typecheck clean; the journal corpus, run by hand at 180h (`6f359654`), 34 journals, re-recorded there (Rats' Nest's cap and Bloom's reach move the play; with the old journals 7 of 34 had moved), 0 of 34 differing on it.
 - **Model id: `claude-opus-5-5`** since 2026-09-22. When yours differs, say so at the next stop (`claude-opus-5-6` did, 2026-12-23, the user's word awaited); at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/post-104-worklog.md`, "The new-model tone audit").
-- **Last phase: §181**, the close, 2026-12-23: Round 14's exit met, Round 15's charter signed with the balance audit in it; `0.7.0` uploaded, a `0.6.0` run refused; the 12-worker cap in AGENTS' routing row, 30 s for every unit test, TODO's unplaced rows each given a round ([archive/worklog-phase-181.md](archive/worklog-phase-181.md)).
+- **Last phase: §181**, the close, signed 2026-12-23: Round 14's exit met, Round 15's charter signed with the balance audit in it; `0.7.0` uploaded, a `0.6.0` run refused; the 12-worker cap in AGENTS' routing row, 30 s for every unit test, TODO's unplaced rows each given a round ([archive/worklog-phase-181.md](archive/worklog-phase-181.md)).
 
 ## Current state
 

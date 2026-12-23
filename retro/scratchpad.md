@@ -80,8 +80,12 @@ seventeenth run, at 172d — no entries; from the friction read: the
 hand-off trigger retired, a session report at each phase close, the
 compaction column, the hook's temporary index fixed) →
 [archive/retro-scratchpad-round-13.md](../archive/retro-scratchpad-round-13.md);
+the Round-14 (Neutrals, §173–§181) backlog was swept 2026-12-23 (the
+eighteenth run, at 181d — no entries; from the friction read: the
+12-worker cap stated in AGENTS' routing row, 30 s for every unit test) →
+[archive/retro-scratchpad-round-14.md](../archive/retro-scratchpad-round-14.md);
 the MVP-era entries had earlier fed [post-mvp-review.md](post-mvp-review.md).
 
 ---
 
-_(The post-§172 entries start here — Round 14, Neutrals.)_
+_(The post-§181 entries start here — Round 15, The split.)_

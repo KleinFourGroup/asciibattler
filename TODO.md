@@ -389,19 +389,24 @@ META-ROADMAP §"Round 13 — The unit kit" names each row's place.
 At Round 13's close the units' lines went to Round 14, as 151f still
 stands (WORKLOG 172d, in `archive/worklog-phase-172.md`).
 
-## Round 14 — Neutrals
+## Round 14 — Neutrals (closed 2026-12-23)
 
 META-ROADMAP §"Round 14 — Neutrals" names each row's place.
 
 ### At the round's close
 
-- ✅ **Read the compactions, and decide whether a rule is warranted** — read at 181d: 26, one cost found (the 12-worker cap lost at a summary); no rule about compactions, the cap stated in AGENTS' routing row instead (WORKLOG 181d).
+- ✅ **Read the compactions, and decide whether a rule is warranted** — read at 181d: 26, one cost found (the 12-worker cap lost at a summary); no rule about compactions, the cap stated in AGENTS' routing row instead (`archive/worklog-phase-181.md`, 181d).
 
-- ✅ **A forest's own half cover** — 178e: the shrub `♧`, signed at 178b, the half cover's def in a procedural forest board's windows (WORKLOG 178e).
+- ✅ **A forest's own half cover** — 178e: the shrub `♧`, signed at 178b, the half cover's def in a procedural forest board's windows (`archive/worklog-phase-178.md`, 178e).
 
 - ✅ **The camp-anchor revert, kept or cut** — cut at 176b: an engage on a cleared camp's anchor tile holds like any tile order; no proof reached the revert (`archive/worklog-phase-176.md`, 176b).
 
 - ✅ **The board's derive ceiling, read like with like** — 180d: the search on the board's flags, and its vector paired with the deployed one on `walk-deploy`'s line at 120 seeds each; the registry's derive row says so (BALANCE, 2026-12-15, the closing board at v12).
+
+At Round 14's close its open rows went to the rounds signed at 181d: the
+units' lines (151f), the scenery proof and the reach dates to Round 15,
+the still squads to Round 19 and the camp's return to Watches
+(`archive/worklog-phase-181.md`, 181d).
 
 ## Round 15 — The split
 
@@ -411,7 +416,7 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   Round 14's kickoff: "Round 15 is just engine work, so it seems like a
   good place to audit / overhaul the balance structure." Signed with its
   order: the audit first, which only reads (which content changes over
-  Rounds 9 to 13 came from a board read and which from the user's play,
+  Rounds 9 to 14 came from a board read and which from the user's play,
   and what each board cost); the split next, on today's fuzz harness as
   its oracle; the rework after the split's proof lands, since the bots
   drive `Run.ts` and the split's proof runs through the harness. Tooling
@@ -424,10 +429,11 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   board), press on never, and order nothing at a totem. For the audit too:
   the soldier's two act 1 ARM rows replay the first act of the two ARM walk
   rows, the same winner on 120 of 120 seeds each, for 5.9 of the board's
-  37.8 CPU-hours (WORKLOG §180, the kickoff). Round 14's closing board is
-  the current system's last full reading, the audit's before picture.
-  Placed in Round 15's charter at Round 14's close (WORKLOG §173, in `archive/worklog-phase-174.md`
-  after §174's close).
+  37.8 CPU-hours (`archive/worklog-phase-180.md`, the kickoff). Round
+  14's closing board is the current system's last full reading, the
+  audit's before picture.
+  In Round 15's charter since 181a, which took its range to Round 14
+  (WORKLOG §173, in `archive/worklog-phase-174.md` after §174's close).
 
 - [ ] **Split `Run.ts` and `World.ts`.** The two longest files in `src`
   (4,025 and 2,423 lines at `943c7cff`) are too long for a person to walk
@@ -503,8 +509,8 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   2.5 minutes a commit, deterministic, about 1 % noise, read per tick
   where the play changes along the way (`scratch/180/local-pace/`).
   The user asked for
-  it at 180b's launch, 2026-12-14; placed here as engine work (WORKLOG §180,
-  "180b's step zero, and lean 3's cap").
+  it at 180b's launch, 2026-12-14; placed here as engine work
+  (`archive/worklog-phase-180.md`, "180b's step zero, and lean 3's cap").
 
 - [ ] **The box scripts run in whatever `hcloud` context is active.**
   180b's first launch ran in another project's context, which held no ssh
@@ -733,13 +739,13 @@ META-ROADMAP §"Round 18 — Events and rewards" names each row's place.
   totem the enemy claims heals the enemy. The claim is state on the
   totem, so a World bump. A shrine is a totem keyed to the camps, which
   makes a camp harder to engage. Both want an enemy that uses a totem,
-  which the bots' rework (Round 15) may bring (WORKLOG §178, "The cut
-  signed, as revised"). Placed at 181d beside the camp encounters, and
-  read again after Round 15's audit, which may say what the enemy can
-  use.
+  which the bots' rework (Round 15) may bring
+  (`archive/worklog-phase-178.md`, "The cut signed, as revised"). Placed
+  at 181d beside the camp encounters, and read again after Round 15's
+  audit, which may say what the enemy can use.
 
 - [ ] **A prize for the enemy when it clears a camp** (179c, 2026-12-12:
-  the user liked it and wanted to think it over). §179's close named it as
+  liked by the user, and it needs more thought). §179's close named it as
   left for later and no row held it until 181d. Today a camp the enemy
   clears is loot the player loses for the fight, and no more (DESIGN,
   "Camps"). Beside the claim, since both ask what the enemy gets from the

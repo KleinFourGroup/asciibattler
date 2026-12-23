@@ -76,7 +76,7 @@ every amendment re-runs the full board; paired same-seed deltas govern.
 11. The roster ───┤  ✅ CLOSED 2026-11-13 — the stat sheet · the weapons by taste · power by rarity · Mars in three · bandits out of the draft · the kits · act 1's bands · 0.4.0 (§148–§156)
 12. Push, pull ───┤  ✅ CLOSED 2026-11-27 — forced movement · the four newcomers · the fall · the blink, the charge and the pounce · the hex and the storm as specials · the closing board · 0.5.0 (§157–§163)
 13. The unit kit ─┤  ✅ CLOSED 2026-12-04 — `extends` and its reskins · the dodge · lifesteal · the board reach and the Mending Rite · the kits by taste · the closing board · 0.6.0 (§164–§172)
-14. Neutrals ─────┤  the split · `affects` as flags · totems · the aura healer · camp levels
+14. Neutrals ─────┤  ✅ CLOSED 2026-12-23 — the four teams · `affects` as flags · the druid · totems on layouts · camps as a wager · the closing board · 0.7.0 (§173–§181)
 15. The split ────┤  `Run.ts` and `World.ts`, byte-identical
 16. The turn ─────┤  fatigue · retreat · optional deploy · injuries · a won turn's reward
 17. Deck ─────────┤  deck triggers · three daemons · the port shelf · bit sinks
@@ -1246,7 +1246,7 @@ temporary index fixed (172d, 172e). Archives: `archive/post-163-roadmap.md`
 
 ---
 
-## Round 14 — Neutrals
+## Round 14 — Neutrals ✅ CLOSED 2026-12-23
 
 **Charter:** the neutral team split into the four kinds the game now needs
 (the player's units, the enemy's, camp members, and scenery, inert or
@@ -1291,8 +1291,37 @@ audio. **Decision points:** the trial's bar (✅ DECIDED 174a: as written); camp
 levels per act or a budget (✅ DECIDED 179c: no offset; 179h: a camp
 follows the squad's level, no budget); a totem's side settled at §173's spec. **Exit:** the split kept
 over its bar or reverted; totems and the aura healer in play; the board.
-**Release:** totems on layouts, the aura healer, camps as a wager. **Save:** a World bump (`team` on every
-unit), then a Run bump and a World bump (§179).
+**Release:** totems on layouts, the aura healer, camps as a wager.
+**Save:** a World bump (`team` on every unit), then a Run bump and a World
+bump (§179).
+
+**CLOSED 2026-12-23** — nine phases (§173–§181), each closed on the
+user's read, the close's last step at its sign. The exit met, clause by
+clause (181a): the split kept over its bar at 175d, byte-identical under
+the declared mapping; the totems and the druid in play, on three layouts
+and in all three characters' drafts; the board read and signed at 180f,
+paired against §171's, the sheet re-pinned at 180g and 180i. The release,
+`0.7.0`, uploaded 2026-12-23: the druid and its Bloom; the healing,
+Wellspring and frailty totems on Fountain, Ravine and Forest Shrine; a
+camp that pays once a fight and grows with the squad, press on, and three
+camps paying a captive, an elite's purse or an idol; beyond the charter,
+the forest's shrub and authored trees, Tavern, and Rats' Nest's rats at
+the squad's highest level + 24 at most. A run saved by `0.6.0` is refused,
+the save at Run v53. **Against the charter**, each signed: the camp level
+fork re-cut as camps as a wager (179c), with no level budget (179h); the
+aura healer's aura on a status of its own, `blooming`, and since 180h on
+its allies and itself, not neutrals; the bots' rule that breaks the
+enemy's totems first built and unwired, so the bots leave totems (178n);
+Inspire and Drive without `self` (177a); the camp-anchor revert cut
+(176b). The charter wrote no scope guard. World v44 → v46, Run v52 → v53;
+no gotcha added, four brought up to date for the split. At the close:
+Round 15's charter signed with the balance audit in it, over Rounds 9 to
+14 (181a); the keep test kept its three rows; the 12-worker cap in AGENTS'
+routing row, 30 s for every unit test, no rule about compactions; TODO's
+unplaced rows given to Rounds 15, 16, 18 and 19 (181d, 181e). Archives:
+`archive/post-172-roadmap.md` + `worklog-phase-174.md` to `-181.md` +
+`round-14-spec.md` + `round-14-rules.md` + `sessions-round-14.md` +
+`retro-scratchpad-round-14.md`.
 
 ---
 

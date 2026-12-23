@@ -8,6 +8,6 @@ close"). A rule enters with the date it was signed and a pointer to its
 WORKLOG entry.
 
 
-## Round 14
+## Round 15
 
-None signed yet. Round 13 signed none (`archive/round-13-rules.md`).
+None signed yet. Round 14 signed none (`archive/round-14-rules.md`).

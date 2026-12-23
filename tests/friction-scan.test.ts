@@ -62,10 +62,7 @@ const scan = (...flags: string[]) => {
 const compactLine = (d: string, ...flags: string[]) =>
   spawnSync('node', ['scripts/friction-scan.mjs', `--dir=${d}`, ...flags], { encoding: 'utf8' }).stdout.split('\n').find((l) => l.startsWith('COMPACT'));
 
-// Each case spawns the script (node, and a `git log`) one to three times:
-// well under a second alone, past the default 5 s once beside the whole
-// suite, as build-id's spawning test found.
-describe('friction-scan: the compaction column', { timeout: 30_000 }, () => {
+describe('friction-scan: the compaction column', () => {
   it('lists each compaction with its trigger, tokens, depth and the turns before it', () => {
     const [head, ...lines] = scan('--compactions');
     expect(head).toBe('session,at,trigger,pre_tokens,depth,human_before,next_worklog_min');

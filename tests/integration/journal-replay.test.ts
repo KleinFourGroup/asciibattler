@@ -31,7 +31,7 @@ describe('record, replay, compare', () => {
   for (const start of cases) {
     it(`seed ${start.seed} (${start.dials}) replays to the same bytes`, () => {
       discarded += expectSameReplay(start).discards;
-    }, 30_000);
+    });
   }
 
   it('the mid-battle discard was a real one in at least one of those runs', () => {

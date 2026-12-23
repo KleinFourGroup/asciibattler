@@ -414,9 +414,7 @@ describe('docs hygiene', () => {
   };
   const onDisk = (rel: string) => existsSync(join(repoRoot, rel));
 
-  // It asks the disk for every link in every live doc, which beside the whole
-  // suite in the hook has run past vitest's 5 s default, so it takes 30 s.
-  it('every relative link in a doc outside archive/ names a file that exists', { timeout: 30_000 }, () => {
+  it('every relative link in a doc outside archive/ names a file that exists', () => {
     const docs = execFileSync('git', ['ls-files', '-z', '*.md'], { cwd: repoRoot, encoding: 'utf8' })
       .split('\0')
       .filter((f) => f !== '' && !f.startsWith('archive/'))
@@ -493,9 +491,7 @@ describe('docs hygiene', () => {
       text.split(/\r?\n/).flatMap((line, i) => (HOME_PATH.test(line) ? [`${path}:${i + 1}`] : [])),
     );
 
-  // It reads every tracked file, which beside the whole suite in the hook has
-  // run past vitest's 5 s default, so it takes 30 s.
-  it('no tracked file names a home folder', { timeout: 30_000 }, () => {
+  it('no tracked file names a home folder', () => {
     const files = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' })
       .split('\0')
       .filter((f) => f !== '')

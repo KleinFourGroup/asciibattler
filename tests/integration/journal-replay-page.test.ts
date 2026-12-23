@@ -157,14 +157,14 @@ describe('the recorder’s replay driver, over a stand-in for the page’s Game'
     expect(report.orders).toBe(entries.filter((e) => e.t === 'order').length);
     expect(report.hash.page).toBe(segment.end!.hash);
     expect(bytes(game.run)).toBe(bytes(recorded.run));
-  }, 30_000);
+  });
 
   it('replays it with every countdown skipped, too', () => {
     const replay = replayInPage(segment, { countdown: 'skip' });
     if ('error' in replay) throw new Error(replay.error);
     expect(replay.report.ok).toBe(true);
     expect(bytes(replay.game.run)).toBe(bytes(recorded.run));
-  }, 30_000);
+  });
 
   describe('the controls: a changed journal fails by name', () => {
     it('the game’s own advance taken out: the entries behind it no longer fit', () => {
@@ -213,7 +213,7 @@ describe('the recorder’s replay driver, over a stand-in for the page’s Game'
     it('the final hash changed', () => {
       const changed = { ...segment, end: { ...segment.end!, hash: '00000000' } };
       expect(failureOf(changed)).toMatch(/the journal's final snapshot hash is 00000000, and the page's is [0-9a-f]{8}$/);
-    }, 30_000);
+    });
 
     it('another config hash is refused before anything is sent', () => {
       expect(replayInPage({ ...segment, configHash: 'ffffffff' })).toMatchObject({

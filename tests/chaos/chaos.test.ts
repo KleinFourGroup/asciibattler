@@ -59,10 +59,10 @@ import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } fr
 // pairs (120 seeds with no dials, 300 Gamblers) that keep the other three
 // and leave both lists as they are, the one with the least time.
 //
-// A seed takes under 1 s alone and up to about 3 s beside the whole suite,
-// which failed the default 5 s under load with nothing wrong. 15 s leaves
-// room for that and still trips on a long walk: the seeds run 3 to 7 times
-// slower beside the suite, so a walk of 4 s alone takes 13 s or more there.
+// A seed takes under 1 s alone and up to about 3 s beside the whole suite.
+// Its limit is half the suite's 30 s, to trip on a long walk: the seeds run
+// 3 to 7 times slower beside the suite, so a walk of 4 s alone takes 13 s or
+// more there.
 const SEED_TIMEOUT_MS = 15_000;
 const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
   [32, 'hops=3&layout=procedural'],

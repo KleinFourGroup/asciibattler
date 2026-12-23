@@ -197,5 +197,12 @@ export default defineConfig(({ command }) => ({
     // MUST restore it, or it leaks into workermates. Verified at the flip:
     // double run + shuffled file order + exact-count match (WORKLOG §73).
     isolate: false,
+    // Vitest gives a test 5 s. Beside the whole suite, one that spawns
+    // processes, walks the tree or plays a run takes several times what it
+    // takes alone, and passed that limit again and again with nothing
+    // wrong. The cost of 30 s is that a hung test takes that long to say
+    // so. A test that needs more carries its own limit, and so does one
+    // that has to trip sooner.
+    testTimeout: 30_000,
   },
 }));

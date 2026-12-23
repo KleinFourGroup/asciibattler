@@ -90,12 +90,8 @@ const LVL1_ROSTER = [
 ];
 
 describe('H4: encounter loop over real battles', () => {
-  // 20s budget (was the 5s default): §45's cooperation changes lengthen some
-  // battles legitimately (units queue at chokepoints instead of flanking —
-  // sim CONTENT, not a perf regression; the 43a fuzz-timeout precedent), and
-  // seed 4's encounter now sits right at the old 5s wall under parallel load.
   for (const seed of [1, 2, 3, 4]) {
-    it(`seed ${seed}: a real encounter terminates and ends the node`, { timeout: 20_000 }, () => {
+    it(`seed ${seed}: a real encounter terminates and ends the node`, () => {
       const bus = new EventBus<GameEvents>();
       const run = new Run(seed, bus, NO_EVENTS);
       run.dispatch({ kind: 'enterNode', nodeId: firstFrontier(run) });
@@ -147,7 +143,7 @@ describe('H4: encounter loop over real battles', () => {
     expect(b.phase).toBe(a.phase);
     expect(b.playerHealth).toBe(a.playerHealth);
     expect(b.enemyHealth).toBe(a.enemyHealth);
-  }, 20_000);
+  });
 
   it('a per-turn tick cap resolves as a draw that pays the survivors surcharge — both pools dent', () => {
     // A 1-tick cap turn has no fallen, so only the surcharge charges: both
@@ -165,7 +161,7 @@ describe('H4: encounter loop over real battles', () => {
     // Still terminates within the safety cap.
     expect(run.phase).not.toBe('battle');
     expect(run.turnIndex).toBeLessThanOrEqual(HEALTH.maxTurns);
-  }, 20_000);
+  });
 
   it('each turn freshly rolls its own battlefield + enemy wave', () => {
     const bus = new EventBus<GameEvents>();

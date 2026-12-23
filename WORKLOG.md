@@ -356,3 +356,96 @@ split.
 **181a signed (2026-12-23)**, both calls (the user: "Absolutely and
 enthusiastically signed! 😁"). Round 14's exit is met. Round 15's charter
 stands as amended, its audit over Rounds 9 to 14.
+
+### 181b — `0.7.0`, the tag and the zip (2026-12-23)
+
+**Built.** `npm version 0.7.0 --no-git-tag-version` changed
+`package.json` and the lock file; the commit `fff5ce3f`, and after the
+refusal below was read, the annotated tag `v0.7.0` (message `0.7.0`).
+Neither is pushed. Nothing under `src`, `config` or `public` has changed
+since `a4f32dfe`, 180i's commit. The commit's hook ran the full suite:
+4510 tests in 314 files, green, typecheck clean, the smoke skipped (no sim
+path staged), as the cut predicted.
+
+*Its first try failed on a timeout*, not a finding: the docs test's link
+check took 5,180 ms beside the suite against vitest's 5 s default, and
+162 ms alone, with no dead link reported. It got 30 s, as its neighbour the
+home-folder check has, in a commit of its own ahead of the version
+(`c639e556`; a planted 1 ms fails it). Filed as a papercut.
+
+`node scripts/itch-zip.mjs` on the clean tree:
+`asciibattler-0.7.0_fff5ce3.zip`, build ID `0.7.0+fff5ce3`, 39 entries,
+1,555,956 bytes (`0.6.0`'s: 39 and 1,548,380; the file lists are the same
+but for the hashes in the names, and nothing was added under `public/`),
+the build's hash `3ef0b016…c7b6200e`. `--check` against the build, run on
+its own, exit 0; the control, `0.6.0`'s zip against this build, exit 1
+("the extracted tree hashes d132378b…, the build 3ef0b016…").
+
+**In the pane** (Chromium, `itch-preview` over `output/itch/current`,
+started fresh): `<html data-build>` and the menu's corner read
+`0.7.0+fff5ce3`; JetBrains Mono, DejaVu Sans Mono and ASCIIbattler Glyphs
+loaded; `__probe`, `__game` and `__diag` undefined; one inline script and
+one module bundle; no console error.
+
+**The run `0.6.0` saved, refused.** The origin's slot held the run 172b
+left there: format 52, stamped `0.6.0+0eb9e15`, 8,170 characters, SHA-256
+prefix `5f753f79b134b48a`. With `0.7.0` served, the menu read "This run was
+saved by an older version of the game and can't be continued. Your settings
+and unlocks are kept.", with New run, Settings and Credits and no Continue.
+The pane opened the game before the slot was read, so there is no read from
+before the first boot; the text still carried `0.6.0`'s stamp after it, and
+a second boot left it unchanged to the character.
+
+**The control that passes.** A new run with the Soldier on seed 41, typed
+into the menu's seed box, opened The Periphery and saved at format 53
+stamped `0.7.0+fff5ce3`; the finished journals grew from 6,732 to 7,688
+characters as the refused run's journal moved there. On a reload the menu
+offered Continue with no message, and Continue opened that map. After the
+opening event (25 bits), the first fight was the Brigands on The Tavern. In
+the hidden pane the skirmish ran to the press-on offer, the enemy gone and
+the Rat Burrow standing: "Click a camp to press on, or Withdraw (R)",
+"Pressing on puts up to 2 morale at risk", two archers left. A click on a
+rat pressed on; the archers cleared the burrow and one fell (morale 36 to
+35), and the reward screen read "Rat Burrow — 8 bits". Turn 2 opened with
+"Skirmish won"; a second reload continued there with the slot unchanged. No
+failure plate, no console error. The slot holds this `0.7.0` run, for the
+next upload's check.
+
+**The changelog** for the itch page, drafted for the user to post:
+`scratch/181b/changelog.md` (off git). Its claims are read from config at
+HEAD (the camps' sizes and tables, the totems' and Bloom's lines and
+radii, the druid's rarity, the layouts' names and pools), from 179e (stuck
+presses 80 to 39 of 1,730) and from 180h and 180i (Rats' Nest under level 6,
+0.80 morale a fight to 4.74), and the refused run above.
+
+**Where each is met, for 181c's smoke.** A node's fight and its recruit
+offer are drawn on streams keyed to the node, so a scan reads both off the
+map without playing (`scratch/181b/seedscan.ts`, seeds 1 to 300 by three
+characters). A real walk by the run's own commands (`seedwalk.ts`) gave
+the scan's board, encounter and offer at every node of the first two seeds
+below, for all three characters, and the pane the first node of seed 41:
+
+- **Seed 41**, the left node and then straight down twice: the Brigands on
+  The Tavern (a druid in the draft after it), Rats' Nest on the Forest
+  Shrine (four healing totems), the Brigands on the Fountain of Youth (the
+  wellspring).
+- **Seed 243**, the leftmost node each time: the Rat Hunt on the Forest
+  Shrine (a druid in the draft), the Rat Hunt on the Cursed Ravine (eight
+  frailty totems; a druid again), then the Cats, an elite, on The Tavern.
+
+- **Seed 40**, the left node: the Rat Hunt on the Fetid Pond, with the
+  Ghoul Nest and its captive (`campscan.ts`, the first battle's world
+  read for its camps). On seed 20 the left node has the Banshee Barrow and
+  the middle one the Frost Coven.
+
+A reward taken at the opening event that changes the draft's size or
+weights would change an offer. Elsewhere the three camps that pay a prize
+stand on the Labyrinth (the nest), the Fetid Pond (the nest or the barrow),
+the Icebergs (the coven) and act 3's procedural boards (the nest or the
+barrow).
+
+*DESIGN corrected:* "Who an effect reaches" still gave Bloom neutrals,
+which 180h took away; the druid's own paragraph was right.
+
+**Not verified:** Firefox and Edge, the itch frame, sound by ear, a totem
+or a druid seen in this build, a prize camp: 181c.

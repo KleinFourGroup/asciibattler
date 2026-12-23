@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 14 (Neutrals): §181, the close — 181b, `0.7.0`, the tag and the zip** (`none`, then 181c's smoke, a `stop`; the cut and its seven leans signed 2026-12-17, 181a signed 2026-12-23; [ROADMAP.md](ROADMAP.md) §181, [WORKLOG.md](WORKLOG.md) §181). Open ◐: none. 151f, the units' lines, lands when the user writes them.
+- **NEXT — ROUND 14 (Neutrals): §181, the close — 181c, the smoke, the upload and the playtest** (`stop`, the user's; `0.7.0` built, tagged and zipped at 181b, neither pushed; the cut and its seven leans signed 2026-12-17, 181a signed 2026-12-23; [ROADMAP.md](ROADMAP.md) §181, [WORKLOG.md](WORKLOG.md) §181). Open ◐: none. 151f, the units' lines, lands when the user writes them.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.6.0` (`0eb9e15f`, tag `v0.6.0`), uploaded to itch.io on 2026-12-04; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

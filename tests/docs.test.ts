@@ -414,7 +414,9 @@ describe('docs hygiene', () => {
   };
   const onDisk = (rel: string) => existsSync(join(repoRoot, rel));
 
-  it('every relative link in a doc outside archive/ names a file that exists', () => {
+  // It asks the disk for every link in every live doc, which beside the whole
+  // suite in the hook has run past vitest's 5 s default, so it takes 30 s.
+  it('every relative link in a doc outside archive/ names a file that exists', { timeout: 30_000 }, () => {
     const docs = execFileSync('git', ['ls-files', '-z', '*.md'], { cwd: repoRoot, encoding: 'utf8' })
       .split('\0')
       .filter((f) => f !== '' && !f.startsWith('archive/'))

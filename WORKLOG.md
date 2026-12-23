@@ -587,11 +587,126 @@ found.
    144d, 160g, 172e, 179, 181b), twelve at Vitest's default of 5 s and
    one at build-id's 15 s; none describes a real failure, and each cost
    another run or a wait. Most were answered by a limit on the test that
-   failed, and then another test met the default. The guard: `testTimeout: 30_000` in
-   `vite.config.ts`, with the options at or under 30 s removed as
+   failed, and then another test met the default. The guard:
+   `testTimeout: 30_000` in `vite.config.ts`, with the options at or under 30 s removed as
    redundant, which also closes TODO's build-id row. The price: a test
    that truly hangs takes 30 s to say so, not 5. Lean: **sign it**, built
    at 181e with a planted slow test on each side of the limit.
 3. *Everything else*: no new rule or guard. Acting before reading has its
    answer; the number pattern has its guard in TODO; `npx tsx -e` and
    180h's early ceiling met once each, under the bar.
+
+**Tranche 1 signed** (the user: "Fully signed, Claude! 😁"), on every
+lean: the three rules kept; the 12-worker cap in AGENTS.md's routing row
+for a batch; `testTimeout: 30_000` for the unit suite; no other rule or
+guard. Built at 181e.
+
+### 181d — tranche 2: the open rows, the papercuts and the scratchpad (2026-12-23)
+
+Each row's premise was checked against HEAD (`7147522a`) before it was
+given a place.
+
+**The six open Round 14 rows:**
+
+- *The compactions' read*: done in tranche 1. **Ticked** at 181e.
+- *A proof that sees scenery beside a camp member.* §178 put totems and
+  camps on three layouts together (`fountain`, `ravine`, `forestShrine`),
+  so the gap could have closed on its own. It has not: with `sameSide`
+  planted as `a === b` in a worktree outside the repo, the corpus replays
+  0 of 34 differing, as on the clean tree, while `camps.test.ts` and
+  `affects.test.ts` fail 7 of 29. The fuzz diff was not run again. Lean:
+  **Round 15, before `World.ts` is split**, since the split's proof is
+  that corpus.
+- *`oracle reach` reads stale records undated.* `reach` still prints no
+  date, and `output/reach/` holds records from 2026-10-12, 10-23 and
+  12-05 side by side. Met twice this round. Lean: **Round 15, before the
+  split**, which will ask it which proofs reach a line.
+- *A line for every unit*, the user's: 6 of 53 units carry one. By the
+  cut's signed lean it carries to **Round 15** as it stands, unless the
+  lines are written before 181f.
+- *Three ways a squad still stands still.* The movement and targeting
+  files have not changed since 179e. All three are yield and swap rules, which
+  Round 19 opens ("the yield rule" is one of its decision points, and the
+  healer's commit check one of its sites). Lean: **Round 19**, with a
+  note that Round 16's retreat walks a squad back through the same gaps,
+  so a withdrawal that stalls there brings the row forward.
+- *A camp that comes back after about four turns.* The user's condition
+  is that boards start to feel empty once the camps are gone. Nobody has
+  said so yet, so it is a row with a trigger and no round. Lean: **TODO's
+  Watches**, reopened by that read.
+
+**The seven unplaced rows:**
+
+- *Bridges, roads and floors* ("I think it should come sooner rather than
+  later"). A tile kind is a row in `TILE_DEFS`, a look in the renderer, a
+  coord list in the layout schema and a brush in the editor; adding one
+  bumps no snapshot (`TileGrid.ts`). A bridge as a kind of its own costs what
+  floor costs. Round 15 releases nothing. Lean: **Round 16**, as a step
+  apart from its turn designs and before its board, since new layouts
+  move the layout rolls: the next upload a player gets.
+- *The layout editor's symmetry and multi-tile brushes* ("it shouldn't
+  wait too long"). The editor (`tools/layout-editor/`) is a dev tool the
+  split does not touch and has neither today. Lean: **Round 15**, so the
+  brushes are there before Round 16's bridges are drawn.
+- *A focus on scenery behind breakable cover breaks the cover.* Still so:
+  `applyOrderedRubbleFallback` returns at once on a scenery target. It is
+  in `0.7.0`: on Forest Shrine, an order to focus a totem behind its
+  breakable cover holds the squad at the cover, ignoring every other
+  enemy (178o's probe lost all 80 fights that way). Lean: **Round 16**,
+  where retreat opens the orders, as a step of its own with its failing
+  test first. It changes play, so it can't sit inside Round 15's
+  byte-identical split.
+- *The specials' self arm*: stays unplaced until its first consumer, as
+  signed at 165a and at 172d.
+- *Claiming a totem, and a camp's shrine* ("definitely a future point").
+  A World bump, and it wants an enemy that uses a totem. Round 18 has
+  both a World bump and the camp encounters a shrine would sit in. Lean:
+  **Round 18**, the least sure of these places: Round 15's audit may say
+  more about what the enemy can use.
+- *`build-id.test.ts` times out beside the suite*: answered by the signed
+  30 s limit. **Ticked** at 181e.
+- *No check that a test file leaves the catalogs as it found them.* No
+  setup file runs in the unit suite today. Lean: **Round 15, before the
+  split**, since the split leans on the suite and moves code under many
+  of its files.
+
+*One row was missing.* The user liked a prize for the enemy when it
+clears a camp, and thought it needed more thought (179c, 2026-12-12); §179's close lists it as left for later in TODO,
+and TODO has no row for it. Lean: **a row in Round 18**, beside the
+claim, since both ask what the enemy gets from the board.
+
+Round 15's TODO goes from 12 rows to 17. The scenery proof, the reach
+dates and the catalog check are small and go before the split, because
+its proof stands on them; the editor and the units' lines stand apart
+from it. The charter's signed valve holds: a rework larger
+than a phase or two becomes Round 15.5.
+
+**The papercuts still open.** Of the round's eleven: the stale reach
+records (175d, 176) and the changed catalog (180a, its fixture fixed at
+`04c9bf79`) are placed above; the time limits (179, 181b) are answered by
+the signed limit; the hand-picked seeds (179), the `hcloud` context
+(180b) and the slow box (180d) have their rows in Round 15's TODO; TODO's
+stale raid row was fixed at `d766b078`; and the two at the backslash
+guard (177d-post, 180) are the guard doing its job. Lean: those two
+**left**, and nothing else is open.
+
+**The scratchpad.** No Round 14 entry; 181f archives it with its sweep
+line.
+
+The list 181e builds, if tranche 2 is signed on its leans:
+
+- AGENTS.md's routing row with the cap;
+- `testTimeout: 30_000` in `vite.config.ts`, the unit suite's options at
+  or under 30 s removed, with a planted slow test on each side of the
+  limit;
+- in TODO, the compactions' and build-id's rows ticked; the scenery
+  proof, the reach dates, 151f, the editor and the catalog check to Round
+  15; bridges and the focus to Round 16; the claim, and a new
+  row for the enemy's prize, to Round 18; the three
+  still squads to Round 19; the camp's return to Watches; the self arm
+  unplaced;
+- in META-ROADMAP, a line in scope for each of Rounds 15, 16, 18 and 19,
+  and its Coverage map row.
+
+The oracle is the diff against this list, with the docs tests and the
+whole suite green.

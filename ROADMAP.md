@@ -33,7 +33,7 @@ the 34 journals unmoved; the smoke fires on 183a, 183b and 183e.
 **Exit:** the `sameSide` plant caught by a journal, each new check with
 its failing control, the slowdown's cause named.
 
-- ☐ **183a — scenery beside a camp member** (`none`): a journal where the
+- ☑ **183a — scenery beside a camp member** (`none`): a journal where the
   two meet; the plant that makes `sameSide` plain equality, which moves
   0 of 34, must move it.
 - ☐ **183b — the event lines nothing runs** (`none`): tests of them on

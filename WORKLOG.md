@@ -485,3 +485,29 @@ section for Round 15.5, and two rows made watches. The stretch it opens
 runs through §183 and §184 to 185a's stop.
 
 ## Phase 183 — before the split
+
+### 183a — scenery beside a camp member (2026-12-24)
+
+- *Why no run saw it.* `sameSide`'s second clause is read at a dozen
+  sites, and shipped content can show the answer at one. No camp ships a
+  chain or a healer that walks. The warlock's hex reaches only what
+  confusion can hold, which scenery isn't. The ice mages stand on boards
+  without rubble. A wall has no target, so the yields skip it. What is left
+  is the panic flee's swap. So neither the 56 runs on the seven layouts with
+  a camp beside scenery nor 56 more on the labyrinth and the icebergs moved
+  under the plant.
+- *The journal.* With banshees on the roster, 3 of 60 runs moved. The row
+  is the chaos driver's seed 3 on the rubble quarry. Its test counts the
+  swaps between a camp member and scenery, so a content change that stops
+  them says so.
+- *Proof.* With `sameSide` as plain equality, 1 of 35 journals differs, the
+  new one (battles 2 to 8); on the clean tree 0 of 35, the 34 older
+  journals and their baseline lines untouched.
+- *A bug, not fixed here.* What the journal records is a wall trading places
+  with a rat. 174a listed it as an oddity to report once a run reached it.
+  A fix changes play, which this round doesn't; it is in TODO's "Not yet
+  placed" for the user to place.
+- `scratch/183/`: `survey.ts` and `plant-run.sh` (candidates recorded here,
+  replayed under a plant in a pinned worktree), `flee-wall.ts`,
+  `add-row.ts` (records the rows with no stored journal and leaves the
+  rest alone, which `--record` does not).

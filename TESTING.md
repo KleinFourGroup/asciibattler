@@ -86,7 +86,7 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   same bytes. A failure names its seed and writes its journal under
   `output/chaos/`. Four seeds run on every `npm test` (`chaos.test.ts`). It is
   a crash and invariant instrument, never a balance input.
-- **The journal corpus:** `npm run corpus` replays 34 stored run journals
+- **The journal corpus:** `npm run corpus` replays 35 stored run journals
   (`tests/fuzz/corpus/`) and holds each against what it reached when it was
   recorded: a digest of every event of every battle, the end's hash, and
   which commands changed the run in which phases. It is the proof that a
@@ -105,7 +105,10 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   five port trades come from one row's script (a port with fixed stock on
   its first hop, and the seeded player's port plant), not from its seed,
   so a content change that moves the runs leaves them in; its test plants
-  the port's removal. Its reach has limits: a
+  the port's removal. One row is there for a camp member beside scenery:
+  a panicking camp member swaps with the rubble behind it, the one act of
+  the shipped content that tells whether the two stand on one side
+  (`sameSide`), and its test counts those swaps. Its reach has limits: a
   changed number shows only on the runs that meet it (a rest healing half
   instead of a quarter diverged 3 of the 30).
 - **The path-by-path proofs:** `npm run oracle -- json-diff <before>
@@ -301,7 +304,7 @@ suite both missed, so what those two miss, the pre-commit hook misses;
 and with every hit dealing one more the smoke failed in one file of 65,
 the corpus's own test.
 
-**By part.** "Corpus" is `npm run corpus` (34 journals, run by hand: the
+**By part.** "Corpus" is `npm run corpus` (35 journals, run by hand: the
 pre-commit hook does not run it); "fuzz diff" is
 `bash scripts/perf-oracle.sh [ref]`; "build compare" is
 `npm run oracle -- build-hash [ref]`.
@@ -311,7 +314,8 @@ pre-commit hook does not run it); "fuzz diff" is
   on: every hit dealing one more (30 of 30 journals, both fuzz shapes, 13
   test files); a wandering camp member's mirrored step (18 of 30, one of
   them by its events alone); a heal restoring one more (10 of 30); the
-  path search's estimate changed (8 of 30). Missed: the path-search change
+  path search's estimate changed (8 of 30); `sameSide` as plain equality
+  (1 of 35, the row chosen for it). Missed: the path-search change
   by the fuzz diff and by every unit test; the mirrored step and the heal
   by every unit test. So a sim change that claims to change nothing is
   proven by the whole corpus, run by hand, since no unit test caught the

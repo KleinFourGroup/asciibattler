@@ -491,20 +491,7 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
 
 Placed at 181d ahead of it, since the split's proof stands on them.
 
-- [ ] **A proof that sees scenery beside a camp member.** Neither the
-  corpus nor the fuzz diff compares a scenery piece and a camp member by
-  side: thirteen naive plants at the team-comparison sites, and
-  `sameSide` as `a === b`, moved neither, so `sameSide`'s second clause
-  rests on its unit test (`camps.test.ts`). A journal or fuzz shape with
-  the two side by side at a yield, swap, heal or chain would see it.
-  §176's flags met the same gap: two of its plants, scenery a neutral
-  to a camp caster and allies by team equality, missed both proofs and
-  are held by `affects.test.ts` (`archive/worklog-phase-176.md`, 176a). Of Round 13's seven sites, the flee swap's partner test
-  (`MovementBehavior.ts:263`) is reached by no proof, the chain victim's
-  scan (`effects/targeting.ts:109`) by the corpus only (WORKLOG 175b,
-  175d, in `archive/worklog-phase-175.md`). The three layouts that hold
-  totems and camps together since §178 did not close it: the same
-  `sameSide` plant replays 0 of 34 differing at 181d.
+- [x] ✅ **A proof that sees scenery beside a camp member.** 183a: a 35th journal, moved by the `sameSide` plant (WORKLOG 183a).
 
 - [ ] **`oracle reach` reads stale records undated.** With no
   `--proofs`, `reach` tables every record in `output/reach/` and sums
@@ -1333,6 +1320,18 @@ The inbox for a new row until the next pass places it.
 - [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
 
 - [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
+
+- [ ] **A panicking camp member can trade places with a wall** (found at
+  183a, 2026-12-24; listed at 174a as an oddity no run had reached). With
+  no free cell farther from its foe, a panicking unit swaps with an ally
+  behind it (`fleeSwapProposal`, `MovementBehavior.ts`), and for a camp
+  member scenery counts as an ally, so the wall, half cover or rubble slides
+  a tile and stays there. Seen in 3 of 60 runs with banshees on the roster.
+  In the shipped game only a banshee panics, and the player can't draft one,
+  so it takes an enemy one (the Bandit Queen is one) near a camp. The fix is one
+  check, that the partner isn't scenery; it changes play, so not in Round
+  15. It also stops the corpus row 183a added from swapping: nothing in the
+  shipped content would then read `sameSide`'s second clause.
 
 - [ ] **The specials' self arm, carried to its first consumer** (signed
   at 165a, 2026-11-28). A `self` ability with no move and no summon goes

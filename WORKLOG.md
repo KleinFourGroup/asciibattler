@@ -423,6 +423,14 @@ split. It stays where it was placed.
 **The watch on TypeScript 7**, due at a round's first phase:
 typescript-eslint 8.77.0 still takes TypeScript below 6.1, so it holds.
 
+**The smoke's record is short of one test.** Under the coverage tool, with
+a commit's checks beside it, `harnessDaemonStats.test.ts` ran 300 s
+against its limit of 150 and failed; the other 591 passed. Alone and
+without the tool it passes in 91 s, so it was time, not behaviour. The
+table above doesn't use the smoke. At 91 s it is close enough to its limit
+to fail a commit's hook on a busy machine; 183c, which works on the
+records, sets it a limit that fits.
+
 ### The cut, put to the user (2026-12-24)
 
 - **§183 — before the split.** *183a* (`none`): a journal with scenery

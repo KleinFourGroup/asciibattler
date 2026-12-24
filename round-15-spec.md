@@ -175,7 +175,11 @@ with your leans for everything in A").
 
 **B. The balance system: proposed again 2026-12-23**, from scratch, at the
 user's ask (their words are under Intent). The measurements behind it are
-in WORKLOG §182, "The balance system, from scratch".
+in WORKLOG §182, "The balance system, from scratch". The user,
+2026-12-24: "generally speaking, battle lab is roughly what I was
+thinking", with questions on its cost, its levels and the cheap runs; the
+answers are in WORKLOG §182, "Why the lab cost twice the morale", and
+the sign is still open.
 
 1. *What it is for.* The user's: run it; it finds the encounters too hard
    or easy and the items and events too strong or weak; it tests many
@@ -195,7 +199,15 @@ in WORKLOG §182, "The balance system, from scratch".
 3. *The lab's parts.*
    - Cheap whole runs, about 3 s each, say what squads and items a player
      has at each hop, and measure what never shows in a fight (bits,
-     offers, ports, events).
+     offers, ports, events). They are today's runs with no lookahead and
+     no searching of orders. What changes is the choosing: drafts, buys
+     and daemons by the lab's measured worth in place of the weight
+     vectors, and events both by a rule and with each option forced. They
+     also need a way to carry on past a defeat, since few of the plain
+     bot's walks reach act 3.
+   - A squad is the run's whole deck with its levels, its items and its
+     morale, taken from every stage of a run (level 5 to about 12), and a
+     result is given by stage, never as one number for the game.
    - The lab fights every encounter with those squads, against the signed
      bands, and measures what a copy of each unit and each item is worth.
      The measured worth replaces the two weight vectors and the prior
@@ -213,7 +225,9 @@ in WORKLOG §182, "The balance system, from scratch".
    the cases the user has already called from play. This replaces the
    signed audit's two questions with a list of such cases.
 5. *What it can't do.* Say whether a fight is fun, or that camps cost
-   attention. Its absolute numbers need one new anchor for the bands.
+   attention. Its numbers need no new anchor (corrected 2026-12-24):
+   given a run's deck, items and morale, and the searching bot, the lab
+   costs 0.97 times what the run did (WORKLOG §182).
 6. *Its size.* Lean: Round 15.5, five or six phases, after the split. The
    lab is new files beside the harness, so the split's proof stands.
 7. *What stays signed until then.* Lean: the sheet, its bands and the

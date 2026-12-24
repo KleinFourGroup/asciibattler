@@ -249,7 +249,9 @@ starting daemon. 12,600 fights in 799 s.
 - *Its level is not a run's.* On 1,200 squads and encounters drawn from
   180i's arbitrated walks, the lab's order matches the walks' (0.96 over
   27) and its cost is about twice theirs. The lab's squads had no items and
-  no orders; how the gap splits was not measured.
+  no orders, and each was one turn's hand of about six units, not the
+  walk's deck (`rosters.csv` holds hands). How the gap splits is the next
+  entry's.
 
 **Not measured:** anything outside a fight (bits, offers, ports, events),
 packets, pairs of units, a drafting policy built on the measured worth,
@@ -257,3 +259,49 @@ and the plain bot against a person.
 
 **Put to the user:** the spec's B, with the lean on the fight lab as Round
 15.5, after the split.
+
+### Why the lab cost twice the morale (2026-12-24)
+
+The user: "battle lab is roughly what I was thinking", then three
+questions: why it costs twice the morale, whether it runs at a variety of
+roster levels, and how the cheaper whole runs work. Measured at
+`9b7e8bd6` on the PC (`capture.ts`, `replay.ts`, `gap-read.mjs` in
+`scratch/182/`): the whole deck, the items and the morale were recorded as
+each encounter of a real walk opened, and the same encounter was replayed
+in the lab with one ingredient added at a time. Lab cost over the walk's
+own, with a bootstrap 95 % range:
+
+| the lab is given | the plain bot's walks (60 seeds, 609 fights) | the arbitrated bot's (16 seeds, 271 fights) |
+|---|---|---|
+| one hand as the deck, no items | 1.54 | 2.28 |
+| the whole deck, no items | 1.51 | 2.25 |
+| the deck and its items | 1.11 | 1.43 |
+| the same, entered at the walk's morale | 1.04 (0.97 to 1.10) | 1.36 |
+| the deck, its items and the searching bot | | 1.00 (0.88 to 1.14) |
+| the same, entered at the walk's morale | | 0.97 (0.85 to 1.09) |
+
+- The gap was the items (about two thirds of it) and the battle orders
+  (the rest). The hand taken for a deck was a mistake in the pilot, and it
+  moved the cost by almost nothing. The arm with items also fires packets
+  by the walks' own policy.
+- So a lab given a run's real state costs what the run did, and the bands
+  need no new anchor. The spec said they did.
+- *Checks.* The 16 arbitrated seeds replay 180i's `fights.csv` rows
+  exactly; every recorded encounter matches its row by act, hop and id.
+- *Levels.* A deck's mean level in the plain walks runs from 5.0 (median,
+  act 1's first hops) to 11.8 (act 3's last). Late decks spread widely,
+  their lowest unit near 7 and their highest near 17. The pilot's random
+  squads sat within one level of 6.5, 9.7 and 11.8 by act.
+- *Today's isolation reads* start at level 5 unless given
+  `--roster=sampled` (87c), which draws a recorded roster by act and hop.
+  87d2 found the level 5 shape understating the Bandit King 3.2 times
+  (1.86 against 5.97). The sampled rows are hands, so the deck is about six
+  units, and the run has none of the items a walk would have by then.
+- *Cheap squads against dear ones* (`squads.mjs`): the plain bot's walks
+  reach act 3 with 21.1 units at level 11.3 and 6.1 daemons, the
+  arbitrated bot's with 22.4 at 11.5 and 5.4. The lab prices 22 encounters
+  alike on both sets of squads (r 0.97; mean cost 9.12 and 8.47).
+- *What the cheap walks are:* today's harness with no searching of orders
+  and no lookahead. The 92c2 vector picks the path, the drafts and the
+  port buys, and event choices are drawn at random. They win 23 % of
+  walks, so few reach act 3 (101 of the 609 fights).

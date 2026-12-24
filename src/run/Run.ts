@@ -55,7 +55,7 @@ import {
   type ScriptItem,
 } from './RunScript';
 import { FORCE_PROCEDURAL, sectorAdvanceConfig, type RunConfig } from './RunConfig';
-import { getSector, eventPoolAtHop, type SectorDef } from '../config/sectors';
+import { getSector, type SectorDef } from '../config/sectors';
 import { SECTOR_MAP, type SectorMap } from '../config/sectorMap';
 import { pickStartSector, pickNextSector, isSectorSink, remainingSectorHops, sectorsAtAct } from './sectorWalk';
 import { avgTeamLevel, rollOffer, recruitLevelBonus, draftPoolsFor } from './Recruitment';
@@ -93,7 +93,8 @@ import {
 import type { BattleRule } from '../sim/battleRules';
 import { foldRunStats, RUN_STAT_BASES, type RunStatKey, type RunStatModifier } from './runStats';
 import { cloneEffect, mergeEffectInto, type StatusEffect } from '../sim/statusEffects';
-import type { RunCommand } from './Command';
+import { isIndex, type RunCommand } from './Command';
+import { EventPhase, type EventHost } from './EventPhase';
 import { RECRUITMENT } from '../config/recruitment';
 import { TERRAIN } from '../config/terrain';
 import { HEALTH } from '../config/health';
@@ -113,16 +114,7 @@ import { DAEMONS, daemonById, type DaemonConfig } from '../config/daemons';
 import { packetById, PACKETS, type UseContext } from '../config/packets';
 import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
 import { getCamp } from '../config/camps';
-import {
-  EVENTS,
-  visitedFlagFor,
-  type EventDef,
-  type EventPage,
-  type EventCondition,
-  type EventEffectOp,
-  type EventNext,
-  type EventFlagValue,
-} from '../config/events';
+import { EVENTS, type EventDef, type EventPage, type EventFlagValue } from '../config/events';
 import { rollRewards, type RewardPortion } from './rewards';
 import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
 import { LAYOUT_IDS, THEMES, getLayout, type Theme } from '../sim/layouts';
@@ -225,28 +217,6 @@ function sampleDistinct<T>(pool: readonly T[], count: number, rng: RNG): T[] {
     copy[j] = tmp;
   }
   return copy.slice(0, n);
-}
-
-/** One cumulative-weight draw over `items`: exactly one `next()`, a list
- *  of one included, and the last item if rounding runs past the sum. The
- *  event's pick and a choice's outcome both use it. `sectorWalk`'s
- *  `pickWeighted` draws nothing for a list of one (gotcha #111), hence the
- *  name. */
-function pickWeightedOneDraw<T>(items: readonly T[], weightOf: (item: T) => number, rng: RNG): T {
-  const total = items.reduce((sum, item) => sum + weightOf(item), 0);
-  const draw = rng.next() * total;
-  let acc = 0;
-  for (const item of items) {
-    acc += weightOf(item);
-    if (draw < acc) return item;
-  }
-  return items[items.length - 1]!;
-}
-
-/** Whether a command's number is an index into a list of `length`: given,
- *  an integer, and in `[0, length)`. */
-function isIndex(i: number | undefined, length: number): i is number {
-  return i !== undefined && Number.isInteger(i) && i >= 0 && i < length;
 }
 
 export interface BattleEncounter {
@@ -562,32 +532,14 @@ export class Run {
   private sectorIndex: number;
   /** The `'deck'` stream's occurrence counter (`RunSnapshot`). */
   private deckShuffleIndex: number;
-  /** The `'event'` stream's occurrence counter (`RunSnapshot`). */
-  private eventStep: number;
   /** The docked port's stock (`PortStock`), `null` when not docked: rolled
    *  in `handleEnterNode`, dropped at `leavePort`. */
   portStock: PortStock | null = null;
-  /** The open event and page, `null` outside the `event` phase: set in
-   *  `enterEventNode`, moved by an outcome's page `next`, cleared by every
-   *  outcome that leaves the event and by a defeat inside it. */
-  activeEvent: { eventId: string; pageId: string } | null = null;
-  /** The event flags (`RunSnapshot.eventFlags`), read through `eventFlag()`;
-   *  written by the `setFlag` op and by a page opening (its visited flag). */
-  private eventFlags: Record<string, EventFlagValue> = {};
+  /** The event phase, with the open page and the flags (`EventPhase.ts`). */
+  private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
    *  won turn's boundary, cleared in `finishEncounter`. */
   private pendingRewardOverride: readonly EncounterRewardRef[] | null = null;
-  /** The event catalog this run draws from: `RunConfig.eventCatalog`, else
-   *  the shipped `EVENTS`. A load takes it from the config it is passed, as
-   *  it does every dial below that the snapshot does not hold (`RunConfig`'s
-   *  header says which a save keeps). */
-  private readonly eventCatalog: readonly EventDef[];
-  /** Whether the root's `event` kind was stamped by the dial
-   *  (`firstNodeKind: 'event'`) rather than by the sector's starting events.
-   *  A dial-stamped root draws from the regular event pool, so the dial
-   *  still isolates the pool's draw when a sector authors starting events
-   *  (`enterEventNode`). */
-  private readonly rootStampedByDial: boolean;
   /** The owned daemons in the order gained: the starting one first (the
    *  character's, or `RunConfig.daemon`'s, or none), then any a reward, a
    *  port or an event adds (`addDaemon`), with no cap. The pre-turn grants
@@ -841,7 +793,6 @@ export class Run {
     this.streamRoot = seed >>> 0;
     this.sectorIndex = 0;
     this.deckShuffleIndex = 0;
-    this.eventStep = 0;
     // The character first. Unset, the default (the Soldier), so a bare
     // headless construction works; the catalog's boot check makes the
     // default resolve, and a miss still throws.
@@ -858,11 +809,10 @@ export class Run {
     this.script = inputs.script;
     this.startAct = inputs.startAct;
     this.scriptWarningLines = [...inputs.scriptWarnings];
-    this.eventCatalog = inputs.eventCatalog;
+    this.events = new EventPhase(Run.eventHost(this), inputs);
     this.singleSectorRun = inputs.singleSectorRun;
     this.sectorHopsOverride = inputs.sectorHopsOverride;
     this.sectorScatterConfig = inputs.sectorScatterConfig;
-    this.rootStampedByDial = inputs.rootStampedByDial;
     this.passIsFinal = inputs.passIsFinal;
     this.drawAmountAdd = inputs.drawAmountAdd;
     // The Escalation level: unset is 0, off. A level off the ladder is a
@@ -1124,7 +1074,7 @@ export class Run {
         this.handleLeavePort();
         break;
       case 'chooseEventOption':
-        this.handleChooseEventOption(command.choiceIndex);
+        this.events.handleChooseEventOption(command.choiceIndex);
         break;
       case 'buyPortUnit':
         this.handleBuyPortUnit(command.index);
@@ -1234,7 +1184,7 @@ export class Run {
       return;
     }
     if (this.kindOf(nodeId) === 'event') {
-      this.enterEventNode(nodeId);
+      this.events.enterEventNode(nodeId);
       return;
     }
 
@@ -1255,338 +1205,94 @@ export class Run {
     this.phase = 'map';
   }
 
-  // ── the event phase ───────────────────────────────────────────────────────
+  // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
-  /**
-   * Enter an event node. The fight roll comes first, before any event is
-   * picked, so event definitions hold no chance, and daemons bend it through
-   * the fold (`effectiveEventCombatChance`). The roll is drawn on every
-   * entry, whatever the chance, and the pick draws after it on the same
-   * stream. A fight, or no eligible event (flag-gated chains can empty the
-   * pool), makes the node a normal fight, an event node's encounter kind
-   * (`encounters/selection.ts`).
-   *
-   * On a sector's root with `startingEvents`, the event comes from that list
-   * and the fight roll is drawn and ignored, so an authored opening is never
-   * lost to it. With no eligible starting event the node still becomes a
-   * fight.
-   */
-  private enterEventNode(nodeId: number): void {
-    const sector = this.currentSector();
-    // With the `firstNodeKind` dial at `event`, a root draws from the
-    // sector's regular pool, so the dial can test that pool at hop 0. The
-    // flag is the run's, so a later sector's root is exempted too.
-    const fromStartingPool =
-      nodeId === this.nodeMap.rootId &&
-      sector.startingEvents.length > 0 &&
-      !this.rootStampedByDial;
-    // One stream for the entry, keyed by the saved `eventStep`, which moves
-    // whether or not a page opens.
-    const entryRng = this.streamRng('event', this.eventStep++);
-    const roll = entryRng.next();
-    // A numbered hop's scripted event always opens: the roll is drawn and set
-    // aside, as on a starting-events root, so no other draw moves.
-    const scripted = scriptedEvent(this.script, this.sectorIndex + 1, this.currentHop + 1, this.startAct);
-    const combatResolved = roll < this.effectiveEventCombatChance() && !fromStartingPool && !scripted;
-    const eventDef = combatResolved ? null : this.rollEventForNode(fromStartingPool, entryRng);
-    if (eventDef === null) {
-      this.phase = 'battle';
-      this.beginEncounter();
-      return;
-    }
-    this.activeEvent = { eventId: eventDef.id, pageId: eventDef.entry };
-    // The visit is marked when the page opens; an entry that became a fight
-    // was never seen. A `repeatable` event is marked too, since the flag is
-    // history other events may read; only the pool's filter reads
-    // `repeatable`.
-    this.eventFlags[visitedFlagFor(eventDef.id)] = true;
-    this.phase = 'event';
-    this.bus.emit('event:entered', { nodeId, eventId: eventDef.id });
+  /** What the event phase may read, call and write of the run. */
+  private static eventHost(run: Run): EventHost {
+    return {
+      bus: run.bus,
+      get phase() {
+        return run.phase;
+      },
+      set phase(phase) {
+        run.phase = phase;
+      },
+      eventRng: (step) => run.streamRng('event', step),
+      get nodeMap() {
+        return run.nodeMap;
+      },
+      get currentHop() {
+        return run.currentHop;
+      },
+      currentSector: () => run.currentSector(),
+      eventScript: () => ({
+        forcedId: run.scriptAt('event', run.currentHop),
+        scripted: scriptedEvent(run.script, run.sectorIndex + 1, run.currentHop + 1, run.startAct),
+        placed: placedEvents(run.script),
+      }),
+      get bits() {
+        return run.bits;
+      },
+      get playerHealth() {
+        return run.playerHealth;
+      },
+      get team() {
+        return run.team;
+      },
+      get cache() {
+        return run.cache;
+      },
+      get cacheHasRoom() {
+        return run.cacheHasRoom;
+      },
+      get daemons() {
+        return run.daemons;
+      },
+      get character() {
+        return run.character;
+      },
+      effectiveRunStats: () => run.effectiveRunStats(),
+      gainBits: (base) => run.gainBits(base),
+      spendBits: (amount) => run.spendBits(amount),
+      setPlayerHealth: (next, reason) => run.setPlayerHealth(next, reason),
+      addPacket: (packetId) => run.addPacket(packetId),
+      handleDiscardPacket: (cacheIndex) => run.handleDiscardPacket(cacheIndex),
+      addDaemon: (daemon) => run.addDaemon(daemon),
+      removeDaemon: (daemonId) => run.removeDaemon(daemonId),
+      appendRosterUnit: (unit) => run.appendRosterUnit(unit),
+      removeRosterUnit: (index) => run.removeRosterUnit(index),
+      startFight: (named) => {
+        if (named !== undefined) run.pendingRewardOverride = named.rewardOverride;
+        run.phase = 'battle';
+        run.beginEncounter(named?.encounterId);
+      },
+    };
   }
 
-  /**
-   * Pick the node's event from the sector's weighted pool: `events`, or
-   * `startingEvents` on its root (`enterEventNode`). The `forcedEventId`
-   * dial returns its event first; its id is checked when the run's inputs
-   * resolve. Pool entries open at their hop (`minHop`), resolve against the
-   * run's catalog (an entry a bespoke `eventCatalog` lacks is skipped; the
-   * sector loader checks the shipped one), drop an event already visited
-   * unless it is `repeatable` and one a numbered hop of the script places
-   * (`placedEvents`), and keep those whose `eligibility` holds.
-   * One draw over the survivors, weight 1 when absent and a single survivor
-   * included (`pickWeightedOneDraw` above); none when forced or when none
-   * survives, which returns `null` and the caller makes the node a fight.
-   */
-  private rollEventForNode(fromStartingPool: boolean, entryRng: RNG): EventDef | null {
-    const forcedId = this.scriptAt('event', this.currentHop);
-    if (forcedId !== undefined) {
-      const forced = this.eventCatalog.find((e) => e.id === forcedId);
-      if (forced === undefined) {
-        throw new Error(`Run: forced event '${forcedId}' left the catalog mid-run`);
-      }
-      return forced;
-    }
-    const sector = this.currentSector();
-    const pool = fromStartingPool
-      ? sector.startingEvents.filter((e) => (e.minHop ?? 0) <= this.currentHop)
-      : eventPoolAtHop(sector, this.currentHop);
-    const placed = placedEvents(this.script);
-    const eligible: Array<{ def: EventDef; weight: number }> = [];
-    for (const entry of pool) {
-      const def = this.eventCatalog.find((e) => e.id === entry.eventId);
-      if (def === undefined) continue;
-      // A placed event opens at its hop alone, so a chain the script lays out
-      // doesn't also open early, or twice, wherever its flag makes it eligible.
-      if (placed.has(def.id)) continue;
-      // Once a run: an event whose `visited:` flag is set drops out unless
-      // it is `repeatable`, with `flagSet`'s reading of a flag. A forced
-      // event, returned above, is never filtered.
-      if (def.repeatable !== true) {
-        const seen = this.eventFlags[visitedFlagFor(def.id)];
-        if (seen !== undefined && seen !== false) continue;
-      }
-      if (!(def.eligibility ?? []).every((c) => this.evaluateEventCondition(c))) continue;
-      eligible.push({ def, weight: entry.weight ?? 1 });
-    }
-    if (eligible.length === 0) return null;
-    return pickWeightedOneDraw(eligible, (e) => e.weight, entryRng).def;
+  // The event screen and the bots read the phase through these.
+  get activeEvent(): { eventId: string; pageId: string } | null {
+    return this.events.activeEvent;
   }
-
-  /**
-   * Take one choice on the active page, if it may be taken (a choice that
-   * may not is a no-op, `Command.ts`): draw its weighted outcome, one draw
-   * with a single outcome included (`pickWeightedOneDraw` above), carry out
-   * the outcome's effects in authored order, then route its `next`. An
-   * effect can end the run (`damagePool`), and routing stops there.
-   */
-  private handleChooseEventOption(choiceIndex: number): void {
-    if (this.phase !== 'event' || this.activeEvent === null) return;
-    const page = this.currentEventPage();
-    if (page === null) return;
-    if (!isIndex(choiceIndex, page.choices.length)) return;
-    const choice = page.choices[choiceIndex]!;
-    if (choice.condition !== undefined && !this.evaluateEventCondition(choice.condition)) return;
-    // One choice is one occurrence: the outcome and every effect draw on one
-    // stream, keyed by the saved `eventStep`, so a save lands between
-    // choices and never inside one.
-    const choiceRng = this.streamRng('event', this.eventStep++);
-    // Weight 1 when absent; the schema makes weights positive, so the sum
-    // is above 0.
-    const outcome = pickWeightedOneDraw(choice.outcomes, (o) => o.weight ?? 1, choiceRng);
-    for (const op of outcome.effects ?? []) {
-      this.executeEventOp(op, choiceRng);
-      if (this.phase !== 'event') return; // damagePool killed the run
-    }
-    this.resolveEventNext(outcome.next);
-  }
-
-  /**
-   * Carry out one event effect op. An authored effect is always carried out,
-   * cut down rather than dropped where it cannot be in full: a spend floors
-   * at the balance, a packet past a full cache overflows it, and removing
-   * what is not there does nothing (authors gate with conditions). It throws
-   * only on an id outside the catalogs, which only a bespoke `eventCatalog`
-   * can hold, since the loader checks the shipped one (`assertEventRefs`).
-   */
-  private executeEventOp(op: EventEffectOp, choiceRng: RNG): void {
-    switch (op.op) {
-      case 'gainBits':
-        // An earn, as a reward is, so the `bitsGain` and difficulty folds
-        // apply (`gainBits`).
-        this.gainBits(op.amount);
-        break;
-      case 'spendBits':
-        // Floors at the balance: authors gate a real cost with
-        // `bitsAtLeast`, and an ungated spend takes what there is.
-        this.spendBits(Math.min(op.amount, this.bits));
-        break;
-      case 'healPool':
-        this.setPlayerHealth(Math.min(HEALTH.playerHealthMax, this.playerHealth + op.amount), 'heal');
-        break;
-      case 'damagePool':
-        this.setPlayerHealth(this.playerHealth - op.amount, 'damage');
-        if (this.playerHealth === 0) {
-          // An event can end the run: the defeat as `finishEncounter` makes
-          // it, with no encounter state to clear.
-          this.activeEvent = null;
-          this.phase = 'defeat';
-          this.bus.emit('run:defeated', {});
-        }
-        break;
-      case 'setFlag':
-        this.eventFlags[op.flag] = op.value ?? true;
-        break;
-      case 'addPacket':
-        // The grant is kept: a full cache goes over its size, and the
-        // overflow (`cacheOverflow`) asks for discards. `addPacket` throws on
-        // an unknown id.
-        this.addPacket(op.packetId);
-        break;
-      case 'removePacket': {
-        // The first slot holding the id, through `handleDiscardPacket`; an
-        // absent id does nothing (authors gate with `hasPacket`).
-        const cacheIndex = this.cache.indexOf(op.packetId);
-        if (cacheIndex !== -1) this.handleDiscardPacket(cacheIndex);
-        break;
-      }
-      case 'addDaemon': {
-        // Skipped when owned: rewards and port stock leave owned daemons out,
-        // so a second copy would be the game's only one and would apply its
-        // folds twice. Authors gate with `not hasDaemon`.
-        if (this.daemons.some((d) => d.id === op.daemonId)) break;
-        const daemon = daemonById(op.daemonId);
-        if (daemon === undefined) {
-          throw new Error(`Run: event op addDaemon names unknown daemon id '${op.daemonId}'`);
-        }
-        this.addDaemon(daemon);
-        break;
-      }
-      case 'removeDaemon':
-        this.removeDaemon(op.daemonId);
-        break;
-      case 'grantUnit': {
-        if (!(ALL_ARCHETYPES as readonly string[]).includes(op.archetype)) {
-          // Thrown here, by name, rather than inside `rollUnit` on a missing
-          // config.
-          throw new Error(`Run: event op grantUnit names unknown archetype '${op.archetype}'`);
-        }
-        // The level-ups draw on the choice's stream; level 1 draws nothing.
-        this.appendRosterUnit(rollUnit(op.archetype as Archetype, choiceRng, op.level ?? 1));
-        break;
-      }
-      case 'removeUnit': {
-        // The roster cannot be emptied, so on a roster of 1 this does
-        // nothing (authors gate with `rosterSizeAtLeast`). `random` draws one
-        // index on the choice's stream; `weakest` and `strongest` go by
-        // level, a tie to the lowest roster index, and draw nothing.
-        if (this.team.length <= 1) break;
-        const pick = op.pick ?? 'random';
-        let index: number;
-        if (pick === 'random') {
-          index = choiceRng.int(0, this.team.length - 1);
-        } else {
-          index = 0;
-          for (let i = 1; i < this.team.length; i++) {
-            const contender = this.team[i]!.level;
-            const incumbent = this.team[index]!.level;
-            if (pick === 'weakest' ? contender < incumbent : contender > incumbent) index = i;
-          }
-        }
-        this.removeRosterUnit(index);
-        break;
-      }
-    }
-  }
-
-  /** Route a resolved outcome's `next`: a page id moves to that page
-   *  (`event:pageChanged`), and a terminal closes the event.
-   *  `return-to-map` lands on `map` with no event, so `Game` mounts the map;
-   *  `start-encounter` opens the named fight, with its reward refs in place
-   *  of the encounter's own when it gives them. */
-  private resolveEventNext(next: EventNext): void {
-    if (typeof next === 'string') {
-      this.activeEvent = { eventId: this.activeEvent!.eventId, pageId: next };
-      this.bus.emit('event:pageChanged', { eventId: this.activeEvent.eventId, pageId: next });
-      return;
-    }
-    this.activeEvent = null;
-    if (next.kind === 'return-to-map') {
-      this.phase = 'map';
-      return;
-    }
-    this.pendingRewardOverride = next.rewardOverride ?? null;
-    this.phase = 'battle';
-    this.beginEncounter(next.encounterId);
-  }
-
-  /** One condition against the run as it stands. `flagSet` is a flag set
-   *  and not `false`; `flagIs` is strict equality. */
-  private evaluateEventCondition(cond: EventCondition): boolean {
-    switch (cond.kind) {
-      case 'bitsAtLeast':
-        return this.bits >= cond.amount;
-      case 'poolHealthAtLeast':
-        return this.playerHealth >= cond.amount;
-      case 'poolHealthAtMost':
-        return this.playerHealth <= cond.amount;
-      case 'hasDaemon':
-        return this.daemons.some((d) => d.id === cond.daemonId);
-      case 'hasPacket':
-        return this.cache.includes(cond.packetId);
-      case 'cacheHasRoom':
-        return this.cacheHasRoom;
-      case 'rosterSizeAtLeast':
-        return this.team.length >= cond.count;
-      case 'rosterSizeAtMost':
-        return this.team.length <= cond.count;
-      case 'characterIs':
-        return this.character.id === cond.characterId;
-      case 'flagSet':
-        return this.eventFlags[cond.flag] !== undefined && this.eventFlags[cond.flag] !== false;
-      case 'flagIs':
-        return this.eventFlags[cond.flag] === cond.value;
-      case 'not':
-        // The one combinator; it nests as deep as an author writes it.
-        return !this.evaluateEventCondition(cond.condition);
-    }
-  }
-
-  /** The active event's current page, `null` outside the `event` phase. The
-   *  event screen reads it, and the fuzz bot's arbitrated strategy. */
   currentEventPage(): EventPage | null {
-    if (this.activeEvent === null) return null;
-    const def = this.eventCatalog.find((e) => e.id === this.activeEvent!.eventId);
-    return def?.pages[this.activeEvent.pageId] ?? null;
+    return this.events.currentEventPage();
   }
-
-  /** Every page of the active event, in authored order, `[]` outside the
-   *  phase. For layout only: the event screen sizes its text and choice
-   *  slots to the tallest page, so a page turn moves nothing. The objects
-   *  are the catalog's own, so the screen finds `currentEventPage` among
-   *  them by identity. */
   activeEventPages(): readonly EventPage[] {
-    if (this.activeEvent === null) return [];
-    const def = this.eventCatalog.find((e) => e.id === this.activeEvent!.eventId);
-    return def === undefined ? [] : Object.values(def.pages);
+    return this.events.activeEventPages();
   }
-
-  /** The active event's name, `null` outside the phase, for the event
-   *  screen's heading, so the catalog itself stays private. */
   get activeEventName(): string | null {
-    if (this.activeEvent === null) return null;
-    const def = this.eventCatalog.find((e) => e.id === this.activeEvent!.eventId);
-    return def?.name ?? this.activeEvent.eventId;
+    return this.events.activeEventName;
   }
-
-  /** Whether the active page's choice at `index` can be taken now. The
-   *  event screen shows one that cannot, disabled, with its requirement, so
-   *  the player can plan. */
   eventChoiceEnabled(index: number): boolean {
-    const choice = this.currentEventPage()?.choices[index];
-    if (choice === undefined) return false;
-    return choice.condition === undefined || this.evaluateEventCondition(choice.condition);
+    return this.events.eventChoiceEnabled(index);
   }
-
-  /** The indices of the active page's choices that can be taken now, the
-   *  fuzz bots' legal moves. Never empty on a live page, since every page
-   *  has an unconditioned choice (`assertEventPagesTerminate`). */
   enabledEventChoices(): number[] {
-    const page = this.currentEventPage();
-    if (page === null) return [];
-    return page.choices.map((_, i) => i).filter((i) => this.eventChoiceEnabled(i));
+    return this.events.enabledEventChoices();
   }
-
-  /** One chain flag, `undefined` when never set. */
   eventFlag(flag: string): EventFlagValue | undefined {
-    return this.eventFlags[flag];
+    return this.events.eventFlag(flag);
   }
-
-  /** The chance an event node's entry becomes a fight, through the run-stat
-   *  fold, where a daemon's `modifier` rule on `eventCombatChance` bends it;
-   *  read it here, never raw. The fold floors it at 0 and a multiplier can
-   *  take it past 1, so this caps it at 1. */
   effectiveEventCombatChance(): number {
-    return Math.min(1, this.effectiveRunStats().eventCombatChance);
+    return this.events.effectiveEventCombatChance();
   }
 
   /**
@@ -3748,7 +3454,7 @@ export class Run {
       streamRoot: this.streamRoot,
       sectorIndex: this.sectorIndex,
       deckShuffleIndex: this.deckShuffleIndex,
-      eventStep: this.eventStep,
+      eventStep: this.events.eventStep,
       // A copy of each slot, since a sale sets `sold` in place; the
       // templates go by reference, never changed after the roll.
       portStock:
@@ -3762,7 +3468,7 @@ export class Run {
       // Copies: the event cursor, the flags (written in place), and each
       // pinned reward ref, which can be the authored catalog's own object.
       activeEvent: this.activeEvent === null ? null : { ...this.activeEvent },
-      eventFlags: { ...this.eventFlags },
+      eventFlags: { ...this.events.eventFlags },
       pendingRewardOverride:
         this.pendingRewardOverride === null
           ? null
@@ -3869,14 +3575,11 @@ export class Run {
       passIsFinal: boolean;
       drawAmountAdd: number;
       sectorMap: SectorMap;
-      eventFlags: Record<string, EventFlagValue>;
+      events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
-      eventCatalog: readonly EventDef[];
-      rootStampedByDial: boolean;
       // The private occurrence counters; `streamRoot` is public.
       sectorIndex: number;
       deckShuffleIndex: number;
-      eventStep: number;
     };
     const m = run as unknown as Mut;
     m.bus = bus;
@@ -3890,11 +3593,9 @@ export class Run {
     m.startAct = inputs.startAct;
     m.scriptWarningLines = [...inputs.scriptWarnings];
     m.warningsLive = false;
-    m.eventCatalog = inputs.eventCatalog;
     m.singleSectorRun = inputs.singleSectorRun;
     m.sectorHopsOverride = inputs.sectorHopsOverride;
     m.sectorScatterConfig = inputs.sectorScatterConfig;
-    m.rootStampedByDial = inputs.rootStampedByDial;
     m.passIsFinal = inputs.passIsFinal;
     m.drawAmountAdd = inputs.drawAmountAdd;
     // The level is the snapshot's, whatever the config says (a rollout's
@@ -3914,7 +3615,6 @@ export class Run {
     m.streamRoot = snap.streamRoot;
     m.sectorIndex = snap.sectorIndex;
     m.deckShuffleIndex = snap.deckShuffleIndex;
-    m.eventStep = snap.eventStep;
     // The daemons by id from the shipped catalog; an unknown id (a retired
     // entry, a bespoke daemon) rejects rather than drop silently. The turn's
     // resolved grants restore as they are, so a save at the pre-turn gate
@@ -4014,26 +3714,9 @@ export class Run {
           return { ...p };
         })
       : null;
-    // The event's state. The cursor's ids are checked against the load's
-    // catalog, so a bespoke `eventCatalog` loads only with the config that
-    // names it (a bespoke daemon never loads); the pinned reward tables are
-    // checked against the tables.
-    if (snap.activeEvent !== null) {
-      const eventId = snap.activeEvent.eventId;
-      const eventDef = inputs.eventCatalog.find((e) => e.id === eventId);
-      if (eventDef === undefined) {
-        throw new Error(
-          `Run.fromJSON: unknown event id '${snap.activeEvent.eventId}' (not in the catalog)`,
-        );
-      }
-      if (!(snap.activeEvent.pageId in eventDef.pages)) {
-        throw new Error(
-          `Run.fromJSON: event '${snap.activeEvent.eventId}' has no page '${snap.activeEvent.pageId}'`,
-        );
-      }
-    }
-    m.activeEvent = snap.activeEvent === null ? null : { ...snap.activeEvent };
-    m.eventFlags = { ...snap.eventFlags };
+    // The event's state, whose ids `EventPhase` checks against the load's
+    // catalog; then each pinned reward ref against the tables.
+    m.events = new EventPhase(Run.eventHost(run), inputs, snap);
     for (const ref of snap.pendingRewardOverride ?? []) {
       if (rewardTableById(ref.table) === undefined) {
         throw new Error(

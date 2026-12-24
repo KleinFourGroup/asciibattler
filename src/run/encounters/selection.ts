@@ -46,7 +46,7 @@ export type EncounterResolver = (id: string) => Encounter | undefined;
  * `NodeMap.ts`'s header). Rest and port nodes never fight; they map to
  * `normal` only because the table names every kind. An event node fights
  * when its combat roll comes up or no event is eligible
- * (`Run.enterEventNode`), and draws from the normal pool. An event's
+ * (`EventPhase.enterEventNode`), and draws from the normal pool. An event's
  * start-encounter outcome names its fight, which `selectEncounter` takes
  * only when that fight is `normal`: the event loader does not check the
  * kind, so a named elite or boss would be passed over for a normal draw.

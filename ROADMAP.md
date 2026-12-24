@@ -67,7 +67,7 @@ shape on one part and can revert one commit. **Risk:** medium.
 **Decision point:** kept or reverted. **Predicted:** no bump, no stream;
 the smoke fires. **Exit:** the user's word on it.
 
-- ☐ **185a — the event phase in an object of its own** (`stop`): its five
+- ◐ **185a — the event phase in an object of its own** (`stop`): its five
   fields and one list of what it needs from the run. Proof: the journals,
   the fuzz diff, the suite with `Run.test.ts` untouched, a plant in each
   moved method. The deck's shape comes to the same stop on paper.

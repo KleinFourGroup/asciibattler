@@ -250,12 +250,9 @@ src/
                              #      overrides times the level's factors (`withEscalation`), derived at
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
-                             # 74b: the event phase — {eventId,pageId} cursor + eventRng (the NINTH
-                             #      construction fork) + the run-lifetime eventFlags store (chains);
-                             #      74e: entry combat-resolves at a fold-routed chance, else the
-                             #      sector-pool roll; 74i: `visited:<id>` marked at page open, the
-                             #      no-repeat pool filter (repeatable opt-out), the firstNodeKind
-                             #      dial exemption (a dial-stamped root draws the REGULAR pool)
+                             # The event phase is a part of its own (EventPhase.ts): Run answers its
+                             #      list of needs (`Run.eventHost`) and keeps its public names as
+                             #      one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;
                              # beginTurn seeds fatigue + encounter effects
                              # K3: pre-turn redraw (handleRedrawCards at the turn-intro gate; per-turn budget, v13)
@@ -288,6 +285,11 @@ src/
                              # the K1 reset at encounter start; injectedEncounterRules/injectedRunRules
                              # unioned into every beginTurn compile after the daemon rules; packet
                              # redraw grants INSERT AT THE CURSOR). Live version: HANDOFF 🧭
+    EventPhase.ts            # The event phase: entering an event node (the fight roll at a fold-routed chance, else the
+                             #      sector pool's pick), taking a choice, its effects, conditions and routing, and the
+                             #      event screen's readers. Holds the open page, the run-long flags (`visited:<id>` set as
+                             #      a page opens, which the pool's filter reads unless the event is `repeatable`) and the
+                             #      `'event'` stream's counter. `EventHost` is all it may use of the run
     redraw.ts                # K3→49d: pure redraw rules against ONE grant entry — redrawRejection (RedrawGrantState: used/budget/maxCards-per-ACTION)
     empower.ts               # K4→49d: pure empower rules against ONE grant entry — empowerRejection / empowerEffect(buff)
     daemon.ts                # L1→49d: pure daemon rules — resolveTurnGrants + hooks (63c retired rollDaemon: characters seed the starting daemon)

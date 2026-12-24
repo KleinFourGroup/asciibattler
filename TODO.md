@@ -427,7 +427,7 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   not built" under `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d (a field
   only its test reads, checks a loader or `fromJSON` could make, a stale line
   in gotcha #111, the event dial reaching later sectors' roots), and
-  123n's three lookups of the active event. The ones a later phase owns
+  123n's three lookups of the active event (one method since 185a). The ones a later phase owns
   are in "The close of §123". Taken in Round 15 only in the files the
   split opens; the rest is a watch (§182).
 

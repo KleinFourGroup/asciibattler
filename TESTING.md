@@ -332,7 +332,11 @@ pre-commit hook does not run it); "fuzz diff" is
   `journal-replay-full.test.ts`). Missed: a
   unit bought at a port and never added to the roster, by both proofs,
   because no stored run completes that trade; `src/run/Run.test.ts` alone
-  caught it. Under the declined-reward break `npm test` did not fail: a
+  caught it; an event node that never becomes a fight, by the fuzz diff's
+  4-hop shape (4 of 35 journals catch it). A change in the run layer adds a
+  shape at the full 11 hops, `ORACLE_EXTRA_SHAPE="--count=24 --hops=11
+  --character=soldier --strategy=<vector>"`, which catches that one too.
+  Under the declined-reward break `npm test` did not fail: a
   test loop never ended (TODO "Round 8.5").
 - **`config/*.json` and `src/config`.** Proof: the corpus and the fuzz
   diff for behaviour, and `npm run oracle -- config-dump` with `json-diff`

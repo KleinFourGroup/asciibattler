@@ -205,3 +205,9 @@ export type RunCommand =
 export interface RunDispatcher {
   dispatch(command: RunCommand): void;
 }
+
+/** Whether a command's number is an index into a list of `length`: given,
+ *  an integer, and in `[0, length)`. */
+export function isIndex(i: number | undefined, length: number): i is number {
+  return i !== undefined && Number.isInteger(i) && i >= 0 && i < length;
+}

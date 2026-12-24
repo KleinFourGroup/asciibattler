@@ -228,9 +228,24 @@ the sign is still open.
    attention. Its numbers need no new anchor (corrected 2026-12-24):
    given a run's deck, items and morale, and the searching bot, the lab
    costs 0.97 times what the run did (WORKLOG §182).
-6. *Its size.* Lean: Round 15.5, five or six phases, after the split. The
-   lab is new files beside the harness, so the split's proof stands.
-7. *What stays signed until then.* Lean: the sheet, its bands and the
+6. *Its size.* Lean: Round 15.5, five or six phases, after the split, and
+   the next item's phase. The lab is new files beside the harness, so the
+   split's proof stands.
+7. *The player for the final runs* (the user's, 2026-12-24: "a research
+   "phase" where you try to hillclimb looking for better techniques", for
+   500 seeds at the end). Lean: yes, a phase of its own once the lab
+   works, with these terms:
+   - It climbs on the choices between fights as well as on the orders.
+   - It climbs under a time limit, about 5 minutes a run on one process, so
+     500 runs fit in a night on the PC.
+   - It is judged on fights and seeds it never climbed on, and stops at a
+     set time with the best it has.
+   - The aim is a strong person's play, not the strongest play possible,
+     set from the user's exported runs. A weaker bot is kept beside it, so
+     a change is read at two levels of skill.
+   - Then it is frozen, and the win-rate bands are signed again once,
+     since a better player raises the rate with the game unchanged.
+8. *What stays signed until then.* Lean: the sheet, its bands and the
    board's protocols, until the new system's own sign retires each by
    name.
 

@@ -305,3 +305,42 @@ own, with a bootstrap 95 % range:
   and no lookahead. The 92c2 vector picks the path, the drafts and the
   port buys, and event choices are drawn at random. They win 23 % of
   walks, so few reach act 3 (101 of the 609 fights).
+
+### A better player for the final runs (2026-12-24)
+
+The user, on the final whole runs: "do we actually want the order
+searching bot + portfolio search for micro, or do you think it'd be
+worthwhile to do a research "phase" where you try to hillclimb looking for
+better techniques?", so that 500 seeds give "a really accurate win rate";
+"I'm inclined to slot that in, but let me know if you have pushback".
+
+One untuned round of variants at `b4688ff0`, on the 271 recorded fights
+of the arbitrated bot's 16 walks (`replay2.ts`, `try-read.mjs`), paired by
+fight, the pool full at 40:
+
+| the bot | morale a fight | against the shipped searcher (± 1 SE) |
+|---|---|---|
+| no orders | 8.35 | +2.54 ± 0.31 |
+| the shipped searcher (five scripts nominate) | 5.81 | |
+| scored by morale lost, not health | 5.90 | +0.08 ± 0.14 |
+| the five scripts, hold, and a focus on each enemy (up to ten) | 3.76 | −2.06 ± 0.23 |
+| both | 3.96 | −1.86 ± 0.25 |
+
+- *Control:* the copy of the search loop the scoring variant runs on,
+  with the shipped scoring, gave the shipped bot's charges turn by turn on
+  7 of 7 fights.
+- So the searcher has a lot of room, and it comes from more options to
+  weigh, as at §57g.4. The scoring guess was wrong.
+- *Its price.* 26 s a fight, against 4.5 for the scoring variant, which
+  weighs the shipped options. At 17 fights a walk that is about 7 minutes a
+  run, so 500 runs take 5 to 6 hours on 11 processes, against about one
+  for the shipped searcher.
+- *The choices between fights matter as much.* In 180i's searcher walks
+  the same battle bot won 25 of 40 on the deploy vector and 3 of 40 on the
+  regen vector. Playing the future out before each choice took them to 26
+  and 10.
+- *500 seeds* put a win rate near 70 % within 4 points (95 %), against 8
+  at 120.
+- *Not measured:* any variant's win rate over whole runs, and any of them
+  against a person. The one comparison on record, a person near 80 % with
+  the bot at 60 (§57h), is July's.

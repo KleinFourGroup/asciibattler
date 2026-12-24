@@ -20,18 +20,17 @@ TODO's "Round 15". The balance half is Round 15.5, the fight lab.
 
 ## Phase 182 — the kickoff ✅ (closed 2026-12-24)
 
-The spec, the audit and the phases, signed by the user (WORKLOG §182).
+The spec, the audit and the phases, signed by the user
+(`archive/worklog-phase-183.md`, §182).
 
 - ☑ **The spec and the phases** — signed 2026-12-24: the split here, the
   fight lab as Round 15.5, and §183 to §188 below with their reads.
 
-## Phase 183 — before the split
+## Phase 183 — before the split ✅ (closed 2026-12-24)
 
-What the split's proofs stand on, and why the rollouts slowed, before a
-line of `Run.ts` moves. **Risk:** low. **Predicted:** no bump, no stream;
-the 34 journals unmoved; the smoke fires on 183a, 183b and 183e.
-**Exit:** the `sameSide` plant caught by a journal, each new check with
-its failing control, the slowdown's cause named.
+Every check the split's proofs stand on is in, each with its failing
+control; the rollouts slowed for the content, not the code
+(`archive/worklog-phase-183.md`).
 
 - ☑ **183a — scenery beside a camp member** (`none`): a journal where the
   two meet; the plant that makes `sameSide` plain equality, which moves

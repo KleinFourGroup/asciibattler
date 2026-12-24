@@ -1365,7 +1365,8 @@ shape doesn't move.
 
 _(Inserted 2026-12-24 at §182, the user's sign; the design, its
 measurements and the user's words are in
-[round-15-spec.md](round-15-spec.md), Open, B, and WORKLOG §182.)_
+[round-15-spec.md](round-15-spec.md), Open, B, and
+`archive/worklog-phase-183.md` §182.)_
 
 **Charter:** a balance system that runs almost by itself: it finds the
 encounters too hard or easy and the items and events too strong or weak,

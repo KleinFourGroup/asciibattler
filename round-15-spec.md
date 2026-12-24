@@ -7,7 +7,7 @@ user's, verbatim where it is theirs, from Round 8.5's stop on `Run.ts`
 before the kickoff is listed with its date. The Open section is what the
 round still has to settle, with the session's leans marked as leans. The
 charter is [META-ROADMAP.md](META-ROADMAP.md) §"Round 15 — The split";
-the record is [WORKLOG.md](WORKLOG.md) §182; the plan is
+the record is [archive/worklog-phase-183.md](archive/worklog-phase-183.md) §182; the plan is
 [ROADMAP.md](ROADMAP.md).
 
 ## Intent (the user's words)
@@ -97,7 +97,7 @@ do.
 ## The code under the round
 
 Read at `3a1f410f`. No file under `src`, `config`, `tools` or `scripts`
-has changed since 181a's read. WORKLOG §182 has the instruments and their
+has changed since 181a's read. The worklog's §182 has the instruments and their
 controls.
 
 - **`Run.ts`, 4,317 lines, 2,449 of them with code.** The class is 3,533:
@@ -176,7 +176,7 @@ with your leans for everything in A").
 **B. The balance system: signed 2026-12-24**, on the lean of every item
 ("I like this; we can slot it all in after the battle lab [...] otherwise,
 signing it!"), with item 7 widened and its numbers left open. It is
-Round 15.5. The measurements behind it are in WORKLOG §182, from "The
+Round 15.5. The measurements behind it are in the worklog's §182, from "The
 balance system, from scratch" on.
 
 1. *What it is for.* The user's: run it; it finds the encounters too hard
@@ -225,7 +225,7 @@ balance system, from scratch" on.
 5. *What it can't do.* Say whether a fight is fun, or that camps cost
    attention. Its numbers need no new anchor (corrected 2026-12-24):
    given a run's deck, items and morale, and the searching bot, the lab
-   costs 0.97 times what the run did (WORKLOG §182).
+   costs 0.97 times what the run did (the worklog's §182).
 6. *Its size.* Lean: Round 15.5, five or six phases, after the split, and
    the next item's phase. The lab is new files beside the harness, so the
    split's proof stands.

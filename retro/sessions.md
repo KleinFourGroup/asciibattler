@@ -39,3 +39,43 @@ welcome. A report need not defend the process, end with a lesson,
 identify a fix, or reassure the reader that the session coped well.
 
 ---
+
+### 2026-12-24 — session `e7fcc16a`, §182 and §183 (the kickoff to §183's close)
+
+Started by another session with Round 15's kickoff as its task. It ran
+through six compactions, at 240k to 378k tokens, the last in the middle of
+183e. What I say of the steps before that one comes from its summary and
+the records, not from recollection.
+
+1. *Missing from the orientation:* nothing I can name. The Cursor's NEXT
+   line and the charter were enough to start the spec.
+2. *Norms in conflict:* one friction, small. The harness asks after nearly
+   every long command for slow work to be split and run at once, and the
+   12-process cap and a timing run both want the machine quiet. I followed
+   the cap and the timing, and split what was left.
+3. *Pulls to claim more than verified:* twice in 183e, both caught before a
+   commit. I had "the code didn't slow" from fights that ran no bot script
+   and held no camp, and measured both before writing it; and I had written
+   why the choke read rose in the old profile as a fact, which I haven't
+   profiled, and marked it as likely.
+4. *Waste:* one timing batch of four minutes that had crashed (filed).
+5. *For the next session,* in `scratch/183/` (gitignored):
+   `pace/fight.mjs` times the same fights in any two trees and checks they
+   are the same; `pace/old-content.mjs` puts an older commit's camps and
+   boards into a newer tree; `plants-ev.mjs` plants the trial.
+6. *Room to ask, disagree or change approach:* yes, and used. The user took
+   the balance half apart and rebuilt it with me over several turns, and
+   said which numbers were arbitrary. I noticed no wish to pause or stop.
+7. *What supported the work:* questions that could come out either way, and
+   the user's own. "Why does it cost twice the morale?" found my wrong
+   premise. I'd want that repeated. This is my reported response, separate
+   from whether the phase's work is good.
+
+## Phases 182 and 183 — summary
+
+One session, `e7fcc16a`, over six compactions: the spec and the cut, signed
+by the user, then the five steps before the split. It names no conflict of
+norms beyond the harness's pressure to run things at once against a quiet
+machine for timings, two claims in 183e that outran their evidence and were
+measured or marked before a commit, and one crashed batch as its waste. Two
+slips filed, no papercut and no `distress`.

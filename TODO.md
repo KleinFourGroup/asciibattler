@@ -431,7 +431,7 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   are in "The close of §123". Taken in Round 15 only in the files the
   split opens; the rest is a watch (§182).
 
-- [x] ✅ **The bots' rollouts got slower between §171 and §180; find why.** 183e: the content, not the code (BALANCE, 2026-12-24; WORKLOG 183e).
+- [x] ✅ **The bots' rollouts got slower between §171 and §180; find why.** 183e: the content, not the code (BALANCE, 2026-12-24; `archive/worklog-phase-183.md`, 183e).
 
 - [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
   2026-12-11: "rather clunky ... adding support for rotational or
@@ -455,11 +455,11 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
 
 Placed at 181d ahead of it, since the split's proof stands on them.
 
-- [x] ✅ **A proof that sees scenery beside a camp member.** 183a: a 35th journal, moved by the `sameSide` plant (WORKLOG 183a).
+- [x] ✅ **A proof that sees scenery beside a camp member.** 183a: a 35th journal, moved by the `sameSide` plant (`archive/worklog-phase-183.md`, 183a).
 
-- [x] ✅ **`oracle reach` reads stale records undated.** 183c: dated, and a file written since is left out (WORKLOG 183c).
+- [x] ✅ **`oracle reach` reads stale records undated.** 183c: dated, and a file written since is left out (`archive/worklog-phase-183.md`, 183c).
 
-- [x] ✅ **No check that a test file leaves the catalogs as it found them.** 183d: `tests/catalogs.setup.ts` (WORKLOG 183d).
+- [x] ✅ **No check that a test file leaves the catalogs as it found them.** 183d: `tests/catalogs.setup.ts` (`archive/worklog-phase-183.md`, 183d).
 
 ## Round 15.5 — The fight lab
 
@@ -470,7 +470,7 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   work, so it seems like a good place to audit / overhaul the balance
   structure"; at §182 they asked for it from scratch. The design, its
   measurements and its open points: `round-15-spec.md`, Open, B, and
-  WORKLOG §182. Its proof on planted changes and on cases the user called
+  `archive/worklog-phase-183.md` §182. Its proof on planted changes and on cases the user called
   from play replaces the audit. What raised the first row still stands
   against today's bots: they say little of a raid (the ARM took 35 of
   12,384 at §171's board), press on never, and order nothing at a totem;

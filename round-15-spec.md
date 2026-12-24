@@ -251,7 +251,10 @@ balance system, from scratch" on.
    board's protocols, until the new system's own sign retires each by
    name.
 
-### Tranche 2, after this spec's sign: the phases and their reads
+### Tranche 2: the phases and their reads
+
+**SIGNED 2026-12-24**, §183 to §188 in [ROADMAP.md](ROADMAP.md), both leans
+below with it.
 
 Where each of TODO's 17 rows goes is settled there. Two leans to argue
 with now:

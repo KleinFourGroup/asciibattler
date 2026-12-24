@@ -474,3 +474,14 @@ the `hcloud` guard, `fights.csv`'s outcome, the `--report` guard, a box's
 pace, the fire channel, and the telekinetic and the cavalier. (4) In the
 editor, a mirrored spawn tile goes to the other side's region. 151f, the
 units' lines, lands when the user writes them.
+
+### The cut signed (2026-12-24)
+
+The user: "Fully signed, Claude! 😁" So §183 to §188 are in ROADMAP with
+their reads, the four leans above hold, and with them the fifth the
+message listed on its own: a fix for the slower rollouts ships in this
+round only if it changes no result. TODO's rows are placed by it: a
+section for Round 15.5, and two rows made watches. The stretch it opens
+runs through §183 and §184 to 185a's stop.
+
+## Phase 183 — before the split

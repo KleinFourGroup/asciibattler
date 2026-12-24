@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §182, the kickoff** — the spec is signed whole ([round-15-spec.md](round-15-spec.md); its balance half is Round 15.5, the fight lab, after this round); the audit is done and the cut waits on the user's sign ([ROADMAP.md](ROADMAP.md) §182; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 15", signed as amended at 181a; TODO's Round 15 rows, three of them before the split). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 15 (The split): §183, before the split** — the spec and the cut are signed (2026-12-24; [round-15-spec.md](round-15-spec.md), [ROADMAP.md](ROADMAP.md) §183 to §188). The stretch runs through §183 and §184 to the trial's stop, 185a, where the user keeps or reverts it. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

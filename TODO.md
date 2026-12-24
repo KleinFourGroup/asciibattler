@@ -412,29 +412,6 @@ the still squads to Round 19 and the camp's return to Watches
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
 
-- [ ] **The balance audit, then its rework.** The user, 2026-12-04, at
-  Round 14's kickoff: "Round 15 is just engine work, so it seems like a
-  good place to audit / overhaul the balance structure." Signed with its
-  order: the audit first, which only reads (which content changes over
-  Rounds 9 to 14 came from a board read and which from the user's play,
-  and what each board cost); the split next, on today's fuzz harness as
-  its oracle; the rework after the split's proof lands, since the bots
-  drive `Run.ts` and the split's proof runs through the harness. Tooling
-  and doctrine only: a retune the new system suggests waits for a round
-  with an upload. A rework larger than a phase or two becomes Round 15.5.
-  What raised it: a camp's cost was taken to be mostly the attention it
-  pulls from the enemy (measured 2026-12-12 as the camp's own strikes,
-  BALANCE), and the bots say little of a raid (the ARM weighs one at each
-  battle on a board that can hold a camp, and took 35 of 12,384 at §171's
-  board), press on never, and order nothing at a totem. For the audit too:
-  the soldier's two act 1 ARM rows replay the first act of the two ARM walk
-  rows, the same winner on 120 of 120 seeds each, for 5.9 of the board's
-  37.8 CPU-hours (`archive/worklog-phase-180.md`, the kickoff). Round
-  14's closing board is the current system's last full reading, the
-  audit's before picture.
-  In Round 15's charter since 181a, which took its range to Round 14
-  (WORKLOG §173, in `archive/worklog-phase-174.md` after §174's close).
-
 - [ ] **Split `Run.ts` and `World.ts`.** The two longest files in `src`
   (4,025 and 2,423 lines at `943c7cff`) are too long for a person to walk
   through in reasonable time (the user, closing B-15 for Round 8.5). Not as
@@ -451,28 +428,8 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   only its test reads, checks a loader or `fromJSON` could make, a stale line
   in gotcha #111, the event dial reaching later sectors' roots), and
   123n's three lookups of the active event. The ones a later phase owns
-  are in "The close of §123".
-
-- [ ] **The census's unread leads** (census B-12 and "Sim and run",
-  signed "left to each phase's kickoff", and no kickoff of §121 to §123
-  took or dropped them; found at 133f). Near-duplicate runs the finder
-  listed, none opened beyond its first line: `layouts.ts`'s one
-  validation block written three times; the shared tails of the `camps`,
-  `encounters`, `layouts`, `sectors` and `events` loaders, and of
-  `abilities` and `statuses`; four loaders typing their schema by a
-  hand-written interface that repeats each key; `actingPosition.ts`'s two
-  searches; the stat fold in `runStats` and `statusEffects`; and
-  `terrainGen`. Each is a reshaping under the corpus and the fuzz diff.
-  `RunConfig.ts`'s parse, the sixth: the parse and its inverse are still
-  written field by field, and §142 added `script` and `act` in the same
-  shape (`parseRunConfig`, `runConfigToQueryString`).
-
-- [ ] **One script that rescans the tests' hand-picked seeds.** A change
-  meant to move play breaks the seeds in `chaos`, `resume-gates`,
-  `continuation`, `journal-across-loads` and `journal-replay`; §179 rescanned
-  them twice, about 15 minutes and four one-off scanners a time. Before the
-  balance rework, which will move them all (`archive/worklog-phase-179.md`,
-  the close).
+  are in "The close of §123". Taken in Round 15 only in the files the
+  split opens; the rest is a watch (§182).
 
 - [ ] **The bots' rollouts got slower between §171 and §180; find why.**
   The prior table's first line at seeds 1001 to 1004 took 33.5 min at
@@ -511,61 +468,6 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   The user asked for
   it at 180b's launch, 2026-12-14; placed here as engine work
   (`archive/worklog-phase-180.md`, "180b's step zero, and lean 3's cap").
-
-- [ ] **The box scripts run in whatever `hcloud` context is active.**
-  180b's first launch ran in another project's context, which held no ssh
-  key, so it stopped before creating anything; had that project held a
-  key, the box would have been made and billed there (friction log,
-  180b). The scripts could refuse unless `HCLOUD_CONTEXT` names the
-  context, whose name stays machine-local as the key's does. Before Round
-  15's first box launch.
-
-- [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
-  that turn's winner; a Rats' Nest fight ends when the enemy's pool is
-  gone, so 180h's reader counted fights lost by their last turn that had
-  been won (friction log, 180h). A fight's outcome, recorded in the batch,
-  would stop each reader deriving "won" its own way. Before the balance
-  audit reads `fights.csv`.
-
-- [ ] **`--report` writes into the board it reads** (signed at §180's
-  close, 2026-12-17). `npm run balance:board -- --report` writes
-  `board-report.txt` into its `--dir`, so a proof run on an old board
-  overwrites that board's first read: 171g met it, 180g overwrote two
-  and restored them, 180i copied both out first
-  (`archive/worklog-phase-180.md`, "The §180 close"). The guard: refuse
-  to overwrite an existing report unless given a file to write. Before
-  the balance audit, whose work is re-reading old boards.
-
-- [ ] **A box's pace, revisited after the balance rework** (signed at
-  §180's close, 2026-12-17, as a revisit). Three of the five §180 boxes
-  whose speed was read ran at about half the others' speed, which nothing
-  inside the VM shows: 180d's results came about 3.5 hours later than
-  told, and 180i used about 7 box hours past the ask. The candidate guard:
-  `box-drive.sh` times a fixed short leg on each new box before its queue
-  and prints it against a fast box's, so a slow draw can be swapped in the
-  first minutes. Held because the rework may change what a board runs
-  and how often a box is needed (`archive/worklog-phase-180.md`, "The
-  §180 close"). Until then an ask for box hours quotes the range the run
-  log records, a slow box at about twice a fast one's time. Revisit when
-  the rework lands, before the first board under it.
-
-- [ ] **The fire channel, a named miss** (the user's call at 180f,
-  2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
-  closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10
-  (band 0.05 to 0.15), where §171's read +0.142 (18 : 1). The ablated row
-  rose, 63 to 78 of 120 (p 0.032), regen 80 to 83; what lifted the row
-  that cannot fire is not read (camps that pay bits are one candidate).
-  The signed value holds; the balance rework decides whether firing
-  should be worth more or the target less (BALANCE 2026-12-15; the sheet's
-  180g entry).
-
-- [ ] **The telekinetic and the cavalier, kit questions** (watches since
-  §171, carried here by the user's call at 180f, 2026-12-16). The rare
-  tier's two lowest rows on a third prior table running: on v12, taken
-  free, the telekinetic −40.1 ± 22 (n 124) and the cavalier −63.8 ± 19
-  (96), over both sites −42.2 ± 16 and −46.5 ± 16 (v11 free −60.7 and
-  −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
-  row as a kit question (BALANCE 2026-12-15, the prior table v12).
 
 - [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
   2026-12-11: "rather clunky ... adding support for rotational or
@@ -618,6 +520,86 @@ Placed at 181d ahead of it, since the split's proof stands on them.
   file order put the two together, so 179h's own hook passed (friction
   log, 180a). A check after each file, the catalogs against their state
   at its start, would catch the next one.
+
+## Round 15.5 — The fight lab
+
+META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
+
+- [ ] **The fight lab, in place of the balance audit and its rework**
+  (signed 2026-12-24, §182). The user, 2026-12-04: "Round 15 is just engine
+  work, so it seems like a good place to audit / overhaul the balance
+  structure"; at §182 they asked for it from scratch. The design, its
+  measurements and its open points: `round-15-spec.md`, Open, B, and
+  WORKLOG §182. Its proof on planted changes and on cases the user called
+  from play replaces the audit. What raised the first row still stands
+  against today's bots: they say little of a raid (the ARM took 35 of
+  12,384 at §171's board), press on never, and order nothing at a totem;
+  and the soldier's two act 1 ARM rows replay the ARM walk rows' first act,
+  for 5.9 of the board's 37.8 CPU-hours
+  (`archive/worklog-phase-180.md`, the kickoff).
+
+- [ ] **One script that rescans the tests' hand-picked seeds.** A change
+  meant to move play breaks the seeds in `chaos`, `resume-gates`,
+  `continuation`, `journal-across-loads` and `journal-replay`; §179 rescanned
+  them twice, about 15 minutes and four one-off scanners a time. Before the
+  lab's first signed list, which will move them all (`archive/worklog-phase-179.md`,
+  the close).
+
+- [ ] **The box scripts run in whatever `hcloud` context is active.**
+  180b's first launch ran in another project's context, which held no ssh
+  key, so it stopped before creating anything; had that project held a
+  key, the box would have been made and billed there (friction log,
+  180b). The scripts could refuse unless `HCLOUD_CONTEXT` names the
+  context, whose name stays machine-local as the key's does. Before the
+  next box launch (Round 15 makes none).
+
+- [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
+  that turn's winner; a Rats' Nest fight ends when the enemy's pool is
+  gone, so 180h's reader counted fights lost by their last turn that had
+  been won (friction log, 180h). A fight's outcome, recorded in the batch,
+  would stop each reader deriving "won" its own way. Dropped if
+  the lab retires the file.
+
+- [ ] **`--report` writes into the board it reads** (signed at §180's
+  close, 2026-12-17). `npm run balance:board -- --report` writes
+  `board-report.txt` into its `--dir`, so a proof run on an old board
+  overwrites that board's first read: 171g met it, 180g overwrote two
+  and restored them, 180i copied both out first
+  (`archive/worklog-phase-180.md`, "The §180 close"). The guard: refuse
+  to overwrite an existing report unless given a file to write. The
+  audit it was due before is gone, so build it only if the board outlives
+  the lab.
+
+- [ ] **A box's pace, revisited once the fight lab works** (signed at
+  §180's close, 2026-12-17, as a revisit). Three of the five §180 boxes
+  whose speed was read ran at about half the others' speed, which nothing
+  inside the VM shows: 180d's results came about 3.5 hours later than
+  told, and 180i used about 7 box hours past the ask. The candidate guard:
+  `box-drive.sh` times a fixed short leg on each new box before its queue
+  and prints it against a fast box's, so a slow draw can be swapped in the
+  first minutes. Held because the rework may change what a board runs
+  and how often a box is needed (`archive/worklog-phase-180.md`, "The
+  §180 close"). Until then an ask for box hours quotes the range the run
+  log records, a slow box at about twice a fast one's time. Revisit when
+  the lab works, before its first large batch.
+
+- [ ] **The fire channel, a named miss** (the user's call at 180f,
+  2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
+  closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10
+  (band 0.05 to 0.15), where §171's read +0.142 (18 : 1). The ablated row
+  rose, 63 to 78 of 120 (p 0.032), regen 80 to 83; what lifted the row
+  that cannot fire is not read (camps that pay bits are one candidate).
+  The signed value holds; the balance rework decides whether firing
+  should be worth more or the target less (BALANCE 2026-12-15; the sheet's
+  180g entry).
+
+- [ ] **The telekinetic and the cavalier, kit questions** (watches since
+  §171, carried here by the user's call at 180f, 2026-12-16). The rare
+  tier's two lowest rows on a third prior table running: on v12, taken
+  free, the telekinetic −40.1 ± 22 (n 124) and the cavalier −63.8 ± 19
+  (96), over both sites −42.2 ± 16 and −46.5 ± 16 (v11 free −60.7 and
+  −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
+  row as a kit question (BALANCE 2026-12-15, the prior table v12).
 
 ## Round 16 — The turn
 
@@ -1323,6 +1305,26 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
   (`archive/worklog-phase-179.md`, "The user's calls on the fixes").
   Reopens when the user or a player says a board feels empty once its
   camps are gone (181d).
+
+- [ ] **§123's comment-pass leads outside `Run.ts` and `World.ts`** (the
+  user, §182, 2026-12-24). The "Leads, not built" under
+  `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d. Each
+  reopens with the next change that opens its file.
+
+- [ ] **The census's unread leads**, each reopening with the next change
+  that opens its file (the user, §182, 2026-12-24) (census B-12 and "Sim and run",
+  signed "left to each phase's kickoff", and no kickoff of §121 to §123
+  took or dropped them; found at 133f). Near-duplicate runs the finder
+  listed, none opened beyond its first line: `layouts.ts`'s one
+  validation block written three times; the shared tails of the `camps`,
+  `encounters`, `layouts`, `sectors` and `events` loaders, and of
+  `abilities` and `statuses`; four loaders typing their schema by a
+  hand-written interface that repeats each key; `actingPosition.ts`'s two
+  searches; the stat fold in `runStats` and `statusEffects`; and
+  `terrainGen`. Each is a reshaping under the corpus and the fuzz diff.
+  `RunConfig.ts`'s parse, the sixth: the parse and its inverse are still
+  written field by field, and §142 added `script` and `act` in the same
+  shape (`parseRunConfig`, `runConfigToQueryString`).
 
 ## Not yet placed
 

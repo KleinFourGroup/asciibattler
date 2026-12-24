@@ -18,8 +18,8 @@
  * retired (the D5 schema's `SpawnRegion[]` is canonical now).
  *
  * D5.D.B — spawn-region painting. While on the spawn-regions layer,
- * left-click paints the cell into the *active region* (FIFO 8-tile
- * cap — a 9th paint evicts the oldest tile); right-click removes the
+ * left-click paints the cell into the *active region* (at most
+ * `SPAWN_REGION_MAX_TILES`, the oldest evicted first); right-click removes the
  * tile from the active region. Active region picked via a region
  * pill row; "+ Add region" appends a new empty region; "Delete
  * region" removes the active one (zod requires ≥2, so deletes
@@ -35,6 +35,8 @@
  * validation warning so the author notices). Spawn regions reset to
  * the procedural default on resize since their tiles may now be out
  * of bounds.
+ *
+ * Symmetry repeats every stroke's cells at their images (stroke.ts).
  *
  * Output is export-only: the editor prints the JSON to a textarea with
  * Copy + Download buttons; the author pastes it into
@@ -93,6 +95,7 @@ import { footprintCells, anchorFootprint } from '../../src/sim/occupancy';
 // an indestructible obstacle hard-severs.
 import { classifyConnectivity } from '../../src/sim/layoutConnectivity';
 import { formatLayoutJson, formatLayoutsJson } from './format';
+import { SYMMETRIES, blockImages, blocksOverlap, cellsBetween, fitsBoard, images, regionForImage, type Symmetry } from './stroke';
 // T3 — the "add to sector" toggle. The sector FILE is fetched live (not
 // imported) so the layout editor never gains a runtime dependency on
 // sectors.json and stays off its rebuild chain. (NB: this does NOT prevent a
@@ -220,6 +223,16 @@ let neutralHp: (number | null)[][] = makeEmptyNeutralHp(gridW, gridH);
 let neutralLook: (string | null)[][] = makeEmptyNeutralLook(gridW, gridH);
 let cellEls: HTMLDivElement[][] = [];
 let activeLayer: Layer = 'terrain';
+const SYMMETRY_LABELS: Readonly<Record<Symmetry, string>> = {
+  none: 'none',
+  leftRight: 'left-right',
+  topBottom: 'top-bottom',
+  both: 'left-right and top-bottom',
+  halfTurn: 'half turn',
+  quarterTurn: 'quarter turn (square boards)',
+};
+/** Every stroke, on every layer, repeats at its images under this. */
+let activeSymmetry: Symmetry = 'none';
 let activeNeutralKind: NeutralTool = 'wall';
 /** §40g-3 — the active wall/half-cover destructibility brush: the HP a newly
  *  painted wall/half-cover gets (`null` = indestructible, the default). Shared by
@@ -326,6 +339,7 @@ const copyBtn = mustQuery<HTMLButtonElement>('#copy-btn');
 const downloadBtn = mustQuery<HTMLButtonElement>('#download-btn');
 const gridWSelectEl = mustQuery<HTMLSelectElement>('#grid-w');
 const gridHSelectEl = mustQuery<HTMLSelectElement>('#grid-h');
+const symmetrySelectEl = mustQuery<HTMLSelectElement>('#symmetry');
 const layerRadioEls = Array.from(
   document.querySelectorAll<HTMLInputElement>('input[name="layer"]'),
 );
@@ -378,6 +392,7 @@ populateLoadSelect();
 attachMetaWatchers();
 attachToolButtons();
 attachSizeWatchers();
+attachStrokeControls();
 attachLayerWatchers();
 attachTerrainKindWatchers();
 attachNeutralKindWatchers();
@@ -388,6 +403,9 @@ attachNeutralLookControls();
 attachRegionControls();
 attachCampControls();
 window.addEventListener('mouseup', endStroke);
+gridEl.addEventListener('mouseleave', () => {
+  strokeAt = null;
+});
 // Re-fit the grid when the viewport changes so cells keep filling the
 // available pane width. Throttled to a rAF so resize spam doesn't
 // rebuild on every event.
@@ -605,7 +623,7 @@ function defaultSpawns(w: number, h: number): SpawnRegion[] {
 // The stroke's kind is fixed at mousedown from the (active layer,
 // mouse button) pair: left-click paints the active layer's primary
 // kind (terrain → water, neutral units → wall, spawn-regions → tile
-// into the active region with FIFO 8-cap); right-click erases the
+// into the active region, the oldest evicted past its cap); right-click erases the
 // active layer's content at the cell.
 //
 // Validation + JSON export refresh once per stroke (on mouseup), not
@@ -651,22 +669,36 @@ type StrokeKind =
 let activeStroke: StrokeKind | null = null;
 let strokeDirty = false;
 const strokeAppliedCells = new Set<string>();
+/** The last cell the stroke was over, or null at its start and after it
+ *  leaves the grid, where the next cell starts a new line. */
+let strokeAt: Coord | null = null;
 
 function onCellMouseDown(e: MouseEvent, c: Coord): void {
   e.preventDefault();
   activeStroke = strokeFromMouseEvent(e);
   strokeDirty = false;
   strokeAppliedCells.clear();
-  applyStrokeTo(c);
+  strokeAt = c;
+  // Rubble is placed or erased one block a click, and a drag adds none.
+  if (activeStroke === 'paint-rubble') placeRubble(c);
+  else if (activeStroke === 'erase-rubble') images(c, activeSymmetry, board()).forEach(eraseRubbleAt);
+  else applyStrokeTo(c);
 }
 
 function onCellMouseEnter(c: Coord): void {
-  if (activeStroke !== null) applyStrokeTo(c);
+  if (activeStroke === null || activeStroke === 'paint-rubble' || activeStroke === 'erase-rubble') return;
+  for (const passed of strokeAt === null ? [c] : cellsBetween(strokeAt, c)) applyStrokeTo(passed);
+  strokeAt = c;
+}
+
+function board(): { w: number; h: number } {
+  return { w: gridW, h: gridH };
 }
 
 function endStroke(): void {
   if (activeStroke === null) return;
   activeStroke = null;
+  strokeAt = null;
   strokeAppliedCells.clear();
   if (strokeDirty) {
     refreshValidation();
@@ -729,7 +761,14 @@ function strokeFromMouseEvent(e: MouseEvent): StrokeKind {
   }
 }
 
+/** One step of the stroke: the cell under the mouse and its images. */
 function applyStrokeTo(c: Coord): void {
+  for (const image of images(c, activeSymmetry, board())) applyStrokeToCell(image, c);
+}
+
+/** Acts on `c`, once a stroke. `source` is the cell it is an image of, or
+ *  `c` itself. */
+function applyStrokeToCell(c: Coord, source: Coord): void {
   if (activeStroke === null || activeStroke === 'noop') return;
   const key = `${c.x},${c.y}`;
   if (strokeAppliedCells.has(key)) return;
@@ -744,10 +783,6 @@ function applyStrokeTo(c: Coord): void {
     case 'erase-wall':
     case 'erase-halfCover':
       applyNeutralStroke(c);
-      return;
-    case 'paint-rubble':
-    case 'erase-rubble':
-      applyRubbleStroke(c);
       return;
     case 'paint-campSpawn':
     case 'erase-campSpawn':
@@ -778,12 +813,19 @@ function applyStrokeTo(c: Coord): void {
       applyTerrainStroke(c);
       return;
     case 'paint-region':
-      applyPaintRegion(c);
+      applyPaintRegion(c, regionFor(c, source));
       return;
     case 'erase-region':
-      applyEraseRegion(c);
+      applyEraseRegion(c, regionFor(c, source));
       return;
   }
+}
+
+/** The region a spawn tile at `c` belongs to: the active one, or for an
+ *  image of `source` the one it is nearest to, usually the other side's. */
+function regionFor(c: Coord, source: Coord): SpawnRegion | undefined {
+  const isImage = c.x !== source.x || c.y !== source.y;
+  return spawns[isImage ? regionForImage(spawns, activeRegionIdx, source, c) : activeRegionIdx];
 }
 
 function applyTerrainStroke(c: Coord): void {
@@ -925,26 +967,23 @@ function cellHasNeutral(x: number, y: number): boolean {
 }
 
 /**
- * §40g-2 — a rubble stroke places (or erases) ONE block per click. Unlike the
- * per-cell paints, a drag doesn't stamp a block per entered cell — it'd spam
- * overlapping placements — so we act only on the stroke's first cell (the
- * mousedown cell, when `strokeAppliedCells` still holds just it).
- */
-function applyRubbleStroke(c: Coord): void {
-  if (strokeAppliedCells.size !== 1) return;
-  if (activeStroke === 'paint-rubble') placeRubble(c);
-  else eraseRubbleAt(c);
-}
-
-/**
  * §40g-2 — place a rubble block with `c` as its MIN corner (extending +x/+y, the
- * §39 footprint convention — WYSIWYG: the clicked cell is the block's top-left).
+ * §39 footprint convention — WYSIWYG: the clicked cell is the block's bottom-left, since y runs up the grid).
  * Placed only if the WHOLE footprint is in-bounds and clear of every other neutral
  * (wall / half-cover / other rubble); otherwise a no-op (the brush won't paint
  * where the schema would reject). Terrain underneath is fine (§40g).
+ *
+ * Each image of the block is placed by the same rule. A block that would
+ * overlap its own image can't be symmetric, so none is placed.
  */
 function placeRubble(c: Coord): void {
   const size = activeRubbleSize;
+  const corners = blockImages(c, size, activeSymmetry, board());
+  if (blocksOverlap(corners, size)) return;
+  for (const corner of corners) placeRubbleBlock(corner, size);
+}
+
+function placeRubbleBlock(c: Coord, size: number): void {
   const cells = footprintCells(c, size);
   const fits = cells.every(
     (f) => f.x >= 0 && f.y >= 0 && f.x < gridW && f.y < gridH && !cellHasNeutral(f.x, f.y),
@@ -969,8 +1008,7 @@ function eraseRubbleAt(c: Coord): void {
   for (const f of cells) refreshCell(f);
 }
 
-function applyPaintRegion(c: Coord): void {
-  const region = spawns[activeRegionIdx];
+function applyPaintRegion(c: Coord, region: SpawnRegion | undefined): void {
   if (!region) return;
   // Already in the region → no-op (don't FIFO-bump on re-paint over
   // a tile the active stroke already owns).
@@ -989,8 +1027,7 @@ function applyPaintRegion(c: Coord): void {
   refreshRegionPicker();
 }
 
-function applyEraseRegion(c: Coord): void {
-  const region = spawns[activeRegionIdx];
+function applyEraseRegion(c: Coord, region: SpawnRegion | undefined): void {
   if (!region) return;
   const before = region.tiles.length;
   region.tiles = region.tiles.filter((t) => t.x !== c.x || t.y !== c.y);
@@ -1851,6 +1888,7 @@ function restoreAfterSectorAdd(): void {
 }
 
 function refreshAll(): void {
+  syncSymmetryToBoard();
   refreshRegionUI();
   refreshCampListUI();
   refreshGrid();
@@ -2001,6 +2039,22 @@ function attachToolButtons(): void {
 function attachSizeWatchers(): void {
   gridWSelectEl.addEventListener('change', onSizeChange);
   gridHSelectEl.addEventListener('change', onSizeChange);
+}
+
+function attachStrokeControls(): void {
+  for (const symmetry of SYMMETRIES) symmetrySelectEl.add(new Option(SYMMETRY_LABELS[symmetry], symmetry));
+  symmetrySelectEl.addEventListener('change', () => {
+    if (activeStroke !== null) endStroke();
+    activeSymmetry = symmetrySelectEl.value as Symmetry;
+  });
+}
+
+/** Offers the quarter turn on a square board only, and leaves it when the
+ *  board stops being one. */
+function syncSymmetryToBoard(): void {
+  for (const option of symmetrySelectEl.options) option.disabled = !fitsBoard(option.value as Symmetry, board());
+  if (!fitsBoard(activeSymmetry, board())) activeSymmetry = 'none';
+  symmetrySelectEl.value = activeSymmetry;
 }
 
 function attachLayerWatchers(): void {

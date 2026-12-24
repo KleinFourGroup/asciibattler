@@ -122,7 +122,8 @@ body {
   flex: 0 0 auto;
 }
 
-.size-row select {
+.size-row select,
+.layer-row select {
   background: var(--terminal-black);
   border: 1px solid var(--panel-border);
   color: var(--terminal-amber);
@@ -131,7 +132,8 @@ body {
   padding: 4px 6px;
 }
 
-.size-row select:focus {
+.size-row select:focus,
+.layer-row select:focus {
   outline: 1px solid var(--terminal-green);
 }
 

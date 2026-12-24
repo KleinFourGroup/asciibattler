@@ -53,7 +53,7 @@ A dev tool, apart from the split, so it can't confuse the split's proofs;
 before Round 16 draws bridges with it. **Risk:** low. **Predicted:** no
 `config/` change, no smoke. **Exit:** both read by the user.
 
-- ☐ **184a — symmetry** (`batch`): left-right, top-bottom, both, a half
+- ◐ **184a — symmetry** (`batch`): left-right, top-bottom, both, a half
   turn, and a quarter turn on a square board. *Look:* paint and erase each
   kind of tile with each. *Wrong:* a mirrored tile that doesn't follow, or
   a spawn tile that stays on its own side.

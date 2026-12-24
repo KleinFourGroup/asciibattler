@@ -45,6 +45,14 @@
             </label>
             <span class="hint">Only the active layer accepts edits; others render dimmed.</span>
           </div>
+          <div class="layer-row">
+            <span class="layer-label">Stroke</span>
+            <label class="inline">
+              Symmetry
+              <select id="symmetry"></select>
+            </label>
+            <span class="hint">Repeats painting and erasing, on every layer. A mirrored spawn tile goes to the other side&rsquo;s region.</span>
+          </div>
           <div id="terrain-row" class="neutral-row">
             <span class="neutral-label">Kind</span>
             <div class="neutral-kind-radios" role="radiogroup" aria-label="Active terrain kind">
@@ -98,7 +106,7 @@
                 <input id="wall-hp" type="number" min="1" step="1" placeholder="indestructible" />
               </label>
             </div>
-            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Its look may be a tree (a wall) or the shrub (a half cover), which plays as the stone one does and is indestructible; mixed trees picks each cell&rsquo;s tree by the cell. Rubble is a destructible N&times;N block (click places its top-left corner, extending right/down); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
+            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Its look may be a tree (a wall) or the shrub (a half cover), which plays as the stone one does and is indestructible; mixed trees picks each cell&rsquo;s tree by the cell. Rubble is a destructible N&times;N block (click places its bottom-left corner, extending right and up); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
           </div>
           <div id="region-row" class="region-row" hidden>
             <div class="region-row-line">
@@ -114,7 +122,7 @@
                 <label class="inline"><input type="radio" name="availability" value="both" checked /> both</label>
               </div>
               <button id="delete-region-btn" type="button" class="small-btn danger-outline">Delete region</button>
-              <span class="hint">Left-click paints into the active region (FIFO 8-tile cap); right-click removes a tile.</span>
+              <span class="hint">Left-click paints into the active region (at most 10 tiles; the oldest goes first); right-click removes a tile.</span>
             </div>
           </div>
           <div id="camps-row" class="region-row" hidden>

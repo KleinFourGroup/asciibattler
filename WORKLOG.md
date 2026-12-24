@@ -561,3 +561,33 @@ No bisect over the 150 commits was needed: putting the old content into the
 new code answered it in one run of three minutes. My first timing batch
 crashed on every seed and my reader made a table of it anyway; the reader
 now refuses a run of under 1,000 ticks.
+
+## Phase 184 — the layout editor
+
+Built while §183's last step waited on its measurements; nothing in it
+touches the game.
+
+### 184a — symmetry (2026-12-24, unread)
+
+A Symmetry picker beside the layers: left-right, top-bottom, both, a half
+turn, and a quarter turn that a board which isn't square greys out. It
+repeats painting and erasing on every layer, rubble blocks included.
+`tools/layout-editor/stroke.ts` works out the cells, apart from the page, so
+it is tested.
+
+- **A mirrored spawn tile** goes to the region nearest it, which is the
+  other side's, except where the active region lies across the mirror line
+  and is its own mirror (the bottom band under left-right, on most shipped
+  layouts). Going always to "the other region" would have pulled that
+  layout's top band down. Checked on every shipped layout whose regions
+  mirror each other: each tile goes back to the region it is in.
+- **A fast drag** left gaps, since the browser reports a few points of it.
+  A stroke now fills the cells between.
+- **Rubble** that would overlap its own image isn't placed.
+- The README said three layers, four terrain kinds, a cap of 8 spawn tiles
+  (it is 10) and that rubble grows down from the cell clicked (it grows up).
+
+Checked in the Browser pane by mouse events: 13 kinds of tile, every
+symmetry, a square board and one that isn't, painting and then erasing from
+an image, 286 strokes against cells worked out in the check. Not judged: how
+it feels to use, and Firefox.

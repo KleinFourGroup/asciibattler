@@ -18,15 +18,13 @@ files by the Vite dev server and never lands in `dist/`.
 
 ## Layers
 
-Authoring is split across three radio-toggled layers. Only the active
-layer accepts edits; the other two render dimmed at 30% opacity so the
-overall composition stays visible.
+Authoring is split across four radio-toggled layers. Only the active
+layer accepts edits; the others render dimmed so the overall composition
+stays visible.
 
-- **Terrain** — paints surface tile kinds. Sub-tool radio picks among:
-  - `water` (~) — pathing cost 2.
-  - `chasm` (.) — impassable (Infinity cost). LOS-transparent.
-  - `fire` (^) — cost 1; chips HP per tick on occupants.
-  - `healing` (+) — cost 1; heals per tick on occupants.
+- **Terrain** — paints surface tile kinds, one a cell. The sub-tool radio
+  picks among water, chasm, fire, healing, deep water, hills, ice, sand and
+  mud; the legend under the grid says what each does.
 - **Neutral units** — paints solid entities sitting on top of the floor.
   Sub-tool radio:
   - `wall` (#) — blocks pathing AND line of sight.
@@ -37,14 +35,17 @@ overall composition stays visible.
     tree by a hash of the cell) and a half cover the shrub (`♧`). A tree
     or shrub is indestructible, so the HP box is off while one is picked;
     it saves as `archetype` on the coord.
+  - `rubble` (▄) — a destructible block of 1 to 3 cells a side, one a
+    click: the cell clicked is its bottom-left corner.
+  - `totem` — scenery with an aura, of the kind picked beside it.
 - **Spawn regions** — paints into the active region (see below). Each
-  region must be exactly 8 tiles at export time and carries an
-  `availability` flag (`player` / `enemy` / `both`).
+  region holds 1 to 10 tiles and carries an `availability` flag
+  (`player` / `enemy` / `both`).
+- **Camps** — paints the tiles a camp drips through, and edits the weighted
+  list of camps they roll from.
 
-Cell content is mutex per cell — the layer system is a UX overlay, not
-a multi-layer per-cell data model. Painting a wall onto a water cell
-replaces the water; painting water onto a wall is rejected by the
-active-layer scope (you'd need to switch to terrain layer first).
+A cell holds one terrain kind and, on top of it, at most one neutral: a
+wall may stand on water, and painting one leaves the other.
 
 ## Controls
 
@@ -60,6 +61,13 @@ active-layer scope (you'd need to switch to terrain layer first).
   right-click on water while neutral-units is active is also a no-op.
   Sub-tool also scopes the erase: `erase-fire` only clears fire cells
   and leaves water/chasm/healing untouched.
+- **Symmetry** — repeats every stroke, painting and erasing, on every
+  layer: left-right, top-bottom, both, a half turn about the centre, or a
+  quarter turn on a square board. It acts on new strokes, not on what is
+  already there. A mirrored spawn tile goes to the region nearest it: the
+  other side's, or the active one where that lies across the line. Mixed
+  trees still pick each cell's tree by its cell, and a rubble block that
+  would overlap its own image isn't placed.
 - **Mid-stroke switches** — clicking another sub-tool radio or another
   region pill while a paint stroke is in progress synchronously commits
   the current stroke before swapping.
@@ -76,8 +84,8 @@ each region's index, current tile count, and color swatch.
   schema minimum (`MIN_SPAWN_REGIONS = 2`).
 - **Availability radio** (player / enemy / both) — mutates the active
   region in place.
-- **Left-click** into the active region with an 8-tile FIFO cap — a 9th
-  paint evicts the oldest tile (drag-paint trails the cursor).
+- **Left-click** paints into the active region, up to 10 tiles; an 11th
+  evicts the oldest (drag-paint trails the cursor).
 - **Right-click** removes a tile from the active region.
 
 Each region's color comes from a fixed 4-color palette (amber / blue /
@@ -86,11 +94,10 @@ overlap renders as stacked corner badges (one per region membership).
 
 ## Themes
 
-The Metadata card has a **Theme** dropdown (`default` / `rock` /
-`volcanic`). Floor cells in the editor re-tint live via a CSS variable
+The Metadata card has a **Theme** dropdown. Floor cells in the editor re-tint live via a CSS variable
 to preview the in-game palette — a single representative color per
-theme (water / chasm / fire / healing keep their fixed D7 palettes
-regardless of theme). The in-game faceted-prism gradient can't be
+theme (the terrain kinds keep their own colours
+whatever the theme). The in-game faceted-prism gradient can't be
 replicated cheaply in CSS, so the editor preview is a flat
 approximation.
 
@@ -110,11 +117,10 @@ The panel mirrors the same invariants `config/layouts.ts` (zod) and
 - Required metadata: `id`, `name`, `description`, `theme`.
 - `id` is a slug (letters / digits / underscore / hyphen) and doesn't
   collide with an existing entry.
-- No tile-kind overlap: walls / water / half-covers / chasms / fires /
-  healings are mutex per cell.
-- Spawn regions: each region exactly 8 tiles, no duplicates within a
-  region, no overlap with walls / water / half-covers / chasms / fires /
-  healings.
+- One neutral a cell. A totem or a camp tile stands clear of every other
+  neutral, chasms and deep water, and a totem clear of spawn tiles too.
+- Spawn regions: each region 1 to 10 tiles, no duplicates within a
+  region, and none where a unit can't stand.
 - At least `MIN_SPAWN_REGIONS = 2` regions.
 - At least one valid `(player, enemy)` region pair where the two
   regions differ (subsumes "≥1 player-available" and "≥1

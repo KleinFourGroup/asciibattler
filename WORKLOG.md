@@ -511,3 +511,13 @@ runs through §183 and §184 to 185a's stop.
   replayed under a plant in a pinned worktree), `flee-wall.ts`,
   `add-row.ts` (records the rows with no stored journal and leaves the
   rest alone, which `--record` does not).
+
+### 183b — the event lines nothing runs (2026-12-24)
+
+`src/run/eventReads.test.ts`, 13 tests: each condition kind at the value
+where its answer turns, the event screen's two readers, and the three
+throws. A file of its own, since `Run.test.ts` is the trial's untouched
+proof. Control: 17 plants in `Run.ts`, one a line, each caught, and none
+planted passes (`scratch/183/plants-b.mjs`). My first version switched off
+the event node's fight roll with a rule in the wrong shape and passed by
+seed 1's luck; it is the shape `Run.test.ts` uses now.

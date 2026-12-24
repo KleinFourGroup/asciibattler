@@ -36,7 +36,8 @@
  * the procedural default on resize since their tiles may now be out
  * of bounds.
  *
- * Symmetry repeats every stroke's cells at their images (stroke.ts).
+ * Symmetry repeats every stroke's cells at their images, and the brush
+ * widens it for terrain, walls and half cover (stroke.ts).
  *
  * Output is export-only: the editor prints the JSON to a textarea with
  * Copy + Download buttons; the author pastes it into
@@ -95,7 +96,7 @@ import { footprintCells, anchorFootprint } from '../../src/sim/occupancy';
 // an indestructible obstacle hard-severs.
 import { classifyConnectivity } from '../../src/sim/layoutConnectivity';
 import { formatLayoutJson, formatLayoutsJson } from './format';
-import { SYMMETRIES, blockImages, blocksOverlap, cellsBetween, fitsBoard, images, regionForImage, type Symmetry } from './stroke';
+import { BRUSH_MAX, SYMMETRIES, blockImages, blocksOverlap, brushCells, cellsBetween, fitsBoard, images, regionForImage, type Symmetry } from './stroke';
 // T3 — the "add to sector" toggle. The sector FILE is fetched live (not
 // imported) so the layout editor never gains a runtime dependency on
 // sectors.json and stays off its rebuild chain. (NB: this does NOT prevent a
@@ -233,6 +234,8 @@ const SYMMETRY_LABELS: Readonly<Record<Symmetry, string>> = {
 };
 /** Every stroke, on every layer, repeats at its images under this. */
 let activeSymmetry: Symmetry = 'none';
+/** The brush's width in cells, for the tools `takesBrush` names. */
+let activeBrushWidth = 1;
 let activeNeutralKind: NeutralTool = 'wall';
 /** §40g-3 — the active wall/half-cover destructibility brush: the HP a newly
  *  painted wall/half-cover gets (`null` = indestructible, the default). Shared by
@@ -340,6 +343,7 @@ const downloadBtn = mustQuery<HTMLButtonElement>('#download-btn');
 const gridWSelectEl = mustQuery<HTMLSelectElement>('#grid-w');
 const gridHSelectEl = mustQuery<HTMLSelectElement>('#grid-h');
 const symmetrySelectEl = mustQuery<HTMLSelectElement>('#symmetry');
+const brushSelectEl = mustQuery<HTMLSelectElement>('#brush-width');
 const layerRadioEls = Array.from(
   document.querySelectorAll<HTMLInputElement>('input[name="layer"]'),
 );
@@ -761,9 +765,18 @@ function strokeFromMouseEvent(e: MouseEvent): StrokeKind {
   }
 }
 
-/** One step of the stroke: the cell under the mouse and its images. */
+/** Whether the active tool paints with the wide brush: terrain, walls and
+ *  half cover. The rest place one thing at a time. */
+function takesBrush(): boolean {
+  if (activeLayer === 'neutral-units') return activeNeutralKind === 'wall' || activeNeutralKind === 'halfCover';
+  return activeLayer === 'terrain';
+}
+
+/** One step of the stroke: the cells under the brush and their images. */
 function applyStrokeTo(c: Coord): void {
-  for (const image of images(c, activeSymmetry, board())) applyStrokeToCell(image, c);
+  for (const cell of brushCells(c, takesBrush() ? activeBrushWidth : 1, board())) {
+    for (const image of images(cell, activeSymmetry, board())) applyStrokeToCell(image, cell);
+  }
 }
 
 /** Acts on `c`, once a stroke. `source` is the cell it is an image of, or
@@ -2047,6 +2060,16 @@ function attachStrokeControls(): void {
     if (activeStroke !== null) endStroke();
     activeSymmetry = symmetrySelectEl.value as Symmetry;
   });
+  for (let width = 1; width <= BRUSH_MAX; width++) brushSelectEl.add(new Option(String(width)));
+  brushSelectEl.addEventListener('change', () => {
+    if (activeStroke !== null) endStroke();
+    activeBrushWidth = Number(brushSelectEl.value);
+  });
+}
+
+/** Greys the brush out for a tool that doesn't take it. */
+function syncBrushToTool(): void {
+  brushSelectEl.disabled = !takesBrush();
 }
 
 /** Offers the quarter turn on a square board only, and leaves it when the
@@ -2079,6 +2102,7 @@ function attachLayerWatchers(): void {
       // §40g-2/§40g-3 — sync the neutral sub-tool controls (rubble size/HP vs
       // wall/half-cover HP) to the active layer + sub-tool.
       syncNeutralSubToolControls();
+      syncBrushToTool();
       // D7.C — show the water/chasm/fire/healing sub-tool only while the
       // terrain layer is active. Matches the neutral-row pattern.
       terrainRowEl.hidden = value !== 'terrain';
@@ -2103,6 +2127,7 @@ function attachNeutralKindWatchers(): void {
       // §40g-2/§40g-3 — swap between the rubble size/HP controls and the wall/
       // half-cover HP control as the sub-tool changes.
       syncNeutralSubToolControls();
+      syncBrushToTool();
     });
   }
 }

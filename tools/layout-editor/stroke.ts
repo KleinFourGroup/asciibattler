@@ -1,6 +1,6 @@
 /**
- * Where one step of a paint stroke lands: the cell under the mouse, and its
- * images under the chosen symmetry. Pure and free of the page, so it is
+ * Where one step of a paint stroke lands: the cells under the brush, and
+ * their images under the chosen symmetry. Pure and free of the page, so it is
  * tested apart from it (tests/tools/layout-stroke.test.ts).
  */
 
@@ -61,6 +61,23 @@ export const images = (c: Coord, symmetry: Symmetry, board: Board): Coord[] => b
 /** Whether two of the blocks at these min corners share a cell. */
 export const blocksOverlap = (corners: readonly Coord[], size: number): boolean =>
   corners.some((p, i) => corners.slice(i + 1).some((q) => apart(p, q) < size));
+
+/** The widest brush. */
+export const BRUSH_MAX = 5;
+
+/** The cells on the board under a square brush of `width` cells a side
+ *  centred on `c`. An even width has no centre cell, and reaches one
+ *  further toward +x and +y, the way a rubble block extends. */
+export function brushCells(c: Coord, width: number, board: Board): Coord[] {
+  const before = Math.floor((width - 1) / 2);
+  const cells: Coord[] = [];
+  for (let y = c.y - before; y < c.y - before + width; y++) {
+    for (let x = c.x - before; x < c.x - before + width; x++) {
+      if (x >= 0 && y >= 0 && x < board.w && y < board.h) cells.push({ x, y });
+    }
+  }
+  return cells;
+}
 
 /** The steps between two cells when a diagonal is one. */
 const apart = (p: Coord, q: Coord): number => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));

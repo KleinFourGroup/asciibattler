@@ -132,6 +132,10 @@ body {
   padding: 4px 6px;
 }
 
+.layer-row select:disabled {
+  opacity: 0.4;
+}
+
 .size-row select:focus,
 .layer-row select:focus {
   outline: 1px solid var(--terminal-green);

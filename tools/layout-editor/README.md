@@ -68,6 +68,9 @@ wall may stand on water, and painting one leaves the other.
   other side's, or the active one where that lies across the line. Mixed
   trees still pick each cell's tree by its cell, and a rubble block that
   would overlap its own image isn't placed.
+- **Brush** — 1 to 5 cells wide, square, for terrain, walls and half cover;
+  the rest place one thing at a time. An even width reaches one further
+  right and up. Symmetry repeats the whole brush.
 - **Mid-stroke switches** — clicking another sub-tool radio or another
   region pill while a paint stroke is in progress synchronously commits
   the current stroke before swapping.

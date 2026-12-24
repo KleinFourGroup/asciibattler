@@ -591,3 +591,15 @@ Checked in the Browser pane by mouse events: 13 kinds of tile, every
 symmetry, a square board and one that isn't, painting and then erasing from
 an image, 286 strokes against cells worked out in the check. Not judged: how
 it feels to use, and Firefox.
+
+### 184b — brushes 1 to 5 tiles wide (2026-12-24, unread)
+
+A square brush for terrain, walls and half cover, greyed out for the tools
+that place one thing at a time. An even width reaches one further right and
+up, the way a rubble block grows. Symmetry repeats the whole brush.
+
+Checked the same way: 11 kinds, 5 widths, every symmetry, a drag in the
+middle and a click in each corner, painted then erased, 3,300 strokes. With
+the expected cells shifted by one, all 1,650 painted strokes are reported,
+so the check can fail. One drag by the pane's own pointer, a brush of 3
+under a quarter turn, painted four unbroken strokes.

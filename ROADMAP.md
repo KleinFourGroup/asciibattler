@@ -57,7 +57,7 @@ before Round 16 draws bridges with it. **Risk:** low. **Predicted:** no
   turn, and a quarter turn on a square board. *Look:* paint and erase each
   kind of tile with each. *Wrong:* a mirrored tile that doesn't follow, or
   a spawn tile that stays on its own side.
-- ☐ **184b — brushes 1 to 5 tiles wide** (`batch`): terrain, walls and
+- ◐ **184b — brushes 1 to 5 tiles wide** (`batch`): terrain, walls and
   half cover. *Look:* a stroke at each width, with symmetry on and off, up
   to the board's edge. *Wrong:* a stroke with gaps, or off the board.
 

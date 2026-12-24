@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUTS } from '../../src/config/layouts';
-import { SYMMETRIES, blockImages, blocksOverlap, cellsBetween, fitsBoard, images, regionForImage, type Board, type Coord, type Symmetry } from '../../tools/layout-editor/stroke';
+import { BRUSH_MAX, SYMMETRIES, blockImages, blocksOverlap, brushCells, cellsBetween, fitsBoard, images, regionForImage, type Board, type Coord, type Symmetry } from '../../tools/layout-editor/stroke';
 
 // The layout editor's strokes, away from the page. The expected cells are
 // written out by hand on small boards, or checked by a property a symmetry
@@ -73,6 +73,32 @@ describe('a rubble block and its images', () => {
     expect(blocksOverlap(blockImages({ x: 4, y: 0 }, 2, 'leftRight', board), 2)).toBe(true);
     expect(blockImages({ x: 4, y: 0 }, 3, 'leftRight', board)).toEqual([{ x: 4, y: 0 }]);
     expect(blocksOverlap(blockImages({ x: 3, y: 0 }, 2, 'leftRight', board), 2)).toBe(false);
+  });
+});
+
+describe('the cells under the brush', () => {
+  const board: Board = { w: 10, h: 8 };
+
+  it('are a square about the cell, an even width reaching one further right and up', () => {
+    expect(keys(brushCells({ x: 4, y: 4 }, 1, board))).toEqual(['4,4']);
+    expect(keys(brushCells({ x: 4, y: 4 }, 2, board))).toEqual(['4,4', '5,4', '4,5', '5,5']);
+    expect(keys(brushCells({ x: 4, y: 4 }, 3, board))).toEqual(['3,3', '4,3', '5,3', '3,4', '4,4', '5,4', '3,5', '4,5', '5,5']);
+    const span = (width: number): [number, number] => {
+      const xs = brushCells({ x: 4, y: 4 }, width, board).map((c) => c.x);
+      return [Math.min(...xs), Math.max(...xs)];
+    };
+    expect([span(4), span(5)]).toEqual([[3, 6], [2, 6]]);
+  });
+
+  it('stop at the board’s edge', () => {
+    expect(keys(brushCells({ x: 0, y: 0 }, 5, board))).toEqual(['0,0', '1,0', '2,0', '0,1', '1,1', '2,1', '0,2', '1,2', '2,2']);
+    for (let width = 1; width <= BRUSH_MAX; width++) {
+      for (const c of [{ x: 9, y: 7 }, { x: 0, y: 7 }, { x: 9, y: 0 }]) {
+        const cells = brushCells(c, width, board);
+        expect(cells).toContainEqual(c);
+        expect(cells.every((p) => p.x >= 0 && p.y >= 0 && p.x < 10 && p.y < 8)).toBe(true);
+      }
+    }
   });
 });
 

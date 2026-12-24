@@ -493,12 +493,7 @@ Placed at 181d ahead of it, since the split's proof stands on them.
 
 - [x] ✅ **A proof that sees scenery beside a camp member.** 183a: a 35th journal, moved by the `sameSide` plant (WORKLOG 183a).
 
-- [ ] **`oracle reach` reads stale records undated.** With no
-  `--proofs`, `reach` tables every record in `output/reach/` and sums
-  them in its `any` row, a two-month-old `chaos` record beside the
-  day's corpus: `MovementBehavior.ts:263` read "any 100%" from it, which
-  no current proof reaches. Show each record's date and refuse (or mark)
-  one older than the file it reports on (friction log, 175d and 176).
+- [x] ✅ **`oracle reach` reads stale records undated.** 183c: dated, and a file written since is left out (WORKLOG 183c).
 
 - [ ] **No check that a test file leaves the catalogs as it found them.**
   179h's fixture changed the camp catalog in place and never put it back

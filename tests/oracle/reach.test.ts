@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLANT_PROOFS } from './plantProofs';
-import { CORPUS_TEST, JOBS_PARITY, PROOFS, countAt, countBy, fromIstanbul, functionsAt, fuzzDiffShapes, lineMap, lost, parseAt, proofId, union, type Reading } from './reach';
+import { CORPUS_TEST, JOBS_PARITY, PROOFS, countAt, countBy, current, fromIstanbul, functionsAt, fuzzDiffShapes, lineMap, lost, parseAt, proofId, union, type Reading } from './reach';
 
 // The reader of the coverage tool's output (reach.ts), held against a
 // coverage file written by hand, so the known answer does not come from the
@@ -86,6 +86,28 @@ describe('a reading of what a proof reaches', () => {
     expect(both.lines).toEqual({ 1: 1, 3: 0, 7: 0, 9: 3 });
     expect(both.functions.map((fn) => fn.calls)).toEqual([1, 2]);
     expect(both.branches).toEqual([[7, [0, 5]]]);
+  });
+});
+
+describe('what of a reading still speaks for the tree', () => {
+  const r = reading(ALL, { [under('src/sim/b.ts')]: A(ALL), [under('src/sim/gone.ts')]: A(ALL) });
+  const written: Record<string, number | null> = { 'src/sim/a.ts': 100, 'src/sim/b.ts': 200, 'src/sim/gone.ts': null };
+  const at = (taken: number): { held: string[]; stale: readonly string[] } => {
+    const { reading: held, stale } = current(r, taken, (file) => written[file]!);
+    return { held: Object.keys(held), stale };
+  };
+
+  it('leaves out a file written after the reading was taken, and one deleted since', () => {
+    expect(at(150)).toEqual({ held: ['src/sim/a.ts'], stale: ['src/sim/b.ts', 'src/sim/gone.ts'] });
+    expect(at(99).held).toEqual([]);
+  });
+
+  it('keeps a file written before it, or at the same time', () => {
+    expect(at(200).held).toEqual(['src/sim/a.ts', 'src/sim/b.ts']);
+  });
+
+  it('keeps what it holds unchanged', () => {
+    expect(current(r, 150, (file) => written[file]!).reading['src/sim/a.ts']).toBe(r['src/sim/a.ts']);
   });
 });
 

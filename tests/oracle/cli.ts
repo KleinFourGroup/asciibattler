@@ -49,7 +49,9 @@
  * one) and `--dir=<dir>` (where the readings go; default output/reach), and
  * with no proof named it records them all. `reach` and `reach-diff` read
  * what it wrote; `reach --proofs=<id,id>` reads only those, and its last
- * column, `any`, is then what those reach between them. `reach-diff` exits
+ * column, `any`, is then what those reach between them. `reach` dates each
+ * reading and leaves out of it every file changed since it was taken, and
+ * exits 2 when that leaves none for the file asked about. `reach-diff` exits
  * 1 when anything is lost. Each of these and `plant` takes the whole suite
  * as `npm-test` or `suite`.
  *
@@ -100,7 +102,7 @@ import {
   total,
   writeCeiling,
 } from './stepCodes';
-import { PROOFS, READING_DIR, countAt, countBy, functionsAt, lineMap, loadReading, loadReadings, lost, parseAt, proofId, readingPath, record, union, type LineMap, type Reading } from './reach';
+import { PROOFS, READING_DIR, changedAt, countAt, countBy, current, functionsAt, lineMap, loadReading, loadReadings, lost, parseAt, proofId, readingPath, record, takenAt, union, type LineMap, type Reading } from './reach';
 import { READER_KINDS, computedReads, count, exportsOf, membersOf, openProject, schemaKeys, standing, type Named } from './refs';
 import { compareStripped, controlStripped, readRef, readWorkingTree } from './strippedCompare';
 
@@ -298,18 +300,42 @@ function reachRecord(names: string[]): number {
   return failed === 0 ? 0 : 1;
 }
 
+/** A date to the minute, in local time. */
+const minute = (ms: number): string => {
+  const d = new Date(ms);
+  const two = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+};
+
 function reach(folders: string[]): number {
   const only = option('proofs')?.split(',').map((name) => proofId(name, PROOF_IDS) ?? name);
-  const readings = new Map([...loadReadings(option('dir') ?? READING_DIR)].filter(([id]) => only === undefined || only.includes(id)));
-  if (readings.size === 0) {
+  const dir = option('dir') ?? READING_DIR;
+  const onDisk = [...loadReadings(dir)].filter(([id]) => only === undefined || only.includes(id));
+  if (onDisk.length === 0) {
     console.error('oracle: no reading on disk. Take them with: npm run oracle -- reach-record');
     return 2;
   }
-  const columns = [...readings, ['any', union([...readings.values()])] as const];
+  const dated = onDisk.map(([id, reading]) => {
+    const taken = takenAt(readingPath(id, dir));
+    return { id, taken, whole: reading, ...current(reading, taken, changedAt) };
+  });
 
   const at = option('at');
   if (at !== undefined) {
     const { file, from, to } = parseAt(at);
+    const stale = dated.filter((d) => d.stale.includes(file));
+    const written = changedAt(file);
+    for (const d of stale) {
+      const since = written === null ? 'it is gone' : `it was written ${minute(written)}`;
+      console.log(`oracle: ${d.id} is left out: taken ${minute(d.taken)}, and ${since}. Take it again with: npm run oracle -- reach-record ${d.id}`);
+    }
+    if (stale.length > 0 && !dated.some((d) => d.reading[file] !== undefined)) {
+      console.error(`oracle: no reading of ${file} is as new as the file`);
+      return 2;
+    }
+    const readings = new Map(dated.filter((d) => !stale.includes(d)).map((d) => [d.id, d.reading]));
+    const taken = new Map(dated.map((d) => [d.id, minute(d.taken)]));
+    const columns = [...readings, ['any', union([...readings.values()])] as const];
     const range = to === Infinity ? (from === 1 ? '' : ` from line ${from}`) : from === to ? ` line ${from}` : ` lines ${from} to ${to}`;
     if (columns.every(([, reading]) => reading[file] === undefined)) {
       console.error(`oracle: no reading holds ${file}. A reading holds the TypeScript under src, tests, tools and scripts, less the tests.`);
@@ -317,10 +343,10 @@ function reach(folders: string[]): number {
     }
     console.log(`oracle: ${file}${range}, the lines that start a statement and how many each proof ran:`);
     table(
-      ['proof', 'lines', 'reached', ''],
+      ['proof', 'lines', 'reached', '', 'taken'],
       columns.map(([id, reading]) => {
         const count = countAt(reading, file, from, to) ?? { lines: 0, reached: 0 };
-        return [id, count.lines, count.reached, percent(count.reached, count.lines)];
+        return [id, count.lines, count.reached, percent(count.reached, count.lines), taken.get(id) ?? ''];
       }),
     );
     const functions = functionsAt(columns.at(-1)![1], file, from, to);
@@ -336,18 +362,24 @@ function reach(folders: string[]): number {
     return 0;
   }
 
+  const columns = [...dated.map((d) => [d.id, d.reading] as const), ['any', union(dated.map((d) => d.reading))] as const];
   const wanted = (file: string): string | null => {
     const folder = folderOf(file);
     return folders.length === 0 || folders.some((f) => folder === f || file.startsWith(`${f}/`)) ? folder : null;
   };
+  for (const d of dated) {
+    const gone = d.stale.filter((file) => wanted(file) !== null);
+    const some = gone.slice(0, 3).join(', ') + (gone.length > 3 ? ', …' : '');
+    console.log(`oracle: ${d.id}, taken ${minute(d.taken)}${gone.length === 0 ? '' : `: ${gone.length} files changed since are left out of it (${some})`}`);
+  }
   const totals = countBy(columns.at(-1)![1], wanted);
   const perProof = columns.map(([, reading]) => countBy(reading, wanted));
-  console.log('oracle: the share of each folder’s lines (those that start a statement) that each proof ran:');
-  const row = (name: string, files: number, lines: number, reached: number[]): (string | number)[] => [
+  console.log('oracle: the share of each folder’s lines (those that start a statement) that each proof ran, of the lines its reading still holds:');
+  const row = (name: string, files: number, lines: number, counts: { lines: number; reached: number }[]): (string | number)[] => [
     name,
     files,
     lines,
-    ...reached.map((n) => percent(n, lines)),
+    ...counts.map((count) => percent(count.reached, count.lines)),
   ];
   const sum = (counts: Iterable<{ lines: number; reached: number; files: number }>, pick: 'lines' | 'reached' | 'files'): number =>
     [...counts].reduce((n, c) => n + c[pick], 0);
@@ -359,14 +391,14 @@ function reach(folders: string[]): number {
           folder,
           totals.get(folder)!.files,
           totals.get(folder)!.lines,
-          perProof.map((by) => by.get(folder)?.reached ?? 0),
+          perProof.map((by) => by.get(folder) ?? { lines: 0, reached: 0 }),
         ),
       ),
       row(
         'all',
         sum(totals.values(), 'files'),
         sum(totals.values(), 'lines'),
-        perProof.map((by) => sum(by.values(), 'reached')),
+        perProof.map((by) => ({ lines: sum(by.values(), 'lines'), reached: sum(by.values(), 'reached') })),
       ),
     ],
   );

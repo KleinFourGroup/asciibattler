@@ -38,7 +38,7 @@ its failing control, the slowdown's cause named.
   0 of 34, must move it.
 - ☑ **183b — the event lines nothing runs** (`none`): tests of them on
   today's code, so the trial can't change them unseen.
-- ☐ **183c — dated coverage records** (`none`): `oracle reach` shows each
+- ☑ **183c — dated coverage records** (`none`): `oracle reach` shows each
   record's date and leaves out one older than the file asked about; the
   slow smoke test gets a time limit that fits.
 - ☐ **183d — the catalogs left as found** (`none`): compared after each

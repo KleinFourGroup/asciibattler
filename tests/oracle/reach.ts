@@ -25,12 +25,13 @@
  * line, function and branch arm it ran, and not that it still asserts on
  * them.
  *
- * A reading holds the lines of the tree it was recorded on, so it is read
- * against that tree: record again after the code moves.
+ * A reading holds the lines of the tree it was recorded on. So `reach` shows
+ * when each was taken and leaves out of it every file changed since
+ * (`current`): record again after the code moves.
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -48,7 +49,7 @@ export const CORPUS_TEST = 'tests/fuzz/corpus/corpus.test.ts';
 
 /** The behaviour proofs a reading can be taken of, each as the Vitest run that executes it. */
 export const PROOFS: readonly Proof[] = [
-  { id: 'corpus', what: 'the journal corpus, all 30 journals (on demand, outside the smoke)', vitest: ['--config', 'vitest.fuzz.config.ts', 'tests/fuzz/corpus'] },
+  { id: 'corpus', what: 'the journal corpus, every journal (on demand, outside the smoke)', vitest: ['--config', 'vitest.fuzz.config.ts', 'tests/fuzz/corpus'] },
   { id: 'chaos', what: 'the chaos driver’s four every-commit seeds', vitest: ['tests/chaos'] },
   { id: 'fuzz-diff', what: 'the fuzz diff’s two shapes (scripts/perf-oracle.sh)', vitest: ['--config', 'tests/oracle/proofs.vitest.config.ts'] },
   { id: 'npm-test', what: 'every test of npm test', vitest: [] },
@@ -304,12 +305,42 @@ export function loadReadings(dir = READING_DIR): Map<string, Reading> {
   return out;
 }
 
+/** When a reading's run started, in ms: `record` dates the file so. */
+export const takenAt = (path: string): number => statSync(path).mtimeMs;
+
+/** When a file of the working tree was last written, in ms; null when it is gone. */
+export const changedAt = (file: string): number | null => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? null;
+
+export interface Current {
+  /** The files unchanged since the reading was taken. */
+  readonly reading: Reading;
+  /** The files changed or deleted since, whose lines may not line up. */
+  readonly stale: readonly string[];
+}
+
+/**
+ * The part of a reading taken at `taken` that still speaks for the tree: a
+ * file written since is left out whole, since a line number in it may name
+ * another line now. It goes by the file's date, so a file written again with
+ * the same text is left out too, which costs a recording and never a wrong
+ * answer.
+ */
+export function current(reading: Reading, taken: number, changed: (file: string) => number | null): Current {
+  const isStale = (file: string): boolean => (changed(file) ?? Infinity) > taken;
+  const files = Object.keys(reading);
+  return {
+    reading: Object.fromEntries(files.filter((file) => !isStale(file)).map((file) => [file, reading[file]!])),
+    stale: files.filter(isStale),
+  };
+}
+
 /**
  * Run `proof` under the coverage tool in the tree at `root` and write its
  * reading, with the run's output beside it (`<proof>.log`). Returns Vitest's
  * exit code; a proof that fails still leaves a reading, of what it ran.
  */
 export function record(proof: Proof, root = '.', dir = READING_DIR): number {
+  const started = new Date();
   const reports = mkdtempSync(join(tmpdir(), 'reach-'));
   try {
     const run = spawnSync(
@@ -337,7 +368,10 @@ export function record(proof: Proof, root = '.', dir = READING_DIR): number {
     writeFileSync(join(dir, `${proof.id}.log`), `${run.stdout}${run.stderr}`);
     const final = join(reports, 'coverage-final.json');
     if (!existsSync(final)) throw new Error(`reach: ${proof.id} left no coverage (vitest exited ${run.status}); see ${join(dir, `${proof.id}.log`)}`);
-    writeFileSync(readingPath(proof.id, dir), JSON.stringify(fromIstanbul(JSON.parse(readFileSync(final, 'utf8')) as Record<string, IstanbulFile>, root)));
+    const path = readingPath(proof.id, dir);
+    writeFileSync(path, JSON.stringify(fromIstanbul(JSON.parse(readFileSync(final, 'utf8')) as Record<string, IstanbulFile>, root)));
+    // Dated by its start: a file edited while the proof ran is newer.
+    utimesSync(path, started, started);
     return run.status ?? 1;
   } finally {
     rmSync(reports, { recursive: true, force: true });

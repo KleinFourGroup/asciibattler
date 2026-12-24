@@ -185,9 +185,10 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   `output/reach/`; `npm run oracle -- reach [folder…]` prints the share of
   each folder's lines each proof ran, and `reach --at=<file>[:<a>[-<b>]]`
   answers for one file or range, with the functions there and their calls
-  (`tests/oracle/reach.ts`). A reading is of the tree and the toolchain it
-  was recorded on: record again after the code moves, or after Node or
-  Vite does, since a new V8 or transform can start a statement a line away
+  (`tests/oracle/reach.ts`). `reach` dates each reading and leaves out of
+  it every file written since it was taken; asked about a file no reading
+  is as new as, it says so and exits 2. It can't see a toolchain change, so
+  record again after the code moves, and after Node or Vite does, since a new V8 or transform can start a statement a line away
   and `reach-diff` then refuses the pair (about seven minutes for all six).
   Reached is not proven, and unreached is a finding: "The oracle map"
   below. `reach-diff <before> <after>` lists what the first reading runs

@@ -521,3 +521,18 @@ proof. Control: 17 plants in `Run.ts`, one a line, each caught, and none
 planted passes (`scratch/183/plants-b.mjs`). My first version switched off
 the event node's fight roll with a rule in the wrong shape and passed by
 seed 1's luck; it is the shape `Run.test.ts` uses now.
+
+### 183c — dated coverage records (2026-12-24)
+
+`oracle reach` shows when each record was taken, dated by its run's start,
+and leaves out of it every file written since (`current`,
+`tests/oracle/reach.ts`). A folder's share is of the lines a record still
+holds, since a dropped file would otherwise count as unreached. Control:
+the records of October to 5 December that gave the audit its false "any
+84 %" of `Run.ts` are each refused by date, exit 2; today's five answer as
+before. It goes by the file's date, so a checkout that rewrites a file with
+the same text also drops it, which costs a recording and not an answer.
+
+The slow smoke test (`harnessDaemonStats.test.ts`) plays three runs a
+daemon, so it has grown with the catalog. Its limit is 600 s, from 150,
+against 91 s alone and 300 at the audit.

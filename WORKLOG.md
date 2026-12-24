@@ -546,3 +546,18 @@ fixture with its restore taken out fails `camps.test.ts` by name, with the
 value's before and after, and the file run after it in the same worker
 passes. Clean, every file of the smoke passes with the check on, and so does `npm test` (the commit's hook), so no test leaves a catalog changed today. What it can't see: a value a config module keeps
 private, and state outside `src/config`.
+
+### 183e — the slower rollouts (2026-12-24)
+
+The game's content costs more, and the code doesn't: the same fights take
+the same time on both commits, and §180's code with §171's camps and boards
+back is within chance of §171's cost (BALANCE, 2026-12-24, has the numbers).
+So there is nothing to fix here and no row for Round 15.5; that round's
+budget takes the new cost as it is. TODO's lead was the choke read and its
+memo; both are the same code at the same cost, and a larger board is the
+likely reason they rose in the profile, which I didn't profile again.
+
+No bisect over the 150 commits was needed: putting the old content into the
+new code answered it in one run of three minutes. My first timing batch
+crashed on every seed and my reader made a table of it anyway; the reader
+now refuses a run of under 1,000 ticks.

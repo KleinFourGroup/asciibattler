@@ -43,9 +43,9 @@ its failing control, the slowdown's cause named.
   slow smoke test gets a time limit that fits.
 - ☑ **183d — the catalogs left as found** (`none`): compared after each
   test file; 179h's fixture is the plant.
-- ☐ **183e — the slower rollouts** (`none`): a bisect on the user's PC
+- ☑ **183e — the slower rollouts** (`none`): a bisect on the user's PC
   between §171 and §180; a fix here only if no byte changes, else it goes
-  to Round 15.5.
+  to Round 15.5. Found: the boards and camps cost more, the code doesn't.
 
 ## Phase 184 — the layout editor
 

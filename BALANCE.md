@@ -8762,3 +8762,36 @@ deltas. The pre-X H7c→O log lives at
   the measurement HEAD against this tree's, which the entry answers by
   citing `6389d091`. Each board's own `board-report.txt` was copied out
   before its run and put back after, both checked byte for byte.
+
+- **2026-12-24 — why the rollouts cost more at §180** (§183, 183e; a
+  timing read, no board, no ref moved). Box A's dearest line (wall-queen:
+  a searcher with the audition), seeds 1 to 20 on the user's PC, ten at a
+  time, `8eac10f5` (§171) against `6389d091` (§180). Milliseconds per
+  rollout tick, the 95 % range by resampling seeds:
+
+  | arm | ms | over §171 |
+  |---|---|---|
+  | §171 | 0.179 | 1 |
+  | §180 as shipped | 0.264 | 1.47 (1.29 to 1.72) |
+  | §180's code, §171's camp head counts | 0.256 | 1.43 (1.21 to 1.69) |
+  | §180's code, those and §171's board pools | 0.196 | 1.09 (0.99 to 1.22) |
+
+  *The code is not slower.* The same fights on both commits, by a hash of
+  every unit's place and health on every tick: 1.002 times over six boards,
+  and 1.013 with the five traffic scripts deciding each tick. Fights with a
+  camp aren't the same fight on the two (179e and 179f changed how they
+  go); with §171's camps they cost 0.94 to 1.06 times as much on four boards.
+
+  *What costs more.* The camps §179 grew: 1.05 to 1.11 times on a board that
+  holds one, same code. The four boards of 178k: 0.572 ms on the ravine,
+  0.300 on the tavern, 0.295 on the forest shrine, 0.139 on the fountain,
+  against 0.245 on the rest; the first three are over twice a 15×15's area.
+  They are 17 % of the ticks, which gives 1.08 of the 1.47 directly; the
+  rest of what the boards' arm takes back is in which boards and rosters
+  the runs then met, and 20 seeds don't separate that from chance.
+
+  This answers what the verify board's entry left open (2026-12-17, "The
+  slowdown on one machine"): its 1.51 per tick is what that commit plays,
+  boards and camps included, and not slower code. Not run: the prior table's line. For a budget, a rollout
+  tick costs about half as much again as at §171, and new large boards will
+  add to it (`scratch/183/pace/`).

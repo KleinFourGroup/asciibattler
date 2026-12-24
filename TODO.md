@@ -431,43 +431,7 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
   are in "The close of §123". Taken in Round 15 only in the files the
   split opens; the rest is a watch (§182).
 
-- [ ] **The bots' rollouts got slower between §171 and §180; find why.**
-  The prior table's first line at seeds 1001 to 1004 took 33.5 min at
-  `682c3dc4` against 23.9 min at §171's `c00fd459`, on the same machine
-  the same day (1.40 times, seed by seed 1.13 to 1.56); the whole bank of
-  120 took 40.1 CPU-hours against v11's 36.5 (1.10 times, on a different
-  mix of runs). The plain game is not slower per tick (12.1 against
-  12.3 ms), so the cost is in the shadow rollouts. A profile of seed 1004's
-  whole run on both commits: `chokeHold`'s evaluate 200 to 396 s with what
-  it calls, `armyMinCut` 66 to 127 s of its own, `computeChokeRead` 36 to
-  84 s, pathfinding's three functions 454 to 569 s, nothing else up by more
-  than 20 s. Not measured: that `chokeKey`, which holds every unit's
-  position, misses on each camp member's step now that 179h's camps are 5
-  to 7 bodies on more boards; `chokeMemoStats` counts the hits, so the
-  first measure is the hit rate on both commits. Nor why pathfinding grew.
-  A fix that changes no byte is a perf-oracle job; one that changes what
-  the bots read is a behaviour change, for a round with a board after it.
-  The closing board's 27 lines, each against the same line on §171's
-  board (`scratch/180/slowdown-lines.mjs`): ticks played 1.04 times; run
-  time 1.25 times on box A (lines 1.05 to 1.68, 1.20 per tick), whose
-  speed a third box matched on identical runs; 2.54 times on box B, a
-  slow machine (BALANCE, 2026-12-15, the closing board at v12). So on a
-  typical box the slowdown is about a quarter, on every line rather than
-  a few. Split on one machine at 180i (BALANCE, 2026-12-17, the verify
-  board): box A's line dearest against 171d (wall-queen), seeds 1 to 20 on
-  the user's PC, costs 1.51 times as much per tick at `6389d091` as at
-  §171's board commit `8eac10f5` (the repeats within 1.2 %), and §171's
-  box and 180d's box A ran within 8 % of each other on it, so the code's
-  share is real. Whether a tick holds more bodies or the same bodies cost
-  more is not read. The boxes are a second cause: three of the five §180
-  boxes whose speed was read ran at about half the others' speed, and
-  nothing inside the VM (its CPU model, steal) tells them apart. That leg
-  is a ready instrument for a bisect over the 150 commits between: about
-  2.5 minutes a commit, deterministic, about 1 % noise, read per tick
-  where the play changes along the way (`scratch/180/local-pace/`).
-  The user asked for
-  it at 180b's launch, 2026-12-14; placed here as engine work
-  (`archive/worklog-phase-180.md`, "180b's step zero, and lean 3's cap").
+- [x] ✅ **The bots' rollouts got slower between §171 and §180; find why.** 183e: the content, not the code (BALANCE, 2026-12-24; WORKLOG 183e).
 
 - [ ] **The layout editor's symmetry and multi-tile brushes** (the user,
   2026-12-11: "rather clunky ... adding support for rotational or

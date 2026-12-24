@@ -1,7 +1,7 @@
 # Round 15 Spec — The split
 
-**Status: PROPOSED 2026-12-23**, the split's part (Open, A) signed the
-same day, the balance system's (B) waiting on the user. The intent is the
+**Status: SIGNED**, the split's part (Open, A) 2026-12-23, the balance
+system's (B) 2026-12-24. The intent is the
 user's, verbatim where it is theirs, from Round 8.5's stop on `Run.ts`
 (123n), Round 14's kickoff (§173) and the turns since; what was signed
 before the kickoff is listed with its date. The Open section is what the
@@ -173,13 +173,11 @@ with your leans for everything in A").
    left whole this round. It is part of the split's proof, so it
    shouldn't move with the code it checks.
 
-**B. The balance system: proposed again 2026-12-23**, from scratch, at the
-user's ask (their words are under Intent). The measurements behind it are
-in WORKLOG §182, "The balance system, from scratch". The user,
-2026-12-24: "generally speaking, battle lab is roughly what I was
-thinking", with questions on its cost, its levels and the cheap runs; the
-answers are in WORKLOG §182, "Why the lab cost twice the morale", and
-the sign is still open.
+**B. The balance system: signed 2026-12-24**, on the lean of every item
+("I like this; we can slot it all in after the battle lab [...] otherwise,
+signing it!"), with item 7 widened and its numbers left open. It is
+Round 15.5. The measurements behind it are in WORKLOG §182, from "The
+balance system, from scratch" on.
 
 1. *What it is for.* The user's: run it; it finds the encounters too hard
    or easy and the items and events too strong or weak; it tests many
@@ -232,9 +230,13 @@ the sign is still open.
    the next item's phase. The lab is new files beside the harness, so the
    split's proof stands.
 7. *The player for the final runs* (the user's, 2026-12-24: "a research
-   "phase" where you try to hillclimb looking for better techniques", for
-   500 seeds at the end). Lean: yes, a phase of its own once the lab
-   works, with these terms:
+   "phase" where you try to hillclimb looking for better techniques"). A
+   phase of its own once the lab works. The user, at the sign: it
+   includes "experimenting on the run-level strategy too"; "we might also
+   investigate non-portfolio/lookahead mechanisms"; 500 seeds "was just
+   an arbitrary number I picked", and "we can refine the scope and details
+   after the battle lab is operational". So the terms below are where that
+   phase's kickoff starts, not bars:
    - It climbs on the choices between fights as well as on the orders.
    - It climbs under a time limit, about 5 minutes a run on one process, so
      500 runs fit in a night on the PC.

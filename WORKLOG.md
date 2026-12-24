@@ -344,3 +344,125 @@ fight, the pool full at 40:
 - *Not measured:* any variant's win rate over whole runs, and any of them
   against a person. The one comparison on record, a person near 80 % with
   the bot at 60 (§57h), is July's.
+
+### The spec signed whole (2026-12-24)
+
+The user, on B: "Yes, sorry, I was including experimenting on the
+run-level strategy too! 😅 I like this; we can slot it all in after the
+battle lab.  (We might also investigate non-portfolio/lookahead
+mechanisms?)  And to be clear, 500 was just an arbitrary number I picked.
+We can refine the scope and details after the battle lab is operational. I
+don't know if any of that changes your proposal, but otherwise, signing
+it!"
+
+- Round 15.5, the fight lab, is in META-ROADMAP after Round 15, whose
+  entry is amended: the rework is out of it, and the audit signed at §173
+  is replaced by the lab's own proof (spec B4), so nothing in this round
+  reads the old boards.
+- The user's additions widen the research phase (its item 7) and leave its
+  numbers to its kickoff. Nothing else in B moves.
+
+### The audit finished (2026-12-24)
+
+Read at `2f275632`; no file under `src` has changed since `3a1f410f`. The
+scripts are in `scratch/182/`: `reach-groups.mjs`, `facade.mjs`,
+`left.mjs`, `fields-out.mjs`.
+
+**What the proofs run.** A fresh reach record of the corpus, the fuzz
+diff, the chaos seeds and `npm test`; statement lines inside each class,
+by the method groups of the first read. A byte proof is the corpus or the
+fuzz diff.
+
+| | lines | a byte proof | the tests alone | nothing |
+|---|---|---|---|---|
+| `Run` | 1,052 | 83 % | 142 | 34 |
+| its save and load | 143 | 68 % | 44 | 2 |
+| its events | 133 | 68 % | 26 | 16 |
+| its packets | 58 | 72 % | 16 | 0 |
+| `World` | 608 | 93 % | 37 | 5 |
+
+- *The events are where the proof is thinnest, and they move first.* Of
+  the 42 lines no byte proof runs, 25 belong to three effects
+  (`removePacket`, `removeDaemon`, `removeUnit`) and nine conditions no
+  shipped event uses, so no journal can reach them. The 16 run by nothing
+  are seven conditions, the two readers the event screen calls
+  (`activeEventPages`, `activeEventName`) and three throws. So the trial
+  gets a step before it that tests them on today's code.
+- *Old records mislead.* With the records of October still on disk,
+  `oracle reach` gave `Run.ts` 2,914 lines and "any 84 %", summed over
+  three versions of the file. That is TODO's row on undated records.
+
+**The save.** `Run.fromJSON` builds with `Object.create(Run.prototype)`, so
+the constructor doesn't run and a part has to be made in both places.
+`World.toJSON` still drops a queued unit's effects (TODO, Round 18); the
+split keeps that as it is.
+
+**What stays on the class.** Files outside `Run.ts` call 29 of the methods
+that would move, and outside `World.ts` 43. All 38 of `Run`'s public
+fields are read by a test and seven are set by one (`pauseAtTurnGates`
+aside), so a field that moves needs a getter and seldom a setter. Tests
+reach past `private` in four places: `deploymentCounts` and
+`difficultyMultipliers` on `Run` (the second in two files), `bus` on
+`World`.
+
+**What a part needs back.** The events own five fields and use 13 of the
+run's fields and 16 of its methods, 29 names, though they are the most
+separable group. The deck writes four fields that other groups write too.
+
+**`World`'s bodies, read whole.** Three members sit in the wrong group of
+the first count: `holdsForCamps` is the press on, not the camps;
+`reapUnit` and `removeUnit` are the death path, not spawning. `tick` is
+252 lines, the longest method in either file. The bots clone a battle for
+every rollout, so a part's own state must copy as cheaply as today's.
+
+**`sameSide` and the split.** One of its uses is in `World.ts`
+(`recordDamage`), after a line that has already dropped scenery, so the
+scenery proof matters more to the rounds after this one than to the
+split. It stays where it was placed.
+
+**The watch on TypeScript 7**, due at a round's first phase:
+typescript-eslint 8.77.0 still takes TypeScript below 6.1, so it holds.
+
+### The cut, put to the user (2026-12-24)
+
+- **§183 — before the split.** *183a* (`none`): a journal with scenery
+  beside a camp member; the `sameSide` plant, which moves 0 of 34 today,
+  must move it. *183b* (`none`): tests of the event lines nothing runs, on
+  today's code. *183c* (`none`): `oracle reach` dates its records and
+  leaves out one older than the file it is asked about. *183d* (`none`):
+  after each test file the catalogs are compared with how it found them;
+  179h's fixture is the plant. *183e* (`none`): why the rollouts got
+  slower between §171 and §180, by a bisect on the PC; a fix only if no
+  byte changes. The smoke fires on 183a, 183b and 183e.
+- **§184 — the layout editor.** *184a* (`batch`): symmetry, painting and
+  erasing: left-right, top-bottom, both, a half turn, and a quarter turn
+  on a square board. *184b* (`batch`): a brush 1 to 5 tiles wide for
+  terrain, walls and half cover. No `config/` change.
+- **§185 — the trial.** *185a* (`stop`): the event phase in a file and an
+  object of its own, holding its five fields, with one list of what it
+  needs from the run. Proof: the journals, the fuzz diff, the suite with
+  `Run.test.ts` untouched, and a plant in each moved method. No bump, no
+  stream; the smoke fires. The same stop shows the deck's shape on paper,
+  since the deck is the harder case.
+- **§186 — `Run.ts`**, if the trial is kept; cut at its kickoff. Foreseen:
+  the types and the config checks (618 lines, no state); the deck and the
+  roster; packets, grants, bits and health; the port, rest, rewards and
+  the map. Each step `none`, the finished file a `stop`.
+- **§187 — `World.ts`**, cut at its kickoff. Foreseen: the paired bench
+  and its bar first; then the snapshot's types, the ledgers, the camps
+  with the press on, spawning, statuses, damage, claims and forced moves,
+  action seating; and `tick` in named steps. Each step `none`, the
+  finished file with the bench a `stop`.
+- **§188 — the close.** The exit by clause, Round 15.5's charter against
+  the code, the process read, the archive. No upload.
+
+**The leans put with it.** (1) The public names stay on `Run` and `World`
+as one-line calls, so no test, screen or bot moves with the code it
+checks; by the first count's arithmetic that leaves `Run.ts` near 2,200
+lines and `World.ts` near 1,400. (2) The census's leads, and those of
+§123's outside the files the split opens, become watches, each waiting for
+the next change that opens its file. (3) To Round 15.5: the seed rescan,
+the `hcloud` guard, `fights.csv`'s outcome, the `--report` guard, a box's
+pace, the fire channel, and the telekinetic and the cavalier. (4) In the
+editor, a mirrored spawn tile goes to the other side's region. 151f, the
+units' lines, lands when the user writes them.

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §182, the kickoff** — the spec's split half is signed ([round-15-spec.md](round-15-spec.md), Open, A) and its balance half (B, a fight lab as Round 15.5) waits on the user; then the audit and the cut ([ROADMAP.md](ROADMAP.md) §182; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 15", signed as amended at 181a; TODO's Round 15 rows, three of them before the split). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 15 (The split): §182, the kickoff** — the spec is signed whole ([round-15-spec.md](round-15-spec.md); its balance half is Round 15.5, the fight lab, after this round); the audit is done and the cut waits on the user's sign ([ROADMAP.md](ROADMAP.md) §182; `process/planning.md` "Phase kickoff"; the charter in META-ROADMAP §"Round 15", signed as amended at 181a; TODO's Round 15 rows, three of them before the split). 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
@@ -26,7 +26,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 ## What's next
 
-**The road to ship is [META-ROADMAP.md](META-ROADMAP.md) v2 (locked 2026-08-21) — ordered rounds, 6 → 25, with 7.5 and 8.5 inserted and the old 9 and 10 re-cut into 9 to 23 at §133.** Clusters 1–5 (the v1 plan, archived at [archive/post-x-meta-roadmap.md](archive/post-x-meta-roadmap.md)) are complete & user-signed (see Closed rounds below); **the live NEXT is pinned in the 🧭 Cursor at the top of this file.** Smaller follow-ups live in [TODO.md](TODO.md); each round's charter, dependencies, decision points, and scope guards live in META-ROADMAP, and its Coverage map says where every carried item landed.
+**The road to ship is [META-ROADMAP.md](META-ROADMAP.md) v2 (locked 2026-08-21) — ordered rounds, 6 → 25, with 7.5, 8.5 and 15.5 inserted and the old 9 and 10 re-cut into 9 to 23 at §133.** Clusters 1–5 (the v1 plan, archived at [archive/post-x-meta-roadmap.md](archive/post-x-meta-roadmap.md)) are complete & user-signed (see Closed rounds below); **the live NEXT is pinned in the 🧭 Cursor at the top of this file.** Smaller follow-ups live in [TODO.md](TODO.md); each round's charter, dependencies, decision points, and scope guards live in META-ROADMAP, and its Coverage map says where every carried item landed.
 
 Balance numbers live in `config/*.json` (zod-validated by `src/config/*.ts`) -- edit the JSON and refresh for a Vite hot-reload, no recompile.
 

@@ -10,7 +10,7 @@ the *meta-order* across the rounds still to come.
 **Status:** Locked 2026-08-21 at the post-Cluster-5 planning session; the
 old Rounds 9 and 10 re-cut into Rounds 9 to 23 on 2026-10-26 (§133);
 Round 9's damage trial rolled back and replaced on 2026-10-28 (§136's
-close), no round renumbered.
+close), no round renumbered; Round 15.5 inserted 2026-12-24 (§182).
 **Supersedes** [archive/post-x-meta-roadmap.md](archive/post-x-meta-roadmap.md)
 (the six-cluster plan, 2026-06-22 → 2026-08-21 — Clusters 1–5 complete; its
 "Cluster 6 — Meta & Ship" and "§Interstitials" sections are dissolved into
@@ -78,6 +78,7 @@ every amendment re-runs the full board; paired same-seed deltas govern.
 13. The unit kit ─┤  ✅ CLOSED 2026-12-04 — `extends` and its reskins · the dodge · lifesteal · the board reach and the Mending Rite · the kits by taste · the closing board · 0.6.0 (§164–§172)
 14. Neutrals ─────┤  ✅ CLOSED 2026-12-23 — the four teams · `affects` as flags · the druid · totems on layouts · camps as a wager · the closing board · 0.7.0 (§173–§181)
 15. The split ────┤  `Run.ts` and `World.ts`, byte-identical
+15.5 The fight lab ┤  balance measured a fight at a time, a list of changes to sign · the player for the final runs
 16. The turn ─────┤  fatigue · retreat · optional deploy · injuries · a won turn's reward
 17. Deck ─────────┤  deck triggers · three daemons · the port shelf · bit sinks
 18. Events ───────┤  event → battle → resume · camp events · ability grants · XP · event art
@@ -1327,43 +1328,72 @@ unplaced rows given to Rounds 15, 16, 18 and 19 (181d, 181e). Archives:
 
 ## Round 15 — The split
 
-**Charter:** the balance structure audited and reworked, and `Run.ts`
-(4,317 lines at Round 14's close) and `World.ts` (2,675) split into parts
-a person can walk through, with no behaviour change, before rounds 16 to
-18 build on `Run.ts`. A split that helps a reader moves a phase's state
-and its share of the save into a second object, which this round allows.
-The order, signed at §173: the audit, which only reads; the split, on
-today's fuzz harness as its oracle; the rework after the split's proof
-lands, since the bots drive `Run.ts` and the split's proof runs through
-the harness.
+**Charter:** `Run.ts` (4,317 lines at Round 14's close) and `World.ts`
+(2,675) split into parts a person can walk through, with no behaviour
+change, before rounds 16 to 18 build on `Run.ts`. A split that helps a
+reader moves a phase's state into a second object, which this round
+allows. **Amended 2026-12-24** (the user, §182, signing the spec,
+[round-15-spec.md](round-15-spec.md)): the balance rework is Round 15.5,
+below, designed from scratch at the kickoff, and its proof on planted
+changes and on cases the user has called from play replaces the audit
+signed at §173.
 
-**In scope:** the balance audit (TODO, Round 15): which content changes
-over Rounds 9 to 14 came from a board read and which from the user's
-play, and what each board cost, with Round 14's closing board (§180) as
-its before picture; the split (U5), its first candidates the event phase,
-whose six fields are its own, and the deck; §123's comment-pass leads
-(U4) where they land in the files it touches; the balance rework, tooling
-and doctrine only, so a retune the new system suggests waits for a round
-with an upload. Placed at 181d: before the split, three small checks its
+**In scope:** the split (U5), the event phase alone first, which the user
+reads before and after and keeps or reverts, then the rest of `Run.ts`,
+then `World.ts`; §123's comment-pass leads (U4) where they land in the
+files it touches. Placed at 181d: before the split, three small checks its
 proof stands on (a proof that sees scenery beside a camp member, dates on
 `oracle reach`'s records, a check that a test file leaves the catalogs as
 it found them); and apart from it, the layout editor's symmetry and
-multi-tile brushes, a dev tool. **Proof:** for the split, the journal
-corpus and the fuzz diff, byte-identical, with a declared mapping if the
-save's shape moves,
-and their planted controls (`process/oracles.md`, fitted to its size, and
-this one is large); for the rework's tools, each its oracle and a planted
-control.
+multi-tile brushes, a dev tool. **Proof:** the journal corpus and the
+fuzz diff, byte-identical, and their planted controls
+(`process/oracles.md`, fitted to its size, and this one is large); for
+`World.ts`, a paired bench too, since every rollout runs through it.
 
-**Risk:** medium (wide, but proven); the rework's size is unknown until
-the audit reads. **Decision points:** the audit's read, and with it the
-rework's scope (a rework larger than a phase or two becomes Round 15.5,
-signed at §173); how far the split goes (`Run.ts` alone, or `World.ts`
-too); where its boundaries go. **Exit:** the audit read and signed; the
-split's proofs byte-identical with their controls; the rework built with
-its proofs, or Round 15.5 inserted for it. **Release:** none, the one
-round with nothing for a player. **Save:** a Run bump only if the shape
-moves.
+**Risk:** medium (wide, but proven). **Decision points:** the trial, kept
+or reverted; where the boundaries go. **Exit:** both files divided until a
+person can walk through any one part (the guide: `Run.ts` near 2,000
+lines, `World.ts` near 1,300, no new part over about 600), the proofs
+byte-identical with their controls, `World` no slower. **Scope guards:**
+no change in play, no balance number, today's fuzz harness left as it is,
+`Run.test.ts` left whole. **Release:** none. **Save:** no Run bump; the
+shape doesn't move.
+
+---
+
+## Round 15.5 — The fight lab
+
+_(Inserted 2026-12-24 at §182, the user's sign; the design, its
+measurements and the user's words are in
+[round-15-spec.md](round-15-spec.md), Open, B, and WORKLOG §182.)_
+
+**Charter:** a balance system that runs almost by itself: it finds the
+encounters too hard or easy and the items and events too strong or weak,
+tests many changes, and brings a list for the user to sign row by row. The
+unit of measurement is one encounter against one squad, taken from every
+stage of a run, not one whole run.
+
+**In scope:** cheap whole runs that supply decks, levels, items and
+morale; the measured worth of units and items, in place of the two weight
+vectors and the prior table; ladders of doses on the same fights; the
+list. Then a research phase for the player of the final whole runs, on
+its orders and on its choices between fights, lookahead or not, its scope
+and numbers set once the lab works.
+
+**Why here:** after the split, whose proof runs through today's harness;
+before Rounds 16 to 23, which each add content to balance.
+
+**Risk:** medium: the lab's numbers must agree with whole runs. **Decision
+points:** what each old instrument's retirement rests on, since the sheet,
+its bands and the board's protocols stay signed until the new system
+retires each by name; where the first signed list lands (a step here with
+an upload, or a later round); the research phase's terms; the win-rate
+bands, signed again once under the new player. **Exit:** changes planted
+by a session that doesn't tell the one running the lab are found, with
+the way back proposed; the cases the user has called from play agree; a
+first list signed row by row. **Scope guards:** it can't say whether a
+fight is fun, or what a camp costs in attention. **Release:** open, with
+the first list's landing.
 
 ---
 
@@ -1877,7 +1907,7 @@ records an achievement on a clean machine.
 | Dodge as a passive special · terrain's combat effects back | §136's close, 2026-10-28 (the user) | 13 · 19 |
 | Euclidean distance · the half-tile grid | §133, 133c (the user) | TODO "Watches" |
 | The split of `Run.ts` and `World.ts` · §123's comment-pass leads | TODO, not yet placed until §133 | 15 |
-| The balance audit, then its rework | the user, 2026-12-04, at Round 14's kickoff; placed at §173, written into the charter at 181a | 15 |
+| The balance audit, then its rework | the user, 2026-12-04, at Round 14's kickoff; placed at §173, written into the charter at 181a; the rework designed from scratch at §182, its proof in the audit's place | 15.5 |
 | Bridges, roads and floors · a focus through breakable cover · claiming a totem, a camp's shrine, the enemy's prize · three ways a squad stands still · the layout editor's symmetry and brushes | the user, 2026-12-10 to 12-12, and §178 and §179; placed at 181d | 16 · 16 · 18 · 19 · 15 |
 | Every other open TODO item | the Round 8.5 TODO pass (`archive/round-8.5-census.md` section 5), re-placed at §133 (`archive/post-118-worklog.md` §133, tranche 3) | 8.5 → 25, by TODO's sections |
 

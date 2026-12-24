@@ -37,7 +37,9 @@ export default defineConfig({
     testTimeout: 90000,
     // 73b — shared-worker module registry, following 73a's main-suite flip.
     // Same contract as vite.config.ts: a test that mutates module-level
-    // state MUST restore it, in try/finally.
+    // state MUST restore it, in try/finally, and the setup file checks what
+    // `src/config` exports.
     isolate: false,
+    setupFiles: ['tests/catalogs.setup.ts'],
   },
 });

@@ -179,6 +179,10 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   that hold `src/dev`. It cannot see code the entry never reaches (the bot,
   the journal's replay, the tools, the tests), and a shader's comment moves
   it, because the `.glsl` files ship as text.
+- **The catalogs left as found:** every test file, in `npm test` and in
+  the smoke, is failed by name if it ends with a value `src/config`
+  exports changed (`tests/catalogs.setup.ts`), since the files of one
+  worker share the modules. Put a fixture back in an `afterAll`.
 - **What a proof reaches:** `npm run oracle -- reach-record [proof…]` runs
   the behaviour proofs under the coverage tool (`@vitest/coverage-v8`, held
   at Vitest's exact version) and writes each one's reading to

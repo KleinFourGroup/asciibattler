@@ -197,6 +197,8 @@ export default defineConfig(({ command }) => ({
     // MUST restore it, or it leaks into workermates. Verified at the flip:
     // double run + shuffled file order + exact-count match (WORKLOG §73).
     isolate: false,
+    // Holds each file to that for what `src/config` exports.
+    setupFiles: ['tests/catalogs.setup.ts'],
     // Vitest gives a test 5 s. Beside the whole suite, one that spawns
     // processes, walks the tree or plays a run takes several times what it
     // takes alone, and passed that limit again and again with nothing

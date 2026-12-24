@@ -495,13 +495,7 @@ Placed at 181d ahead of it, since the split's proof stands on them.
 
 - [x] ✅ **`oracle reach` reads stale records undated.** 183c: dated, and a file written since is left out (WORKLOG 183c).
 
-- [ ] **No check that a test file leaves the catalogs as it found them.**
-  179h's fixture changed the camp catalog in place and never put it back
-  (fixed at `04c9bf79`); since `isolate: false` (73a) shares modules
-  across a worker's files, it failed another file's test only when the
-  file order put the two together, so 179h's own hook passed (friction
-  log, 180a). A check after each file, the catalogs against their state
-  at its start, would catch the next one.
+- [x] ✅ **No check that a test file leaves the catalogs as it found them.** 183d: `tests/catalogs.setup.ts` (WORKLOG 183d).
 
 ## Round 15.5 — The fight lab
 

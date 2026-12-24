@@ -536,3 +536,13 @@ the same text also drops it, which costs a recording and not an answer.
 The slow smoke test (`harnessDaemonStats.test.ts`) plays three runs a
 daemon, so it has grown with the catalog. Its limit is 600 s, from 150,
 against 91 s alone and 300 at the audit.
+
+### 183d — the catalogs left as found (2026-12-24)
+
+A setup file takes the text of every catalog `src/config` exports before
+each test file and compares it after the file's own hooks. Left out: the
+schemas, and the prose tables only the i18n scripts read. Plant: 179h's
+fixture with its restore taken out fails `camps.test.ts` by name, with the
+value's before and after, and the file run after it in the same worker
+passes. Clean, every file of the smoke passes with the check on, and so does `npm test` (the commit's hook), so no test leaves a catalog changed today. What it can't see: a value a config module keeps
+private, and state outside `src/config`.

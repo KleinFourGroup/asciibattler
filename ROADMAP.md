@@ -41,7 +41,7 @@ its failing control, the slowdown's cause named.
 - ☑ **183c — dated coverage records** (`none`): `oracle reach` shows each
   record's date and leaves out one older than the file asked about; the
   slow smoke test gets a time limit that fits.
-- ☐ **183d — the catalogs left as found** (`none`): compared after each
+- ☑ **183d — the catalogs left as found** (`none`): compared after each
   test file; 179h's fixture is the plant.
 - ☐ **183e — the slower rollouts** (`none`): a bisect on the user's PC
   between §171 and §180; a fix here only if no byte changes, else it goes

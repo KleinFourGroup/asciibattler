@@ -177,3 +177,83 @@ each of TODO's 17 rows goes.
 
 **Put to the user:** the spec, with tranche 1's calls (A1 to A5, B1 to
 B4) and the session's leans.
+
+### The balance system, from scratch (2026-12-23)
+
+The user signed the spec's A on every lean, and on B asked for "a
+balancing scheme (or alternatively a few candidates)" with the present one
+forgotten (their words are in the spec's Intent). These are the
+measurements behind the proposal, all from `scratch/182/` (git-ignored),
+at `d491ebc9`, on the PC, 11 processes at most.
+
+**Where the hours go** (`cost.mjs` on `output/board-runs/180i`): 17 rows,
+1,640 runs, 95.4 CPU-hours. The eight rows with `--arbitrate` take 83.5
+(87 %). The two anchor rows play at 0.19 ms a tick on the PC, and at that
+speed the board's 19.95 million played ticks are about 1.1 CPU-hours; the
+rest is almost all rollouts (the anchors ran on the PC and the others on
+boxes, so the ratio is rough).
+
+**What the bots differ by**, act 1, the 59-regen vector, seeds 1 to 120:
+
+| battle orders | won | s a run |
+|---|---|---|
+| none | 31 % | 2.4 (PC) |
+| the five scripts | 35 % | 3.3 (PC) |
+| the searcher (180i) | 65 % | 63.2 (box) |
+| the searcher and arbitrated choices (180i) | 79 % | 255.4 (box) |
+
+Known answer: the searcher run on the PC gives 180i's row on 8 of 8 seeds.
+The bots differ in level, not in order: the encounters' mean pool cost
+under the plain bot against the arbitrated rows correlates at 0.98 over
+act 1's 10 encounters and 0.97 over the walk's 30 (n of 10 or more in
+both).
+
+**The pilot lab** (`lab.ts`, `lab-read.mjs`): one encounter against one
+squad through `runOne`, stopped after the first node, the plain bot, no
+starting daemon. 12,600 fights in 799 s.
+
+- *Units.* 6,600 fights with squads drawn evenly from the 23 draftables;
+  the pool cost, capped at 40, regressed on the copies of each unit within
+  act and encounter. The planted control, 2 off a fight for each healer,
+  reads 1.91 of the 1.91 expected. Two halves of the fights agree at 0.91.
+  Lowest, in pool saved a copy against the average draftable, each
+  ± 0.12: the telekinetic −1.55, the catapult −0.96, the cavalier −0.61.
+  Highest: the shaman 0.84, the stormcaller 0.50, the commissar 0.41. The
+  telekinetic and the cavalier are TODO's two kit questions; the catapult
+  is on no list. Against the prior table's units the rank correlation is
+  0.22 over 23: the two ask different things (a swap for an average unit
+  here, an addition to a grown deck there), and which is nearer play is
+  open.
+- *The searching bot on 2,200 of the same fights* (6.5 s a fight against
+  0.62): it loses less pool, 11.8 against 15.5; the 30 encounters with 20
+  fights or more correlate at 0.99; the units' worth at 0.92, where the
+  plain bot against itself on other fights reads 0.90.
+- *Daemons*, 450 paired fights each, pool saved an encounter: Mars 2.30,
+  Diana 1.81, Leech Jar 1.54, Hecate 1.20, Minerva 1.10, Fortuna 0.74 (SE
+  0.15 to 0.26, against about 0.8 unpaired); Mercury 0.25 ± 0.31 and Janus
+  0.05 ± 0.34, no effect seen. The pilot's squads have levels within one
+  of each other, and the redraw policy throws back low levels, so a redraw
+  has little to improve there; with levels three either way, Janus read
+  1.08 on Cats (100 fights an arm, no error taken). So the squads have to
+  be a real run's.
+- *One change tried, on Cats*, an example and not a finding that Cats is
+  off its band. With the pool too deep to run out: levels × 0.8 saves 3.6
+  ± 0.8 of 37.3; one cat fewer costs 3.1 ± 1.2 more and two fewer 12.1 ±
+  2.0 more (120 paired fights). Checked on 60 fights an arm: every arm
+  costs 6.4 to 6.7 pool a turn, and fewer cats means fewer kills a turn, so
+  7.2 turns against 5.7. Cats' own pool at 22 for 30 takes the cost from
+  36.9 to 28.4.
+- *A capped pool hides doses:* with the pool at 40, Cats' levels at × 0.9
+  and × 0.8 read alike (saves 1.41 and 1.54, 400 fights each). The lab has
+  to run with a deep pool.
+- *Its level is not a run's.* On 1,200 squads and encounters drawn from
+  180i's arbitrated walks, the lab's order matches the walks' (0.96 over
+  27) and its cost is about twice theirs. The lab's squads had no items and
+  no orders; how the gap splits was not measured.
+
+**Not measured:** anything outside a fight (bits, offers, ports, events),
+packets, pairs of units, a drafting policy built on the measured worth,
+and the plain bot against a person.
+
+**Put to the user:** the spec's B, with the lean on the fight lab as Round
+15.5, after the split.

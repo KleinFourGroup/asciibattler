@@ -1,6 +1,7 @@
 # Round 15 Spec — The split
 
-**Status: PROPOSED 2026-12-23**, for the user's read. The intent is the
+**Status: PROPOSED 2026-12-23**, the split's part (Open, A) signed the
+same day, the balance system's (B) waiting on the user. The intent is the
 user's, verbatim where it is theirs, from Round 8.5's stop on `Run.ts`
 (123n), Round 14's kickoff (§173) and the turns since; what was signed
 before the kickoff is listed with its date. The Open section is what the
@@ -40,9 +41,29 @@ Then: "Round 15 is just engine work, so it seems like a good place to
 audit / overhaul the balance structure." And since, twice, as the size
 the user has in mind: "Next round is going to be a big overhaul to the
 balancer, right?" (2026-12-10), "round 15 includes the major balancer
-overhaul, right?" (2026-12-17). What the overhauled system should do is
-not on record in the user's words. That is the largest gap in this spec
-(Open, B1).
+overhaul, right?" (2026-12-17). What it is for, asked at this kickoff
+(2026-12-23):
+
+> The original idea was that I could almost completely automate balance:
+> you run it, find out which encounters look too hard or easy, what events
+> and items look to OP or underwhelming, test a bunch of hypotheses with
+> subsequent runs, and ultimately bring me a list of possible changes to
+> sign off on.
+>
+> That would take days now.  Possibly over a week depending on how many
+> possibilities you wanted to test.
+>
+> So what I guess I want is for you to take a step back, forget the system
+> we have, and propose a balancing scheme (or alternatively a few
+> candidates) that would enable this.  Parity with the current scheme is
+> not a requirement.  The way that units are scored, for example, is a
+> relic of back when I had no idea what I was doing.  I suspect that you
+> could come up with something better.  Ditto the bot for actual combat:
+> it's a refinement of my actual play, which you could probably improve on.
+
+On its size: "Maybe you think we only need small changes, and you only
+need a phase", or "a much larger scheme", "round 15.5", or several schemes
+compared over two weeks, "(within reason, of course 😂)".
 
 **The layout editor** (2026-12-11): "rather clunky", wanting "support for
 rotational or reflective symmetry, or having multi-tile brushes", and "it
@@ -126,7 +147,8 @@ controls.
 
 ### Tranche 1 (this kickoff): the spec
 
-**A. The split**
+**A. The split: signed 2026-12-23**, on the lean of every item ("I agree
+with your leans for everything in A").
 
 1. *How far it goes.* The arms:
    - (a) the charter's two candidates, which leave `Run.ts` at about
@@ -151,26 +173,51 @@ controls.
    left whole this round. It is part of the split's proof, so it
    shouldn't move with the code it checks.
 
-**B. The balance system**
+**B. The balance system: proposed again 2026-12-23**, from scratch, at the
+user's ask (their words are under Intent). The measurements behind it are
+in WORKLOG §182, "The balance system, from scratch".
 
-1. *What it is for.* The user's to say; the one complaint on record is
-   camps. The session's draft, to be argued with. It should:
-   - catch a change that moved something nobody meant to move;
-   - answer a question about one change cheaply, before it ships;
-   - say where the game plays differently for a person than for the bots.
+1. *What it is for.* The user's: run it; it finds the encounters too hard
+   or easy and the items and events too strong or weak; it tests many
+   changes; it brings a list to sign.
+2. *The arms.*
+   - (a) **Trim the board.** Drop the eight rows that play the future out
+     before each choice, 83 of 95 CPU-hours. A question still costs whole
+     runs, so a long list of them still takes days.
+   - (b) **The fight lab.** The unit of measurement is one encounter
+     against one squad, not one run. Every candidate change replays the
+     same fights with and without it.
+   - (c) **A trained player.** A network that learns the game by playing
+     it. Retrained whenever content changes, and it can't say why a unit
+     is weak.
 
-   The same-seed pairs and the quick headless probes serve the first two.
-   I know of nothing that serves the third today.
-2. *What the audit reads.* Lean: the two signed questions and a third:
-   which questions came up in play that the system could not answer
-   (camps, totems and pressing on are three). It reads the record and the
-   boards on disk, and rents no box.
-3. *Its size.* The user's words say "big" and "major", and the charter
-   caps the rework at a phase or two. Lean: keep the cap. If the audit
-   calls for a big overhaul, Round 15 closes after the split and the
-   overhaul is Round 15.5, with a spec of its own.
-4. *What stays signed until then.* Lean: the sheet, its bands and the
-   board's protocols stand until the rework's own sign retires one by
+   Lean: **(b)**.
+3. *The lab's parts.*
+   - Cheap whole runs, about 3 s each, say what squads and items a player
+     has at each hop, and measure what never shows in a fight (bits,
+     offers, ports, events).
+   - The lab fights every encounter with those squads, against the signed
+     bands, and measures what a copy of each unit and each item is worth.
+     The measured worth replaces the two weight vectors and the prior
+     table, and drives the bots' drafting.
+   - For each flag, a ladder of doses on each of the encounter's or the
+     unit's numbers, each on the same fights. The best go on together to
+     fights not used to find them, then to whole runs before and after.
+   - The output is the list: the change, what it does, what else it moves,
+     how sure, for the user to sign row by row.
+   - The combat bot: the plain one ranks; a stronger one sets the scale
+     and is rebuilt in the lab, where two bots can be compared on the same
+     fights. The user's exported runs say whether it plays like a person.
+4. *How it is proved.* Changes planted by a session that doesn't tell the
+   one running the lab, which must find them and propose the way back; and
+   the cases the user has already called from play. This replaces the
+   signed audit's two questions with a list of such cases.
+5. *What it can't do.* Say whether a fight is fun, or that camps cost
+   attention. Its absolute numbers need one new anchor for the bands.
+6. *Its size.* Lean: Round 15.5, five or six phases, after the split. The
+   lab is new files beside the harness, so the split's proof stands.
+7. *What stays signed until then.* Lean: the sheet, its bands and the
+   board's protocols, until the new system's own sign retires each by
    name.
 
 ### Tranche 2, after this spec's sign: the phases and their reads

@@ -15,7 +15,7 @@
  *   3. a PENDING acknowledgment that has gained a row is itself stale.
  *
  * Acquirable = what the acquisition sites the table pools from can offer:
- * ports stock EVERY non-owned daemon and EVERY packet (`Run.rollPortStock`
+ * ports stock EVERY non-owned daemon and EVERY packet (`Port.rollPortStock`
  * samples the whole catalogs), recruits + ports draw the draftable
  * archetypes. Reward pools are a subset of those catalogs (boot-asserted
  * by `assertReward*Refs`), so the catalogs are the superset that matters.

@@ -85,7 +85,7 @@ part over about 600.
 - ☑ **186e — the roster** (`none`), and the event phase's list over the
   parts it uses.
 - ☑ **186f — before a turn** (`none`): grants, redraws, empowers, packets.
-- ☐ **186g — the port** (`none`).
+- ☑ **186g — the port** (`none`).
 - ☐ **186h — after a fight** (`none`): rewards, promotions, recruits, the
   rest.
 - ☐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the

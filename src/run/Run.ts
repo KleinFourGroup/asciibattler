@@ -32,7 +32,6 @@ import type { RngStreamKey } from '../core/rngStreams';
 import type { UnitTemplate } from '../sim/Unit';
 import { rollUnit } from '../sim/archetypes';
 import type { NodeMap } from './NodeMap';
-import type { PortGood } from './RunScript';
 import type { RunConfig } from './RunConfig';
 import { avgTeamLevel, rollOffer, recruitLevelBonus, draftPoolsFor } from './Recruitment';
 import {
@@ -62,6 +61,7 @@ import { cloneEffect, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
 import { Deck, type DeckHost } from './Deck';
 import { EventPhase, type EventHost } from './EventPhase';
+import { Port, type PortHost } from './Port';
 import { PreTurn, cloneInjectedRule, type PreTurnHost } from './PreTurn';
 import { Roster, type RosterHost } from './Roster';
 import { RunMap, type RunMapHost } from './RunMap';
@@ -74,13 +74,12 @@ import { getEncounter, type Encounter } from '../config/encounters';
 import { resolveWave, type WaveContext } from './encounters/wave';
 import { waveForTurn, type WaveCursor, type EncounterState } from './encounters/sequencer';
 import { selectEncounter } from './encounters/selection';
-import { DAEMONS, daemonById, type DaemonConfig } from '../config/daemons';
-import { packetById, PACKETS } from '../config/packets';
+import { daemonById, type DaemonConfig } from '../config/daemons';
+import { packetById } from '../config/packets';
 import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
 import { getCamp } from '../config/camps';
 import type { EventPage, EventFlagValue } from '../config/events';
 import { rollRewards, type RewardPortion } from './rewards';
-import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
 import { LEVELING } from '../config/leveling';
 import type { Archetype } from '../sim/archetypes';
 import { resolveRunInputs } from './runInputs';
@@ -88,9 +87,6 @@ import {
   RUN_SCHEMA_VERSION,
   type RunPhase,
   type PortStock,
-  type PortUnitSlot,
-  type PortPacketSlot,
-  type PortDaemonSlot,
   type BattleEncounter,
   type FallenRecord,
   type LastTurn,
@@ -109,24 +105,6 @@ export type {
   RunPhase,
   RunSnapshot,
 } from './RunSnapshot';
-
-/**
- * Up to `count` distinct entries of `pool`, uniformly, by a partial
- * Fisher–Yates on a copy. It draws `min(count, pool.length)` ints, so its
- * draw count follows the pool's size, which the port's owned-daemon filter
- * changes; the daemon sample is the last draw on the port's stock stream.
- */
-function sampleDistinct<T>(pool: readonly T[], count: number, rng: RNG): T[] {
-  const copy = [...pool];
-  const n = Math.min(count, copy.length);
-  for (let i = 0; i < n; i++) {
-    const j = rng.int(i, copy.length - 1);
-    const tmp = copy[i]!;
-    copy[i] = copy[j]!;
-    copy[j] = tmp;
-  }
-  return copy.slice(0, n);
-}
 
 /** A saved `selectedEncounterId`'s encounter from the catalog: `null` for no
  *  encounter, and for an id the catalog no longer holds. */
@@ -150,9 +128,6 @@ export class Run {
    *  derives from it per occurrence (`streamRng`), so one occurrence's draws
    *  never move another's. */
   readonly streamRoot: number;
-  /** The docked port's stock (`PortStock`), `null` when not docked: rolled
-   *  in `handleEnterNode`, dropped at `leavePort`. */
-  portStock: PortStock | null = null;
   /** The bits, the pool, the cache, the daemons and the stats folded from
    *  them (`Holdings.ts`). */
   private readonly holdings: Holdings;
@@ -166,6 +141,8 @@ export class Run {
   /** The turn's grants, and the packets with the rules they inject
    *  (`PreTurn.ts`). */
   private readonly preTurn: PreTurn;
+  /** The docked port's stock, and the trade there (`Port.ts`). */
+  private readonly port: Port;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
@@ -278,6 +255,7 @@ export class Run {
     // place, which `fromJSON` shares (`resolveRunInputs`). None draws; the
     // boss pick below reads the forced ids.
     const inputs = resolveRunInputs(config);
+    this.port = new Port(Run.portHost(this));
     this.events = new EventPhase(Run.eventHost(this), inputs);
     // The Escalation level: unset is 0, off. A level off the ladder is a
     // caller's mistake and throws; the URL parser drops one before it gets
@@ -472,25 +450,25 @@ export class Run {
         this.handlePassRecruit();
         break;
       case 'leavePort':
-        this.handleLeavePort();
+        this.port.handleLeavePort();
         break;
       case 'chooseEventOption':
         this.events.handleChooseEventOption(command.choiceIndex);
         break;
       case 'buyPortUnit':
-        this.handleBuyPortUnit(command.index);
+        this.port.handleBuyPortUnit(command.index);
         break;
       case 'buyPortPacket':
-        this.handleBuyPortPacket(command.index, command.swapCacheIndex);
+        this.port.handleBuyPortPacket(command.index, command.swapCacheIndex);
         break;
       case 'buyPortDaemon':
-        this.handleBuyPortDaemon(command.index);
+        this.port.handleBuyPortDaemon(command.index);
         break;
       case 'sellPacket':
-        this.handleSellPacket(command.cacheIndex);
+        this.port.handleSellPacket(command.cacheIndex);
         break;
       case 'payToRemoveUnit':
-        this.handlePayToRemoveUnit(command.rosterIndex);
+        this.port.handlePayToRemoveUnit(command.rosterIndex);
         break;
       case 'dismissPromotion':
         this.handleDismissPromotion();
@@ -558,12 +536,7 @@ export class Run {
       return;
     }
     if (kind === 'port') {
-      this.phase = 'port';
-      // The stock is rolled once, on entry, and saved with the run; a
-      // script's stock for the port takes the roll's place.
-      const stock = this.map.portScript();
-      this.portStock = stock === undefined ? this.rollPortStock(nodeId) : this.stockPort(nodeId, stock);
-      this.bus.emit('port:entered', { nodeId });
+      this.port.enterPort(nodeId);
       return;
     }
     if (kind === 'event') {
@@ -573,19 +546,6 @@ export class Run {
 
     this.phase = 'battle';
     this.beginEncounter();
-  }
-
-  /**
-   * Leave the port for the map. Entering moved `currentNodeId` onto the
-   * port, so the frontier is already the port's successors. Emits nothing:
-   * `Game` mounts the map when the phase lands on `map`.
-   */
-  private handleLeavePort(): void {
-    if (this.phase !== 'port') return;
-    // The stock goes with the visit: the map's edges run one hop forward,
-    // so a port is never entered twice.
-    this.portStock = null;
-    this.phase = 'map';
   }
 
   // ── the holdings (`Holdings.ts`) ─────────────────────────────────────────
@@ -821,6 +781,39 @@ export class Run {
     return this.preTurn.grantViews();
   }
 
+  // ── the port (`Port.ts`) ──────────────────────────────────────────────────
+
+  /** What a port may use of the run. */
+  private static portHost(run: Run): PortHost {
+    return {
+      bus: run.bus,
+      get phase() {
+        return run.phase;
+      },
+      set phase(phase) {
+        run.phase = phase;
+      },
+      streamRng: (key, sectorIndex, nodeId) => run.streamRng(key, sectorIndex, nodeId),
+      get character() {
+        return run.character;
+      },
+      get map() {
+        return run.map;
+      },
+      get holdings() {
+        return run.holdings;
+      },
+      get roster() {
+        return run.roster;
+      },
+    };
+  }
+
+  // The port screen, the bots and the tests read the stock through this.
+  get portStock(): PortStock | null {
+    return this.port.portStock;
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -878,182 +871,6 @@ export class Run {
   }
   effectiveEventCombatChance(): number {
     return this.events.effectiveEventCombatChance();
-  }
-
-  /**
-   * Roll a port's stock, on its two streams, both keyed to the sector and
-   * the node: the draws do not depend on the route taken there, while what
-   * they make does, through the team's level and the daemons owned.
-   * - `units` — the recruit offer (`rollOffer`), a recruit's in every way:
-   *   the character's pools and weights, the folded tier weights, levels
-   *   from the team's average with the level bonus. Each card is priced by
-   *   `unitPrice`, jittered by `±units.jitter` on the `'portPrice'` stream
-   *   and floored at 1.
-   * - `packets` — distinct packets at the price book's prices.
-   * - `daemons` — distinct daemons not owned, at the price book's prices;
-   *   fewer than the count when fewer are unowned, none when all are.
-   * The three draw on the `'portStock'` stream in that order. The units'
-   * draws vary in number (the level bonus, then each card's level-ups), so
-   * a change to them moves the packets and daemons drawn after them.
-   */
-  private rollPortStock(nodeId: number): PortStock {
-    const stockRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
-    const priceRng = this.streamRng('portPrice', this.map.sectorIndex, nodeId);
-    const counts = PRICES.portStock;
-    const baseLevel = Math.round(avgTeamLevel(this.roster.team));
-    // The Idol of Portunus forces the first slots' tier to legendary, as
-    // many as its fold gives (`effectivePortLegendaryOffers`), up to the
-    // slot count. Forcing changes no draw (`rollOffer`).
-    const forcedTiers: readonly UnitRarity[] = Array.from(
-      { length: Math.min(counts.units, this.holdings.effectivePortLegendaryOffers) },
-      () => 'legendary' as const,
-    );
-    const units: PortUnitSlot[] = rollOffer(
-      stockRng,
-      counts.units,
-      (cardRng) =>
-        Math.min(
-          LEVELING.levelCap,
-          baseLevel + recruitLevelBonus(cardRng, RECRUITMENT.recruitBonusChance),
-        ),
-      this.draftPools(),
-      this.character.weightOverrides,
-      this.holdings.effectiveRarityWeights(),
-      forcedTiers,
-    ).map((template) => {
-      const { jitter } = PRICES.units;
-      const factor = 1 - jitter + priceRng.next() * 2 * jitter;
-      return {
-        template,
-        price: Math.max(1, Math.round(unitPrice(template.archetype, template.level) * factor)),
-        sold: false,
-      };
-    });
-    const packets: PortPacketSlot[] = sampleDistinct(
-      PACKETS.map((p) => p.id),
-      counts.packets,
-      stockRng,
-    ).map((packetId) => ({ packetId, price: packetPrice(packetId), sold: false }));
-    const owned = new Set(this.holdings.daemons.map((d) => d.id));
-    const daemons: PortDaemonSlot[] = sampleDistinct(
-      DAEMONS.map((d) => d.id).filter((id) => !owned.has(id)),
-      counts.daemons,
-      stockRng,
-    ).map((daemonId) => ({ daemonId, price: daemonPrice(daemonId), sold: false }));
-    return { units, packets, daemons };
-  }
-
-  /**
-   * A script's stock for a port (`RunScript.ts`): exactly its goods, at the
-   * price book's prices with no jitter, in place of `rollPortStock`. Only its
-   * units draw, their level-ups on the port's own `'portStock'` stream, so
-   * no other draw moves. A unit with no level takes the port's base level,
-   * the team's average with no bonus roll. A daemon the run owns is left
-   * out, as the roll leaves it out, and warns.
-   */
-  private stockPort(nodeId: number, goods: readonly PortGood[]): PortStock {
-    const unitRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
-    const baseLevel = Math.round(avgTeamLevel(this.roster.team));
-    const owned = new Set(this.holdings.daemons.map((d) => d.id));
-    const stock: PortStock = { units: [], packets: [], daemons: [] };
-    for (const good of goods) {
-      if (good.kind === 'unit') {
-        const level = Math.min(LEVELING.levelCap, good.level ?? baseLevel);
-        const template = rollUnit(good.archetype as Archetype, unitRng, level);
-        stock.units.push({ template, price: unitPrice(template.archetype, template.level), sold: false });
-      } else if (good.kind === 'packet') {
-        stock.packets.push({ packetId: good.id, price: packetPrice(good.id), sold: false });
-      } else if (owned.has(good.id)) {
-        this.map.warnScript(
-          `script: act ${this.map.sectorIndex + 1}, hop ${this.map.currentHop + 1}: port's ${good.id} is left out, since the run owns it`,
-        );
-      } else {
-        stock.daemons.push({ daemonId: good.id, price: daemonPrice(good.id), sold: false });
-      }
-    }
-    return stock;
-  }
-
-  /**
-   * Buy a stocked unit: pay its price, then add it as a recruit is added
-   * (`appendRosterUnit`); the deck takes it at the next encounter's
-   * rebuild. A sold slot is a no-op, as is a buy out of phase or unpaid
-   * (`Command.ts`).
-   */
-  private handleBuyPortUnit(index: number): void {
-    if (this.phase !== 'port' || this.portStock === null) return;
-    const slot = this.portStock.units[index];
-    if (slot === undefined || slot.sold) return;
-    if (!this.holdings.spendBits(slot.price)) return;
-    slot.sold = true;
-    this.roster.appendRosterUnit(slot.template);
-  }
-
-  /**
-   * Buy a stocked packet. With the cache full, `swapCacheIndex` names the
-   * held packet to discard, as a reward's accept takes it; the price is
-   * checked before that discard, so a buy that cannot be paid for loses
-   * nothing.
-   */
-  private handleBuyPortPacket(index: number, swapCacheIndex?: number): void {
-    if (this.phase !== 'port' || this.portStock === null) return;
-    const slot = this.portStock.packets[index];
-    if (slot === undefined || slot.sold) return;
-    if (!this.holdings.cacheHasRoom) {
-      if (!isIndex(swapCacheIndex, this.holdings.cache.length)) return;
-      if (this.holdings.bits < slot.price) return;
-      this.holdings.handleDiscardPacket(swapCacheIndex);
-    }
-    if (!this.holdings.spendBits(slot.price)) return;
-    slot.sold = true;
-    this.holdings.addPacket(slot.packetId);
-  }
-
-  /** Buy a stocked daemon. The stock leaves owned daemons out, so the buy
-   *  cannot duplicate one. */
-  private handleBuyPortDaemon(index: number): void {
-    if (this.phase !== 'port' || this.portStock === null) return;
-    const slot = this.portStock.daemons[index];
-    if (slot === undefined || slot.sold) return;
-    const daemon = daemonById(slot.daemonId);
-    if (daemon === undefined) {
-      // The stock is sampled from the catalog and a load checks its ids, so
-      // a miss is corruption, and throws rather than lose the purchase.
-      throw new Error(`Run.handleBuyPortDaemon: unknown daemon id '${slot.daemonId}'`);
-    }
-    if (!this.holdings.spendBits(slot.price)) return;
-    slot.sold = true;
-    this.holdings.addDaemon(daemon);
-  }
-
-  /**
-   * Sell a held packet at a port: the slot is discarded, and the refund
-   * (`sellPrice` of the price book's buy price) lands through `addBits`,
-   * never `gainBits`, since a refund is not an earn: through `gainBits`, a
-   * `bitsGain` fold above 1/`sellFraction` would make each buy and sell a
-   * profit.
-   */
-  private handleSellPacket(cacheIndex: number): void {
-    if (this.phase !== 'port') return;
-    if (!Number.isInteger(cacheIndex)) return;
-    const packetId = this.holdings.cache[cacheIndex];
-    if (packetId === undefined) return;
-    this.holdings.handleDiscardPacket(cacheIndex);
-    this.holdings.addBits(sellPrice(packetPrice(packetId)));
-  }
-
-  /**
-   * The removal service: pay `unitRemovalPrice`, then remove the unit
-   * through `removeRosterUnit`. That method throws on a wrong phase, a bad
-   * index and the last unit, for callers that are wrong; a command meeting
-   * them is a no-op, so this handler checks all three first.
-   */
-  private handlePayToRemoveUnit(rosterIndex: number): void {
-    if (this.phase !== 'port') return;
-    if (!isIndex(rosterIndex, this.roster.team.length)) return;
-    if (this.roster.team.length <= 1) return;
-    if (!this.holdings.spendBits(PRICES.unitRemovalPrice)) return;
-    this.roster.removeRosterUnit(rosterIndex);
   }
 
   /**
@@ -1932,12 +1749,12 @@ export class Run {
       // A copy of each slot, since a sale sets `sold` in place; the
       // templates go by reference, never changed after the roll.
       portStock:
-        this.portStock === null
+        this.port.portStock === null
           ? null
           : {
-              units: this.portStock.units.map((s) => ({ ...s })),
-              packets: this.portStock.packets.map((s) => ({ ...s })),
-              daemons: this.portStock.daemons.map((s) => ({ ...s })),
+              units: this.port.portStock.units.map((s) => ({ ...s })),
+              packets: this.port.portStock.packets.map((s) => ({ ...s })),
+              daemons: this.port.portStock.daemons.map((s) => ({ ...s })),
             },
       // Copies: the event cursor, the flags (written in place), and each
       // pinned reward ref, which can be the authored catalog's own object.
@@ -2042,6 +1859,7 @@ export class Run {
       deck: Deck;
       roster: Roster;
       preTurn: PreTurn;
+      port: Port;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
     };
@@ -2135,30 +1953,7 @@ export class Run {
             table: ref.table,
             trigger: { chance: ref.trigger.chance },
           }));
-    // The docked port's stock: the packet and daemon ids checked against
-    // the catalogs, the unit templates passed through as `team`'s are.
-    m.portStock =
-      snap.portStock === null
-        ? null
-        : {
-            units: snap.portStock.units.map((s) => ({ ...s })),
-            packets: snap.portStock.packets.map((s) => {
-              if (packetById(s.packetId) === undefined) {
-                throw new Error(
-                  `Run.fromJSON: port stock references unknown packet id '${s.packetId}'`,
-                );
-              }
-              return { ...s };
-            }),
-            daemons: snap.portStock.daemons.map((s) => {
-              if (daemonById(s.daemonId) === undefined) {
-                throw new Error(
-                  `Run.fromJSON: port stock references unknown daemon id '${s.daemonId}'`,
-                );
-              }
-              return { ...s };
-            }),
-          };
+    m.port = new Port(Run.portHost(run), snap);
     m.lastTurn = snap.lastTurn === null ? null : { ...snap.lastTurn };
     run['subscribe']();
     return run;

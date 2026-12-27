@@ -275,8 +275,9 @@ C2 and C4).
   `__game.dispatch({kind:'enterNode', nodeId})` then `{kind:'advanceTurn'}`
   to pass the pre-turn screen.
 - A whole screen can be fixtured in one eval on the same run through the
-  run's private fields and the bus: set `run.pendingRewards` or call
-  `run.rollPortStock(n)`, then emit `reward:offered` or `port:entered`.
+  run's fields and the bus: set `run.pendingRewards` and emit
+  `reward:offered`, or call `run.port.enterPort(n)` (private, readable at
+  run time), which rolls the stock and emits `port:entered`.
 - To force a defeat or victory, temporarily add
   `(window as unknown as { __bus: typeof this.bus }).__bus = this.bus;` to
   the `Game` constructor, then emit `battle:ended` with `{ winner: 'enemy' }`

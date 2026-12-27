@@ -208,7 +208,7 @@ a starting unit, which no test read.
 
 ### 186f — before a turn (2026-12-27)
 
-`PreTurn.ts` (406 lines) holds the grants and which one is up, the pass,
+`PreTurn.ts` (410 lines) holds the grants and which one is up, the pass,
 and the packets with the rules they inject. It asks the run for the bus,
 the phase, the risk preview, and members of the holdings, the deck and the
 roster. The executor of instant ops (`gainBits`, `healPool`) went to
@@ -224,3 +224,19 @@ empower or a pass sent outside the gate, a packet aimed at no roster slot,
 and the hand's cap on a Surge. The three left change nothing a run can
 reach: two checks made twice, and the store of a rule that lasts the run,
 which no shipped packet injects.
+
+### 186g — the port (2026-12-27)
+
+`Port.ts` (320 lines) holds the docked port's stock, the roll and the
+script's stock that make it, and the trade. `enterPort` is new, for the
+half of `handleEnterNode` that docked. Its list names two streams, the
+phase, the bus, the character, and members of the map, the holdings and
+the roster.
+
+Proofs: 0 of 35 journals differ; the two fuzz shapes give the same six
+files. 47 of 48 plants are caught: 36 by the tests as they stood, 10 by
+`Port.test.ts` (8 tests: a packet or a daemon bought twice, a daemon bought
+one bit short, a swap naming no packet, the removal service away from the
+dock), and one by the journals (1 of 35, a sample drawn unevenly). The one
+left changes nothing: the floor of 1 under a unit's price, which no shipped
+price comes near.

@@ -138,3 +138,25 @@ them by a new test asked of `Holdings` alone (`addBits` reports the change
 after the floor; no caller overdraws, so no run can show it). The one left
 changes nothing: `effectiveRarityWeights` without its shortcut gives equal
 weights.
+
+### 186c — the map (2026-12-27)
+
+`RunMap.ts` (624 lines, the largest part) holds the sector and its node
+map, the node the run is on, the trail, the boss and the script. Its list:
+the bus, the phase, three streams by name (`sector`, `nodemap`, `boss`; the
+compiler refuses a fourth), and the pool's two names off `Holdings`. The
+two script warnings nothing ran were tested first, on the code before the
+move.
+
+Five small operations were made where `Run` had reached into fields:
+`moveTo` (entering a node), `atTerminal`, `inLastSector`, `portScript` and
+`eventScript`. The dials they read are private to the part now. The methods
+stand in four groups, by what they are for, with their text unchanged.
+
+Proofs: 0 of 35 journals differ (35 of 35 under a plant in `moveTo`); the
+two fuzz shapes give the same six files; 56 of 56 plants are caught, eight
+of them by `RunMap.test.ts`, which builds the map with a stand-in for the
+run. Two of the eight were real gaps, held by no byte proof either: a move
+to a node of the next hop that no edge reaches, and `dismissSectorCleared`
+outside its gate. As at 186b, a save with two bad ids can name the other
+one: the cleared sector is checked with the boss now.

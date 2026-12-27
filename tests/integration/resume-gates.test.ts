@@ -258,7 +258,7 @@ describe('115a — Run.fromJSON(snapshot, bus, config?): the config inputs', () 
   ] as const;
   // On the run, or on the part of it that holds the field; one that nothing
   // holds throws.
-  const PARTS = ['holdings', 'events'];
+  const PARTS = ['holdings', 'map', 'events'];
   const read = (run: Run): Record<string, unknown> => {
     const own = run as unknown as Record<string, Record<string, unknown>>;
     const holders = [own, ...PARTS.map((part) => own[part]!)];

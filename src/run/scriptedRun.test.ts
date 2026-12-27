@@ -397,6 +397,21 @@ describe('the warnings', () => {
     expect(stamped.scriptWarnings).toEqual([]);
   });
 
+  it('a starred event and a starred port with no node of theirs on the act\'s map', () => {
+    const event = { hop: 'all', event: 'mines' } as const;
+    const port = { hop: 'all', port: [{ kind: 'daemon', id: 'moneta' }] } as const;
+    // Two hops, the last the boss's: the root is the map's one other node, so
+    // its kind decides which entries find a node.
+    const warningsWith = (kind: 'rest' | 'event' | 'port'): readonly string[] =>
+      runOf(1, { hopCount: 2, script: [event, port, { hop: 1, kind }] }).run.scriptWarnings;
+    const noEvent = 'script: act 1: *:event=mines finds no event node';
+    const noPort = 'script: act 1: *:port= finds no port node';
+    expect(warningsWith('rest')).toEqual([noEvent, noPort]);
+    // The controls: a root of each kind takes its own warning away.
+    expect(warningsWith('event')).toEqual([noPort]);
+    expect(warningsWith('port')).toEqual([noEvent]);
+  });
+
   it('an entry for an act the run does not play', () => {
     const { run } = runOf(1, { script: [{ act: 2, hop: 3, kind: 'rest' }] });
     expect(run.scriptWarnings).toEqual(['script: 2.3:rest never applies: the run does not play act 2']);

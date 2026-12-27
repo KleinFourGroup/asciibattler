@@ -243,6 +243,9 @@ src/
     Holdings.ts              # What the player holds for the whole run: bits, the pool, the packet cache,
                              #      the daemons, and the run stats folded from them. Every change goes
                              #      through a method that keeps its bounds and tells the screens
+    RunMap.ts                # Where the run is: the sector it walks, its node map, the node it stands
+                             #      on and the trail, the boss ahead, and what the script places on the
+                             #      hops. Enters each sector, and builds the board of any fight
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
                              # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
                              # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
@@ -259,9 +262,10 @@ src/
                              #      overrides times the level's factors (`withEscalation`), derived at
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
-                             # Its parts are files of their own (Holdings.ts, EventPhase.ts): Run
-                             #      answers each part's list of needs (`Run.holdingsHost`,
-                             #      `Run.eventHost`) and keeps its public names as one-line calls
+                             # Its parts are files of their own (Holdings.ts, RunMap.ts,
+                             #      EventPhase.ts): Run answers each part's list of needs
+                             #      (`Run.holdingsHost` and its like) and keeps its public names as
+                             #      one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;
                              # beginTurn seeds fatigue + encounter effects
                              # K3: pre-turn redraw (handleRedrawCards at the turn-intro gate; per-turn budget, v13)

@@ -31,29 +31,9 @@ import { type RNG, deriveRng } from '../core/RNG';
 import type { RngStreamKey } from '../core/rngStreams';
 import type { UnitTemplate } from '../sim/Unit';
 import { rollUnit } from '../sim/archetypes';
-import {
-  generate as generateNodeMap,
-  stampHopKind,
-  stampRootKind,
-  PRE_ROOT_NODE_ID,
-  type NodeMap,
-  type NodeKind,
-} from './NodeMap';
-import {
-  addressOf,
-  hopKind,
-  placedEvents,
-  scriptItem,
-  scriptPort,
-  scriptedEvent,
-  type PortGood,
-  type ScriptEntry,
-  type ScriptItem,
-} from './RunScript';
-import { FORCE_PROCEDURAL, type RunConfig } from './RunConfig';
-import { getSector, type SectorDef } from '../config/sectors';
-import type { SectorMap } from '../config/sectorMap';
-import { pickStartSector, pickNextSector, isSectorSink, remainingSectorHops } from './sectorWalk';
+import type { NodeMap } from './NodeMap';
+import type { PortGood } from './RunScript';
+import type { RunConfig } from './RunConfig';
 import { avgTeamLevel, rollOffer, recruitLevelBonus, draftPoolsFor } from './Recruitment';
 import {
   characterById,
@@ -90,9 +70,9 @@ import type { BattleRule } from '../sim/battleRules';
 import { cloneEffect, mergeEffectInto, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
 import { EventPhase, type EventHost } from './EventPhase';
+import { RunMap, type RunMapHost } from './RunMap';
 import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
 import { RECRUITMENT } from '../config/recruitment';
-import { TERRAIN } from '../config/terrain';
 import { HEALTH } from '../config/health';
 import { DECK } from '../config/deck';
 import { DIFFICULTY, scaledEnemyPool, type DifficultyMultipliers } from '../config/difficulty';
@@ -108,13 +88,12 @@ import { getCamp } from '../config/camps';
 import type { EventPage, EventFlagValue } from '../config/events';
 import { rollRewards, type RewardPortion } from './rewards';
 import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
-import { getLayout, type Theme } from '../sim/layouts';
 import { LEVELING } from '../config/leveling';
 import { xpToNext } from '../sim/xp';
 import { simulateLevelUps } from '../sim/leveling';
 import { growthRatesForArchetype } from '../sim/archetypes';
 import type { Archetype } from '../sim/archetypes';
-import { encounterKindOf, resolveRunInputs, withoutFirstNode } from './runInputs';
+import { resolveRunInputs } from './runInputs';
 import {
   RUN_SCHEMA_VERSION,
   type RunPhase,
@@ -124,7 +103,6 @@ import {
   type PortDaemonSlot,
   type BattleEncounter,
   type FallenRecord,
-  type ClearedSector,
   type LastTurn,
   type InjectedRule,
   type EncounterMap,
@@ -196,8 +174,6 @@ export class Run {
    *  derives from it per occurrence (`streamRng`), so one occurrence's draws
    *  never move another's. */
   readonly streamRoot: number;
-  /** Sectors entered, 0 for the start (`RunSnapshot.sectorIndex`). */
-  private sectorIndex: number;
   /** The `'deck'` stream's occurrence counter (`RunSnapshot`). */
   private deckShuffleIndex: number;
   /** The docked port's stock (`PortStock`), `null` when not docked: rolled
@@ -206,6 +182,9 @@ export class Run {
   /** The bits, the pool, the cache, the daemons and the stats folded from
    *  them (`Holdings.ts`). */
   private readonly holdings: Holdings;
+  /** The sector and its node map, the node the run is on, the boss and the
+   *  script (`RunMap.ts`). */
+  private readonly map: RunMap;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
@@ -232,15 +211,6 @@ export class Run {
    *  (only the active one, and `passGrant` finalizes it); off, any pending
    *  grant fires and `passGrant` does nothing. */
   private readonly passIsFinal: boolean;
-  /** The sector map the run walks: `RunConfig.sectorMap`, for tests, else
-   *  the shipped `SECTOR_MAP`. */
-  private sectorMap: SectorMap;
-  /** The active sector, and the sector-map node it was chosen at; both
-   *  change only when a sector's terminal is cleared (`advanceSector`). */
-  currentSectorId: string;
-  currentSectorNodeId: string;
-  /** The active sector's node map, generated again at each sector. */
-  nodeMap: NodeMap;
   team: UnitTemplate[];
   /**
    * Each roster slot's deployment count in the current encounter, parallel
@@ -319,16 +289,6 @@ export class Run {
    * reads it to tell a turn's promotion from a rest's.
    */
   encounterMap: EncounterMap | null;
-  /**
-   * The sector's boss and its built battlefield (`RunSnapshot`), picked at
-   * the sector's entry (`rollBossForSector`) and taken by the boss node's
-   * `beginEncounter` in place of a draw, so the fight is the forewarned one.
-   * Never null: every sector's terminal is a boss, and the selection
-   * coverage guard holds a boss pool at every hop.
-   */
-  bossEncounterId: string;
-  bossEncounterMap: EncounterMap;
-  currentNodeId: number;
   phase: RunPhase = 'map';
   /**
    * Whether the encounter loop pauses at the turn gates: `turn-intro` before
@@ -359,38 +319,9 @@ export class Run {
    * the gate chain.
    */
   pendingRewards: RewardPortion[] | null = null;
-  /** Set in `advanceSector`, cleared at `dismissSectorCleared`; the
-   *  `sector:cleared` payload is built from it (`ClearedSector`). */
-  private clearedSector: ClearedSector | null = null;
   /** Set at every turn boundary, cleared at an encounter's start and end;
    *  `turn:starting` carries it with the turn's fallen rows (`LastTurn`). */
   private lastTurn: LastTurn | null = null;
-  /**
-   * The nodes the player has left behind, which `MapScene` draws as the
-   * trail. A node is added when the next is entered, the root among them;
-   * the pre-root start never is.
-   */
-  readonly visitedNodes: Set<number>;
-
-  /**
-   * The run's script (`RunScript.ts`), the forcing dials among its entries,
-   * checked at construction: what each act's hops are, which encounter, board
-   * and event they hold. An item no entry sets is the sector's own draw.
-   */
-  private readonly script: readonly ScriptEntry[];
-  /** The act the run starts in, from 1, where a bare numbered hop is. */
-  private readonly startAct: number;
-  /**
-   * What the script will not do, one line each: the URL parse's drops, an
-   * entry for an act the run never plays, and, from each act's entry, an
-   * entry the act's map gives no place (`stampScript`). Not saved; a load
-   * starts from its config's. Each line raised after construction is also
-   * emitted as `script:warning`.
-   */
-  private scriptWarningLines: string[];
-  /** Whether construction is over, so a new warning is emitted too. */
-  private warningsLive = false;
-
   /**
    * The run's difficulty multipliers, resolved at construction and again on
    * a load: `RunConfig`'s overrides, else `config/difficulty.json`'s
@@ -403,20 +334,6 @@ export class Run {
    */
   private readonly difficultyMultipliers: DifficultyMultipliers;
 
-  /**
-   * The two run-shape dials; construction throws when both are set.
-   * - `singleSectorRun` (`RunConfig.hopCount`) — the first sector's terminal
-   *   is the run's, and the sector walk never advances: the bounded probe.
-   * - `sectorHopsOverride` (`RunConfig.sectorHops`) — every sector's node
-   *   map is exactly this many hops, while the sector walk still runs to a
-   *   sink: a short full run.
-   */
-  private readonly singleSectorRun: boolean;
-  private readonly sectorHopsOverride: number | undefined;
-  /** The scatter dials, passed again at every sector advance
-   *  (`sectorAdvanceConfig`, gotcha #121); `undefined` when none is set. */
-  private readonly sectorScatterConfig: RunConfig | undefined;
-
   private readonly bus: EventBus<GameEvents>;
   private subscriptions: Array<() => void> = [];
 
@@ -425,7 +342,6 @@ export class Run {
     // Every stream derives per occurrence off this root (`streamRng`), so
     // there is no draw order across streams to keep.
     this.streamRoot = seed >>> 0;
-    this.sectorIndex = 0;
     this.deckShuffleIndex = 0;
     // The character first. Unset, the default (the Soldier), so a bare
     // headless construction works; the catalog's boot check makes the
@@ -439,14 +355,7 @@ export class Run {
     // place, which `fromJSON` shares (`resolveRunInputs`). None draws; the
     // boss pick below reads the forced ids.
     const inputs = resolveRunInputs(config);
-    this.sectorMap = inputs.sectorMap;
-    this.script = inputs.script;
-    this.startAct = inputs.startAct;
-    this.scriptWarningLines = [...inputs.scriptWarnings];
     this.events = new EventPhase(Run.eventHost(this), inputs);
-    this.singleSectorRun = inputs.singleSectorRun;
-    this.sectorHopsOverride = inputs.sectorHopsOverride;
-    this.sectorScatterConfig = inputs.sectorScatterConfig;
     this.passIsFinal = inputs.passIsFinal;
     // The Escalation level: unset is 0, off. A level off the ladder is a
     // caller's mistake and throws; the URL parser drops one before it gets
@@ -458,30 +367,7 @@ export class Run {
     }
     this.escalation = escalation;
     this.difficultyMultipliers = withEscalation(inputs.difficultyMultipliers, escalation);
-    // The sector pick, the node map and the boss pick each draw on their
-    // own sector-keyed stream, so a change to one's draws moves no other.
-    // A starting act past the first walks the picks a full walk makes up to
-    // it, each on its own index, and the run enters that sector at the index
-    // a full walk has there, so the act is the one a full walk reaches.
-    let start = pickStartSector(this.sectorMap, this.streamRng('sector', 0));
-    for (let index = 1; index < this.startAct; index++) {
-      start = pickNextSector(this.sectorMap, start.sectorNodeId, this.streamRng('sector', index));
-    }
-    this.sectorIndex = this.startAct - 1;
-    this.currentSectorNodeId = start.sectorNodeId;
-    this.currentSectorId = start.sectorId;
-    // The first-node dial reaches the map through the script (`stampScript`),
-    // so the generator takes the config without it.
-    this.nodeMap = generateNodeMap(
-      this.streamRng('nodemap', this.sectorIndex),
-      withoutFirstNode(config),
-      this.currentSectorLength(),
-    );
-    this.stampScript();
-    // The sector's boss, picked now so it can be shown ahead.
-    const bossRoll = this.rollBossForSector(this.streamRng('boss', this.sectorIndex));
-    this.bossEncounterId = bossRoll.bossEncounterId;
-    this.bossEncounterMap = bossRoll.bossEncounterMap;
+    this.map = new RunMap(Run.mapHost(this), inputs, { config });
     const teamRng = this.streamRng('team');
     // The starting roster is the character's list; `startingRoster` wins.
     this.team = config?.startingRoster
@@ -523,24 +409,8 @@ export class Run {
     // packet grant draws nothing; a unit grant draws its level off the
     // `'team'` stream after the roster, so no grant moves another stream.
     for (const id of config?.grants ?? []) this.applyGrant(id, teamRng);
-    // The run begins at the pre-root position, with no node entered; the
-    // root is the only frontier node, chosen like any other.
-    this.currentNodeId = PRE_ROOT_NODE_ID;
-    this.visitedNodes = new Set<number>();
     this.subscribe();
-    // A warning from here on is emitted as it is raised; the ones before are
-    // the caller's to read (`scriptWarnings`).
-    this.warningsLive = true;
     bus.emit('run:started', { seed });
-  }
-
-  /**
-   * What the script will not do, one line each, from the URL parse's drops
-   * on: `Game` prints them to the console after construction, and each one
-   * raised later as its `script:warning`.
-   */
-  get scriptWarnings(): readonly string[] {
-    return this.scriptWarningLines;
   }
 
   /**
@@ -633,9 +503,9 @@ export class Run {
     if (death.team !== 'player' && death.team !== 'enemy') return;
     if (death.summoned) return;
     this.fallenLedger.push({
-      sector: this.sectorIndex,
-      node: this.currentNodeId,
-      hop: this.currentHop,
+      sector: this.map.sectorIndex,
+      node: this.map.currentNodeId,
+      hop: this.map.currentHop,
       encounterId: this.selectedEncounter.id,
       turn: this.turnIndex + 1,
       side: death.team,
@@ -654,7 +524,7 @@ export class Run {
    */
   fallenForTurn(turn: number): GameEvents['turn:resolved']['fallen'] {
     const encounter = this.fallenLedger
-      .filter((r) => r.sector === this.sectorIndex && r.node === this.currentNodeId)
+      .filter((r) => r.sector === this.map.sectorIndex && r.node === this.map.currentNodeId)
       .map((r) => ({ ...r }));
     return { thisTurn: encounter.filter((r) => r.turn === turn), encounter };
   }
@@ -712,7 +582,7 @@ export class Run {
         this.handleDismissPromotion();
         break;
       case 'dismissSectorCleared':
-        this.handleDismissSectorCleared();
+        this.map.handleDismissSectorCleared();
         break;
       case 'acceptReward':
         this.handleAcceptReward(command.index, command.swapCacheIndex);
@@ -761,29 +631,11 @@ export class Run {
    */
   private handleEnterNode(nodeId: number): void {
     if (this.phase !== 'map') return;
-    if (!this.isFrontier(nodeId)) return;
+    if (!this.map.isFrontier(nodeId)) return;
 
-    // The pre-root start is no node, so it is never marked (`visitedNodes`).
-    if (this.currentNodeId !== PRE_ROOT_NODE_ID) {
-      this.visitedNodes.add(this.currentNodeId);
-    }
-    this.currentNodeId = nodeId;
-
-    // A numbered hop's layout is the board of the hop's fight; a rest or a
-    // port holds none, so the route took the hop past it.
-    const kind = this.kindOf(nodeId);
-    if (kind === 'rest' || kind === 'port') {
-      const hop = this.currentHop + 1;
-      const act = this.sectorIndex + 1;
-      const layout = this.script.find(
-        (e) => e.hop === hop && (e.act ?? this.startAct) === act && e.layout !== undefined,
-      );
-      if (layout !== undefined) {
-        this.warnScript(`script: act ${act}, hop ${hop}: layout=${layout.layout} has no fight here (a ${kind})`);
-      }
-    }
-
-    if (this.kindOf(nodeId) === 'rest') {
+    this.map.moveTo(nodeId);
+    const kind = this.map.kindOf(nodeId);
+    if (kind === 'rest') {
       // No counter moves here or in the option's handler, so a rest leaves
       // every other draw of the run where it was. A level-up it gives draws
       // on the `'levelup'` stream keyed to its node (`bankXpAwards`).
@@ -791,16 +643,16 @@ export class Run {
       this.bus.emit('rest:entered', { nodeId });
       return;
     }
-    if (this.kindOf(nodeId) === 'port') {
+    if (kind === 'port') {
       this.phase = 'port';
       // The stock is rolled once, on entry, and saved with the run; a
       // script's stock for the port takes the roll's place.
-      const stock = scriptPort(this.script, this.sectorIndex + 1, this.currentHop + 1, this.startAct);
+      const stock = this.map.portScript();
       this.portStock = stock === undefined ? this.rollPortStock(nodeId) : this.stockPort(nodeId, stock);
       this.bus.emit('port:entered', { nodeId });
       return;
     }
-    if (this.kindOf(nodeId) === 'event') {
+    if (kind === 'event') {
       this.events.enterEventNode(nodeId);
       return;
     }
@@ -893,6 +745,69 @@ export class Run {
     return this.holdings.ownedDaemonIds();
   }
 
+  // ── the map (`RunMap.ts`) ────────────────────────────────────────────────
+
+  /** What the map may read, call and write of the run. */
+  private static mapHost(run: Run): RunMapHost {
+    return {
+      bus: run.bus,
+      get phase() {
+        return run.phase;
+      },
+      set phase(phase) {
+        run.phase = phase;
+      },
+      streamRng: (key, sectorIndex) => run.streamRng(key, sectorIndex),
+      get holdings() {
+        return run.holdings;
+      },
+    };
+  }
+
+  // The map screen, the bots and the tests read it through these.
+  get nodeMap(): NodeMap {
+    return this.map.nodeMap;
+  }
+  get currentNodeId(): number {
+    return this.map.currentNodeId;
+  }
+  set currentNodeId(nodeId: number) {
+    this.map.currentNodeId = nodeId;
+  }
+  get visitedNodes(): ReadonlySet<number> {
+    return this.map.visitedNodes;
+  }
+  get currentSectorId(): string {
+    return this.map.currentSectorId;
+  }
+  get currentSectorNodeId(): string {
+    return this.map.currentSectorNodeId;
+  }
+  get currentSectorTitle(): string {
+    return this.map.currentSectorTitle;
+  }
+  get bossEncounterId(): string {
+    return this.map.bossEncounterId;
+  }
+  get bossEncounterMap(): EncounterMap {
+    return this.map.bossEncounterMap;
+  }
+  get bossForewarning(): { name: string; layoutName: string | null } {
+    return this.map.bossForewarning;
+  }
+  get currentHop(): number {
+    return this.map.currentHop;
+  }
+  get hopsRemaining(): number {
+    return this.map.hopsRemaining;
+  }
+  /** What the script will not do, one line each, from the URL parse's drops
+   *  on: `Game` prints them to the console after construction, and each one
+   *  raised later as its `script:warning`. */
+  get scriptWarnings(): readonly string[] {
+    return this.map.scriptWarnings;
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -907,17 +822,13 @@ export class Run {
       },
       eventRng: (step) => run.streamRng('event', step),
       get nodeMap() {
-        return run.nodeMap;
+        return run.map.nodeMap;
       },
       get currentHop() {
-        return run.currentHop;
+        return run.map.currentHop;
       },
-      currentSector: () => run.currentSector(),
-      eventScript: () => ({
-        forcedId: run.scriptAt('event', run.currentHop),
-        scripted: scriptedEvent(run.script, run.sectorIndex + 1, run.currentHop + 1, run.startAct),
-        placed: placedEvents(run.script),
-      }),
+      currentSector: () => run.map.currentSector(),
+      eventScript: () => run.map.eventScript(),
       get bits() {
         return run.holdings.bits;
       },
@@ -1000,8 +911,8 @@ export class Run {
    * a change to them moves the packets and daemons drawn after them.
    */
   private rollPortStock(nodeId: number): PortStock {
-    const stockRng = this.streamRng('portStock', this.sectorIndex, nodeId);
-    const priceRng = this.streamRng('portPrice', this.sectorIndex, nodeId);
+    const stockRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
+    const priceRng = this.streamRng('portPrice', this.map.sectorIndex, nodeId);
     const counts = PRICES.portStock;
     const baseLevel = Math.round(avgTeamLevel(this.team));
     // The Idol of Portunus forces the first slots' tier to legendary, as
@@ -1055,7 +966,7 @@ export class Run {
    * out, as the roll leaves it out, and warns.
    */
   private stockPort(nodeId: number, goods: readonly PortGood[]): PortStock {
-    const unitRng = this.streamRng('portStock', this.sectorIndex, nodeId);
+    const unitRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
     const baseLevel = Math.round(avgTeamLevel(this.team));
     const owned = new Set(this.holdings.daemons.map((d) => d.id));
     const stock: PortStock = { units: [], packets: [], daemons: [] };
@@ -1067,8 +978,8 @@ export class Run {
       } else if (good.kind === 'packet') {
         stock.packets.push({ packetId: good.id, price: packetPrice(good.id), sold: false });
       } else if (owned.has(good.id)) {
-        this.warnScript(
-          `script: act ${this.sectorIndex + 1}, hop ${this.currentHop + 1}: port's ${good.id} is left out, since the run owns it`,
+        this.map.warnScript(
+          `script: act ${this.map.sectorIndex + 1}, hop ${this.map.currentHop + 1}: port's ${good.id} is left out, since the run owns it`,
         );
       } else {
         stock.daemons.push({ daemonId: good.id, price: daemonPrice(good.id), sold: false });
@@ -1177,29 +1088,29 @@ export class Run {
     // (`rollBossForSector`), so the fight is the one forewarned, and draws
     // nothing here. The id resolves now and throws on a catalog miss;
     // `fromJSON` checks it on a load.
-    if (this.kindOf(this.currentNodeId) === 'boss') {
-      const boss = getEncounter(this.bossEncounterId);
+    if (this.map.kindOf(this.map.currentNodeId) === 'boss') {
+      const boss = getEncounter(this.map.bossEncounterId);
       if (boss === undefined) {
         throw new Error(
-          `Run.beginEncounter: pre-rolled boss "${this.bossEncounterId}" not in the catalog`,
+          `Run.beginEncounter: pre-rolled boss "${this.map.bossEncounterId}" not in the catalog`,
         );
       }
       this.selectedEncounter = boss;
-      this.encounterMap = this.bossEncounterMap;
+      this.encounterMap = this.map.bossEncounterMap;
     } else {
       // Any other node picks its encounter from the sector's pools, then
       // builds its board, both on the `'map'` stream keyed to the node.
-      const mapRng = this.streamRng('map', this.sectorIndex, this.currentNodeId);
+      const mapRng = this.streamRng('map', this.map.sectorIndex, this.map.currentNodeId);
       const selection = selectEncounter(
-        this.currentSector(),
-        { hop: this.currentHop, nodeKind: this.kindOf(this.currentNodeId) },
+        this.map.currentSector(),
+        { hop: this.map.currentHop, nodeKind: this.map.kindOf(this.map.currentNodeId) },
         mapRng,
         getEncounter,
-        eventForcedEncounterId ?? this.scriptAt('encounter', this.currentHop),
+        eventForcedEncounterId ?? this.map.scriptAt('encounter', this.map.currentHop),
       );
       this.selectedEncounter = selection.encounter;
       // The board's draws follow the selection's on the same stream.
-      this.encounterMap = this.buildEncounterMap(selection.layoutId, this.currentHop, mapRng);
+      this.encounterMap = this.map.buildEncounterMap(selection.layoutId, this.map.currentHop, mapRng);
     }
     // Both branches set the encounter: the enemy's pool fills from it, and
     // its waves start from the top.
@@ -1230,154 +1141,10 @@ export class Run {
         this.holdings.daemons,
         'encounterStart',
         {},
-        this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 0, 0),
+        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 0, 0),
       ),
     );
     this.startNextTurn();
-  }
-
-  /**
-   * Pick the sector's boss and build its board at the sector's entry, so the
-   * map can forewarn of both (`bossForewarning`). The pick is
-   * `selectEncounter`'s, as a fight would make it, at the terminal hop
-   * (`nodeMap.hops.length - 1`, which follows a `hopCount` dial where the
-   * sector's `length` would not), and the board is `buildEncounterMap`'s,
-   * the forced-layout dial included. `sectorRng` is the sector's `'boss'`
-   * stream, which the two sector entries, the constructor and
-   * `advanceSector`, pass. `forcedEncounterId` applies as at a fight: a
-   * forced boss is taken, and one of another kind leaves the pool's draw.
-   */
-  private rollBossForSector(sectorRng: RNG): {
-    bossEncounterId: string;
-    bossEncounterMap: EncounterMap;
-  } {
-    const bossHop = this.nodeMap.hops.length - 1;
-    const selection = selectEncounter(
-      this.currentSector(),
-      { hop: bossHop, nodeKind: 'boss' },
-      sectorRng,
-      getEncounter,
-      this.scriptAt('encounter', bossHop),
-    );
-    return {
-      bossEncounterId: selection.encounter.id,
-      bossEncounterMap: this.buildEncounterMap(selection.layoutId, bossHop, sectorRng),
-    };
-  }
-
-  /**
-   * The script's item at a hop of the active act (`RunScript.ts`), or
-   * undefined for the sector's own draw. `hop` is the Run's, from 0 at the
-   * root; the script counts acts and hops from 1, and the active act is the
-   * count of sectors entered.
-   */
-  private scriptAt(item: ScriptItem, hop: number): string | undefined {
-    return scriptItem(this.script, item, this.sectorIndex + 1, hop + 1, this.startAct);
-  }
-
-  /** A script warning: kept, and once construction is over emitted. */
-  private warnScript(text: string): void {
-    this.scriptWarningLines.push(text);
-    if (this.warningsLive) this.bus.emit('script:warning', { text });
-  }
-
-  /**
-   * Kind the active act's freshly drawn map, with no draw: each numbered
-   * hop the script gives a kind (`hopKind`; the first-node dial's root among
-   * them) has it stamped on every node, and a root it gives none takes the
-   * sector's starting events' stamp. Both sector entries call it, the
-   * constructor and `advanceSector`. Then the act's warnings: a kind on the
-   * boss's hop, which keeps the boss, and a starred encounter or event this
-   * map has no node for.
-   */
-  private stampScript(): void {
-    const act = this.sectorIndex + 1;
-    const last = this.nodeMap.hops.length;
-    for (let hop = 1; hop <= last; hop++) {
-      const kind = hopKind(this.script, act, hop, this.startAct, encounterKindOf);
-      if (kind === undefined) {
-        if (hop === 1) this.stampStartingEventRoot();
-      } else if (hop === last) {
-        this.warnScript(`script: act ${act}, hop ${hop}: the ${kind} is ignored on the boss's hop`);
-      } else {
-        this.nodeMap = stampHopKind(this.nodeMap, hop - 1, kind);
-      }
-    }
-    for (const e of this.script) {
-      if (e.hop !== 'all' || (e.act !== undefined && e.act !== act)) continue;
-      const kinds = new Set(this.nodeMap.nodes.map((n) => n.kind));
-      const fits = e.encounter === undefined ? undefined : encounterKindOf(e.encounter);
-      const wants = fits === 'normal' ? 'battle' : fits;
-      if (wants !== undefined && !kinds.has(wants)) {
-        this.warnScript(`script: act ${act}: ${addressOf(e)}:encounter=${e.encounter} finds no ${wants} node`);
-      }
-      if (e.event !== undefined && !kinds.has('event')) {
-        this.warnScript(`script: act ${act}: ${addressOf(e)}:event=${e.event} finds no event node`);
-      }
-      if (e.port !== undefined && !kinds.has('port')) {
-        this.warnScript(`script: act ${act}: ${addressOf(e)}:port= finds no port node`);
-      }
-    }
-  }
-
-  /**
-   * Make the active sector's root an `event` node when the sector has
-   * `startingEvents`, with no draw (`stampRootKind`). `stampScript` skips it
-   * when the script kinds the root.
-   */
-  private stampStartingEventRoot(): void {
-    if (this.currentSector().startingEvents.length > 0) {
-      this.nodeMap = stampRootKind(this.nodeMap, 'event');
-    }
-  }
-
-  /**
-   * The active sector's definition. Throws on an id the catalog does not
-   * hold: the sector map's loader checks the ids it names, but a load does
-   * not check the saved one.
-   */
-  private currentSector(): SectorDef {
-    const sector = getSector(this.currentSectorId);
-    if (!sector) throw new Error(`Run: active sector "${this.currentSectorId}" not found`);
-    return sector;
-  }
-
-  /** The length the active sector's node map is generated at, at both
-   *  sector entries: `sectorHops` when set, else the sector's `length`. A
-   *  `hopCount` dial wins over both inside `NodeMap.generate`. */
-  private currentSectorLength(): number {
-    return this.sectorHopsOverride ?? this.currentSector().length;
-  }
-
-  /**
-   * The active sector's title. Defined at the pre-root start too, where
-   * `currentHop` throws, since a run always has a sector.
-   */
-  get currentSectorTitle(): string {
-    return this.currentSector().title;
-  }
-
-  /**
-   * The sector's boss as the map forewarns of it: the boss's name and its
-   * board's layout name, `null` for a procedural board, which the map labels
-   * itself. Defined from the sector's entry, before any node is entered.
-   * Read from the catalogs at each call: a boss id the catalog does not hold
-   * throws, as in `beginEncounter`, while a layout id it does not hold shows
-   * as the id here (the fight would throw building its terrain,
-   * `generateTerrain`).
-   */
-  get bossForewarning(): { name: string; layoutName: string | null } {
-    const boss = getEncounter(this.bossEncounterId);
-    if (boss === undefined) {
-      throw new Error(
-        `Run.bossForewarning: pre-rolled boss "${this.bossEncounterId}" not in the catalog`,
-      );
-    }
-    const layoutId = this.bossEncounterMap.layoutId;
-    return {
-      name: boss.name,
-      layoutName: layoutId === null ? null : (getLayout(layoutId)?.name ?? layoutId),
-    };
   }
 
   /**
@@ -1413,34 +1180,6 @@ export class Run {
   }
 
   /**
-   * Build the encounter's battlefield at `hop` for `selectedLayoutId`,
-   * which `selectEncounter` picked from the sector's layout pool at the hop,
-   * kept to the encounter's fit (`null` is procedural). The terrain seed and
-   * the procedural side are drawn on every branch, a forced layout's
-   * included (gotcha #49). A procedural board takes the script's theme at
-   * the hop, else the sector's, and a hand-authored layout its own.
-   */
-  private buildEncounterMap(selectedLayoutId: string | null, hop: number, mapRng: RNG): EncounterMap {
-    const sector = this.currentSector();
-    const terrainSeed = Math.floor(mapRng.next() * 0x1_0000_0000);
-    // The script's layout, the `forcedLayoutId` dial's among them: none takes
-    // the selection's, `FORCE_PROCEDURAL` a procedural board, and any other
-    // id that layout.
-    const forced = this.scriptAt('layout', hop);
-    const layoutId =
-      forced === undefined ? selectedLayoutId : forced === FORCE_PROCEDURAL ? null : forced;
-    const proceduralSide = rollProceduralSide(mapRng);
-    const { gridW, gridH } = layoutId === null
-      ? { gridW: proceduralSide, gridH: proceduralSide }
-      : layoutDimensions(layoutId);
-    // `checkScript` refuses a theme outside `THEMES`, so the cast holds.
-    const theme = layoutId === null
-      ? ((this.scriptAt('theme', hop) as Theme | undefined) ?? sector.theme)
-      : (getLayout(layoutId)?.theme ?? sector.theme);
-    return { layoutId, gridW, gridH, terrainSeed, theme };
-  }
-
-  /**
    * Start the next turn: draw its hand, resolve its grants, then with
    * `pauseAtTurnGates` on enter `turn-intro` and emit `turn:starting` for
    * the pre-turn screen (`advanceTurn` goes on), or with it off enter
@@ -1455,7 +1194,7 @@ export class Run {
     // `passed` carries over.
     const resolution = resolveTurnGrants(
       this.holdings.daemons,
-      this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 1, this.turnIndex),
+      this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 1, this.turnIndex),
     );
     this.turnGrants = resolution.grants;
     // The walk's instant ops, executed here from its resolution: resolving
@@ -1482,7 +1221,7 @@ export class Run {
     const encounter = this.selectedEncounter!;
     return {
       turn: this.turnIndex + 1,
-      hop: this.currentHop,
+      hop: this.map.currentHop,
       playerHealth: this.holdings.playerHealth,
       playerHealthMax: HEALTH.playerHealthMax,
       enemyHealth: this.enemyHealth,
@@ -1701,7 +1440,7 @@ export class Run {
    * perturbs nothing") and that the gate's preview is the fielded wave's.
    */
   private rollTurnWave(): { worldSeed: number; cursor: WaveCursor | null; enemyTeam: UnitTemplate[] } {
-    const battleRng = this.streamRng('battle', this.sectorIndex, this.currentNodeId, this.turnIndex);
+    const battleRng = this.streamRng('battle', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
     const worldSeed = Math.floor(battleRng.next() * 0x1_0000_0000);
     const encounter = this.selectedEncounter;
     if (encounter === null) {
@@ -1826,56 +1565,6 @@ export class Run {
   }
 
   /**
-   * The current node's hop, for the battle HUD, the payloads, and the
-   * encounter's and the event's picks. It throws before the first node is
-   * entered (gotcha #110).
-   */
-  get currentHop(): number {
-    return this.hopOf(this.currentNodeId);
-  }
-
-  /**
-   * The node entries still ahead of the run: the rest of the current
-   * sector's map (each hop one entry, so before the root all L are ahead
-   * and at hop h, L − 1 − h), read off the live map, so a `hopCount` dial's
-   * shorter map counts as built; plus the shortest path left over the
-   * sector graph, each sector at its length (`sectorHops` overrides every
-   * one). Under `hopCount` the first sector's terminal ends the run, so
-   * nothing is added. Derived, never saved, and safe before the root
-   * (gotcha #110). The fuzz instruments record it with each decision and
-   * divide a decision's margin by it, and a run-length rollout sizes its
-   * hop bound from it.
-   */
-  get hopsRemaining(): number {
-    const length = this.nodeMap.hops.length;
-    const inSector =
-      this.currentNodeId === PRE_ROOT_NODE_ID ? length : length - 1 - this.currentHop;
-    if (this.singleSectorRun) return inSector;
-    return (
-      inSector +
-      remainingSectorHops(this.sectorMap, this.currentSectorNodeId, (id) => {
-        const sector = getSector(id);
-        if (!sector) throw new Error(`Run.hopsRemaining: sector "${id}" not found`);
-        return this.sectorHopsOverride ?? sector.length;
-      })
-    );
-  }
-
-  private hopOf(nodeId: number): number {
-    const node = this.nodeMap.nodes.find((n) => n.id === nodeId);
-    if (!node) throw new Error(`Run.hopOf: no node ${nodeId} in map`);
-    return node.hop;
-  }
-
-  /** A node's kind, for the entry's dispatch, the encounter's pick and the
-   *  promotion's return. */
-  private kindOf(nodeId: number): NodeKind {
-    const node = this.nodeMap.nodes.find((n) => n.id === nodeId);
-    if (!node) throw new Error(`Run.kindOf: no node ${nodeId} in map`);
-    return node.kind;
-  }
-
-  /**
    * A turn's battle ended (`battle:ended`), which ends the turn, not the
    * node. Charge the pools, bank the turn's XP and roll its rewards unless
    * the encounter is lost, then pause at the turn-outcome gate, or with the
@@ -1941,8 +1630,8 @@ export class Run {
       // before the win's roll. One turn's boundary is one occurrence of the
       // two reward streams, keyed (sectorIndex, nodeId, turnIndex), which
       // the camps and the win share.
-      const rewardRng = this.streamRng('reward', this.sectorIndex, this.currentNodeId, this.turnIndex);
-      const rewardBitsRng = this.streamRng('rewardBits', this.sectorIndex, this.currentNodeId, this.turnIndex);
+      const rewardRng = this.streamRng('reward', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
+      const rewardBitsRng = this.streamRng('rewardBits', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
       // One turn's camps and its win are one offer on the screen, so what one
       // of them pays is left out of the next one's roll, as an owned daemon is.
       const ownedOrOffered = (): ReadonlySet<string> =>
@@ -2377,7 +2066,7 @@ export class Run {
         this.holdings.daemons,
         'encounterEnd',
         { won: outcome === 'win' },
-        this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 2, 0),
+        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 2, 0),
       ),
     );
     // The battlefield, the encounter and its wave cursor end with it.
@@ -2402,15 +2091,14 @@ export class Run {
    * a recruit.
    */
   private advancePastBattle(): void {
-    if (this.currentNodeId === this.nodeMap.terminalId) {
+    if (this.map.atTerminal) {
       // A sector is a chapter of one run, so the next carries the roster and
-      // the pool (raised to the seam's floor). Under the `hopCount` dial the
-      // first sector's terminal ends the run.
-      if (isSectorSink(this.sectorMap, this.currentSectorNodeId) || this.singleSectorRun) {
+      // the pool (raised to the seam's floor).
+      if (this.map.inLastSector) {
         this.phase = 'complete';
         this.bus.emit('run:victory', {});
       } else {
-        this.advanceSector();
+        this.map.advanceSector();
       }
     } else {
       this.phase = 'recruit';
@@ -2420,7 +2108,7 @@ export class Run {
       // shows one standout rather than lifting every card; each capped at
       // the level cap. The pools and weights are the character's, the slot
       // count and the tier weights the folds'.
-      const offerRng = this.streamRng('offer', this.sectorIndex, this.currentNodeId);
+      const offerRng = this.streamRng('offer', this.map.sectorIndex, this.map.currentNodeId);
       const baseLevel = Math.round(avgTeamLevel(this.team));
       this.currentOffer = rollOffer(
         offerRng,
@@ -2436,90 +2124,6 @@ export class Run {
       );
       this.bus.emit('recruit:offered', { units: this.currentOffer });
     }
-  }
-
-  /**
-   * Go on to the next sector after a terminal that is not a sink: raise the
-   * pool to the seam's floor, pick the successor on the sector graph and a
-   * sector there, build its map, roll its boss, and return to the pre-root
-   * start, so its root is the next pick. The roster carries over; the deck
-   * is built again at the next encounter, as at every one.
-   *
-   * It lands on the `sectorCleared` gate, not on `map`: the state swaps
-   * first, so the screen shows a settled run, as at a defeat or a win, and
-   * the gate holds until `dismissSectorCleared`. The cleared sector is
-   * taken before the swap, since after it the run knows only the successor,
-   * and kept in `clearedSector` for a resumed gate.
-   */
-  private advanceSector(): void {
-    const clearedSectorId = this.currentSectorId;
-    // The seam's floor (`seamHealFloor` in `health.ts`), applied before the
-    // emit so the payload has both sides: `poolBefore`, which the fuzz
-    // harness records at each seam, and `poolAfter`, what the next sector
-    // opens on.
-    const poolBefore = this.holdings.playerHealth;
-    this.holdings.setPlayerHealth(
-      Math.max(this.holdings.playerHealth, HEALTH.seamHealFloor * HEALTH.playerHealthMax),
-      'seam',
-    );
-    // The new sector takes the next index first: its `'sector'`,
-    // `'nodemap'` and `'boss'` streams key on it, as the constructor's do on
-    // index 0.
-    this.sectorIndex++;
-    const next = pickNextSector(
-      this.sectorMap,
-      this.currentSectorNodeId,
-      this.streamRng('sector', this.sectorIndex),
-    );
-    this.currentSectorNodeId = next.sectorNodeId;
-    this.currentSectorId = next.sectorId;
-    this.nodeMap = generateNodeMap(
-      this.streamRng('nodemap', this.sectorIndex),
-      this.sectorScatterConfig,
-      this.currentSectorLength(),
-    );
-    // The new map's kinds: the script's for this act, and the root's
-    // `startingEvents` stamp where the script gives the root none. The
-    // first-node dial is the starting act's, so it shapes only the first
-    // sector's map, though its flag still sends a later root's event to the
-    // regular pool (`enterEventNode`).
-    this.stampScript();
-    // The boss is the sector's, rolled again at each entry for its warning.
-    const bossRoll = this.rollBossForSector(this.streamRng('boss', this.sectorIndex));
-    this.bossEncounterId = bossRoll.bossEncounterId;
-    this.bossEncounterMap = bossRoll.bossEncounterMap;
-    // Back to the pre-root start, so the new root is picked like a first
-    // encounter; the visited ids are the old map's, so they go.
-    this.currentNodeId = PRE_ROOT_NODE_ID;
-    this.visitedNodes.clear();
-    this.phase = 'sectorCleared';
-    this.clearedSector = { sectorId: clearedSectorId, poolBefore };
-    this.bus.emit('sector:cleared', this.sectorClearedPayload());
-  }
-
-  /** The `sector:cleared` payload from the gate's saved facts. Nothing moves
-   *  the pool while the gate holds (a packet fires only before a turn or at
-   *  the map), so `poolAfter` is the live pool. */
-  private sectorClearedPayload(): GameEvents['sector:cleared'] {
-    const cleared = this.clearedSector!;
-    return {
-      clearedSectorTitle: getSector(cleared.sectorId)!.title,
-      nextSectorTitle: this.currentSectorTitle,
-      poolBefore: cleared.poolBefore,
-      poolAfter: this.holdings.playerHealth,
-    };
-  }
-
-  /**
-   * Release the sector-cleared gate to the new sector's map. The state
-   * swapped in `advanceSector`; this only sets the phase, as `leavePort`
-   * does, and `Game` swaps the scene on `map`. A no-op outside the gate
-   * (`Command.ts`).
-   */
-  private handleDismissSectorCleared(): void {
-    if (this.phase !== 'sectorCleared') return;
-    this.clearedSector = null;
-    this.phase = 'map';
   }
 
   /**
@@ -2593,7 +2197,7 @@ export class Run {
       return;
     }
     // Only a rest promotes outside an encounter.
-    if (this.kindOf(this.currentNodeId) !== 'rest') {
+    if (this.map.kindOf(this.map.currentNodeId) !== 'rest') {
       throw new Error('Run.handleDismissPromotion: a promotion outside an encounter, on a node that is not a rest');
     }
     this.phase = 'map';
@@ -2615,7 +2219,7 @@ export class Run {
   private bankXpAwards(
     awards: GameEvents['battle:ended']['xpAwards'],
   ): PromotionInfo[] {
-    const levelupRng = this.streamRng('levelup', this.sectorIndex, this.currentNodeId, this.turnIndex);
+    const levelupRng = this.streamRng('levelup', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
     const promotions: PromotionInfo[] = [];
     for (const award of awards) {
       if (award.rosterIndex === null) continue;
@@ -2735,16 +2339,6 @@ export class Run {
     this.hand = renumber(this.hand);
     this.drawPile = renumber(this.drawPile);
     this.discardPile = renumber(this.discardPile);
-  }
-
-  private isFrontier(nodeId: number): boolean {
-    // Before the root the root alone is the frontier; after it, the current
-    // node's outgoing edges (gotcha #110).
-    if (this.currentNodeId === PRE_ROOT_NODE_ID) return nodeId === this.nodeMap.rootId;
-    for (const e of this.nodeMap.edges) {
-      if (e.from === this.currentNodeId && e.to === nodeId) return true;
-    }
-    return false;
   }
 
   /** Zero every deployment count, at an encounter's start
@@ -2876,16 +2470,16 @@ export class Run {
       case 'map':
         return;
       case 'port':
-        this.bus.emit('port:entered', { nodeId: this.currentNodeId });
+        this.bus.emit('port:entered', { nodeId: this.map.currentNodeId });
         return;
       case 'event':
         this.bus.emit('event:entered', {
-          nodeId: this.currentNodeId,
+          nodeId: this.map.currentNodeId,
           eventId: gateState(this.activeEvent, 'event', 'activeEvent').eventId,
         });
         return;
       case 'rest':
-        this.bus.emit('rest:entered', { nodeId: this.currentNodeId });
+        this.bus.emit('rest:entered', { nodeId: this.map.currentNodeId });
         return;
       case 'turn-intro':
         this.bus.emit('turn:starting', this.turnStartingPayload());
@@ -2904,8 +2498,8 @@ export class Run {
         this.bus.emit('recruit:offered', { units: gateState(this.currentOffer, 'recruit', 'currentOffer') });
         return;
       case 'sectorCleared':
-        gateState(this.clearedSector, 'sectorCleared', 'clearedSector');
-        this.bus.emit('sector:cleared', this.sectorClearedPayload());
+        gateState(this.map.clearedSector, 'sectorCleared', 'clearedSector');
+        this.bus.emit('sector:cleared', this.map.sectorClearedPayload());
         return;
       case 'defeat':
         this.bus.emit('run:defeated', {});
@@ -2925,7 +2519,7 @@ export class Run {
       // The stream root and the three occurrence counters, from which every
       // stream derives.
       streamRoot: this.streamRoot,
-      sectorIndex: this.sectorIndex,
+      sectorIndex: this.map.sectorIndex,
       deckShuffleIndex: this.deckShuffleIndex,
       eventStep: this.events.eventStep,
       // A copy of each slot, since a sale sets `sold` in place; the
@@ -2959,13 +2553,13 @@ export class Run {
       // buffs go by reference, never changed (`empowerEffect` copies their
       // mods when it applies one).
       turnGrants: this.turnGrants.map((g) => ({ ...g })),
-      currentSectorId: this.currentSectorId,
-      currentSectorNodeId: this.currentSectorNodeId,
-      nodeMap: this.nodeMap,
+      currentSectorId: this.map.currentSectorId,
+      currentSectorNodeId: this.map.currentSectorNodeId,
+      nodeMap: this.map.nodeMap,
       // The boss pair is never changed after its roll, so it goes by
       // reference, as `encounterMap` does.
-      bossEncounterId: this.bossEncounterId,
-      bossEncounterMap: this.bossEncounterMap,
+      bossEncounterId: this.map.bossEncounterId,
+      bossEncounterMap: this.map.bossEncounterMap,
       team: this.team.slice(),
       deploymentCounts: this.deploymentCounts.slice(),
       // Deep copies: a merge changes an effect in place, so the save must
@@ -2989,14 +2583,14 @@ export class Run {
       selectedEncounterId: this.selectedEncounter?.id ?? null,
       waveCursor: this.waveCursor,
       encounterMap: this.encounterMap,
-      currentNodeId: this.currentNodeId,
+      currentNodeId: this.map.currentNodeId,
       phase: this.phase,
       currentEncounter: this.currentEncounter,
       // Row copies, so the save shares nothing with the live list, which
       // only grows.
       fallenLedger: this.fallenLedger.map((r) => ({ ...r })),
       currentOffer: this.currentOffer ? this.currentOffer.slice() : null,
-      visitedNodes: Array.from(this.visitedNodes),
+      visitedNodes: Array.from(this.map.visitedNodes),
       pendingPromotions: this.pendingPromotions
         ? this.pendingPromotions.slice()
         : null,
@@ -3005,7 +2599,7 @@ export class Run {
       pendingRewards: this.pendingRewards
         ? this.pendingRewards.map((p) => ({ ...p }))
         : null,
-      clearedSector: this.clearedSector === null ? null : { ...this.clearedSector },
+      clearedSector: this.map.clearedSector === null ? null : { ...this.map.clearedSector },
       lastTurn: this.lastTurn === null ? null : { ...this.lastTurn },
     };
   }
@@ -3034,24 +2628,14 @@ export class Run {
     type Mut = { -readonly [K in keyof Run]: Run[K] } & {
       bus: EventBus<GameEvents>;
       subscriptions: Array<() => void>;
-      script: readonly ScriptEntry[];
-      startAct: number;
-      scriptWarningLines: string[];
-      warningsLive: boolean;
-      singleSectorRun: boolean;
-      sectorHopsOverride: number | undefined;
-      sectorScatterConfig: RunConfig | undefined;
-      clearedSector: ClearedSector | null;
       lastTurn: LastTurn | null;
       difficultyMultipliers: DifficultyMultipliers;
       turnGrants: TurnGrants;
       passIsFinal: boolean;
-      sectorMap: SectorMap;
       holdings: Holdings;
+      map: RunMap;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
-      // The private occurrence counters; `streamRoot` is public.
-      sectorIndex: number;
       deckShuffleIndex: number;
     };
     const m = run as unknown as Mut;
@@ -3061,14 +2645,6 @@ export class Run {
     run.pauseAtTurnGates = false;
     // The config's inputs, resolved as the constructor resolves them.
     const inputs = resolveRunInputs(config);
-    m.sectorMap = inputs.sectorMap;
-    m.script = inputs.script;
-    m.startAct = inputs.startAct;
-    m.scriptWarningLines = [...inputs.scriptWarnings];
-    m.warningsLive = false;
-    m.singleSectorRun = inputs.singleSectorRun;
-    m.sectorHopsOverride = inputs.sectorHopsOverride;
-    m.sectorScatterConfig = inputs.sectorScatterConfig;
     m.passIsFinal = inputs.passIsFinal;
     // The level is the snapshot's, whatever the config says (a rollout's
     // clone loads with none), and the multipliers derive from it over the
@@ -3085,7 +2661,6 @@ export class Run {
     // The root and the counters are all there is to restore: each stream
     // derives again at its occurrence, and no occurrence spans a save.
     m.streamRoot = snap.streamRoot;
-    m.sectorIndex = snap.sectorIndex;
     m.deckShuffleIndex = snap.deckShuffleIndex;
     // The daemon and packet ids are checked as they are read.
     m.holdings = new Holdings(Run.holdingsHost(run), inputs.drawAmountAdd, savedHoldings(snap));
@@ -3102,22 +2677,8 @@ export class Run {
     // pre-turn gate keeps Mercury's flip; a copy of each, which the live run
     // changes in place.
     m.turnGrants = snap.turnGrants.map((g) => ({ ...g }));
-    // Neither sector id is checked here, so a snapshot taken under a fixture
-    // sector map and loaded without it stands on ids the shipped map does
-    // not know; the game's own saves are all of `SECTOR_MAP`.
-    m.currentSectorId = snap.currentSectorId;
-    m.currentSectorNodeId = snap.currentSectorNodeId;
-    m.nodeMap = snap.nodeMap;
-    // The boss id is checked against the catalog and an unknown one
-    // rejects: rolling again would contradict the warning the player has
-    // seen. Its board restores as it is, its layout unchecked.
-    if (getEncounter(snap.bossEncounterId) === undefined) {
-      throw new Error(
-        `Run.fromJSON: unknown boss encounter id '${snap.bossEncounterId}' (not in the catalog)`,
-      );
-    }
-    m.bossEncounterId = snap.bossEncounterId;
-    m.bossEncounterMap = snap.bossEncounterMap;
+    // The boss and the cleared sector are checked as they are read.
+    m.map = new RunMap(Run.mapHost(run), inputs, { saved: snap });
     m.team = snap.team.slice();
     m.deploymentCounts = snap.deploymentCounts.slice();
     m.encounterEffects = snap.encounterEffects.map((slot) => slot.map(cloneEffect));
@@ -3139,12 +2700,10 @@ export class Run {
     m.selectedEncounter = resolveSelectedEncounter(snap.selectedEncounterId);
     m.waveCursor = snap.waveCursor;
     m.encounterMap = snap.encounterMap;
-    m.currentNodeId = snap.currentNodeId;
     m.phase = snap.phase;
     m.currentEncounter = snap.currentEncounter;
     m.fallenLedger = snap.fallenLedger.map((r) => ({ ...r }));
     m.currentOffer = snap.currentOffer ? snap.currentOffer.slice() : null;
-    m.visitedNodes = new Set(snap.visitedNodes);
     m.pendingPromotions = snap.pendingPromotions
       ? snap.pendingPromotions.slice()
       : null;
@@ -3208,35 +2767,9 @@ export class Run {
               return { ...s };
             }),
           };
-    // The two gates' facts; the cleared sector is checked against the
-    // catalog, which gives its title at the gate.
-    if (snap.clearedSector !== null && getSector(snap.clearedSector.sectorId) === undefined) {
-      throw new Error(
-        `Run.fromJSON: cleared sector id '${snap.clearedSector.sectorId}' is not in the catalog`,
-      );
-    }
-    m.clearedSector = snap.clearedSector === null ? null : { ...snap.clearedSector };
     m.lastTurn = snap.lastTurn === null ? null : { ...snap.lastTurn };
     run['subscribe']();
-    m.warningsLive = true;
     return run;
   }
 }
 
-/**
- * The procedural arena's side, uniform over `[TERRAIN.proceduralMinSize,
- * TERRAIN.proceduralMaxSize]`. One draw on every branch, a layout's that
- * ignores it included, so the stream's draw count does not depend on the
- * branch (gotcha #49).
- */
-function rollProceduralSide(rng: RNG): number {
-  return rng.int(TERRAIN.proceduralMinSize, TERRAIN.proceduralMaxSize);
-}
-
-function layoutDimensions(layoutId: string): { gridW: number; gridH: number } {
-  const layout = getLayout(layoutId);
-  if (!layout) {
-    throw new Error(`Run.buildEncounterMap: unknown layoutId="${layoutId}"`);
-  }
-  return { gridW: layout.gridW, gridH: layout.gridH };
-}

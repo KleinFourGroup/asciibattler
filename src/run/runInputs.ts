@@ -68,7 +68,7 @@ function checkForcedEventId(id: string | undefined, catalog: readonly EventDef[]
 
 /**
  * A config for the node-map generator with `firstNodeKind` taken out, since
- * the first-node dial reaches the map through the script (`Run.stampScript`).
+ * the first-node dial reaches the map through the script (`RunMap.stampScript`).
  */
 export function withoutFirstNode(config: RunConfig | undefined): RunConfig | undefined {
   if (config?.firstNodeKind === undefined) return config;

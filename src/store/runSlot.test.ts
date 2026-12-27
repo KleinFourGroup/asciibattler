@@ -47,7 +47,7 @@ describe('the run slot', () => {
     expect(read.value.run.toJSON()).toEqual(snapshot);
     expect(read.value.wire).toEqual({ snapshot, dials: 'hops=3', journal: null });
     // The dials reach the loaded run (`hops` makes it a one-sector run).
-    expect((read.value.run as unknown as { singleSectorRun: boolean }).singleSectorRun).toBe(true);
+    expect((read.value.run as unknown as { map: { singleSectorRun: boolean } }).map.singleSectorRun).toBe(true);
   });
 
   it('rejects a slot saved at the previous format as stale, before fromJSON, and keeps everything else', () => {

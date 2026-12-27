@@ -32,7 +32,7 @@ export interface EmpowerAvailability {
  * Each key is
  * its own entry so the card can show each buff with its own hover; `mods`
  * rides along so the UI spells each one without reaching into the store.
- * Entries are copies (`Run.empowerStacks` clones them), so a payload kept
+ * Entries are copies (`PreTurn.empowerStacks` clones them), so a payload kept
  * after the store merges in place does not change with it.
  */
 export interface EmpowerStackView {

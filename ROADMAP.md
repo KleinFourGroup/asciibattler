@@ -88,7 +88,7 @@ part over about 600.
 - ☑ **186g — the port** (`none`).
 - ☑ **186h — after a fight** (`none`): rewards, promotions, recruits, the
   rest.
-- ☐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
+- ◐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
   sizes before and after, a paired timing of the bots' runs.
 
 ## Phase 187 — `World.ts`

@@ -56,7 +56,7 @@ function rollProceduralSide(rng: RNG): number {
 function layoutDimensions(layoutId: string): { gridW: number; gridH: number } {
   const layout = getLayout(layoutId);
   if (!layout) {
-    throw new Error(`Run.buildEncounterMap: unknown layoutId="${layoutId}"`);
+    throw new Error(`RunMap.buildEncounterMap: unknown layoutId="${layoutId}"`);
   }
   return { gridW: layout.gridW, gridH: layout.gridH };
 }
@@ -264,7 +264,7 @@ export class RunMap {
       inSector +
       remainingSectorHops(this.sectorMap, this.currentSectorNodeId, (id) => {
         const sector = getSector(id);
-        if (!sector) throw new Error(`Run.hopsRemaining: sector "${id}" not found`);
+        if (!sector) throw new Error(`RunMap.hopsRemaining: sector "${id}" not found`);
         return this.sectorHopsOverride ?? sector.length;
       })
     );
@@ -309,7 +309,7 @@ export class RunMap {
 
   private hopOf(nodeId: number): number {
     const node = this.nodeMap.nodes.find((n) => n.id === nodeId);
-    if (!node) throw new Error(`Run.hopOf: no node ${nodeId} in map`);
+    if (!node) throw new Error(`RunMap.hopOf: no node ${nodeId} in map`);
     return node.hop;
   }
 
@@ -317,7 +317,7 @@ export class RunMap {
    *  promotion's return. */
   kindOf(nodeId: number): NodeKind {
     const node = this.nodeMap.nodes.find((n) => n.id === nodeId);
-    if (!node) throw new Error(`Run.kindOf: no node ${nodeId} in map`);
+    if (!node) throw new Error(`RunMap.kindOf: no node ${nodeId} in map`);
     return node.kind;
   }
 
@@ -486,7 +486,7 @@ export class RunMap {
     const boss = getEncounter(this.bossEncounterId);
     if (boss === undefined) {
       throw new Error(
-        `Run.bossForewarning: pre-rolled boss "${this.bossEncounterId}" not in the catalog`,
+        `RunMap.bossForewarning: pre-rolled boss "${this.bossEncounterId}" not in the catalog`,
       );
     }
     const layoutId = this.bossEncounterMap.layoutId;

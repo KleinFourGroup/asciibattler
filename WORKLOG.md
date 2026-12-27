@@ -260,3 +260,77 @@ caught: 54 by the tests as they stood, 14 by `AfterFight.test.ts` (9 tests:
 a load's copies and its refusal of an unknown table, whose rule earned the
 bits, an owned daemon, an event's rewards in place of the encounter's, and
 the commands that arrive out of phase).
+
+### 186i — the finished file (2026-12-27)
+
+`Run.ts` is in reading order now: the start of a run, the bus and the
+fallen ledger, commands, the encounter loop, what the screens read of the
+fight, the save, and last the parts, each with its list and the names
+`Run` keeps for it. Its header says what a part is and where each one's
+state went. No line was lost in the move (the file's lines sorted, before
+and after). `Holdings.ts` is grouped the same way, the errors a part throws
+name the part, and the docs, the gotchas and the comments that named a
+moved method name its new home. `ARCHITECTURE.md`'s entry for `Run.ts`, a
+list of what each old phase added, is rewritten as what the file does.
+
+| File | Lines |
+|---|---|
+| `Run.ts` before §185 | 4,317 |
+| `Run.ts` now | 1,701 |
+| `RunMap.ts` | 633 |
+| `EventPhase.ts` (§185) | 478 |
+| `AfterFight.ts` | 437 |
+| `PreTurn.ts` | 410 |
+| `Holdings.ts` | 379 |
+| `RunSnapshot.ts`, types | 374 |
+| `Port.ts` | 320 |
+| `runInputs.ts`, config checks | 258 |
+| `Roster.ts` | 256 |
+| `Deck.ts` | 148 |
+| `Uses.ts`, one type | 9 |
+
+The twelve are 5,403 lines, 1,086 more than the one file: the lists, the
+one-line names and each file's imports. `RunMap.ts` is over the guide of
+about 600. What could leave it, the script's answers and the board a fight
+is built on, starts from the sector and the hop it holds, so I left it
+whole. `Run.ts` is under its 1,800 to 2,000.
+
+**Proofs.** 0 of 35 journals differ and the two fuzz shapes give the same
+six files, on the finished tree. Three whole runs were played through the
+real screens in a hidden window (seeds 11, 12 and 13: 54 battles, with
+events, ports, rewards, promotions, recruits and a rest), and each one's
+journal replayed under Node reaches the page's own state hash. The
+`text-scale` probe, whose line 186d changed without running it, runs to its
+end.
+
+**Timing**, paired, against `91843c06`, nothing else running. A bot's run
+with its rollouts (one seed, three hops): 15.1 s before and after, the
+median ratio 1.000 over six pairs, every leg making the same decisions.
+Whichever leg started first was 4 % faster, so the order alternated. `Run`
+alone, every battle's result forged: a step takes 11.4 µs where it took
+10.7, a load of a save 352 µs where it took 329, both 6 % over ten pairs.
+That is the price of reaching state through a part, and too small to show
+in a run.
+
+**Old leads in these files** (§123's comment pass). `events.ts`'s header
+named a field that was never there and is put right, as is one like it in
+`rewards.ts`. Three change behaviour, so they are in TODO's Watches.
+
+**The read** (`stop`): `src/run/Run.ts` from top to bottom, then any one
+part. Wrong is a place where you have to open a second file to follow the
+first, a list that says more than the part needs, or a comment that
+explains the old file.
+
+### The hand-off after 186i (2026-12-27)
+
+Built and committed, 186a to 186i; nothing pushed since `41142674`. Open:
+the user's read of 186i, with two calls in it, whether `RunMap.ts` stays
+whole at 633 lines and whether the shape is the one `World.ts` should
+follow. On their yes, §186 closes (this worklog to the archive, the session
+report, the push), and §187's kickoff follows with its paired bench first.
+
+For that bench: `scratch/186/pairs.sh` starts both trees' legs together and
+alternates which starts first, which matters (4 %). The mover
+(`move.mjs`), the planter (`plants.mjs`) and the proof (`prove.sh`) in the
+same folder take a spec each; the worktrees they used are removed, and
+`prove.sh` makes its own again.

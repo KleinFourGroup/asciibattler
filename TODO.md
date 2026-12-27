@@ -621,7 +621,7 @@ META-ROADMAP §"Round 18 — Events and rewards" names each row's place.
   ends without a fight, and nothing says the layout went unused. It
   can't warn at the node's entry, since the event can still start a
   fight there; a warning at the event's return to the map, with no fight
-  on the hop, would cover it (`Run.ts`, beside the rest and port warning
+  on the hop, would cover it (`RunMap.ts`, beside the rest and port warning
   at entry; WORKLOG §142, 142d and 142h; placed here at Round 10's close,
   where events start fights, WORKLOG §147, 147d).
 
@@ -1260,6 +1260,16 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
   user, §182, 2026-12-24). The "Leads, not built" under
   `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d. Each
   reopens with the next change that opens its file.
+
+- [ ] **Three loose ends in the run's code, each a change of behaviour**
+  (§123's comment pass; read again at 186i). A save naming an encounter the
+  catalog lacks loads with none, where every other unknown id is refused,
+  and the next turn then throws (`resolveSelectedEncounter`). A load checks
+  neither the saved sector's id nor the saved boards' layout ids. And a run
+  whose first node is forced to an event skips every later sector's
+  starting events too, not just the first's (`rootStampedByDial`); no
+  shipped sector after the first has any. Reopens with the next change to
+  what a load refuses, or a later sector's starting event.
 
 - [ ] **The census's unread leads**, each reopening with the next change
   that opens its file (the user, §182, 2026-12-24) (census B-12 and "Sim and run",

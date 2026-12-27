@@ -232,7 +232,7 @@ assertRewardPacketRefs(REWARD_TABLES, PACKETS);
 
 /**
  * Boot check: every unit entry names a combatant archetype, the keys
- * `Run.grantUnit` resolves against (sim/archetypes' `CONFIGS` is
+ * `rollUnit` resolves against (sim/archetypes' `CONFIGS` is
  * `UNIT_DEFS`); units.ts never imports this module.
  */
 export function assertRewardUnitRefs(

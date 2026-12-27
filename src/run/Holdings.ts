@@ -111,44 +111,7 @@ export class Holdings {
     this.bits = Math.max(0, held.bits);
   }
 
-  /** The rarity weights as the run-stat fold gives them (Patrician's Seal's
-   *  ×0 on common lands here), derived at each roll. A fold with no
-   *  modifier returns its base block itself, so the path with none hands
-   *  back the config's own record. Both the recruit offer and the port stock
-   *  read it, where the offer's size is the recruit offer's alone. */
-  effectiveRarityWeights(): Readonly<Record<UnitRarity, number>> {
-    const stats = this.effectiveRunStats();
-    if (stats === RUN_STAT_BASES) return RECRUITMENT.rarityWeights;
-    return {
-      common: stats.rarityWeightCommon,
-      uncommon: stats.rarityWeightUncommon,
-      rare: stats.rarityWeightRare,
-      legendary: stats.rarityWeightLegendary,
-    };
-  }
-
-  /**
-   * The run stats: `RUN_STAT_BASES` folded with the `drawAmountAdd` dial and
-   * every owned daemon's `modifier` rules, at each call, so a daemon gained
-   * or removed counts at once. The fold never rounds (`runStats.ts`); its
-   * readers are the bits settle and the cache, offer, port and draw getters
-   * below, which round or floor, the rarity weights and the event's fight
-   * chance.
-   */
-  effectiveRunStats(): Readonly<Record<RunStatKey, number>> {
-    const mods: RunStatModifier[] = [];
-    // The dial folds as a daemon's modifier would, so the hand dealt and the
-    // wave's basis (`rollTurnWave`) both see it; at 0 nothing is added.
-    if (this.drawAmountAdd !== 0) {
-      mods.push({ stat: 'drawAmount', op: 'add', value: this.drawAmountAdd });
-    }
-    for (const daemon of this.daemons) {
-      for (const rule of daemon.rules ?? []) {
-        if (rule.kind === 'modifier') mods.push(rule);
-      }
-    }
-    return foldRunStats(RUN_STAT_BASES, mods);
-  }
+  // ── the bits ──────────────────────────────────────────────────────────────────
 
   /**
    * The bits an earn of `base` grants: `base` times the folded `bitsGain`
@@ -194,6 +157,22 @@ export class Holdings {
   }
 
   /**
+   * Every change to `bits` after construction and load: floors the balance
+   * at 0 and emits `run:bitsChanged` with the delta applied after the floor,
+   * only when the balance moves, so a spend of 0 or a grant rounded to 0 is
+   * silent.
+   */
+  addBits(delta: number): void {
+    const next = Math.max(0, this.bits + delta);
+    if (next === this.bits) return;
+    const applied = next - this.bits;
+    this.bits = next;
+    this.run.bus.emit('run:bitsChanged', { bits: this.bits, delta: applied });
+  }
+
+  // ── the pool, and the ops that move it ────────────────────────────────────────
+
+  /**
    * Every write to the player's pool after construction and load: floors at
    * 0 and emits `run:poolChanged` when the value moves, whatever moved it
    * (the chip, a heal, an event's damage, a rest, the sector seam). Each
@@ -213,44 +192,36 @@ export class Holdings {
   }
 
   /**
-   * Every change to `bits` after construction and load: floors the balance
-   * at 0 and emits `run:bitsChanged` with the delta applied after the floor,
-   * only when the balance moves, so a spend of 0 or a grant rounded to 0 is
-   * silent.
+   * Execute resolved instant ops: `gainBits` through `gainBits`, `healPool`
+   * onto the player's pool up to its maximum. The callers resolve them (a
+   * daemon walk's coins, a packet's use, a reward's heal), so this draws
+   * nothing.
    */
-  addBits(delta: number): void {
-    const next = Math.max(0, this.bits + delta);
-    if (next === this.bits) return;
-    const applied = next - this.bits;
-    this.bits = next;
-    this.run.bus.emit('run:bitsChanged', { bits: this.bits, delta: applied });
+  executeInstantOps(ops: readonly InstantOp[]): void {
+    for (const op of ops) {
+      // Exhaustive, so a new `InstantOp` fails to compile here. An event's
+      // ops have their own executor, `executeEventOp`.
+      switch (op.op) {
+        case 'gainBits':
+          this.gainBits(op.amount);
+          break;
+        case 'healPool':
+          this.setPlayerHealth(
+            Math.min(HEALTH.playerHealthMax, this.playerHealth + op.amount),
+            'heal',
+          );
+          break;
+        default:
+          op satisfies never;
+      }
+    }
   }
+
+  // ── the packet cache ──────────────────────────────────────────────────────────
 
   /** The packet cache's slots: the `cacheSize` fold, floored. */
   get effectiveCacheSize(): number {
     return Math.floor(this.effectiveRunStats().cacheSize);
-  }
-
-  /** The post-battle recruit offer's slots: the `recruitOfferSize` fold,
-   *  floored. A port's unit count does not read it. */
-  get effectiveOfferSize(): number {
-    return Math.floor(this.effectiveRunStats().recruitOfferSize);
-  }
-
-  /** The port unit slots forced to legendary: the `portLegendaryOffers`
-   *  fold, floored; `rollPortStock` caps it at the slot count. */
-  get effectivePortLegendaryOffers(): number {
-    return Math.floor(this.effectiveRunStats().portLegendaryOffers);
-  }
-
-  /**
-   * The cards a turn draws: the `drawAmount` fold, floored, at most
-   * `DECK.maxHandSize` (`deck.ts` says why the cap sits here) and at least
-   * 1. The roster is never empty (`removeRosterUnit`), so no modifier can
-   * deal an empty hand.
-   */
-  get effectiveDrawAmount(): number {
-    return Math.max(1, Math.min(DECK.maxHandSize, Math.floor(this.effectiveRunStats().drawAmount)));
   }
 
   /**
@@ -279,7 +250,7 @@ export class Holdings {
    */
   addPacket(packetId: string): void {
     if (packetById(packetId) === undefined) {
-      throw new Error(`Run.addPacket: unknown packet id '${packetId}'`);
+      throw new Error(`Holdings.addPacket: unknown packet id '${packetId}'`);
     }
     this.cache.push(packetId);
     this.emitCacheChanged();
@@ -306,31 +277,7 @@ export class Holdings {
     });
   }
 
-  /**
-   * Execute resolved instant ops: `gainBits` through `gainBits`, `healPool`
-   * onto the player's pool up to its maximum. The callers resolve them (a
-   * daemon walk's coins, a packet's use, a reward's heal), so this draws
-   * nothing.
-   */
-  executeInstantOps(ops: readonly InstantOp[]): void {
-    for (const op of ops) {
-      // Exhaustive, so a new `InstantOp` fails to compile here. An event's
-      // ops have their own executor, `executeEventOp`.
-      switch (op.op) {
-        case 'gainBits':
-          this.gainBits(op.amount);
-          break;
-        case 'healPool':
-          this.setPlayerHealth(
-            Math.min(HEALTH.playerHealthMax, this.playerHealth + op.amount),
-            'heal',
-          );
-          break;
-        default:
-          op satisfies never;
-      }
-    }
-  }
+  // ── the daemons ───────────────────────────────────────────────────────────────
 
   /**
    * Add a daemon (a reward, a port buy, an event's `addDaemon`). Its stat
@@ -365,5 +312,68 @@ export class Holdings {
    *  leave out. */
   ownedDaemonIds(): ReadonlySet<string> {
     return new Set(this.daemons.map((d) => d.id));
+  }
+
+  // ── the stats folded from the daemons ─────────────────────────────────────────
+
+  /**
+   * The run stats: `RUN_STAT_BASES` folded with the `drawAmountAdd` dial and
+   * every owned daemon's `modifier` rules, at each call, so a daemon gained
+   * or removed counts at once. The fold never rounds (`runStats.ts`); its
+   * readers are the bits settle and the cache, offer, port and draw getters
+   * below, which round or floor, the rarity weights and the event's fight
+   * chance.
+   */
+  effectiveRunStats(): Readonly<Record<RunStatKey, number>> {
+    const mods: RunStatModifier[] = [];
+    // The dial folds as a daemon's modifier would, so the hand dealt and the
+    // wave's basis (`rollTurnWave`) both see it; at 0 nothing is added.
+    if (this.drawAmountAdd !== 0) {
+      mods.push({ stat: 'drawAmount', op: 'add', value: this.drawAmountAdd });
+    }
+    for (const daemon of this.daemons) {
+      for (const rule of daemon.rules ?? []) {
+        if (rule.kind === 'modifier') mods.push(rule);
+      }
+    }
+    return foldRunStats(RUN_STAT_BASES, mods);
+  }
+
+  /** The rarity weights as the run-stat fold gives them (Patrician's Seal's
+   *  ×0 on common lands here), derived at each roll. A fold with no
+   *  modifier returns its base block itself, so the path with none hands
+   *  back the config's own record. Both the recruit offer and the port stock
+   *  read it, where the offer's size is the recruit offer's alone. */
+  effectiveRarityWeights(): Readonly<Record<UnitRarity, number>> {
+    const stats = this.effectiveRunStats();
+    if (stats === RUN_STAT_BASES) return RECRUITMENT.rarityWeights;
+    return {
+      common: stats.rarityWeightCommon,
+      uncommon: stats.rarityWeightUncommon,
+      rare: stats.rarityWeightRare,
+      legendary: stats.rarityWeightLegendary,
+    };
+  }
+
+  /** The post-battle recruit offer's slots: the `recruitOfferSize` fold,
+   *  floored. A port's unit count does not read it. */
+  get effectiveOfferSize(): number {
+    return Math.floor(this.effectiveRunStats().recruitOfferSize);
+  }
+
+  /** The port unit slots forced to legendary: the `portLegendaryOffers`
+   *  fold, floored; `rollPortStock` caps it at the slot count. */
+  get effectivePortLegendaryOffers(): number {
+    return Math.floor(this.effectiveRunStats().portLegendaryOffers);
+  }
+
+  /**
+   * The cards a turn draws: the `drawAmount` fold, floored, at most
+   * `DECK.maxHandSize` (`deck.ts` says why the cap sits here) and at least
+   * 1. The roster is never empty (`removeRosterUnit`), so no modifier can
+   * deal an empty hand.
+   */
+  get effectiveDrawAmount(): number {
+    return Math.max(1, Math.min(DECK.maxHandSize, Math.floor(this.effectiveRunStats().drawAmount)));
   }
 }

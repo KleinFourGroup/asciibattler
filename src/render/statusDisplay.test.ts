@@ -82,7 +82,7 @@ describe('the status symbols', () => {
 
 /** The same three-guard pin for the empower-buff table, derived from
  *  the LIVE key sources (daemon empower hooks + packet applyBuff — the
- *  badge-eligibility union Run.empowerStacks uses; events grant no
+ *  badge-eligibility union PreTurn.empowerStacks uses; events grant no
  *  buffs). A new buff key fails here until it picks a color; a retired one
  *  fails the orphan guard until its entry goes. */
 describe('EMPOWER_DISPLAY coverage', () => {

@@ -242,7 +242,10 @@ src/
                              #      load read the same inputs
     Holdings.ts              # What the player holds for the whole run: bits, the pool, the packet cache,
                              #      the daemons, and the run stats folded from them. Every change goes
-                             #      through a method that keeps its bounds and tells the screens
+                             #      through a method that keeps its bounds and tells the screens. A reward
+                             #      waits as its base amount, and `effectiveBits` is what the screens show
+                             #      and the settle pays. An event's packet joins a full cache, which is then
+                             #      over its size (`cacheOverflow`) until the player discards one
     RunMap.ts                # Where the run is: the sector it walks, its node map, the node it stands
                              #      on and the trail, the boss ahead, and what the script places on the
                              #      hops. Enters each sector, and builds the board of any fight
@@ -255,64 +258,40 @@ src/
     PreTurn.ts               # Before a turn is fought: its grants (redraws and empowers, strict order or
                              #      any), a pass, and the packets with the rules they inject; each
                              #      command checks everything before it changes anything, then the
-                             #      screen is told the pre-turn state derived again
+                             #      screen is told the pre-turn state derived again. A packet's redraw
+                             #      goes into the grants at the one being played; its buff on a unit away
+                             #      from battle waits in `Roster.ts` and lands as the next encounter starts
     Port.ts                  # A port: docking, its stock (rolled, or a script's) and the trade
     AfterFight.ts            # What follows a fight: the spoils of a turn or a won encounter, the gate
                              #      chain (reward, promotion, then on), the recruit offer; and a rest
     Uses.ts                  # The type a part's list names another part with: the members it uses,
                              #      none of them to be written, held by the compiler
-    Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
-                             # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
-                             # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
-                             # + deckRng). rest/boss resolution (G3); XP banking; dispatch(RunCommand) +
-                             # toJSON/fromJSON (A2). The save's version: live value in the HANDOFF 🧭;
-                             # a change to RunSnapshot's structure fails `npm test`
-                             # until it is bumped and re-pinned (tests/save-fingerprint.test.ts)
-                             # 115a: fromJSON(snap, bus, config?) — the config inputs a snapshot
-                             #      doesn't carry (`resolveRunInputs`, shared with the constructor);
-                             #      resume() re-emits the gate event of the saved phase (no event at
-                             #      `map`; `battle`/`turn-outcome` throw) — tests/integration/resume-gates
-                             # 117b: `escalation`, the run's level (0 = off), fixed for its life and
-                             #      saved (v48). The four difficulty multipliers are the config's
-                             #      overrides times the level's factors (`withEscalation`), derived at
-                             #      construction and on a load; a load reads the SNAPSHOT's level, so
-                             #      a rollout clone, which loads with no config, plays at it
-                             # Its parts are files of their own (Holdings.ts, RunMap.ts, Deck.ts,
-                             #      Roster.ts, PreTurn.ts, Port.ts, AfterFight.ts, EventPhase.ts): Run answers
-                             #      each part's list of needs (`Run.holdingsHost` and its like) and keeps
-                             #      its public names as one-line calls
-                             # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;
-                             # beginTurn seeds fatigue + encounter effects
-                             # K3: pre-turn redraw (handleRedrawCards at the turn-intro gate; per-turn budget, v13)
-                             # K3.5: ONE map per encounter — rollEncounterMap in beginEncounter → Run.encounterMap (v14);
-                             # beginTurn keeps only worldSeed + the wave re-roll per turn
-                             # K4: pre-turn empower (handleEmpowerUnit → addEncounterEffect; per-turn budget, v15)
-                             # L1: the daemon — rolled at construction off the dedicated daemonRng (or RunConfig-forced);
-                             # turnGates re-resolved each startNextTurn = THE redraw/empower availability (daemon-only gates, v16)
-                             # U3: beginEncounter SELECTS an Encounter (selectedEncounter, U3=reproductionEncounter) +
-                             # seeds enemyHealth from its healthPool + resets waveCursor; beginTurn resolves the per-turn
-                             # enemy team from the encounter's wave grammar (waveForTurn→resolveWave);
-                             # encounterBudget retired; encounter.name → HUD enemy pane. RUN_SCHEMA_VERSION 21
-                             # 47c–f: daemons re-authored to rules + multi-daemon by id + the bits substrate —
-                             # bits (floor-at-zero via the addBits chokepoint → run:bitsChanged) + gainBits (the
-                             # bitsGain fold at the grant site) + instant-op execution at the run trigger fire
-                             # sites (turnStart via resolveTurnGrants; encounterStart/encounterEnd via
-                             # resolveInstantHooks in beginEncounter/finishEncounter). 47f: BattleEncounter
-                             # carries battleRulesFor(daemons); handleTurnEnded settles battle:ended tallies
-                             # via gainBits (skip-on-lost, the XP mirror). 48b/f: the 'reward' run phase —
-                             # rolled at the win boundary (rollRewards off two dedicated streams), spliced at
-                             # the turn gate AHEAD of promotion; pendingRewards serializes BASE amounts and
-                             # effectiveBits (base × bitsGain fold × 48f bitsMultiplier, one rounding) is the
-                             # SHARED display/settle helper. 49b–e: the CACHE (packet ids, acquisition
-                             # order; capacity DERIVED via the cacheSize fold, overflow = derived
-                             # forced-keep state; addPacket/handleDiscardPacket → run:cacheChanged) +
-                             # THE GRANT QUEUE (turnGrants: TurnGrant[] per-source, cursor DERIVED,
-                             # passGrant + the passIsFinal strict default — flipped TRUE at 49f) +
-                             # THE FIRE ENGINE (handleUsePacket: context from phase, validate-first,
-                             # consume-on-fire → run:packetUsed; pendingEncounterEffects drained after
-                             # the K1 reset at encounter start; injectedEncounterRules/injectedRunRules
-                             # unioned into every beginTurn compile after the daemon rules; packet
-                             # redraw grants INSERT AT THE CURSOR). Live version: HANDOFF 🧭
+    Run.ts                   # The run's state machine: the phases (`RunPhase`), the commands (`dispatch`), the
+                             #      encounter loop, the fallen ledger and the save. The rest of a run is in the
+                             #      parts above and EventPhase.ts: Run answers each part's list of needs
+                             #      (`Run.holdingsHost` and its like, at the end of the file) and keeps its
+                             #      public names as one-line calls
+                             # An encounter has one board, built as it starts (`encounterMap`); each turn rolls
+                             #      its world seed and its wave alone (`rollTurnWave`, which the pre-turn risk
+                             #      preview rolls too), from the encounter's waves (`waveForTurn`, `resolveWave`).
+                             #      The enemy's pool is the encounter's `healthPool` under the enemy-morale
+                             #      multiplier (`enemyPoolOf`)
+                             # A turn: deal the hand, resolve the daemons' `turnStart` hooks into the turn's
+                             #      grants and its instant ops, wait at the gate, field the hand with its
+                             #      encounter effects and fatigue; then charge the pools (`chipRule.ts`), bank XP,
+                             #      roll the spoils, and go on through the gate chain (`AfterFight.ts`)
+                             # The daemons' other two sites are `encounterStart` and `encounterEnd`; the battle's
+                             #      rules are compiled each turn, the daemons' first, then the injected ones
+                             # `fromJSON(snap, bus, config?)`: `config` gives the inputs a snapshot doesn't carry
+                             #      (`resolveRunInputs`, shared with the constructor). `resume()` emits the saved
+                             #      phase's gate event again (none at `map`; `battle` and `turn-outcome` throw):
+                             #      tests/integration/resume-gates
+                             # `escalation`, the run's level (0 is off), is fixed for its life and saved. The four
+                             #      difficulty multipliers are the config's overrides times the level's factors
+                             #      (`withEscalation`), derived at construction and on a load from the snapshot's
+                             #      level, so a rollout's clone, which loads with no config, plays at it
+                             # The save's version: live value in the HANDOFF 🧭. A change to RunSnapshot's structure
+                             #      fails `npm test` until it is bumped and re-pinned (tests/save-fingerprint.test.ts)
     EventPhase.ts            # The event phase: entering an event node (the fight roll at a fold-routed chance, else the
                              #      sector pool's pick), taking a choice, its effects, conditions and routing, and the
                              #      event screen's readers. Holds the open page, the run-long flags (`visited:<id>` set as

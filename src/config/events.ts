@@ -11,7 +11,7 @@
  * neither the player nor the fuzz harness can be trapped in one.
  *
  * Randomness is only in a choice's weighted outcome list: a single-entry list
- * is deterministic, and `weight` omitted is 1. The draws ride `Run.eventRng`.
+ * is deterministic, and `weight` omitted is 1. The draws ride the `'event'` stream.
  *
  * `eligibility` gates the sector's pool roll and reads the run's flag store,
  * which is the chain state. Flags are named `chainId:key` by convention, not

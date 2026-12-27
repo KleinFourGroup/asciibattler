@@ -1,8 +1,16 @@
 /**
- * The run's state machine: the state that outlives a battle (the roster and
- * its deck, the pools, the map and the run's place on it, the daemons,
- * packets and bits, the phase) and the rules that move it. The phases are
- * listed on `RunPhase`.
+ * The run's state machine: the phases (listed on `RunPhase`), the commands
+ * that move them, the encounter loop, the fallen ledger and the save.
+ *
+ * What else outlives a battle is in the parts a run is made of, each a class
+ * in a file of its own: `Holdings` (bits, the pool, packets, daemons),
+ * `RunMap` (the sector and the run's place in it), `Deck`, `Roster`,
+ * `PreTurn` (the grants and packets before a turn), `Port`, `AfterFight`
+ * (rewards, promotions, recruits, rests) and `EventPhase`. A part's file
+ * lists what it needs from the run (`HoldingsHost` and its like) and `Run`
+ * answers the list, so what a part can reach is read in one place. The
+ * names the screens, the bots and the tests use (`run.bits`, `run.team`)
+ * stay here as one-line calls. Both are at the end of the file, by part.
  *
  * A run walks a sequence of sectors (`sectorWalk.ts`), each a node map with
  * its own pools and theme. Clearing a sector's terminal moves the run to a
@@ -207,14 +215,16 @@ export class Run {
    * defaults (1, no scaling), times the Escalation level's factors
    * (`withEscalation`; level 0 changes nothing). The wave pair applies to
    * every authored wave through `WaveContext` (`rollTurnWave`), `bits` in
-   * `effectiveBits`, `enemyMorale` in `enemyPoolOf`. Not saved: a load takes
-   * the overrides from the config it is passed and the level from the
-   * snapshot.
+   * `Holdings.effectiveBits`, `enemyMorale` in `enemyPoolOf`. Not saved: a
+   * load takes the overrides from the config it is passed and the level from
+   * the snapshot.
    */
   private readonly difficultyMultipliers: DifficultyMultipliers;
 
   private readonly bus: EventBus<GameEvents>;
   private subscriptions: Array<() => void> = [];
+
+  // ── the start of a run ────────────────────────────────────────────────────────
 
   constructor(seed: number, bus: EventBus<GameEvents>, config?: RunConfig) {
     this.bus = bus;
@@ -338,6 +348,8 @@ export class Run {
     return daemon;
   }
 
+  // ── the bus and the fallen ledger ─────────────────────────────────────────────
+
   private subscribe(): void {
     this.subscriptions.push(
       // A `battle:ended` ends a turn, not the node. `winner` does not route
@@ -353,6 +365,16 @@ export class Run {
       // event carries who it was, since the unit is already gone.
       this.bus.on('unit:died', (death) => this.recordFallen(death)),
     );
+  }
+
+  /**
+   * Detach every bus subscription. Required when replacing a Run on reset —
+   * otherwise the dead Run keeps responding to `battle:ended` events and
+   * the new one races against it.
+   */
+  dispose(): void {
+    for (const unsub of this.subscriptions) unsub();
+    this.subscriptions.length = 0;
   }
 
   /**
@@ -392,15 +414,7 @@ export class Run {
     return { thisTurn: encounter.filter((r) => r.turn === turn), encounter };
   }
 
-  /**
-   * Detach every bus subscription. Required when replacing a Run on reset —
-   * otherwise the dead Run keeps responding to `battle:ended` events and
-   * the new one races against it.
-   */
-  dispose(): void {
-    for (const unsub of this.subscriptions) unsub();
-    this.subscriptions.length = 0;
-  }
+  // ── commands ──────────────────────────────────────────────────────────────────
 
   /**
    * Apply a command synchronously. Run isn't tick-driven (its lifecycle is
@@ -518,6 +532,792 @@ export class Run {
     this.phase = 'battle';
     this.beginEncounter();
   }
+
+  /**
+   * Go on from a turn gate (the `advanceTurn` command): from `turn-intro`
+   * begin the turn's battle, from `turn-outcome` run the gate chain. A
+   * no-op in any other phase (`Command.ts`), so a stray dispatch, a double
+   * click or a timer that outlived its screen, changes nothing.
+   */
+  private handleAdvanceTurn(): void {
+    if (this.phase === 'turn-intro') {
+      this.phase = 'battle';
+      this.beginTurn();
+    } else if (this.phase === 'turn-outcome') {
+      this.afterFight.continueFromTurnGate();
+    }
+  }
+
+  // ── the encounter loop ────────────────────────────────────────────────────────
+
+  /**
+   * Start the encounter at the current node: pick it and its battlefield,
+   * reset the encounter's state (the enemy pool full, the turn count 0, the
+   * deck rebuilt and shuffled, the deployment counts and the effect store
+   * cleared), land the pending buffs, fire the daemons' `encounterStart`
+   * hooks, and start the first turn. `playerHealth` carries over, since the
+   * pool is the run's.
+   *
+   * `eventForcedEncounterId` is an event's `start-encounter` fight. It wins
+   * over `forcedEncounterId` for this encounter, and `selectEncounter` takes
+   * it past the sector's pools when its kind is `normal`, an event node's;
+   * a fight of another kind is passed over for the pool's draw.
+   */
+  private beginEncounter(eventForcedEncounterId?: string): void {
+    // A boss node takes the boss and board picked at the sector's entry
+    // (`rollBossForSector`), so the fight is the one forewarned, and draws
+    // nothing here. The id resolves now and throws on a catalog miss;
+    // `fromJSON` checks it on a load.
+    if (this.map.kindOf(this.map.currentNodeId) === 'boss') {
+      const boss = getEncounter(this.map.bossEncounterId);
+      if (boss === undefined) {
+        throw new Error(
+          `Run.beginEncounter: pre-rolled boss "${this.map.bossEncounterId}" not in the catalog`,
+        );
+      }
+      this.selectedEncounter = boss;
+      this.encounterMap = this.map.bossEncounterMap;
+    } else {
+      // Any other node picks its encounter from the sector's pools, then
+      // builds its board, both on the `'map'` stream keyed to the node.
+      const mapRng = this.streamRng('map', this.map.sectorIndex, this.map.currentNodeId);
+      const selection = selectEncounter(
+        this.map.currentSector(),
+        { hop: this.map.currentHop, nodeKind: this.map.kindOf(this.map.currentNodeId) },
+        mapRng,
+        getEncounter,
+        eventForcedEncounterId ?? this.map.scriptAt('encounter', this.map.currentHop),
+      );
+      this.selectedEncounter = selection.encounter;
+      // The board's draws follow the selection's on the same stream.
+      this.encounterMap = this.map.buildEncounterMap(selection.layoutId, this.map.currentHop, mapRng);
+    }
+    // Both branches set the encounter: the enemy's pool fills from it, and
+    // its waves start from the top.
+    this.waveCursor = null;
+    this.enemyHealth = this.enemyPoolOf(this.selectedEncounter!);
+    this.turnIndex = 0;
+    this.clearedCamps = [];
+    this.lastTurn = null;
+    // The deck is rebuilt from the roster as it is now, so a new recruit is
+    // in it.
+    this.deck.start(this.roster.team.length);
+    // Deployment counts are the encounter's; `beginTurn` adds each turn's
+    // hand (`recordDeployment`).
+    this.roster.resetDeploymentCounts();
+    this.roster.resetEncounterEffects();
+    // The buffs a packet put on a unit away from battle land now, after the
+    // reset that would clear them, and the last encounter's injected rules
+    // expire; a rule injected for the run stays.
+    this.roster.drainPendingEncounterEffects();
+    this.preTurn.injectedEncounterRules = [];
+    // The daemons' `encounterStart` hooks, on the `'daemon'` stream's site
+    // 0 for this node. No shipped daemon has one.
+    this.holdings.executeInstantOps(
+      resolveInstantHooks(
+        this.holdings.daemons,
+        'encounterStart',
+        {},
+        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 0, 0),
+      ),
+    );
+    this.startNextTurn();
+  }
+
+  /**
+   * Start the next turn: draw its hand, resolve its grants, then with
+   * `pauseAtTurnGates` on enter `turn-intro` and emit `turn:starting` for
+   * the pre-turn screen (`advanceTurn` goes on), or with it off enter
+   * `battle` and begin the turn. The hand is drawn before the gate so
+   * `turn:starting` carries it and `beginTurn` fields it; both paths draw.
+   */
+  private startNextTurn(): void {
+    this.deck.deal(this.holdings.effectiveDrawAmount);
+    // The daemons' `turnStart` hooks, on the `'daemon'` stream's site 1 for
+    // this turn, on both paths. A chance hook (Mercury) flips its coin here.
+    // The resolution is the turn's new queue, so no grant's `used` or
+    // `passed` carries over.
+    const resolution = resolveTurnGrants(
+      this.holdings.daemons,
+      this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 1, this.turnIndex),
+    );
+    this.preTurn.turnGrants = resolution.grants;
+    // The walk's instant ops, executed here from its resolution: resolving
+    // again would flip each coin twice (gotcha #115). Before the emit, so the
+    // pre-turn screen reads their effect.
+    this.holdings.executeInstantOps(resolution.instants);
+    if (this.pauseAtTurnGates) {
+      this.phase = 'turn-intro';
+      this.bus.emit('turn:starting', this.turnStartingPayload());
+    } else {
+      this.phase = 'battle';
+      this.beginTurn();
+    }
+  }
+
+  /**
+   * The `turn:starting` payload, whose fields `events.ts` documents, built
+   * from the run's state alone, so `resume()` rebuilds the one the live run
+   * emitted. Only valid at the pre-turn gate, inside an encounter, where the
+   * map and the encounter are set.
+   */
+  private turnStartingPayload(): GameEvents['turn:starting'] {
+    const { layoutId, gridW, gridH, theme } = this.encounterMap!;
+    const encounter = this.selectedEncounter!;
+    return {
+      turn: this.turnIndex + 1,
+      hop: this.map.currentHop,
+      playerHealth: this.holdings.playerHealth,
+      playerHealthMax: HEALTH.playerHealthMax,
+      enemyHealth: this.enemyHealth,
+      enemyHealthMax: this.enemyHealthPoolMax,
+      hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
+      drawPile: this.preTurn.resolvePileForDisplay(this.deck.drawPile),
+      discardPile: this.preTurn.resolvePileForDisplay(this.deck.discardPile),
+      grants: this.preTurn.grantViews(),
+      empowerStacks: this.preTurn.empowerStacks(),
+      // A gate is whether the daemon has the hook at all, not this turn's
+      // resolution.
+      daemons: this.holdings.daemons.map((d) => ({
+        id: d.id,
+        name: d.name,
+        description: d.description,
+        redrawGate: daemonRedrawHook(d) !== undefined,
+        empowerGate: daemonEmpowerHook(d) !== undefined,
+      })),
+      encounter: { name: encounter.name, kind: encounter.kind },
+      map: { layoutId, gridW, gridH, theme },
+      drawAmount: this.holdings.effectiveDrawAmount,
+      poolAtRisk: this.previewPoolAtRisk(),
+      // The completed turn's number is `turnIndex`, which `resolveTurn`
+      // advanced.
+      lastTurn:
+        this.lastTurn === null
+          ? null
+          : { ...this.lastTurn, fallen: this.fallenForTurn(this.turnIndex).thisTurn },
+    };
+  }
+
+  /**
+   * Begin one turn's battle: roll its world seed and wave (`rollTurnWave`)
+   * and commit the wave's cursor, field the hand `startNextTurn` drew,
+   * record the deployment, set `currentEncounter`, and emit
+   * `battle:started`, on which `Game` mounts the battle scene and a headless
+   * driver builds its World. The battlefield is the encounter's, built once
+   * before its first turn.
+   */
+  private beginTurn(): void {
+    if (this.encounterMap === null) {
+      throw new Error('Run.beginTurn: no encounterMap — beginTurn outside an encounter');
+    }
+    const { layoutId, gridW, gridH, terrainSeed, theme } = this.encounterMap;
+    const encounter = this.selectedEncounter;
+    if (encounter === null) {
+      throw new Error('Run.beginTurn: no selected encounter — beginTurn outside an encounter');
+    }
+    const { worldSeed, cursor, enemyTeam } = this.rollTurnWave();
+    this.waveCursor = cursor;
+
+    // Each fielded card is a copy, never `this.team`'s template: stamped with
+    // its roster index, which `xpAwards` carries back at the battle's end,
+    // and seeded with its slot's encounter effects and its fatigue. Fatigue
+    // counts the earlier deployments this encounter, read before this
+    // turn's is recorded (`fatigue.ts`).
+    const stampedPlayerTeam = this.deck.hand.map((idx) => {
+      const t = this.roster.team[idx]!;
+      const seedEffects: StatusEffect[] = this.roster.encounterEffects[idx]!.map(cloneEffect);
+      const fatigue = fatigueEffect(this.roster.deploymentCounts[idx]!);
+      if (fatigue) seedEffects.push(fatigue);
+      return {
+        ...t,
+        rosterIndex: idx,
+        ...(seedEffects.length > 0 ? { effects: seedEffects } : {}),
+      };
+    });
+    this.roster.recordDeployment(this.deck.hand);
+    const battleEncounter: BattleEncounter = {
+      worldSeed,
+      terrainSeed,
+      layoutId,
+      gridW,
+      gridH,
+      theme,
+      kind: encounter.kind,
+      ...(this.clearedCamps.length > 0 ? { clearedCamps: this.clearedCamps.slice() } : {}),
+      playerTeam: stampedPlayerTeam,
+      enemyTeam,
+      // Compiled each turn, so a daemon taken from a turn's reward fights
+      // from the next. In fire order: the daemons' rules, then the run's
+      // injected rules, then the encounter's; a rule a packet injects before
+      // the turn fights in it. The injected entries lose their source ids
+      // here, which the sim never sees.
+      battleRules: [
+        ...battleRulesFor(this.holdings.daemons),
+        ...this.preTurn.injectedRunRules.map((e) => e.rule),
+        ...this.preTurn.injectedEncounterRules.map((e) => e.rule),
+      ],
+    };
+    this.currentEncounter = battleEncounter;
+    // The whole fixture rides the payload, for the trace recorder and the
+    // journal's replay.
+    this.bus.emit('battle:started', { worldSeed, encounter: battleEncounter });
+  }
+
+  /**
+   * Roll the turn's world seed and enemy wave without changing the run: the
+   * turn's `'battle'` stream, keyed (sectorIndex, nodeId, turnIndex), draws
+   * the seed and then the wave, the selected encounter's waves advanced one
+   * turn (`waveForTurn`) and resolved to a team (`resolveWave`). The seed is
+   * drawn first, so the wave's varying draw count moves nothing else. A
+   * wave's stage condition reads the enemy pool's fraction as it stands.
+   *
+   * What it reads is saved state at the turn's boundary (the stream root,
+   * the counters, the wave cursor, the enemy pool, the roster and the
+   * fold), so a load rolls the same turns. `beginTurn` commits the result;
+   * the risk preview rolls it before the gate and keeps only the power. The
+   * two get the same wave, since a keyed stream consumes nothing from a
+   * parent (gotcha #125) and nothing at the gate moves an input:
+   * `removeRosterUnit` is refused there, a packet's draw changes `hand`
+   * and not the fold, and a heal moves the player's pool, not the enemy's.
+   * Run.test.ts pins that a preview moves nothing ("the preview derive
+   * perturbs nothing") and that the gate's preview is the fielded wave's.
+   */
+  private rollTurnWave(): { worldSeed: number; cursor: WaveCursor | null; enemyTeam: UnitTemplate[] } {
+    const battleRng = this.streamRng('battle', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
+    const worldSeed = Math.floor(battleRng.next() * 0x1_0000_0000);
+    const encounter = this.selectedEncounter;
+    if (encounter === null) {
+      throw new Error('Run.rollTurnWave: no selected encounter — outside an encounter');
+    }
+    const enemyPool = this.enemyPoolOf(encounter);
+    const encounterState: EncounterState = {
+      poolFraction: enemyPool > 0 ? this.enemyHealth / enemyPool : 0,
+    };
+    const { spec, cursor } = waveForTurn(encounter.waves, this.waveCursor, encounterState, battleRng);
+    const waveContext: WaveContext = {
+      roster: this.roster.team,
+      // The basis of the wave's count and its level budget is the hand the
+      // fold deals, `min(roster, effectiveDrawAmount)`, one number for
+      // both, so they cannot disagree. A lasting draw modifier grows the
+      // opposition with the hand; a packet's draw changes `hand` and never
+      // reaches it. A daemon that moves `drawAmount` owes its description
+      // the coupling ("Foes muster to match"), since nothing else tells the
+      // player.
+      handSize: Math.min(this.roster.team.length, this.holdings.effectiveDrawAmount),
+      waveSizeMultiplier: this.difficultyMultipliers.waveSize,
+      levelBudgetMultiplier: this.difficultyMultipliers.levelBudget,
+    };
+    const enemyTeam = resolveWave(spec, waveContext, battleRng);
+    return { worldSeed, cursor, enemyTeam };
+  }
+
+  /**
+   * A turn's battle ended (`battle:ended`), which ends the turn, not the
+   * node. Charge the pools, bank the turn's XP and roll its rewards unless
+   * the encounter is lost, then pause at the turn-outcome gate, or with the
+   * gates off go straight on through the gate chain.
+   */
+  private handleTurnEnded(
+    winner: GameEvents['battle:ended']['winner'],
+    xpAwards: GameEvents['battle:ended']['xpAwards'],
+    survivorPower: GameEvents['battle:ended']['survivorPower'],
+    tallies: GameEvents['battle:ended']['tallies'],
+    campKills?: GameEvents['battle:ended']['campKills'],
+    reason?: GameEvents['battle:ended']['reason'],
+    fallenPower?: GameEvents['battle:ended']['fallenPower'],
+  ): void {
+    if (this.phase !== 'battle') return;
+    this.currentEncounter = null;
+    // Only a test's fake leaves out `survivorPower`, `fallenPower` or
+    // `reason`; the World always sets them. Absent power charges nothing,
+    // and an absent reason reads a 'draw' as the cap and anything else as
+    // decisive.
+    const sp = survivorPower ?? { player: 0, enemy: 0 };
+    const fp = fallenPower ?? { player: 0, enemy: 0 };
+    const why: TurnEndReason = reason ?? (winner === 'draw' ? 'cap' : 'decisive');
+    const applied = this.resolveTurn(why, sp, fp);
+    // On both paths, so a gated and a headless run save the same state.
+    this.lastTurn = { winner, reason: why };
+    for (const kill of campKills ?? []) this.clearedCamps.push(kill.campId);
+    const result = this.turnResult();
+    // The turn's XP banks at its boundary, so a unit that levels fights
+    // stronger from the next turn. A turn that loses the encounter banks
+    // nothing and rolls nothing: the defeat ends the run, so its levels and
+    // loot would be dead state, and a level-up pause before the defeat
+    // screen noise.
+    if (result !== 'lost') {
+      const promotions = this.roster.bankXpAwards(xpAwards);
+      if (promotions.length > 0) this.afterFight.pendingPromotions = promotions;
+      this.afterFight.rollSpoils({
+        bits: tallies?.bits ?? 0,
+        campKills,
+        won: result === 'won' ? (this.selectedEncounter?.rewards ?? []) : null,
+      });
+    }
+    if (this.pauseAtTurnGates) {
+      // The turn-outcome gate. No screen shows it: `Game` sends
+      // `advanceTurn` after the battle's outro, and the fuzz bot at once;
+      // the advance goes on through the gate chain.
+      this.phase = 'turn-outcome';
+      this.bus.emit('turn:resolved', {
+        turn: this.turnIndex,
+        winner,
+        reason: why,
+        // The losses applied, as each pool took them, not the rule's
+        // arithmetic again; the uncapped charges ride `pools:chipped`.
+        enemyPoolChip: applied.enemy,
+        playerPoolChip: applied.player,
+        result,
+        playerHealth: this.holdings.playerHealth,
+        playerHealthMax: HEALTH.playerHealthMax,
+        enemyHealth: this.enemyHealth,
+        enemyHealthMax: this.enemyHealthPoolMax,
+        // `resolveTurn` has advanced `turnIndex`, so it is the completed
+        // turn.
+        fallen: this.fallenForTurn(this.turnIndex),
+      });
+    } else {
+      // With the gates off, the gate chain runs at once; the headless loop
+      // resolves each gate it stops at, which re-enters the chain.
+      this.afterFight.continueFromTurnGate();
+    }
+  }
+
+  /**
+   * Charge one turn to the pools by the chip rule (`turnCharges`, whose
+   * header gives the rule), each pool floored at 0; the turn's winner does
+   * not enter the charge. Returns the loss each pool took, after the floor;
+   * `pools:chipped` carries those and the uncapped charges. Deciding and
+   * acting on the result are apart (`turnResult`, `continueAfterTurn`) so
+   * the turn-outcome gate can stand between them.
+   */
+  private resolveTurn(
+    reason: TurnEndReason,
+    survivorPower: SidePower,
+    fallenPower: SidePower,
+  ): { player: number; enemy: number } {
+    // First and always, so a turn that charges nothing still counts toward
+    // the turn cap.
+    this.turnIndex += 1;
+    const charges = turnCharges(reason, survivorPower, fallenPower);
+    const playerBefore = this.holdings.playerHealth;
+    const enemyBefore = this.enemyHealth;
+    this.enemyHealth = Math.max(0, this.enemyHealth - charges.enemy);
+    this.holdings.setPlayerHealth(this.holdings.playerHealth - charges.player, 'chip');
+    // On both paths, from the one site that charges the pools.
+    this.bus.emit('pools:chipped', {
+      turn: this.turnIndex,
+      playerBefore,
+      playerAfter: this.holdings.playerHealth,
+      enemyBefore,
+      enemyAfter: this.enemyHealth,
+      playerCharge: charges.player,
+      enemyCharge: charges.enemy,
+    });
+    return { player: playerBefore - this.holdings.playerHealth, enemy: enemyBefore - this.enemyHealth };
+  }
+
+  /**
+   * The encounter's state after the turn just charged, without acting on
+   * it. In order: the player's pool at 0 loses, so a turn that empties both
+   * is a defeat; the enemy's at 0 wins; at `HEALTH.maxTurns` turns the
+   * larger fraction of pool left wins and the player loses a tie, which
+   * ends an encounter whose turns charge nothing; otherwise it goes on. It
+   * reads only the pools and the turn count, so the gate chain can read it
+   * again.
+   */
+  private turnResult(): 'won' | 'lost' | 'ongoing' {
+    if (this.holdings.playerHealth <= 0) return 'lost';
+    if (this.enemyHealth <= 0) return 'won';
+    if (this.turnIndex >= HEALTH.maxTurns) {
+      const playerFrac = this.holdings.playerHealth / HEALTH.playerHealthMax;
+      const enemyFrac = this.enemyHealth / this.enemyHealthPoolMax;
+      return playerFrac > enemyFrac ? 'won' : 'lost';
+    }
+    return 'ongoing';
+  }
+
+  /**
+   * Act on the turn's result: end the encounter, won or lost, or start the
+   * next turn. The gate chain's last step, once the reward and the
+   * promotion are clear (`AfterFight.continueFromTurnGate`). The result is
+   * read again here: a pause can only raise the player's pool (a
+   * `poolHealth` reward), which cannot change the route, so it routes as the
+   * boundary did.
+   */
+  private continueAfterTurn(): void {
+    const result = this.turnResult();
+    if (result === 'lost') {
+      this.finishEncounter('defeat');
+    } else if (result === 'won') {
+      this.finishEncounter('win');
+    } else {
+      this.startNextTurn();
+    }
+  }
+
+  /**
+   * End the encounter: run the daemons' `encounterEnd` hooks, clear the
+   * encounter's state, then on a defeat enter `defeat` and on a win go on
+   * (`advancePastBattle`). No XP is left to bank: each turn's, the last
+   * included, banked at its boundary, and a promotion it brought has
+   * already paused.
+   */
+  private finishEncounter(outcome: 'win' | 'defeat'): void {
+    // First, on both outcomes, with the outcome as the `won` filter, which
+    // the parse allows only on this trigger; on the `'daemon'` stream's site
+    // 2 for this node. A heal here can leave a lost run a pool above 0,
+    // which changes nothing: the run is over.
+    this.holdings.executeInstantOps(
+      resolveInstantHooks(
+        this.holdings.daemons,
+        'encounterEnd',
+        { won: outcome === 'win' },
+        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 2, 0),
+      ),
+    );
+    // The battlefield, the encounter and its wave cursor end with it.
+    this.encounterMap = null;
+    this.selectedEncounter = null;
+    this.waveCursor = null;
+    this.lastTurn = null;
+    // An event's reward override too, on either outcome, so it never
+    // outlives the fight it was for.
+    this.afterFight.pendingRewardOverride = null;
+    if (outcome === 'defeat') {
+      this.phase = 'defeat';
+      this.bus.emit('run:defeated', {});
+      return;
+    }
+    this.advancePastBattle();
+  }
+
+  /**
+   * After a won encounter: at the sector's terminal, win the run at a sink
+   * of the sector graph or go on to the next sector; anywhere else, offer
+   * a recruit.
+   */
+  private advancePastBattle(): void {
+    if (this.map.atTerminal) {
+      // A sector is a chapter of one run, so the next carries the roster and
+      // the pool (raised to the seam's floor).
+      if (this.map.inLastSector) {
+        this.phase = 'complete';
+        this.bus.emit('run:victory', {});
+      } else {
+        this.map.advanceSector();
+      }
+    } else {
+      this.afterFight.offerRecruits();
+    }
+  }
+
+  // ── the active encounter, for the screens ─────────────────────────────────────
+
+  /**
+   * The active encounter's name, for the battle HUD's enemy pane; `null`
+   * outside an encounter.
+   */
+  get currentEncounterName(): string | null {
+    return this.selectedEncounter?.name ?? null;
+  }
+
+  /**
+   * The active encounter's enemy pool at full (`enemyPoolOf`), which the
+   * battle scene's gauge, the turn payloads and a capped turn's result read;
+   * `HEALTH.enemyHealthMax` outside an encounter, where none of them reads
+   * it.
+   */
+  get enemyHealthPoolMax(): number {
+    return this.selectedEncounter === null
+      ? HEALTH.enemyHealthMax
+      : this.enemyPoolOf(this.selectedEncounter);
+  }
+
+  /**
+   * An encounter's enemy pool in this run: its authored `healthPool` under
+   * the run's enemy-morale multiplier. The one read of `healthPool` in the
+   * Run. The pool a fight starts with, the maximum the gauges and payloads
+   * carry and the stage condition's denominator all come from here; a
+   * multiplier on one of them alone would flip a staged encounter at the
+   * wrong fraction of its pool.
+   */
+  private enemyPoolOf(encounter: Encounter): number {
+    return scaledEnemyPool(encounter.healthPool, this.difficultyMultipliers.enemyMorale);
+  }
+
+  /**
+   * The pre-turn risk line: the most this turn can cost the player's pool,
+   * the whole hand falling at its base power (`playerExposure`, which says
+   * what the bound leaves out), capped at the pool. Carried by
+   * `turn:starting`, `turn:handRedrawn` and `run:packetUsed`; display only,
+   * never saved, never read by the sim.
+   */
+  previewPoolAtRisk(): number {
+    return this.previewPoolsAtRisk().player;
+  }
+
+  /**
+   * Both bounds, for the notch on each of the battle HUD's gauges: the
+   * player's (`playerExposure`, capped at its pool) and the enemy's
+   * (`enemyExposure` over the turn's wave, capped at its pool). In battle
+   * the wave is the fielded one; before it, the one `rollTurnWave` rolls,
+   * since a roll after `beginTurn` has committed the wave cursor would be
+   * the next wave. Display only, never saved, never read by the sim.
+   */
+  previewPoolsAtRisk(): { player: number; enemy: number } {
+    const enemyTeam = this.currentEncounter?.enemyTeam ?? this.rollTurnWave().enemyTeam;
+    const fielded = {
+      player: this.deck.hand.reduce((sum, idx) => sum + this.roster.team[idx]!.stats.power, 0),
+      enemy: enemyTeam.reduce((sum, t) => sum + t.stats.power, 0),
+    };
+    return {
+      player: Math.min(this.holdings.playerHealth, playerExposure(fielded)),
+      enemy: Math.min(this.enemyHealth, enemyExposure(fielded)),
+    };
+  }
+
+  // ── the save ──────────────────────────────────────────────────────────────────
+
+  /**
+   * Emit again the gate event of the phase the run is in, so a run loaded
+   * from a save mounts the screen it was saved at: `Game` mounts the
+   * screens from these events. The payload is the one the live run emitted
+   * on reaching the gate, rebuilt from saved state. `map` has no event
+   * (`Game` routes it by the phase). `battle` and `turn-outcome` throw:
+   * `Game`'s autosave skips both, so no save is at either.
+   */
+  resume(): void {
+    switch (this.phase) {
+      case 'map':
+        return;
+      case 'port':
+        this.bus.emit('port:entered', { nodeId: this.map.currentNodeId });
+        return;
+      case 'event':
+        this.bus.emit('event:entered', {
+          nodeId: this.map.currentNodeId,
+          eventId: gateState(this.activeEvent, 'event', 'activeEvent').eventId,
+        });
+        return;
+      case 'rest':
+        this.bus.emit('rest:entered', { nodeId: this.map.currentNodeId });
+        return;
+      case 'turn-intro':
+        this.bus.emit('turn:starting', this.turnStartingPayload());
+        return;
+      case 'reward':
+        this.bus.emit('reward:offered', {
+          rewards: gateState(this.afterFight.pendingRewards, 'reward', 'pendingRewards').slice(),
+        });
+        return;
+      case 'promotion':
+        this.bus.emit('promotion:pending', {
+          promotions: gateState(this.afterFight.pendingPromotions, 'promotion', 'pendingPromotions'),
+        });
+        return;
+      case 'recruit':
+        this.bus.emit('recruit:offered', { units: gateState(this.afterFight.currentOffer, 'recruit', 'currentOffer') });
+        return;
+      case 'sectorCleared':
+        gateState(this.map.clearedSector, 'sectorCleared', 'clearedSector');
+        this.bus.emit('sector:cleared', this.map.sectorClearedPayload());
+        return;
+      case 'defeat':
+        this.bus.emit('run:defeated', {});
+        return;
+      case 'complete':
+        this.bus.emit('run:victory', {});
+        return;
+      case 'battle':
+      case 'turn-outcome':
+        throw new Error(`Run.resume: the '${this.phase}' phase is not a gate a run resumes at`);
+    }
+  }
+
+  toJSON(): RunSnapshot {
+    return {
+      schemaVersion: RUN_SCHEMA_VERSION,
+      // The stream root and the three occurrence counters, from which every
+      // stream derives.
+      streamRoot: this.streamRoot,
+      sectorIndex: this.map.sectorIndex,
+      deckShuffleIndex: this.deck.deckShuffleIndex,
+      eventStep: this.events.eventStep,
+      // A copy of each slot, since a sale sets `sold` in place; the
+      // templates go by reference, never changed after the roll.
+      portStock:
+        this.port.portStock === null
+          ? null
+          : {
+              units: this.port.portStock.units.map((s) => ({ ...s })),
+              packets: this.port.portStock.packets.map((s) => ({ ...s })),
+              daemons: this.port.portStock.daemons.map((s) => ({ ...s })),
+            },
+      // Copies: the event cursor, the flags (written in place), and each
+      // pinned reward ref, which can be the authored catalog's own object.
+      activeEvent: this.activeEvent === null ? null : { ...this.activeEvent },
+      eventFlags: { ...this.events.eventFlags },
+      pendingRewardOverride: copyRefs(this.afterFight.pendingRewardOverride),
+      // The daemons and the character by id, resolved from the catalogs on
+      // a load.
+      daemonIds: this.holdings.daemons.map((d) => d.id),
+      characterId: this.character.id,
+      // The level; a load derives its multipliers.
+      escalation: this.escalation,
+      // A copy of each grant, since `used` and `passed` change in place; the
+      // buffs go by reference, never changed (`empowerEffect` copies their
+      // mods when it applies one).
+      turnGrants: this.preTurn.turnGrants.map((g) => ({ ...g })),
+      currentSectorId: this.map.currentSectorId,
+      currentSectorNodeId: this.map.currentSectorNodeId,
+      nodeMap: this.map.nodeMap,
+      // The boss pair is never changed after its roll, so it goes by
+      // reference, as `encounterMap` does.
+      bossEncounterId: this.map.bossEncounterId,
+      bossEncounterMap: this.map.bossEncounterMap,
+      team: this.roster.team.slice(),
+      deploymentCounts: this.roster.deploymentCounts.slice(),
+      // Deep copies: a merge changes an effect in place, so the save must
+      // share nothing with the live store.
+      encounterEffects: this.roster.encounterEffects.map((slot) => slot.map(cloneEffect)),
+      drawPile: this.deck.drawPile.slice(),
+      discardPile: this.deck.discardPile.slice(),
+      hand: this.deck.hand.slice(),
+      bits: this.holdings.bits,
+      cache: this.holdings.cache.slice(),
+      // The packets' stores: the pending effects deep-copied as the live
+      // store is; the injected rules copied by entry, never changed but kept
+      // apart from the live lists.
+      pendingEncounterEffects: this.roster.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
+      injectedEncounterRules: this.preTurn.injectedEncounterRules.map(cloneInjectedRule),
+      injectedRunRules: this.preTurn.injectedRunRules.map(cloneInjectedRule),
+      playerHealth: this.holdings.playerHealth,
+      enemyHealth: this.enemyHealth,
+      turnIndex: this.turnIndex,
+      clearedCamps: this.clearedCamps.slice(),
+      selectedEncounterId: this.selectedEncounter?.id ?? null,
+      waveCursor: this.waveCursor,
+      encounterMap: this.encounterMap,
+      currentNodeId: this.map.currentNodeId,
+      phase: this.phase,
+      currentEncounter: this.currentEncounter,
+      // Row copies, so the save shares nothing with the live list, which
+      // only grows.
+      fallenLedger: this.fallenLedger.map((r) => ({ ...r })),
+      currentOffer: this.afterFight.currentOffer ? this.afterFight.currentOffer.slice() : null,
+      visitedNodes: Array.from(this.map.visitedNodes),
+      pendingPromotions: this.afterFight.pendingPromotions
+        ? this.afterFight.pendingPromotions.slice()
+        : null,
+      // A copy of each portion, so the save is apart from the live offer,
+      // which a resolution splices.
+      pendingRewards: this.afterFight.pendingRewards
+        ? this.afterFight.pendingRewards.map((p) => ({ ...p }))
+        : null,
+      clearedSector: this.map.clearedSector === null ? null : { ...this.map.clearedSector },
+      lastTurn: this.lastTurn === null ? null : { ...this.lastTurn },
+    };
+  }
+
+  /**
+   * Rebuild a Run from a snapshot. It bypasses the constructor (no
+   * `run:started`, no new node map), assigns each field from the snapshot,
+   * then subscribes to the bus for `battle:ended`. The caller gives the
+   * bus: the run slot and a dev load pass the game's, a rollout's clone and
+   * the journal's replay a fresh one.
+   *
+   * `config` is the RunConfig the run was made with, since the snapshot
+   * does not carry a config's inputs; the run slot builds it from the
+   * save's dials (`RunConfig`'s header says which a save keeps). Absent,
+   * the inputs are the shipped defaults; a rollout's clone passes none.
+   * Only the inputs read after construction apply (`resolveRunInputs`);
+   * what shaped construction (the roster, the daemon, the bits, the
+   * character, the Escalation level, the grants) is in the snapshot, which
+   * wins.
+   */
+  static fromJSON(snap: RunSnapshot, bus: EventBus<GameEvents>, config?: RunConfig): Run {
+    if (snap.schemaVersion !== RUN_SCHEMA_VERSION) {
+      throw new Error(`Run.fromJSON: unsupported schema version ${snap.schemaVersion}`);
+    }
+    const run = Object.create(Run.prototype) as Run;
+    type Mut = { -readonly [K in keyof Run]: Run[K] } & {
+      bus: EventBus<GameEvents>;
+      subscriptions: Array<() => void>;
+      lastTurn: LastTurn | null;
+      difficultyMultipliers: DifficultyMultipliers;
+      holdings: Holdings;
+      map: RunMap;
+      deck: Deck;
+      roster: Roster;
+      preTurn: PreTurn;
+      port: Port;
+      afterFight: AfterFight;
+      events: EventPhase;
+    };
+    const m = run as unknown as Mut;
+    m.bus = bus;
+    m.subscriptions = [];
+    // Not in the save: a restore starts with the gates off, as a new run does.
+    run.pauseAtTurnGates = false;
+    // The config's inputs, resolved as the constructor resolves them.
+    const inputs = resolveRunInputs(config);
+    // The level is the snapshot's, whatever the config says (a rollout's
+    // clone loads with none), and the multipliers derive from it over the
+    // config's overrides. A level off the ladder rejects, as an unknown
+    // daemon does: a silent fall to 0 would hand back an easier run than the
+    // one saved.
+    if (!isEscalationLevel(snap.escalation)) {
+      throw new Error(
+        `Run.fromJSON: escalation level ${String(snap.escalation)} is not on the ladder (0 to ${ESCALATION_MAX})`,
+      );
+    }
+    m.escalation = snap.escalation;
+    m.difficultyMultipliers = withEscalation(inputs.difficultyMultipliers, snap.escalation);
+    // The root and the counters are all there is to restore: each stream
+    // derives again at its occurrence, and no occurrence spans a save.
+    m.streamRoot = snap.streamRoot;
+    // The daemon and packet ids are checked as they are read.
+    m.holdings = new Holdings(Run.holdingsHost(run), inputs.drawAmountAdd, savedHoldings(snap));
+    // The character by id, rejecting an unknown one as the daemons do: a
+    // silent fall to the Soldier would rewrite the run's draft pools.
+    const character = characterById(snap.characterId);
+    if (character === undefined) {
+      throw new Error(
+        `Run.fromJSON: unknown character id '${snap.characterId}' (not in the catalog)`,
+      );
+    }
+    m.character = character;
+    // The boss and the cleared sector are checked as they are read.
+    m.map = new RunMap(Run.mapHost(run), inputs, { saved: snap });
+    m.roster = new Roster(Run.rosterHost(run), { saved: snap });
+    m.deck = new Deck(Run.deckHost(run), snap);
+    m.preTurn = new PreTurn(Run.preTurnHost(run), inputs.passIsFinal, snap);
+    m.enemyHealth = snap.enemyHealth;
+    m.turnIndex = snap.turnIndex;
+    m.clearedCamps = snap.clearedCamps.slice();
+    // The encounter from its saved id; unlike the other ids, one the
+    // catalog lacks loads as none rather than rejecting. The wave cursor
+    // restores as it is, never changed in place.
+    m.selectedEncounter = resolveSelectedEncounter(snap.selectedEncounterId);
+    m.waveCursor = snap.waveCursor;
+    m.encounterMap = snap.encounterMap;
+    m.phase = snap.phase;
+    m.currentEncounter = snap.currentEncounter;
+    m.fallenLedger = snap.fallenLedger.map((r) => ({ ...r }));
+    // The pending offers, and an event's reward refs, checked as they are
+    // read.
+    m.afterFight = new AfterFight(Run.afterFightHost(run), snap);
+    // The event's state, whose ids `EventPhase` checks against the load's
+    // catalog.
+    m.events = new EventPhase(Run.eventHost(run), inputs, snap);
+    m.port = new Port(Run.portHost(run), snap);
+    m.lastTurn = snap.lastTurn === null ? null : { ...snap.lastTurn };
+    run['subscribe']();
+    return run;
+  }
+
+  // ── the parts: what each may use of the run, and the names it answers to ──────
 
   // ── the holdings (`Holdings.ts`) ─────────────────────────────────────────
 
@@ -898,783 +1698,4 @@ export class Run {
   effectiveEventCombatChance(): number {
     return this.events.effectiveEventCombatChance();
   }
-
-  /**
-   * Start the encounter at the current node: pick it and its battlefield,
-   * reset the encounter's state (the enemy pool full, the turn count 0, the
-   * deck rebuilt and shuffled, the deployment counts and the effect store
-   * cleared), land the pending buffs, fire the daemons' `encounterStart`
-   * hooks, and start the first turn. `playerHealth` carries over, since the
-   * pool is the run's.
-   *
-   * `eventForcedEncounterId` is an event's `start-encounter` fight. It wins
-   * over `forcedEncounterId` for this encounter, and `selectEncounter` takes
-   * it past the sector's pools when its kind is `normal`, an event node's;
-   * a fight of another kind is passed over for the pool's draw.
-   */
-  private beginEncounter(eventForcedEncounterId?: string): void {
-    // A boss node takes the boss and board picked at the sector's entry
-    // (`rollBossForSector`), so the fight is the one forewarned, and draws
-    // nothing here. The id resolves now and throws on a catalog miss;
-    // `fromJSON` checks it on a load.
-    if (this.map.kindOf(this.map.currentNodeId) === 'boss') {
-      const boss = getEncounter(this.map.bossEncounterId);
-      if (boss === undefined) {
-        throw new Error(
-          `Run.beginEncounter: pre-rolled boss "${this.map.bossEncounterId}" not in the catalog`,
-        );
-      }
-      this.selectedEncounter = boss;
-      this.encounterMap = this.map.bossEncounterMap;
-    } else {
-      // Any other node picks its encounter from the sector's pools, then
-      // builds its board, both on the `'map'` stream keyed to the node.
-      const mapRng = this.streamRng('map', this.map.sectorIndex, this.map.currentNodeId);
-      const selection = selectEncounter(
-        this.map.currentSector(),
-        { hop: this.map.currentHop, nodeKind: this.map.kindOf(this.map.currentNodeId) },
-        mapRng,
-        getEncounter,
-        eventForcedEncounterId ?? this.map.scriptAt('encounter', this.map.currentHop),
-      );
-      this.selectedEncounter = selection.encounter;
-      // The board's draws follow the selection's on the same stream.
-      this.encounterMap = this.map.buildEncounterMap(selection.layoutId, this.map.currentHop, mapRng);
-    }
-    // Both branches set the encounter: the enemy's pool fills from it, and
-    // its waves start from the top.
-    this.waveCursor = null;
-    this.enemyHealth = this.enemyPoolOf(this.selectedEncounter!);
-    this.turnIndex = 0;
-    this.clearedCamps = [];
-    this.lastTurn = null;
-    // The deck is rebuilt from the roster as it is now, so a new recruit is
-    // in it.
-    this.deck.start(this.roster.team.length);
-    // Deployment counts are the encounter's; `beginTurn` adds each turn's
-    // hand (`recordDeployment`).
-    this.roster.resetDeploymentCounts();
-    this.roster.resetEncounterEffects();
-    // The buffs a packet put on a unit away from battle land now, after the
-    // reset that would clear them, and the last encounter's injected rules
-    // expire; a rule injected for the run stays.
-    this.roster.drainPendingEncounterEffects();
-    this.preTurn.injectedEncounterRules = [];
-    // The daemons' `encounterStart` hooks, on the `'daemon'` stream's site
-    // 0 for this node. No shipped daemon has one.
-    this.holdings.executeInstantOps(
-      resolveInstantHooks(
-        this.holdings.daemons,
-        'encounterStart',
-        {},
-        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 0, 0),
-      ),
-    );
-    this.startNextTurn();
-  }
-
-  /**
-   * The active encounter's enemy pool at full (`enemyPoolOf`), which the
-   * battle scene's gauge, the turn payloads and a capped turn's result read;
-   * `HEALTH.enemyHealthMax` outside an encounter, where none of them reads
-   * it.
-   */
-  get enemyHealthPoolMax(): number {
-    return this.selectedEncounter === null
-      ? HEALTH.enemyHealthMax
-      : this.enemyPoolOf(this.selectedEncounter);
-  }
-
-  /**
-   * An encounter's enemy pool in this run: its authored `healthPool` under
-   * the run's enemy-morale multiplier. The one read of `healthPool` in the
-   * Run. The pool a fight starts with, the maximum the gauges and payloads
-   * carry and the stage condition's denominator all come from here; a
-   * multiplier on one of them alone would flip a staged encounter at the
-   * wrong fraction of its pool.
-   */
-  private enemyPoolOf(encounter: Encounter): number {
-    return scaledEnemyPool(encounter.healthPool, this.difficultyMultipliers.enemyMorale);
-  }
-
-  /**
-   * The active encounter's name, for the battle HUD's enemy pane; `null`
-   * outside an encounter.
-   */
-  get currentEncounterName(): string | null {
-    return this.selectedEncounter?.name ?? null;
-  }
-
-  /**
-   * Start the next turn: draw its hand, resolve its grants, then with
-   * `pauseAtTurnGates` on enter `turn-intro` and emit `turn:starting` for
-   * the pre-turn screen (`advanceTurn` goes on), or with it off enter
-   * `battle` and begin the turn. The hand is drawn before the gate so
-   * `turn:starting` carries it and `beginTurn` fields it; both paths draw.
-   */
-  private startNextTurn(): void {
-    this.deck.deal(this.holdings.effectiveDrawAmount);
-    // The daemons' `turnStart` hooks, on the `'daemon'` stream's site 1 for
-    // this turn, on both paths. A chance hook (Mercury) flips its coin here.
-    // The resolution is the turn's new queue, so no grant's `used` or
-    // `passed` carries over.
-    const resolution = resolveTurnGrants(
-      this.holdings.daemons,
-      this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 1, this.turnIndex),
-    );
-    this.preTurn.turnGrants = resolution.grants;
-    // The walk's instant ops, executed here from its resolution: resolving
-    // again would flip each coin twice (gotcha #115). Before the emit, so the
-    // pre-turn screen reads their effect.
-    this.holdings.executeInstantOps(resolution.instants);
-    if (this.pauseAtTurnGates) {
-      this.phase = 'turn-intro';
-      this.bus.emit('turn:starting', this.turnStartingPayload());
-    } else {
-      this.phase = 'battle';
-      this.beginTurn();
-    }
-  }
-
-  /**
-   * The `turn:starting` payload, whose fields `events.ts` documents, built
-   * from the run's state alone, so `resume()` rebuilds the one the live run
-   * emitted. Only valid at the pre-turn gate, inside an encounter, where the
-   * map and the encounter are set.
-   */
-  private turnStartingPayload(): GameEvents['turn:starting'] {
-    const { layoutId, gridW, gridH, theme } = this.encounterMap!;
-    const encounter = this.selectedEncounter!;
-    return {
-      turn: this.turnIndex + 1,
-      hop: this.map.currentHop,
-      playerHealth: this.holdings.playerHealth,
-      playerHealthMax: HEALTH.playerHealthMax,
-      enemyHealth: this.enemyHealth,
-      enemyHealthMax: this.enemyHealthPoolMax,
-      hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
-      drawPile: this.preTurn.resolvePileForDisplay(this.deck.drawPile),
-      discardPile: this.preTurn.resolvePileForDisplay(this.deck.discardPile),
-      grants: this.preTurn.grantViews(),
-      empowerStacks: this.preTurn.empowerStacks(),
-      // A gate is whether the daemon has the hook at all, not this turn's
-      // resolution.
-      daemons: this.holdings.daemons.map((d) => ({
-        id: d.id,
-        name: d.name,
-        description: d.description,
-        redrawGate: daemonRedrawHook(d) !== undefined,
-        empowerGate: daemonEmpowerHook(d) !== undefined,
-      })),
-      encounter: { name: encounter.name, kind: encounter.kind },
-      map: { layoutId, gridW, gridH, theme },
-      drawAmount: this.holdings.effectiveDrawAmount,
-      poolAtRisk: this.previewPoolAtRisk(),
-      // The completed turn's number is `turnIndex`, which `resolveTurn`
-      // advanced.
-      lastTurn:
-        this.lastTurn === null
-          ? null
-          : { ...this.lastTurn, fallen: this.fallenForTurn(this.turnIndex).thisTurn },
-    };
-  }
-
-  /**
-   * Roll the turn's world seed and enemy wave without changing the run: the
-   * turn's `'battle'` stream, keyed (sectorIndex, nodeId, turnIndex), draws
-   * the seed and then the wave, the selected encounter's waves advanced one
-   * turn (`waveForTurn`) and resolved to a team (`resolveWave`). The seed is
-   * drawn first, so the wave's varying draw count moves nothing else. A
-   * wave's stage condition reads the enemy pool's fraction as it stands.
-   *
-   * What it reads is saved state at the turn's boundary (the stream root,
-   * the counters, the wave cursor, the enemy pool, the roster and the
-   * fold), so a load rolls the same turns. `beginTurn` commits the result;
-   * the risk preview rolls it before the gate and keeps only the power. The
-   * two get the same wave, since a keyed stream consumes nothing from a
-   * parent (gotcha #125) and nothing at the gate moves an input:
-   * `removeRosterUnit` is refused there, a packet's draw changes `hand`
-   * and not the fold, and a heal moves the player's pool, not the enemy's.
-   * Run.test.ts pins that a preview moves nothing ("the preview derive
-   * perturbs nothing") and that the gate's preview is the fielded wave's.
-   */
-  private rollTurnWave(): { worldSeed: number; cursor: WaveCursor | null; enemyTeam: UnitTemplate[] } {
-    const battleRng = this.streamRng('battle', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
-    const worldSeed = Math.floor(battleRng.next() * 0x1_0000_0000);
-    const encounter = this.selectedEncounter;
-    if (encounter === null) {
-      throw new Error('Run.rollTurnWave: no selected encounter — outside an encounter');
-    }
-    const enemyPool = this.enemyPoolOf(encounter);
-    const encounterState: EncounterState = {
-      poolFraction: enemyPool > 0 ? this.enemyHealth / enemyPool : 0,
-    };
-    const { spec, cursor } = waveForTurn(encounter.waves, this.waveCursor, encounterState, battleRng);
-    const waveContext: WaveContext = {
-      roster: this.roster.team,
-      // The basis of the wave's count and its level budget is the hand the
-      // fold deals, `min(roster, effectiveDrawAmount)`, one number for
-      // both, so they cannot disagree. A lasting draw modifier grows the
-      // opposition with the hand; a packet's draw changes `hand` and never
-      // reaches it. A daemon that moves `drawAmount` owes its description
-      // the coupling ("Foes muster to match"), since nothing else tells the
-      // player.
-      handSize: Math.min(this.roster.team.length, this.holdings.effectiveDrawAmount),
-      waveSizeMultiplier: this.difficultyMultipliers.waveSize,
-      levelBudgetMultiplier: this.difficultyMultipliers.levelBudget,
-    };
-    const enemyTeam = resolveWave(spec, waveContext, battleRng);
-    return { worldSeed, cursor, enemyTeam };
-  }
-
-  /**
-   * The pre-turn risk line: the most this turn can cost the player's pool,
-   * the whole hand falling at its base power (`playerExposure`, which says
-   * what the bound leaves out), capped at the pool. Carried by
-   * `turn:starting`, `turn:handRedrawn` and `run:packetUsed`; display only,
-   * never saved, never read by the sim.
-   */
-  previewPoolAtRisk(): number {
-    return this.previewPoolsAtRisk().player;
-  }
-
-  /**
-   * Both bounds, for the notch on each of the battle HUD's gauges: the
-   * player's (`playerExposure`, capped at its pool) and the enemy's
-   * (`enemyExposure` over the turn's wave, capped at its pool). In battle
-   * the wave is the fielded one; before it, the one `rollTurnWave` rolls,
-   * since a roll after `beginTurn` has committed the wave cursor would be
-   * the next wave. Display only, never saved, never read by the sim.
-   */
-  previewPoolsAtRisk(): { player: number; enemy: number } {
-    const enemyTeam = this.currentEncounter?.enemyTeam ?? this.rollTurnWave().enemyTeam;
-    const fielded = {
-      player: this.deck.hand.reduce((sum, idx) => sum + this.roster.team[idx]!.stats.power, 0),
-      enemy: enemyTeam.reduce((sum, t) => sum + t.stats.power, 0),
-    };
-    return {
-      player: Math.min(this.holdings.playerHealth, playerExposure(fielded)),
-      enemy: Math.min(this.enemyHealth, enemyExposure(fielded)),
-    };
-  }
-
-  /**
-   * Begin one turn's battle: roll its world seed and wave (`rollTurnWave`)
-   * and commit the wave's cursor, field the hand `startNextTurn` drew,
-   * record the deployment, set `currentEncounter`, and emit
-   * `battle:started`, on which `Game` mounts the battle scene and a headless
-   * driver builds its World. The battlefield is the encounter's, built once
-   * before its first turn.
-   */
-  private beginTurn(): void {
-    if (this.encounterMap === null) {
-      throw new Error('Run.beginTurn: no encounterMap — beginTurn outside an encounter');
-    }
-    const { layoutId, gridW, gridH, terrainSeed, theme } = this.encounterMap;
-    const encounter = this.selectedEncounter;
-    if (encounter === null) {
-      throw new Error('Run.beginTurn: no selected encounter — beginTurn outside an encounter');
-    }
-    const { worldSeed, cursor, enemyTeam } = this.rollTurnWave();
-    this.waveCursor = cursor;
-
-    // Each fielded card is a copy, never `this.team`'s template: stamped with
-    // its roster index, which `xpAwards` carries back at the battle's end,
-    // and seeded with its slot's encounter effects and its fatigue. Fatigue
-    // counts the earlier deployments this encounter, read before this
-    // turn's is recorded (`fatigue.ts`).
-    const stampedPlayerTeam = this.deck.hand.map((idx) => {
-      const t = this.roster.team[idx]!;
-      const seedEffects: StatusEffect[] = this.roster.encounterEffects[idx]!.map(cloneEffect);
-      const fatigue = fatigueEffect(this.roster.deploymentCounts[idx]!);
-      if (fatigue) seedEffects.push(fatigue);
-      return {
-        ...t,
-        rosterIndex: idx,
-        ...(seedEffects.length > 0 ? { effects: seedEffects } : {}),
-      };
-    });
-    this.roster.recordDeployment(this.deck.hand);
-    const battleEncounter: BattleEncounter = {
-      worldSeed,
-      terrainSeed,
-      layoutId,
-      gridW,
-      gridH,
-      theme,
-      kind: encounter.kind,
-      ...(this.clearedCamps.length > 0 ? { clearedCamps: this.clearedCamps.slice() } : {}),
-      playerTeam: stampedPlayerTeam,
-      enemyTeam,
-      // Compiled each turn, so a daemon taken from a turn's reward fights
-      // from the next. In fire order: the daemons' rules, then the run's
-      // injected rules, then the encounter's; a rule a packet injects before
-      // the turn fights in it. The injected entries lose their source ids
-      // here, which the sim never sees.
-      battleRules: [
-        ...battleRulesFor(this.holdings.daemons),
-        ...this.preTurn.injectedRunRules.map((e) => e.rule),
-        ...this.preTurn.injectedEncounterRules.map((e) => e.rule),
-      ],
-    };
-    this.currentEncounter = battleEncounter;
-    // The whole fixture rides the payload, for the trace recorder and the
-    // journal's replay.
-    this.bus.emit('battle:started', { worldSeed, encounter: battleEncounter });
-  }
-
-  /**
-   * A turn's battle ended (`battle:ended`), which ends the turn, not the
-   * node. Charge the pools, bank the turn's XP and roll its rewards unless
-   * the encounter is lost, then pause at the turn-outcome gate, or with the
-   * gates off go straight on through the gate chain.
-   */
-  private handleTurnEnded(
-    winner: GameEvents['battle:ended']['winner'],
-    xpAwards: GameEvents['battle:ended']['xpAwards'],
-    survivorPower: GameEvents['battle:ended']['survivorPower'],
-    tallies: GameEvents['battle:ended']['tallies'],
-    campKills?: GameEvents['battle:ended']['campKills'],
-    reason?: GameEvents['battle:ended']['reason'],
-    fallenPower?: GameEvents['battle:ended']['fallenPower'],
-  ): void {
-    if (this.phase !== 'battle') return;
-    this.currentEncounter = null;
-    // Only a test's fake leaves out `survivorPower`, `fallenPower` or
-    // `reason`; the World always sets them. Absent power charges nothing,
-    // and an absent reason reads a 'draw' as the cap and anything else as
-    // decisive.
-    const sp = survivorPower ?? { player: 0, enemy: 0 };
-    const fp = fallenPower ?? { player: 0, enemy: 0 };
-    const why: TurnEndReason = reason ?? (winner === 'draw' ? 'cap' : 'decisive');
-    const applied = this.resolveTurn(why, sp, fp);
-    // On both paths, so a gated and a headless run save the same state.
-    this.lastTurn = { winner, reason: why };
-    for (const kill of campKills ?? []) this.clearedCamps.push(kill.campId);
-    const result = this.turnResult();
-    // The turn's XP banks at its boundary, so a unit that levels fights
-    // stronger from the next turn. A turn that loses the encounter banks
-    // nothing and rolls nothing: the defeat ends the run, so its levels and
-    // loot would be dead state, and a level-up pause before the defeat
-    // screen noise.
-    if (result !== 'lost') {
-      const promotions = this.roster.bankXpAwards(xpAwards);
-      if (promotions.length > 0) this.afterFight.pendingPromotions = promotions;
-      this.afterFight.rollSpoils({
-        bits: tallies?.bits ?? 0,
-        campKills,
-        won: result === 'won' ? (this.selectedEncounter?.rewards ?? []) : null,
-      });
-    }
-    if (this.pauseAtTurnGates) {
-      // The turn-outcome gate. No screen shows it: `Game` sends
-      // `advanceTurn` after the battle's outro, and the fuzz bot at once;
-      // the advance goes on through the gate chain.
-      this.phase = 'turn-outcome';
-      this.bus.emit('turn:resolved', {
-        turn: this.turnIndex,
-        winner,
-        reason: why,
-        // The losses applied, as each pool took them, not the rule's
-        // arithmetic again; the uncapped charges ride `pools:chipped`.
-        enemyPoolChip: applied.enemy,
-        playerPoolChip: applied.player,
-        result,
-        playerHealth: this.holdings.playerHealth,
-        playerHealthMax: HEALTH.playerHealthMax,
-        enemyHealth: this.enemyHealth,
-        enemyHealthMax: this.enemyHealthPoolMax,
-        // `resolveTurn` has advanced `turnIndex`, so it is the completed
-        // turn.
-        fallen: this.fallenForTurn(this.turnIndex),
-      });
-    } else {
-      // With the gates off, the gate chain runs at once; the headless loop
-      // resolves each gate it stops at, which re-enters the chain.
-      this.afterFight.continueFromTurnGate();
-    }
-  }
-
-  /**
-   * Charge one turn to the pools by the chip rule (`turnCharges`, whose
-   * header gives the rule), each pool floored at 0; the turn's winner does
-   * not enter the charge. Returns the loss each pool took, after the floor;
-   * `pools:chipped` carries those and the uncapped charges. Deciding and
-   * acting on the result are apart (`turnResult`, `continueAfterTurn`) so
-   * the turn-outcome gate can stand between them.
-   */
-  private resolveTurn(
-    reason: TurnEndReason,
-    survivorPower: SidePower,
-    fallenPower: SidePower,
-  ): { player: number; enemy: number } {
-    // First and always, so a turn that charges nothing still counts toward
-    // the turn cap.
-    this.turnIndex += 1;
-    const charges = turnCharges(reason, survivorPower, fallenPower);
-    const playerBefore = this.holdings.playerHealth;
-    const enemyBefore = this.enemyHealth;
-    this.enemyHealth = Math.max(0, this.enemyHealth - charges.enemy);
-    this.holdings.setPlayerHealth(this.holdings.playerHealth - charges.player, 'chip');
-    // On both paths, from the one site that charges the pools.
-    this.bus.emit('pools:chipped', {
-      turn: this.turnIndex,
-      playerBefore,
-      playerAfter: this.holdings.playerHealth,
-      enemyBefore,
-      enemyAfter: this.enemyHealth,
-      playerCharge: charges.player,
-      enemyCharge: charges.enemy,
-    });
-    return { player: playerBefore - this.holdings.playerHealth, enemy: enemyBefore - this.enemyHealth };
-  }
-
-  /**
-   * The encounter's state after the turn just charged, without acting on
-   * it. In order: the player's pool at 0 loses, so a turn that empties both
-   * is a defeat; the enemy's at 0 wins; at `HEALTH.maxTurns` turns the
-   * larger fraction of pool left wins and the player loses a tie, which
-   * ends an encounter whose turns charge nothing; otherwise it goes on. It
-   * reads only the pools and the turn count, so the gate chain can read it
-   * again.
-   */
-  private turnResult(): 'won' | 'lost' | 'ongoing' {
-    if (this.holdings.playerHealth <= 0) return 'lost';
-    if (this.enemyHealth <= 0) return 'won';
-    if (this.turnIndex >= HEALTH.maxTurns) {
-      const playerFrac = this.holdings.playerHealth / HEALTH.playerHealthMax;
-      const enemyFrac = this.enemyHealth / this.enemyHealthPoolMax;
-      return playerFrac > enemyFrac ? 'won' : 'lost';
-    }
-    return 'ongoing';
-  }
-
-  /**
-   * Act on the turn's result: end the encounter, won or lost, or start the
-   * next turn. The gate chain's last step, once the reward and the
-   * promotion are clear (`AfterFight.continueFromTurnGate`). The result is
-   * read again here: a pause can only raise the player's pool (a
-   * `poolHealth` reward), which cannot change the route, so it routes as the
-   * boundary did.
-   */
-  private continueAfterTurn(): void {
-    const result = this.turnResult();
-    if (result === 'lost') {
-      this.finishEncounter('defeat');
-    } else if (result === 'won') {
-      this.finishEncounter('win');
-    } else {
-      this.startNextTurn();
-    }
-  }
-
-  /**
-   * Go on from a turn gate (the `advanceTurn` command): from `turn-intro`
-   * begin the turn's battle, from `turn-outcome` run the gate chain. A
-   * no-op in any other phase (`Command.ts`), so a stray dispatch, a double
-   * click or a timer that outlived its screen, changes nothing.
-   */
-  private handleAdvanceTurn(): void {
-    if (this.phase === 'turn-intro') {
-      this.phase = 'battle';
-      this.beginTurn();
-    } else if (this.phase === 'turn-outcome') {
-      this.afterFight.continueFromTurnGate();
-    }
-  }
-
-  /**
-   * End the encounter: run the daemons' `encounterEnd` hooks, clear the
-   * encounter's state, then on a defeat enter `defeat` and on a win go on
-   * (`advancePastBattle`). No XP is left to bank: each turn's, the last
-   * included, banked at its boundary, and a promotion it brought has
-   * already paused.
-   */
-  private finishEncounter(outcome: 'win' | 'defeat'): void {
-    // First, on both outcomes, with the outcome as the `won` filter, which
-    // the parse allows only on this trigger; on the `'daemon'` stream's site
-    // 2 for this node. A heal here can leave a lost run a pool above 0,
-    // which changes nothing: the run is over.
-    this.holdings.executeInstantOps(
-      resolveInstantHooks(
-        this.holdings.daemons,
-        'encounterEnd',
-        { won: outcome === 'win' },
-        this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 2, 0),
-      ),
-    );
-    // The battlefield, the encounter and its wave cursor end with it.
-    this.encounterMap = null;
-    this.selectedEncounter = null;
-    this.waveCursor = null;
-    this.lastTurn = null;
-    // An event's reward override too, on either outcome, so it never
-    // outlives the fight it was for.
-    this.afterFight.pendingRewardOverride = null;
-    if (outcome === 'defeat') {
-      this.phase = 'defeat';
-      this.bus.emit('run:defeated', {});
-      return;
-    }
-    this.advancePastBattle();
-  }
-
-  /**
-   * After a won encounter: at the sector's terminal, win the run at a sink
-   * of the sector graph or go on to the next sector; anywhere else, offer
-   * a recruit.
-   */
-  private advancePastBattle(): void {
-    if (this.map.atTerminal) {
-      // A sector is a chapter of one run, so the next carries the roster and
-      // the pool (raised to the seam's floor).
-      if (this.map.inLastSector) {
-        this.phase = 'complete';
-        this.bus.emit('run:victory', {});
-      } else {
-        this.map.advanceSector();
-      }
-    } else {
-      this.afterFight.offerRecruits();
-    }
-  }
-
-  /**
-   * Emit again the gate event of the phase the run is in, so a run loaded
-   * from a save mounts the screen it was saved at: `Game` mounts the
-   * screens from these events. The payload is the one the live run emitted
-   * on reaching the gate, rebuilt from saved state. `map` has no event
-   * (`Game` routes it by the phase). `battle` and `turn-outcome` throw:
-   * `Game`'s autosave skips both, so no save is at either.
-   */
-  resume(): void {
-    switch (this.phase) {
-      case 'map':
-        return;
-      case 'port':
-        this.bus.emit('port:entered', { nodeId: this.map.currentNodeId });
-        return;
-      case 'event':
-        this.bus.emit('event:entered', {
-          nodeId: this.map.currentNodeId,
-          eventId: gateState(this.activeEvent, 'event', 'activeEvent').eventId,
-        });
-        return;
-      case 'rest':
-        this.bus.emit('rest:entered', { nodeId: this.map.currentNodeId });
-        return;
-      case 'turn-intro':
-        this.bus.emit('turn:starting', this.turnStartingPayload());
-        return;
-      case 'reward':
-        this.bus.emit('reward:offered', {
-          rewards: gateState(this.afterFight.pendingRewards, 'reward', 'pendingRewards').slice(),
-        });
-        return;
-      case 'promotion':
-        this.bus.emit('promotion:pending', {
-          promotions: gateState(this.afterFight.pendingPromotions, 'promotion', 'pendingPromotions'),
-        });
-        return;
-      case 'recruit':
-        this.bus.emit('recruit:offered', { units: gateState(this.afterFight.currentOffer, 'recruit', 'currentOffer') });
-        return;
-      case 'sectorCleared':
-        gateState(this.map.clearedSector, 'sectorCleared', 'clearedSector');
-        this.bus.emit('sector:cleared', this.map.sectorClearedPayload());
-        return;
-      case 'defeat':
-        this.bus.emit('run:defeated', {});
-        return;
-      case 'complete':
-        this.bus.emit('run:victory', {});
-        return;
-      case 'battle':
-      case 'turn-outcome':
-        throw new Error(`Run.resume: the '${this.phase}' phase is not a gate a run resumes at`);
-    }
-  }
-
-  toJSON(): RunSnapshot {
-    return {
-      schemaVersion: RUN_SCHEMA_VERSION,
-      // The stream root and the three occurrence counters, from which every
-      // stream derives.
-      streamRoot: this.streamRoot,
-      sectorIndex: this.map.sectorIndex,
-      deckShuffleIndex: this.deck.deckShuffleIndex,
-      eventStep: this.events.eventStep,
-      // A copy of each slot, since a sale sets `sold` in place; the
-      // templates go by reference, never changed after the roll.
-      portStock:
-        this.port.portStock === null
-          ? null
-          : {
-              units: this.port.portStock.units.map((s) => ({ ...s })),
-              packets: this.port.portStock.packets.map((s) => ({ ...s })),
-              daemons: this.port.portStock.daemons.map((s) => ({ ...s })),
-            },
-      // Copies: the event cursor, the flags (written in place), and each
-      // pinned reward ref, which can be the authored catalog's own object.
-      activeEvent: this.activeEvent === null ? null : { ...this.activeEvent },
-      eventFlags: { ...this.events.eventFlags },
-      pendingRewardOverride: copyRefs(this.afterFight.pendingRewardOverride),
-      // The daemons and the character by id, resolved from the catalogs on
-      // a load.
-      daemonIds: this.holdings.daemons.map((d) => d.id),
-      characterId: this.character.id,
-      // The level; a load derives its multipliers.
-      escalation: this.escalation,
-      // A copy of each grant, since `used` and `passed` change in place; the
-      // buffs go by reference, never changed (`empowerEffect` copies their
-      // mods when it applies one).
-      turnGrants: this.preTurn.turnGrants.map((g) => ({ ...g })),
-      currentSectorId: this.map.currentSectorId,
-      currentSectorNodeId: this.map.currentSectorNodeId,
-      nodeMap: this.map.nodeMap,
-      // The boss pair is never changed after its roll, so it goes by
-      // reference, as `encounterMap` does.
-      bossEncounterId: this.map.bossEncounterId,
-      bossEncounterMap: this.map.bossEncounterMap,
-      team: this.roster.team.slice(),
-      deploymentCounts: this.roster.deploymentCounts.slice(),
-      // Deep copies: a merge changes an effect in place, so the save must
-      // share nothing with the live store.
-      encounterEffects: this.roster.encounterEffects.map((slot) => slot.map(cloneEffect)),
-      drawPile: this.deck.drawPile.slice(),
-      discardPile: this.deck.discardPile.slice(),
-      hand: this.deck.hand.slice(),
-      bits: this.holdings.bits,
-      cache: this.holdings.cache.slice(),
-      // The packets' stores: the pending effects deep-copied as the live
-      // store is; the injected rules copied by entry, never changed but kept
-      // apart from the live lists.
-      pendingEncounterEffects: this.roster.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
-      injectedEncounterRules: this.preTurn.injectedEncounterRules.map(cloneInjectedRule),
-      injectedRunRules: this.preTurn.injectedRunRules.map(cloneInjectedRule),
-      playerHealth: this.holdings.playerHealth,
-      enemyHealth: this.enemyHealth,
-      turnIndex: this.turnIndex,
-      clearedCamps: this.clearedCamps.slice(),
-      selectedEncounterId: this.selectedEncounter?.id ?? null,
-      waveCursor: this.waveCursor,
-      encounterMap: this.encounterMap,
-      currentNodeId: this.map.currentNodeId,
-      phase: this.phase,
-      currentEncounter: this.currentEncounter,
-      // Row copies, so the save shares nothing with the live list, which
-      // only grows.
-      fallenLedger: this.fallenLedger.map((r) => ({ ...r })),
-      currentOffer: this.afterFight.currentOffer ? this.afterFight.currentOffer.slice() : null,
-      visitedNodes: Array.from(this.map.visitedNodes),
-      pendingPromotions: this.afterFight.pendingPromotions
-        ? this.afterFight.pendingPromotions.slice()
-        : null,
-      // A copy of each portion, so the save is apart from the live offer,
-      // which a resolution splices.
-      pendingRewards: this.afterFight.pendingRewards
-        ? this.afterFight.pendingRewards.map((p) => ({ ...p }))
-        : null,
-      clearedSector: this.map.clearedSector === null ? null : { ...this.map.clearedSector },
-      lastTurn: this.lastTurn === null ? null : { ...this.lastTurn },
-    };
-  }
-
-  /**
-   * Rebuild a Run from a snapshot. It bypasses the constructor (no
-   * `run:started`, no new node map), assigns each field from the snapshot,
-   * then subscribes to the bus for `battle:ended`. The caller gives the
-   * bus: the run slot and a dev load pass the game's, a rollout's clone and
-   * the journal's replay a fresh one.
-   *
-   * `config` is the RunConfig the run was made with, since the snapshot
-   * does not carry a config's inputs; the run slot builds it from the
-   * save's dials (`RunConfig`'s header says which a save keeps). Absent,
-   * the inputs are the shipped defaults; a rollout's clone passes none.
-   * Only the inputs read after construction apply (`resolveRunInputs`);
-   * what shaped construction (the roster, the daemon, the bits, the
-   * character, the Escalation level, the grants) is in the snapshot, which
-   * wins.
-   */
-  static fromJSON(snap: RunSnapshot, bus: EventBus<GameEvents>, config?: RunConfig): Run {
-    if (snap.schemaVersion !== RUN_SCHEMA_VERSION) {
-      throw new Error(`Run.fromJSON: unsupported schema version ${snap.schemaVersion}`);
-    }
-    const run = Object.create(Run.prototype) as Run;
-    type Mut = { -readonly [K in keyof Run]: Run[K] } & {
-      bus: EventBus<GameEvents>;
-      subscriptions: Array<() => void>;
-      lastTurn: LastTurn | null;
-      difficultyMultipliers: DifficultyMultipliers;
-      holdings: Holdings;
-      map: RunMap;
-      deck: Deck;
-      roster: Roster;
-      preTurn: PreTurn;
-      port: Port;
-      afterFight: AfterFight;
-      events: EventPhase;
-    };
-    const m = run as unknown as Mut;
-    m.bus = bus;
-    m.subscriptions = [];
-    // Not in the save: a restore starts with the gates off, as a new run does.
-    run.pauseAtTurnGates = false;
-    // The config's inputs, resolved as the constructor resolves them.
-    const inputs = resolveRunInputs(config);
-    // The level is the snapshot's, whatever the config says (a rollout's
-    // clone loads with none), and the multipliers derive from it over the
-    // config's overrides. A level off the ladder rejects, as an unknown
-    // daemon does: a silent fall to 0 would hand back an easier run than the
-    // one saved.
-    if (!isEscalationLevel(snap.escalation)) {
-      throw new Error(
-        `Run.fromJSON: escalation level ${String(snap.escalation)} is not on the ladder (0 to ${ESCALATION_MAX})`,
-      );
-    }
-    m.escalation = snap.escalation;
-    m.difficultyMultipliers = withEscalation(inputs.difficultyMultipliers, snap.escalation);
-    // The root and the counters are all there is to restore: each stream
-    // derives again at its occurrence, and no occurrence spans a save.
-    m.streamRoot = snap.streamRoot;
-    // The daemon and packet ids are checked as they are read.
-    m.holdings = new Holdings(Run.holdingsHost(run), inputs.drawAmountAdd, savedHoldings(snap));
-    // The character by id, rejecting an unknown one as the daemons do: a
-    // silent fall to the Soldier would rewrite the run's draft pools.
-    const character = characterById(snap.characterId);
-    if (character === undefined) {
-      throw new Error(
-        `Run.fromJSON: unknown character id '${snap.characterId}' (not in the catalog)`,
-      );
-    }
-    m.character = character;
-    // The boss and the cleared sector are checked as they are read.
-    m.map = new RunMap(Run.mapHost(run), inputs, { saved: snap });
-    m.roster = new Roster(Run.rosterHost(run), { saved: snap });
-    m.deck = new Deck(Run.deckHost(run), snap);
-    m.preTurn = new PreTurn(Run.preTurnHost(run), inputs.passIsFinal, snap);
-    m.enemyHealth = snap.enemyHealth;
-    m.turnIndex = snap.turnIndex;
-    m.clearedCamps = snap.clearedCamps.slice();
-    // The encounter from its saved id; unlike the other ids, one the
-    // catalog lacks loads as none rather than rejecting. The wave cursor
-    // restores as it is, never changed in place.
-    m.selectedEncounter = resolveSelectedEncounter(snap.selectedEncounterId);
-    m.waveCursor = snap.waveCursor;
-    m.encounterMap = snap.encounterMap;
-    m.phase = snap.phase;
-    m.currentEncounter = snap.currentEncounter;
-    m.fallenLedger = snap.fallenLedger.map((r) => ({ ...r }));
-    // The pending offers, and an event's reward refs, checked as they are
-    // read.
-    m.afterFight = new AfterFight(Run.afterFightHost(run), snap);
-    // The event's state, whose ids `EventPhase` checks against the load's
-    // catalog.
-    m.events = new EventPhase(Run.eventHost(run), inputs, snap);
-    m.port = new Port(Run.portHost(run), snap);
-    m.lastTurn = snap.lastTurn === null ? null : { ...snap.lastTurn };
-    run['subscribe']();
-    return run;
-  }
 }
-

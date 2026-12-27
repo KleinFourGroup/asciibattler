@@ -245,7 +245,7 @@ export interface RunConfig {
   readonly startingBits?: number;
   /**
    * A per-run amount added to `drawAmount`, the dial for an A/B read of the
-   * hand's size: `Run.effectiveRunStats` folds it as it would a daemon's
+   * hand's size: `Holdings.effectiveRunStats` folds it as it would a daemon's
    * `modifier` rule, so the turn's deal and the enemy budget's draw basis
    * both see it, as a lasting fold and unlike a packet's one-turn draw. The
    * fuzz flag is `--draw-add=<n>` (run mode). Unset or 0 injects no

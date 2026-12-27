@@ -118,3 +118,23 @@ before the starting one). The last changes nothing: `withoutFirstNode`
 keeps the first-node dial from the map generator, which would stamp the
 root as the script does afterwards (4,800 maps, 0 differ). It stays, since
 the step moves code and removes none.
+
+### 186b — holdings (2026-12-27)
+
+`Holdings.ts` holds the bits, the pool, the cache, the daemons, the forced
+draw dial and the stats folded from them. Its list asks two things of the
+run: the bus and the `bits` multiplier. It is constructed from plain values,
+which `savedHoldings` makes from a save with the old id checks, so a new
+run and a load go through one constructor and share the floor at 0.
+
+One difference, in a save that is broken twice: the daemon and packet ids
+are now checked together, before the character's and the boss's, so a save
+with two unknown ids can name the other one in its error. Such a save was
+refused before and still is.
+
+Proofs: 0 of 35 journals differ (4 of 35 under a plant in `gainBits`); the two
+fuzz shapes give the same six files. 42 of 43 plants are caught, one of
+them by a new test asked of `Holdings` alone (`addBits` reports the change
+after the floor; no caller overdraws, so no run can show it). The one left
+changes nothing: `effectiveRarityWeights` without its shortcut gives equal
+weights.

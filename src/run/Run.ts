@@ -25,7 +25,7 @@
  */
 
 import type { EventBus } from '../core/EventBus';
-import type { GameEvents, PoolChangeReason, PromotionInfo } from '../core/events';
+import type { GameEvents, PromotionInfo } from '../core/events';
 import { glyphForArchetype, ALL_ARCHETYPES } from '../sim/archetypes';
 import { type RNG, deriveRng } from '../core/RNG';
 import type { RngStreamKey } from '../core/rngStreams';
@@ -87,10 +87,10 @@ import {
   type InstantOp,
 } from './daemon';
 import type { BattleRule } from '../sim/battleRules';
-import { foldRunStats, RUN_STAT_BASES, type RunStatKey, type RunStatModifier } from './runStats';
 import { cloneEffect, mergeEffectInto, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
 import { EventPhase, type EventHost } from './EventPhase';
+import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
 import { RECRUITMENT } from '../config/recruitment';
 import { TERRAIN } from '../config/terrain';
 import { HEALTH } from '../config/health';
@@ -203,16 +203,14 @@ export class Run {
   /** The docked port's stock (`PortStock`), `null` when not docked: rolled
    *  in `handleEnterNode`, dropped at `leavePort`. */
   portStock: PortStock | null = null;
+  /** The bits, the pool, the cache, the daemons and the stats folded from
+   *  them (`Holdings.ts`). */
+  private readonly holdings: Holdings;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
    *  won turn's boundary, cleared in `finishEncounter`. */
   private pendingRewardOverride: readonly EncounterRewardRef[] | null = null;
-  /** The owned daemons in the order gained: the starting one first (the
-   *  character's, or `RunConfig.daemon`'s, or none), then any a reward, a
-   *  port or an event adds (`addDaemon`), with no cap. The pre-turn grants
-   *  come from these and from a packet's `grantRedraws`. Saved by id. */
-  readonly daemons: DaemonConfig[];
   /** The run's character, fixed for the run's life: it gives the starting
    *  roster and daemon, and the draft pools (its blacklist and weights) at
    *  every recruit offer and port stock, both read from the def as each is
@@ -234,10 +232,6 @@ export class Run {
    *  (only the active one, and `passGrant` finalizes it); off, any pending
    *  grant fires and `passGrant` does nothing. */
   private readonly passIsFinal: boolean;
-  /** The forced-draw dial (`RunConfig.drawAmountAdd`), folded into
-   *  `effectiveRunStats` as one more `drawAmount` add; 0 adds no modifier,
-   *  so the fold's no-modifier path holds. */
-  private readonly drawAmountAdd: number;
   /** The sector map the run walks: `RunConfig.sectorMap`, for tests, else
    *  the shipped `SECTOR_MAP`. */
   private sectorMap: SectorMap;
@@ -274,26 +268,6 @@ export class Run {
   discardPile: number[];
   hand: number[];
   /**
-   * The run's bits, an integer floored at 0, changed only through `addBits`,
-   * which clamps and emits `run:bitsChanged`. Earnings go through `gainBits`,
-   * which applies the folded `bitsGain` stat and the bits multiplier; spending
-   * through `spendBits`. Starts at `RunConfig.startingBits`, else
-   * `config/difficulty.json`'s.
-   */
-  bits: number;
-  /**
-   * The cache: owned packet ids in the order gained, resolved from the
-   * catalog as read. Its capacity is not stored but folded from the
-   * `cacheSize` stat when read (`effectiveCacheSize`), so a daemon that
-   * changes it applies at once. The list may hold more than that capacity
-   * when a daemon shrinks it under what it holds; the overflow
-   * (`cacheOverflow`) stands until the forced discards resolve it. Changed by
-   * `addPacket`, `handleDiscardPacket` (a sale and an event's removal go
-   * through it) and `handleUsePacket`, each emitting `run:cacheChanged`, and
-   * at construction by a granted packet.
-   */
-  cache: string[];
-  /**
    * Out-of-battle `applyBuff` fires (overclock), per roster slot like
    * `encounterEffects`. Such a buff can't go into `encounterEffects`
    * directly, since the next encounter's start clears that store, so it
@@ -312,14 +286,6 @@ export class Run {
    */
   injectedEncounterRules: InjectedRule[];
   injectedRunRules: InjectedRule[];
-  /**
-   * The player's pool, kept for the whole run and never refilled between
-   * encounters except by a heal (a rest, the sector seam's floor, a heal op).
-   * At 0 or below the run is lost. Starts at, and is capped by,
-   * `HEALTH.playerHealthMax`. Each turn charges it by the chip rule
-   * (`chipRule.ts`).
-   */
-  playerHealth: number;
   /**
    * The active encounter's enemy pool: filled at each encounter's start
    * (`enemyPoolOf`, the encounter's `healthPool` under the enemy-morale
@@ -482,7 +448,6 @@ export class Run {
     this.sectorHopsOverride = inputs.sectorHopsOverride;
     this.sectorScatterConfig = inputs.sectorScatterConfig;
     this.passIsFinal = inputs.passIsFinal;
-    this.drawAmountAdd = inputs.drawAmountAdd;
     // The Escalation level: unset is 0, off. A level off the ladder is a
     // caller's mistake and throws; the URL parser drops one before it gets
     // here. Pure of RNG, and at level 0 the multipliers are the resolved ones
@@ -530,29 +495,29 @@ export class Run {
     this.drawPile = [];
     this.discardPile = [];
     this.hand = [];
-    // Clamped, so an override can't start a run below the floor of 0.
-    this.bits = Math.max(0, config?.startingBits ?? DIFFICULTY.startingBits);
-    // Packets arrive by rewards, ports, events and grants; the cache starts
-    // empty.
-    this.cache = [];
     this.pendingEncounterEffects = this.team.map(() => []);
     this.injectedEncounterRules = [];
     this.injectedRunRules = [];
-    // The player's pool starts full; the encounter's state is set when one
-    // begins (`beginEncounter`).
-    this.playerHealth = HEALTH.playerHealthMax;
+    // The encounter's state is set when one begins (`beginEncounter`).
     this.enemyHealth = 0;
     this.turnIndex = 0;
     this.encounterMap = null;
-    // The character's daemon, unless `config.daemon` is set (`null` for
-    // none), which keeps the fuzz's control and fixed arms what they say.
-    // The character's daemon id was checked at parse; a miss still throws.
-    this.daemons =
-      config?.daemon !== undefined
-        ? config.daemon === null
-          ? []
-          : [config.daemon]
-        : [this.resolveCharacterDaemon()];
+    // The pool starts full and the cache empty: packets arrive by rewards,
+    // ports, events and grants. The daemon is the character's, unless
+    // `config.daemon` is set (`null` for none), which keeps the fuzz's
+    // control and fixed arms what they say. The character's daemon id was
+    // checked at parse; a miss still throws.
+    this.holdings = new Holdings(Run.holdingsHost(this), inputs.drawAmountAdd, {
+      bits: config?.startingBits ?? DIFFICULTY.startingBits,
+      playerHealth: HEALTH.playerHealthMax,
+      cache: [],
+      daemons:
+        config?.daemon !== undefined
+          ? config.daemon === null
+            ? []
+            : [config.daemon]
+          : [this.resolveCharacterDaemon()],
+    });
     this.turnGrants = disabledTurnGrants();
     // The grants go last, once every store they add to exists. A daemon or
     // packet grant draws nothing; a unit grant draws its level off the
@@ -603,14 +568,14 @@ export class Run {
   private applyGrant(id: string, unitLevelRng: RNG): void {
     const daemon = daemonById(id);
     if (daemon !== undefined) {
-      this.daemons.push(daemon);
+      this.holdings.daemons.push(daemon);
       return;
     }
     if (packetById(id) !== undefined) {
-      if (!this.cacheHasRoom) {
-        throw new Error(`Run: grant '${id}' overflows the cache (size ${this.effectiveCacheSize})`);
+      if (!this.holdings.cacheHasRoom) {
+        throw new Error(`Run: grant '${id}' overflows the cache (size ${this.holdings.effectiveCacheSize})`);
       }
-      this.cache.push(id);
+      this.holdings.cache.push(id);
       return;
     }
     if ((ALL_ARCHETYPES as readonly string[]).includes(id)) {
@@ -638,22 +603,6 @@ export class Run {
    *  does. */
   private draftPools(): Readonly<Record<UnitRarity, readonly Archetype[]>> {
     return draftPoolsFor(this.character.blacklist);
-  }
-
-  /** The rarity weights as the run-stat fold gives them (Patrician's Seal's
-   *  ×0 on common lands here), derived at each roll. A fold with no
-   *  modifier returns its base block itself, so the path with none hands
-   *  back the config's own record. Both the recruit offer and the port stock
-   *  read it, where the offer's size is the recruit offer's alone. */
-  private effectiveRarityWeights(): Readonly<Record<UnitRarity, number>> {
-    const stats = this.effectiveRunStats();
-    if (stats === RUN_STAT_BASES) return RECRUITMENT.rarityWeights;
-    return {
-      common: stats.rarityWeightCommon,
-      uncommon: stats.rarityWeightUncommon,
-      rare: stats.rarityWeightRare,
-      legendary: stats.rarityWeightLegendary,
-    };
   }
 
   private subscribe(): void {
@@ -784,7 +733,7 @@ export class Run {
         this.handlePassGrant();
         break;
       case 'discardPacket':
-        this.handleDiscardPacket(command.cacheIndex);
+        this.holdings.handleDiscardPacket(command.cacheIndex);
         break;
       case 'usePacket':
         this.handleUsePacket(command.cacheIndex, command.handIndex, command.rosterIndex);
@@ -873,6 +822,77 @@ export class Run {
     this.phase = 'map';
   }
 
+  // ── the holdings (`Holdings.ts`) ─────────────────────────────────────────
+
+  /** What the holdings may read of the run. */
+  private static holdingsHost(run: Run): HoldingsHost {
+    return {
+      bus: run.bus,
+      get difficultyMultipliers() {
+        return run.difficultyMultipliers;
+      },
+    };
+  }
+
+  // The screens, the bots and the tests read and change them through these.
+  get bits(): number {
+    return this.holdings.bits;
+  }
+  get playerHealth(): number {
+    return this.holdings.playerHealth;
+  }
+  set playerHealth(value: number) {
+    this.holdings.playerHealth = value;
+  }
+  get cache(): string[] {
+    return this.holdings.cache;
+  }
+  set cache(value: string[]) {
+    this.holdings.cache = value;
+  }
+  get daemons(): DaemonConfig[] {
+    return this.holdings.daemons;
+  }
+  effectiveBits(base: number): number {
+    return this.holdings.effectiveBits(base);
+  }
+  gainBits(base: number): void {
+    this.holdings.gainBits(base);
+  }
+  spendBits(amount: number): boolean {
+    return this.holdings.spendBits(amount);
+  }
+  get effectiveCacheSize(): number {
+    return this.holdings.effectiveCacheSize;
+  }
+  get effectiveOfferSize(): number {
+    return this.holdings.effectiveOfferSize;
+  }
+  get effectivePortLegendaryOffers(): number {
+    return this.holdings.effectivePortLegendaryOffers;
+  }
+  get effectiveDrawAmount(): number {
+    return this.holdings.effectiveDrawAmount;
+  }
+  get cacheOverflow(): number {
+    return this.holdings.cacheOverflow;
+  }
+  get cacheHasRoom(): boolean {
+    return this.holdings.cacheHasRoom;
+  }
+  addPacket(packetId: string): void {
+    this.holdings.addPacket(packetId);
+  }
+  addDaemon(daemon: DaemonConfig): void {
+    this.holdings.addDaemon(daemon);
+  }
+  removeDaemon(daemonId: string): void {
+    this.holdings.removeDaemon(daemonId);
+  }
+  ownedDaemonIds(): ReadonlySet<string> {
+    return this.holdings.ownedDaemonIds();
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -899,34 +919,34 @@ export class Run {
         placed: placedEvents(run.script),
       }),
       get bits() {
-        return run.bits;
+        return run.holdings.bits;
       },
       get playerHealth() {
-        return run.playerHealth;
+        return run.holdings.playerHealth;
       },
       get team() {
         return run.team;
       },
       get cache() {
-        return run.cache;
+        return run.holdings.cache;
       },
       get cacheHasRoom() {
-        return run.cacheHasRoom;
+        return run.holdings.cacheHasRoom;
       },
       get daemons() {
-        return run.daemons;
+        return run.holdings.daemons;
       },
       get character() {
         return run.character;
       },
-      effectiveRunStats: () => run.effectiveRunStats(),
-      gainBits: (base) => run.gainBits(base),
-      spendBits: (amount) => run.spendBits(amount),
-      setPlayerHealth: (next, reason) => run.setPlayerHealth(next, reason),
-      addPacket: (packetId) => run.addPacket(packetId),
-      handleDiscardPacket: (cacheIndex) => run.handleDiscardPacket(cacheIndex),
-      addDaemon: (daemon) => run.addDaemon(daemon),
-      removeDaemon: (daemonId) => run.removeDaemon(daemonId),
+      effectiveRunStats: () => run.holdings.effectiveRunStats(),
+      gainBits: (base) => run.holdings.gainBits(base),
+      spendBits: (amount) => run.holdings.spendBits(amount),
+      setPlayerHealth: (next, reason) => run.holdings.setPlayerHealth(next, reason),
+      addPacket: (packetId) => run.holdings.addPacket(packetId),
+      handleDiscardPacket: (cacheIndex) => run.holdings.handleDiscardPacket(cacheIndex),
+      addDaemon: (daemon) => run.holdings.addDaemon(daemon),
+      removeDaemon: (daemonId) => run.holdings.removeDaemon(daemonId),
       appendRosterUnit: (unit) => run.appendRosterUnit(unit),
       removeRosterUnit: (index) => run.removeRosterUnit(index),
       startFight: (named) => {
@@ -988,7 +1008,7 @@ export class Run {
     // many as its fold gives (`effectivePortLegendaryOffers`), up to the
     // slot count. Forcing changes no draw (`rollOffer`).
     const forcedTiers: readonly UnitRarity[] = Array.from(
-      { length: Math.min(counts.units, this.effectivePortLegendaryOffers) },
+      { length: Math.min(counts.units, this.holdings.effectivePortLegendaryOffers) },
       () => 'legendary' as const,
     );
     const units: PortUnitSlot[] = rollOffer(
@@ -1001,7 +1021,7 @@ export class Run {
         ),
       this.draftPools(),
       this.character.weightOverrides,
-      this.effectiveRarityWeights(),
+      this.holdings.effectiveRarityWeights(),
       forcedTiers,
     ).map((template) => {
       const { jitter } = PRICES.units;
@@ -1017,7 +1037,7 @@ export class Run {
       counts.packets,
       stockRng,
     ).map((packetId) => ({ packetId, price: packetPrice(packetId), sold: false }));
-    const owned = new Set(this.daemons.map((d) => d.id));
+    const owned = new Set(this.holdings.daemons.map((d) => d.id));
     const daemons: PortDaemonSlot[] = sampleDistinct(
       DAEMONS.map((d) => d.id).filter((id) => !owned.has(id)),
       counts.daemons,
@@ -1037,7 +1057,7 @@ export class Run {
   private stockPort(nodeId: number, goods: readonly PortGood[]): PortStock {
     const unitRng = this.streamRng('portStock', this.sectorIndex, nodeId);
     const baseLevel = Math.round(avgTeamLevel(this.team));
-    const owned = new Set(this.daemons.map((d) => d.id));
+    const owned = new Set(this.holdings.daemons.map((d) => d.id));
     const stock: PortStock = { units: [], packets: [], daemons: [] };
     for (const good of goods) {
       if (good.kind === 'unit') {
@@ -1067,7 +1087,7 @@ export class Run {
     if (this.phase !== 'port' || this.portStock === null) return;
     const slot = this.portStock.units[index];
     if (slot === undefined || slot.sold) return;
-    if (!this.spendBits(slot.price)) return;
+    if (!this.holdings.spendBits(slot.price)) return;
     slot.sold = true;
     this.appendRosterUnit(slot.template);
   }
@@ -1082,14 +1102,14 @@ export class Run {
     if (this.phase !== 'port' || this.portStock === null) return;
     const slot = this.portStock.packets[index];
     if (slot === undefined || slot.sold) return;
-    if (!this.cacheHasRoom) {
-      if (!isIndex(swapCacheIndex, this.cache.length)) return;
-      if (this.bits < slot.price) return;
-      this.handleDiscardPacket(swapCacheIndex);
+    if (!this.holdings.cacheHasRoom) {
+      if (!isIndex(swapCacheIndex, this.holdings.cache.length)) return;
+      if (this.holdings.bits < slot.price) return;
+      this.holdings.handleDiscardPacket(swapCacheIndex);
     }
-    if (!this.spendBits(slot.price)) return;
+    if (!this.holdings.spendBits(slot.price)) return;
     slot.sold = true;
-    this.addPacket(slot.packetId);
+    this.holdings.addPacket(slot.packetId);
   }
 
   /** Buy a stocked daemon. The stock leaves owned daemons out, so the buy
@@ -1104,9 +1124,9 @@ export class Run {
       // a miss is corruption, and throws rather than lose the purchase.
       throw new Error(`Run.handleBuyPortDaemon: unknown daemon id '${slot.daemonId}'`);
     }
-    if (!this.spendBits(slot.price)) return;
+    if (!this.holdings.spendBits(slot.price)) return;
     slot.sold = true;
-    this.addDaemon(daemon);
+    this.holdings.addDaemon(daemon);
   }
 
   /**
@@ -1119,10 +1139,10 @@ export class Run {
   private handleSellPacket(cacheIndex: number): void {
     if (this.phase !== 'port') return;
     if (!Number.isInteger(cacheIndex)) return;
-    const packetId = this.cache[cacheIndex];
+    const packetId = this.holdings.cache[cacheIndex];
     if (packetId === undefined) return;
-    this.handleDiscardPacket(cacheIndex);
-    this.addBits(sellPrice(packetPrice(packetId)));
+    this.holdings.handleDiscardPacket(cacheIndex);
+    this.holdings.addBits(sellPrice(packetPrice(packetId)));
   }
 
   /**
@@ -1135,7 +1155,7 @@ export class Run {
     if (this.phase !== 'port') return;
     if (!isIndex(rosterIndex, this.team.length)) return;
     if (this.team.length <= 1) return;
-    if (!this.spendBits(PRICES.unitRemovalPrice)) return;
+    if (!this.holdings.spendBits(PRICES.unitRemovalPrice)) return;
     this.removeRosterUnit(rosterIndex);
   }
 
@@ -1207,7 +1227,7 @@ export class Run {
     // 0 for this node. No shipped daemon has one.
     this.executeInstantOps(
       resolveInstantHooks(
-        this.daemons,
+        this.holdings.daemons,
         'encounterStart',
         {},
         this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 0, 0),
@@ -1434,7 +1454,7 @@ export class Run {
     // The resolution is the turn's new queue, so no grant's `used` or
     // `passed` carries over.
     const resolution = resolveTurnGrants(
-      this.daemons,
+      this.holdings.daemons,
       this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 1, this.turnIndex),
     );
     this.turnGrants = resolution.grants;
@@ -1463,7 +1483,7 @@ export class Run {
     return {
       turn: this.turnIndex + 1,
       hop: this.currentHop,
-      playerHealth: this.playerHealth,
+      playerHealth: this.holdings.playerHealth,
       playerHealthMax: HEALTH.playerHealthMax,
       enemyHealth: this.enemyHealth,
       enemyHealthMax: this.enemyHealthPoolMax,
@@ -1474,7 +1494,7 @@ export class Run {
       empowerStacks: this.empowerStacks(),
       // A gate is whether the daemon has the hook at all, not this turn's
       // resolution.
-      daemons: this.daemons.map((d) => ({
+      daemons: this.holdings.daemons.map((d) => ({
         id: d.id,
         name: d.name,
         description: d.description,
@@ -1483,7 +1503,7 @@ export class Run {
       })),
       encounter: { name: encounter.name, kind: encounter.kind },
       map: { layoutId, gridW, gridH, theme },
-      drawAmount: this.effectiveDrawAmount,
+      drawAmount: this.holdings.effectiveDrawAmount,
       poolAtRisk: this.previewPoolAtRisk(),
       // The completed turn's number is `turnIndex`, which `resolveTurn`
       // advanced.
@@ -1506,177 +1526,6 @@ export class Run {
   }
 
   /**
-   * The run stats: `RUN_STAT_BASES` folded with the `drawAmountAdd` dial and
-   * every owned daemon's `modifier` rules, at each call, so a daemon gained
-   * or removed counts at once. The fold never rounds (`runStats.ts`); its
-   * readers are the bits settle and the cache, offer, port and draw getters
-   * below, which round or floor, the rarity weights and the event's fight
-   * chance.
-   */
-  private effectiveRunStats(): Readonly<Record<RunStatKey, number>> {
-    const mods: RunStatModifier[] = [];
-    // The dial folds as a daemon's modifier would, so the hand dealt and the
-    // wave's basis (`rollTurnWave`) both see it; at 0 nothing is added.
-    if (this.drawAmountAdd !== 0) {
-      mods.push({ stat: 'drawAmount', op: 'add', value: this.drawAmountAdd });
-    }
-    for (const daemon of this.daemons) {
-      for (const rule of daemon.rules ?? []) {
-        if (rule.kind === 'modifier') mods.push(rule);
-      }
-    }
-    return foldRunStats(RUN_STAT_BASES, mods);
-  }
-
-  /**
-   * The bits an earn of `base` grants: `base` times the folded `bitsGain`
-   * and the run's `bits` difficulty multiplier, rounded once. The multiplier
-   * sits inside the settle, so every earn scales alike. Public because the
-   * reward screen prices its bits rows with it, so what it shows is what the
-   * settle grants, and a bits daemon taken from the offer reprices the rows
-   * left.
-   */
-  effectiveBits(base: number): number {
-    return Math.round(base * this.effectiveRunStats().bitsGain * this.difficultyMultipliers.bits);
-  }
-
-  /**
-   * Earn bits: `effectiveBits`, then `addBits`. Every earn comes through
-   * here (a daemon's instant op, an event's `gainBits`, a reward's bits
-   * portion, which is how a battle's tally lands), so a `bitsGain` daemon
-   * applies to all of them. A port sale's proceeds are a refund and take the
-   * raw `addBits`: through this fold, a `bitsGain` above `1 / sellFraction`
-   * would make every buy and sale a profit.
-   */
-  gainBits(base: number): void {
-    this.addBits(this.effectiveBits(base));
-  }
-
-  /**
-   * Spend bits: the port's buys, the unit removal and an event's bits loss
-   * come through here. The affordability check is here, not at the call
-   * sites, because `addBits` floors at 0, so a raw negative delta would
-   * under-charge a short balance. Returns whether the spend happened; a
-   * spend the balance cannot cover changes nothing and emits nothing. No
-   * fold applies: a price is what it says, and `bitsGain` scales earns only.
-   */
-  spendBits(amount: number): boolean {
-    if (!Number.isInteger(amount) || amount < 0) {
-      throw new Error(`spendBits: amount must be a nonnegative integer (got ${amount})`);
-    }
-    if (amount > this.bits) return false;
-    this.addBits(-amount);
-    return true;
-  }
-
-  /**
-   * Every write to the player's pool after construction and load: floors at
-   * 0 and emits `run:poolChanged` when the value moves, whatever moved it
-   * (the chip, a heal, an event's damage, a rest, the sector seam). Each
-   * caller applies its own cap: a heal and a rest stop at the maximum, and
-   * the seam raises a pool below its floor and leaves one above it. The chip
-   * also emits `pools:chipped`, with the enemy pool and the uncapped charges.
-   * `max` is read at each call, since the fuzz sweep's `--set` writes
-   * `HEALTH` in place.
-   */
-  private setPlayerHealth(next: number, reason: PoolChangeReason): void {
-    const after = Math.max(0, next);
-    const before = this.playerHealth;
-    this.playerHealth = after;
-    if (after !== before) {
-      this.bus.emit('run:poolChanged', { before, after, max: HEALTH.playerHealthMax, reason });
-    }
-  }
-
-  /**
-   * Every change to `bits` after construction and load: floors the balance
-   * at 0 and emits `run:bitsChanged` with the delta applied after the floor,
-   * only when the balance moves, so a spend of 0 or a grant rounded to 0 is
-   * silent.
-   */
-  private addBits(delta: number): void {
-    const next = Math.max(0, this.bits + delta);
-    if (next === this.bits) return;
-    const applied = next - this.bits;
-    this.bits = next;
-    this.bus.emit('run:bitsChanged', { bits: this.bits, delta: applied });
-  }
-
-  /** The packet cache's slots: the `cacheSize` fold, floored. */
-  get effectiveCacheSize(): number {
-    return Math.floor(this.effectiveRunStats().cacheSize);
-  }
-
-  /** The post-battle recruit offer's slots: the `recruitOfferSize` fold,
-   *  floored. A port's unit count does not read it. */
-  get effectiveOfferSize(): number {
-    return Math.floor(this.effectiveRunStats().recruitOfferSize);
-  }
-
-  /** The port unit slots forced to legendary: the `portLegendaryOffers`
-   *  fold, floored; `rollPortStock` caps it at the slot count. */
-  get effectivePortLegendaryOffers(): number {
-    return Math.floor(this.effectiveRunStats().portLegendaryOffers);
-  }
-
-  /**
-   * The cards a turn draws: the `drawAmount` fold, floored, at most
-   * `DECK.maxHandSize` (`deck.ts` says why the cap sits here) and at least
-   * 1. The roster is never empty (`removeRosterUnit`), so no modifier can
-   * deal an empty hand.
-   */
-  get effectiveDrawAmount(): number {
-    return Math.max(
-      1,
-      Math.min(DECK.maxHandSize, Math.floor(this.effectiveRunStats().drawAmount)),
-    );
-  }
-
-  /**
-   * The packets held beyond the cache's size, 0 when none. An event's
-   * `addPacket` on a full cache makes one, as would a fold that shrinks the
-   * size (no shipped daemon moves `cacheSize`). Derived, never saved: a load
-   * restores the cache and the daemons, and this follows. While it is above
-   * 0 the cache overlay asks for discards.
-   */
-  get cacheOverflow(): number {
-    return Math.max(0, this.cache.length - this.effectiveCacheSize);
-  }
-
-  /** Room for one more packet. The reward accept, the port buy, a
-   *  construction grant and an event's `cacheHasRoom` condition read it. */
-  get cacheHasRoom(): boolean {
-    return this.cache.length < this.effectiveCacheSize;
-  }
-
-  /**
-   * Add a packet to the cache. The cache saves ids, so an id not in the
-   * catalog throws rather than poison a save. Fullness is the caller's: the
-   * reward accept and the port buy check `cacheHasRoom` first (the reward's
-   * swap discards a slot), and an event's `addPacket` keeps its grant over a
-   * full cache (`cacheOverflow`). One id may fill several slots.
-   */
-  addPacket(packetId: string): void {
-    if (packetById(packetId) === undefined) {
-      throw new Error(`Run.addPacket: unknown packet id '${packetId}'`);
-    }
-    this.cache.push(packetId);
-    this.emitCacheChanged();
-  }
-
-  /**
-   * Discard one cache slot (the `discardPacket` command), at will or to
-   * clear an overflow. A bad index is a no-op (`Command.ts`). Allowed in any
-   * phase: the cache touches no battle, the overlay opens on any screen, and
-   * an overflow must be cleared wherever it arose.
-   */
-  private handleDiscardPacket(cacheIndex: number): void {
-    if (!isIndex(cacheIndex, this.cache.length)) return;
-    this.cache.splice(cacheIndex, 1);
-    this.emitCacheChanged();
-  }
-
-  /**
    * Fire one held packet (the `usePacket` command).
    *
    * - The context comes from the phase: `turn-intro` is `preTurn`, `map` is
@@ -1692,10 +1541,10 @@ export class Run {
     const context: UseContext | null =
       this.phase === 'turn-intro' ? 'preTurn' : this.phase === 'map' ? 'outOfBattle' : null;
     if (context === null) return;
-    if (!isIndex(cacheIndex, this.cache.length)) return;
+    if (!isIndex(cacheIndex, this.holdings.cache.length)) return;
     // Every write to the cache checks the id against the catalog, as a load
     // does, so a miss here cannot happen; it is guarded anyway.
-    const packet = packetById(this.cache[cacheIndex]!);
+    const packet = packetById(this.holdings.cache[cacheIndex]!);
     if (packet === undefined) return;
     if (!packet.usableIn.includes(context)) return;
     // The unit target, before anything changes: before a turn a hand
@@ -1789,12 +1638,12 @@ export class Run {
     }
     // Spend the slot; `run:packetUsed` carries the pre-turn state derived
     // again.
-    this.cache.splice(cacheIndex, 1);
-    this.emitCacheChanged();
+    this.holdings.cache.splice(cacheIndex, 1);
+    this.holdings.emitCacheChanged();
     this.bus.emit('run:packetUsed', {
       packetId: packet.id,
       context,
-      playerHealth: this.playerHealth,
+      playerHealth: this.holdings.playerHealth,
       grants: this.grantViews(),
       empowerStacks: this.empowerStacks(),
       // A packet that moved the pool moved the bound's cap. The preview
@@ -1809,15 +1658,6 @@ export class Run {
     if (handChanged) this.emitHandChanged();
   }
 
-  /** The one `run:cacheChanged` emit: a copy of the ids and the size, so a
-   *  reader repaints from the payload alone. */
-  private emitCacheChanged(): void {
-    this.bus.emit('run:cacheChanged', {
-      packetIds: this.cache.slice(),
-      size: this.effectiveCacheSize,
-    });
-  }
-
   /**
    * Execute resolved instant ops: `gainBits` through `gainBits`, `healPool`
    * onto the player's pool up to its maximum. The callers resolve them (a
@@ -1830,10 +1670,10 @@ export class Run {
       // ops have their own executor, `executeEventOp`.
       switch (op.op) {
         case 'gainBits':
-          this.gainBits(op.amount);
+          this.holdings.gainBits(op.amount);
           break;
         case 'healPool':
-          this.setPlayerHealth(Math.min(HEALTH.playerHealthMax, this.playerHealth + op.amount), 'heal');
+          this.holdings.setPlayerHealth(Math.min(HEALTH.playerHealthMax, this.holdings.playerHealth + op.amount), 'heal');
           break;
         default:
           op satisfies never;
@@ -1881,7 +1721,7 @@ export class Run {
       // reaches it. A daemon that moves `drawAmount` owes its description
       // the coupling ("Foes muster to match"), since nothing else tells the
       // player.
-      handSize: Math.min(this.team.length, this.effectiveDrawAmount),
+      handSize: Math.min(this.team.length, this.holdings.effectiveDrawAmount),
       waveSizeMultiplier: this.difficultyMultipliers.waveSize,
       levelBudgetMultiplier: this.difficultyMultipliers.levelBudget,
     };
@@ -1915,7 +1755,7 @@ export class Run {
       enemy: enemyTeam.reduce((sum, t) => sum + t.stats.power, 0),
     };
     return {
-      player: Math.min(this.playerHealth, playerExposure(fielded)),
+      player: Math.min(this.holdings.playerHealth, playerExposure(fielded)),
       enemy: Math.min(this.enemyHealth, enemyExposure(fielded)),
     };
   }
@@ -1974,7 +1814,7 @@ export class Run {
       // the turn fights in it. The injected entries lose their source ids
       // here, which the sim never sees.
       battleRules: [
-        ...battleRulesFor(this.daemons),
+        ...battleRulesFor(this.holdings.daemons),
         ...this.injectedRunRules.map((e) => e.rule),
         ...this.injectedEncounterRules.map((e) => e.rule),
       ],
@@ -2084,7 +1924,7 @@ export class Run {
         // packet injects one), by id: two copies of a daemon are one earner.
         // With exactly one the portion names it; with more the tally cannot
         // be split, and it names none.
-        const earners = new Set(battleBitsDaemonIds(this.daemons));
+        const earners = new Set(battleBitsDaemonIds(this.holdings.daemons));
         for (const entry of [...this.injectedRunRules, ...this.injectedEncounterRules]) {
           if (entry.rule.effect.op === 'gainBits') earners.add(entry.sourceId);
         }
@@ -2106,7 +1946,7 @@ export class Run {
       // One turn's camps and its win are one offer on the screen, so what one
       // of them pays is left out of the next one's roll, as an owned daemon is.
       const ownedOrOffered = (): ReadonlySet<string> =>
-        new Set([...this.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
+        new Set([...this.holdings.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
       const squadLevel = Math.round(avgTeamLevel(this.team));
       for (const kill of campKills ?? []) {
         if (kill.killedBy !== 'player') continue;
@@ -2145,7 +1985,7 @@ export class Run {
         enemyPoolChip: applied.enemy,
         playerPoolChip: applied.player,
         result,
-        playerHealth: this.playerHealth,
+        playerHealth: this.holdings.playerHealth,
         playerHealthMax: HEALTH.playerHealthMax,
         enemyHealth: this.enemyHealth,
         enemyHealthMax: this.enemyHealthPoolMax,
@@ -2203,21 +2043,21 @@ export class Run {
     // the turn cap.
     this.turnIndex += 1;
     const charges = turnCharges(reason, survivorPower, fallenPower);
-    const playerBefore = this.playerHealth;
+    const playerBefore = this.holdings.playerHealth;
     const enemyBefore = this.enemyHealth;
     this.enemyHealth = Math.max(0, this.enemyHealth - charges.enemy);
-    this.setPlayerHealth(this.playerHealth - charges.player, 'chip');
+    this.holdings.setPlayerHealth(this.holdings.playerHealth - charges.player, 'chip');
     // On both paths, from the one site that charges the pools.
     this.bus.emit('pools:chipped', {
       turn: this.turnIndex,
       playerBefore,
-      playerAfter: this.playerHealth,
+      playerAfter: this.holdings.playerHealth,
       enemyBefore,
       enemyAfter: this.enemyHealth,
       playerCharge: charges.player,
       enemyCharge: charges.enemy,
     });
-    return { player: playerBefore - this.playerHealth, enemy: enemyBefore - this.enemyHealth };
+    return { player: playerBefore - this.holdings.playerHealth, enemy: enemyBefore - this.enemyHealth };
   }
 
   /**
@@ -2230,10 +2070,10 @@ export class Run {
    * again.
    */
   private turnResult(): 'won' | 'lost' | 'ongoing' {
-    if (this.playerHealth <= 0) return 'lost';
+    if (this.holdings.playerHealth <= 0) return 'lost';
     if (this.enemyHealth <= 0) return 'won';
     if (this.turnIndex >= HEALTH.maxTurns) {
-      const playerFrac = this.playerHealth / HEALTH.playerHealthMax;
+      const playerFrac = this.holdings.playerHealth / HEALTH.playerHealthMax;
       const enemyFrac = this.enemyHealth / this.enemyHealthPoolMax;
       return playerFrac > enemyFrac ? 'won' : 'lost';
     }
@@ -2281,7 +2121,7 @@ export class Run {
     return grantViews(
       this.turnGrants,
       (sourceId) =>
-        this.daemons.find((d) => d.id === sourceId)?.name ??
+        this.holdings.daemons.find((d) => d.id === sourceId)?.name ??
         packetById(sourceId)?.name ??
         sourceId,
     );
@@ -2385,7 +2225,7 @@ export class Run {
   private empowerStacks(): EmpowerStackView[][] {
     // Every owned empower daemon's key; each daemon authors its own.
     const buffKeys = new Set<string>();
-    for (const d of this.daemons) {
+    for (const d of this.holdings.daemons) {
       const hook = daemonEmpowerHook(d);
       if (hook !== undefined) buffKeys.add(hook.buff.key);
     }
@@ -2446,41 +2286,6 @@ export class Run {
   }
 
   /**
-   * Add a daemon (a reward, a port buy, an event's `addDaemon`). Its stat
-   * modifiers count at once; its grant hooks from the next turn's
-   * resolution and its battle rules from the next turn's battle, so an
-   * acquisition never grants the turn in hand. No cap on how many. Keeping
-   * out a second copy is the caller's: the reward tables and the port stock
-   * leave owned daemons out, and the event op skips an owned one.
-   */
-  addDaemon(daemon: DaemonConfig): void {
-    this.daemons.push(daemon);
-    // The cache's size is a fold over the daemons, so it can move (into an
-    // overflow, even) with the cache untouched; the cache repaints.
-    this.emitCacheChanged();
-  }
-
-  /**
-   * Remove the first daemon with `daemonId` (an event's `removeDaemon`);
-   * an id not owned is a no-op, and an event gates with `hasDaemon` where
-   * it matters. In play there is one copy at most; only a construction
-   * grant can add a second (`RunConfig.grants`). The folds follow at once,
-   * and the cache repaints, as for `addDaemon`.
-   */
-  removeDaemon(daemonId: string): void {
-    const index = this.daemons.findIndex((d) => d.id === daemonId);
-    if (index === -1) return;
-    this.daemons.splice(index, 1);
-    this.emitCacheChanged();
-  }
-
-  /** The owned daemons' ids, derived at each call: what the reward rolls
-   *  leave out. */
-  ownedDaemonIds(): ReadonlySet<string> {
-    return new Set(this.daemons.map((d) => d.id));
-  }
-
-  /**
    * Accept one pending reward portion (an index into `pendingRewards`).
    * Bits settle through `gainBits` at the accept, so a daemon taken earlier
    * in the same offer counts. A daemon joins at once, so the won
@@ -2500,14 +2305,14 @@ export class Run {
     if (this.phase !== 'reward' || this.pendingRewards === null) return;
     const peeked = this.pendingRewards[index];
     if (peeked === undefined) return;
-    if (peeked.kind === 'packet' && !this.cacheHasRoom) {
-      if (!isIndex(swapCacheIndex, this.cache.length)) return;
-      this.handleDiscardPacket(swapCacheIndex);
+    if (peeked.kind === 'packet' && !this.holdings.cacheHasRoom) {
+      if (!isIndex(swapCacheIndex, this.holdings.cache.length)) return;
+      this.holdings.handleDiscardPacket(swapCacheIndex);
     }
     const portion = this.takePendingReward(index);
     if (portion === null) return; // cannot happen after the peek; guarded anyway
     if (portion.kind === 'bits') {
-      this.gainBits(portion.base);
+      this.holdings.gainBits(portion.base);
     } else if (portion.kind === 'daemon') {
       const daemon = daemonById(portion.daemonId);
       if (daemon === undefined) {
@@ -2515,7 +2320,7 @@ export class Run {
         // corruption, and throws rather than lose the reward.
         throw new Error(`Run.handleAcceptReward: unknown daemon id '${portion.daemonId}'`);
       }
-      this.addDaemon(daemon);
+      this.holdings.addDaemon(daemon);
     } else if (portion.kind === 'unit') {
       // The template was rolled with the offer, as a port's is.
       this.appendRosterUnit(portion.template);
@@ -2524,7 +2329,7 @@ export class Run {
       this.executeInstantOps([{ op: 'healPool', amount: portion.amount }]);
     } else {
       // `addPacket` throws on an unknown id.
-      this.addPacket(portion.packetId);
+      this.holdings.addPacket(portion.packetId);
     }
     this.afterRewardResolved();
   }
@@ -2569,7 +2374,7 @@ export class Run {
     // which changes nothing: the run is over.
     this.executeInstantOps(
       resolveInstantHooks(
-        this.daemons,
+        this.holdings.daemons,
         'encounterEnd',
         { won: outcome === 'win' },
         this.streamRng('daemon', this.sectorIndex, this.currentNodeId, 2, 0),
@@ -2619,7 +2424,7 @@ export class Run {
       const baseLevel = Math.round(avgTeamLevel(this.team));
       this.currentOffer = rollOffer(
         offerRng,
-        this.effectiveOfferSize,
+        this.holdings.effectiveOfferSize,
         (cardRng) =>
           Math.min(
             LEVELING.levelCap,
@@ -2627,7 +2432,7 @@ export class Run {
           ),
         this.draftPools(),
         this.character.weightOverrides,
-        this.effectiveRarityWeights(),
+        this.holdings.effectiveRarityWeights(),
       );
       this.bus.emit('recruit:offered', { units: this.currentOffer });
     }
@@ -2652,9 +2457,9 @@ export class Run {
     // emit so the payload has both sides: `poolBefore`, which the fuzz
     // harness records at each seam, and `poolAfter`, what the next sector
     // opens on.
-    const poolBefore = this.playerHealth;
-    this.setPlayerHealth(
-      Math.max(this.playerHealth, HEALTH.seamHealFloor * HEALTH.playerHealthMax),
+    const poolBefore = this.holdings.playerHealth;
+    this.holdings.setPlayerHealth(
+      Math.max(this.holdings.playerHealth, HEALTH.seamHealFloor * HEALTH.playerHealthMax),
       'seam',
     );
     // The new sector takes the next index first: its `'sector'`,
@@ -2701,7 +2506,7 @@ export class Run {
       clearedSectorTitle: getSector(cleared.sectorId)!.title,
       nextSectorTitle: this.currentSectorTitle,
       poolBefore: cleared.poolBefore,
-      poolAfter: this.playerHealth,
+      poolAfter: this.holdings.playerHealth,
     };
   }
 
@@ -2733,7 +2538,7 @@ export class Run {
   private restedPool(): number {
     return Math.min(
       HEALTH.playerHealthMax,
-      this.playerHealth + HEALTH.restHealFraction * HEALTH.playerHealthMax,
+      this.holdings.playerHealth + HEALTH.restHealFraction * HEALTH.playerHealthMax,
     );
   }
 
@@ -2742,7 +2547,7 @@ export class Run {
    *  banks. Null outside the `rest` phase. */
   restPreview(): { readonly heal: number; readonly xp: number } | null {
     if (this.phase !== 'rest') return null;
-    return { heal: this.restedPool() - this.playerHealth, xp: LEVELING.restXp };
+    return { heal: this.restedPool() - this.holdings.playerHealth, xp: LEVELING.restXp };
   }
 
   /**
@@ -2756,7 +2561,7 @@ export class Run {
   private resolveRest(): void {
     // The heal comes first and always, so a rest that levels a unit heals
     // too.
-    this.setPlayerHealth(this.restedPool(), 'rest');
+    this.holdings.setPlayerHealth(this.restedPool(), 'rest');
     const awards = this.team.map((_, i) => ({
       unitId: i,
       rosterIndex: i,
@@ -3006,7 +2811,7 @@ export class Run {
    */
   private drawHand(): number[] {
     const hand: number[] = [];
-    while (hand.length < this.effectiveDrawAmount) {
+    while (hand.length < this.holdings.effectiveDrawAmount) {
       const card = this.drawCard();
       if (card === undefined) break; // deck fully dealt this turn
       hand.push(card);
@@ -3146,7 +2951,7 @@ export class Run {
             })),
       // The daemons and the character by id, resolved from the catalogs on
       // a load.
-      daemonIds: this.daemons.map((d) => d.id),
+      daemonIds: this.holdings.daemons.map((d) => d.id),
       characterId: this.character.id,
       // The level; a load derives its multipliers.
       escalation: this.escalation,
@@ -3169,15 +2974,15 @@ export class Run {
       drawPile: this.drawPile.slice(),
       discardPile: this.discardPile.slice(),
       hand: this.hand.slice(),
-      bits: this.bits,
-      cache: this.cache.slice(),
+      bits: this.holdings.bits,
+      cache: this.holdings.cache.slice(),
       // The packets' stores: the pending effects deep-copied as the live
       // store is; the injected rules copied by entry, never changed but kept
       // apart from the live lists.
       pendingEncounterEffects: this.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
       injectedEncounterRules: this.injectedEncounterRules.map(cloneInjectedRule),
       injectedRunRules: this.injectedRunRules.map(cloneInjectedRule),
-      playerHealth: this.playerHealth,
+      playerHealth: this.holdings.playerHealth,
       enemyHealth: this.enemyHealth,
       turnIndex: this.turnIndex,
       clearedCamps: this.clearedCamps.slice(),
@@ -3241,8 +3046,8 @@ export class Run {
       difficultyMultipliers: DifficultyMultipliers;
       turnGrants: TurnGrants;
       passIsFinal: boolean;
-      drawAmountAdd: number;
       sectorMap: SectorMap;
+      holdings: Holdings;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
       // The private occurrence counters; `streamRoot` is public.
@@ -3265,7 +3070,6 @@ export class Run {
     m.sectorHopsOverride = inputs.sectorHopsOverride;
     m.sectorScatterConfig = inputs.sectorScatterConfig;
     m.passIsFinal = inputs.passIsFinal;
-    m.drawAmountAdd = inputs.drawAmountAdd;
     // The level is the snapshot's, whatever the config says (a rollout's
     // clone loads with none), and the multipliers derive from it over the
     // config's overrides. A level off the ladder rejects, as an unknown
@@ -3283,17 +3087,8 @@ export class Run {
     m.streamRoot = snap.streamRoot;
     m.sectorIndex = snap.sectorIndex;
     m.deckShuffleIndex = snap.deckShuffleIndex;
-    // The daemons by id from the shipped catalog; an unknown id (a retired
-    // entry, a bespoke daemon) rejects rather than drop silently. The turn's
-    // resolved grants restore as they are, so a save at the pre-turn gate
-    // keeps Mercury's flip.
-    m.daemons = snap.daemonIds.map((id) => {
-      const daemon = daemonById(id);
-      if (daemon === undefined) {
-        throw new Error(`Run.fromJSON: unknown daemon id '${id}' (not in the catalog)`);
-      }
-      return daemon;
-    });
+    // The daemon and packet ids are checked as they are read.
+    m.holdings = new Holdings(Run.holdingsHost(run), inputs.drawAmountAdd, savedHoldings(snap));
     // The character by id, rejecting an unknown one as the daemons do: a
     // silent fall to the Soldier would rewrite the run's draft pools.
     const character = characterById(snap.characterId);
@@ -3303,7 +3098,9 @@ export class Run {
       );
     }
     m.character = character;
-    // A copy of each grant, which the live run changes in place.
+    // The turn's resolved grants restore as they are, so a save at the
+    // pre-turn gate keeps Mercury's flip; a copy of each, which the live run
+    // changes in place.
     m.turnGrants = snap.turnGrants.map((g) => ({ ...g }));
     // Neither sector id is checked here, so a snapshot taken under a fixture
     // sector map and loaded without it stands on ids the shipped map does
@@ -3327,24 +3124,12 @@ export class Run {
     m.drawPile = snap.drawPile.slice();
     m.discardPile = snap.discardPile.slice();
     m.hand = snap.hand.slice();
-    // Floored again: the floor at 0 is kept, not trusted to the save, so a
-    // hand-edited one cannot restore a negative balance.
-    m.bits = Math.max(0, snap.bits);
-    // Each packet id checked against the catalog, an unknown one rejecting.
-    // A cache over its size is legal; the overflow derives again.
-    m.cache = snap.cache.map((id) => {
-      if (packetById(id) === undefined) {
-        throw new Error(`Run.fromJSON: unknown packet id '${id}' (not in the catalog)`);
-      }
-      return id;
-    });
     // The packets' stores, copied as `toJSON` copies them. The injected
     // rules are plain data, their status ids checked at battle setup
     // (`World.installBattleRules`), never during a tick.
     m.pendingEncounterEffects = snap.pendingEncounterEffects.map((slot) => slot.map(cloneEffect));
     m.injectedEncounterRules = snap.injectedEncounterRules.map(cloneInjectedRule);
     m.injectedRunRules = snap.injectedRunRules.map(cloneInjectedRule);
-    m.playerHealth = snap.playerHealth;
     m.enemyHealth = snap.enemyHealth;
     m.turnIndex = snap.turnIndex;
     m.clearedCamps = snap.clearedCamps.slice();

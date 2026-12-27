@@ -1,7 +1,7 @@
 /**
  * The run's stats and their fold. A daemon's `modifier` rule adds to or
  * multiplies one of these keys, and readers take the folded value at use
- * time (`Run.effectiveRunStats`), derived on each call and never cached or
+ * time (`Holdings.effectiveRunStats`), derived on each call and never cached or
  * saved, so a change of ownership is right at once.
  *
  * The fold is the sim's `foldEffects` (`src/sim/statusEffects.ts`) with two
@@ -77,7 +77,7 @@ export interface RunStatModifier {
  * `max(0, (base + Σ adds) × Π mults)`, adds before mults.
  *
  * With no modifiers it returns `base` itself, the same object, which
- * `Run.effectiveRarityWeights` tests for to hand back the config's own
+ * `Holdings.effectiveRarityWeights` tests for to hand back the config's own
  * record. Only the stats a modifier touches are recomputed.
  */
 export function foldRunStats(

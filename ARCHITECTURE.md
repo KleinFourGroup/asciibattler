@@ -240,6 +240,9 @@ src/
     runInputs.ts             # A RunConfig checked and resolved once (`resolveRunInputs`): the forced
                              #      ids, the script against the acts, a port's goods; a new run and a
                              #      load read the same inputs
+    Holdings.ts              # What the player holds for the whole run: bits, the pool, the packet cache,
+                             #      the daemons, and the run stats folded from them. Every change goes
+                             #      through a method that keeps its bounds and tells the screens
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
                              # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
                              # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
@@ -256,9 +259,9 @@ src/
                              #      overrides times the level's factors (`withEscalation`), derived at
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
-                             # The event phase is a part of its own (EventPhase.ts): Run answers its
-                             #      list of needs (`Run.eventHost`) and keeps its public names as
-                             #      one-line calls
+                             # Its parts are files of their own (Holdings.ts, EventPhase.ts): Run
+                             #      answers each part's list of needs (`Run.holdingsHost`,
+                             #      `Run.eventHost`) and keeps its public names as one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;
                              # beginTurn seeds fatigue + encounter effects
                              # K3: pre-turn redraw (handleRedrawCards at the turn-intro gate; per-turn budget, v13)
@@ -756,8 +759,8 @@ run:started             { seed: number }
 run:victory             { }
 run:defeated            { }
 sector:cleared          { clearedSectorTitle; nextSectorTitle; poolBefore; poolAfter } # 67a: a non-sink sector terminal cleared — emitted from advanceSector AFTER the state swap (phase lands on sectorCleared); the cleared title rides the payload, the next mirrors currentSectorTitle. §90: poolBefore = the pre-floor pool the act ended on (the harness records THIS as poolAtSectorClears), poolAfter = after health.seamHealFloor lifted it
-run:bitsChanged         { bits: number; delta: number }                             # 47e: the balance moved (bits = new total, delta = post-clamp change); emitted only on a real change from Run.addBits; the §48 overlay's feed
-run:poolChanged        { before; after; max; reason }                                 # 94e: the run-wide player pool moved — from the ONE Run.setPlayerHealth chokepoint (chip · heal · damage · rest · seam), on a real change; the persistent PoolOverlay is the consumer (pools:chipped stays the telemetry's turn-boundary source)
+run:bitsChanged         { bits: number; delta: number }                             # 47e: the balance moved (bits = new total, delta = post-clamp change); emitted only on a real change from Holdings.addBits; the §48 overlay's feed
+run:poolChanged        { before; after; max; reason }                                 # 94e: the run-wide player pool moved — from the ONE Holdings.setPlayerHealth chokepoint (chip · heal · damage · rest · seam), on a real change; the persistent PoolOverlay is the consumer (pools:chipped stays the telemetry's turn-boundary source)
 run:cacheChanged        { packetIds: string[]; size: number }                       # 49b: the cache changed — a packet added/discarded, OR addDaemon moved the DERIVED capacity (size = the folded effectiveCacheSize); the 49f chip+modal's feed
 run:packetUsed          { packetId; context; playerHealth; grants; empowerStacks; poolAtRisk }  # 49e: a usePacket fired (consume-on-fire; the paired run:cacheChanged carries the shrunk cache) — post-effect health + the re-derived queue/badge column for the 49f strip; 96.5c: + the risk bound re-derived (a pool move moves its cap) — at the turn-intro gate only, 0 elsewhere (the preview rolls the encounter's wave)
 

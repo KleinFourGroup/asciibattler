@@ -256,11 +256,13 @@ describe('115a — Run.fromJSON(snapshot, bus, config?): the config inputs', () 
     'drawAmountAdd',
     'difficultyMultipliers',
   ] as const;
-  // On the run, or on its event phase, which holds two of them.
+  // On the run, or on the part of it that holds the field; one that nothing
+  // holds throws.
+  const PARTS = ['holdings', 'events'];
   const read = (run: Run): Record<string, unknown> => {
-    const own = run as unknown as Record<string, unknown>;
-    const events = own['events'] as Record<string, unknown>;
-    return Object.fromEntries(INPUTS.map((k) => [k, k in own ? own[k] : events[k]]));
+    const own = run as unknown as Record<string, Record<string, unknown>>;
+    const holders = [own, ...PARTS.map((part) => own[part]!)];
+    return Object.fromEntries(INPUTS.map((k) => [k, holders.find((h) => k in h)![k]]));
   };
 
   // A two-sector fixture map and a cut catalog: inputs whose value is an

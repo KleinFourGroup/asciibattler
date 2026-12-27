@@ -429,7 +429,7 @@ export interface GameEvents extends Record<string, unknown> {
   /**
    * The run's bits balance changed. `bits` is the new balance, so a
    * consumer never sums deltas; `delta` is the change after the clamp at 0.
-   * Emitted only on a real change, from `Run.addBits`, which every earn,
+   * Emitted only on a real change, from `Holdings.addBits`, which every earn,
    * spend and sale goes through. The bits overlay and the event and port
    * screens read it; no sim or run code does.
    */
@@ -439,7 +439,7 @@ export interface GameEvents extends Record<string, unknown> {
    * The run-wide player pool moved. `after` is authoritative; `reason`
    * names the mover (the chip at a turn boundary, an event's heal or damage
    * op, the rest heal, the refill at a sector seam). Emitted only on a real
-   * change, from `Run.setPlayerHealth`, which every pool write goes through,
+   * change, from `Holdings.setPlayerHealth`, which every pool write goes through,
    * so the pool overlay is never stale. The telemetry's turn-boundary
    * source is `pools:chipped`, which carries the encounter pool and the
    * uncapped charges.

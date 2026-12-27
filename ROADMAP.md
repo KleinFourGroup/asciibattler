@@ -77,7 +77,7 @@ part over about 600.
 
 - ☑ **186a — types and config checks** (`none`): two files, no state
   (`RunSnapshot.ts`, `runInputs.ts`).
-- ☐ **186b — holdings** (`none`): bits, morale, cache, daemons and the
+- ☑ **186b — holdings** (`none`): bits, morale, cache, daemons and the
   stats folded from them.
 - ☐ **186c — the map** (`none`): node maps, sectors, the boss, the script's
   placements; tests of two script warnings first.

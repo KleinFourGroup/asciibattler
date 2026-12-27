@@ -148,7 +148,7 @@ export class CacheOverlay {
     this.el.classList.toggle('is-over', this.deps.getOverflow() > 0);
   }
 
-  /** The engine's phase-to-context rule (`Run.handleUsePacket`), mirrored,
+  /** The engine's phase-to-context rule (`PreTurn.handleUsePacket`), mirrored,
    *  so the UI offers only what `usePacket` would take. */
   private currentContext(): UseContext | null {
     const phase = this.deps.getPhase();

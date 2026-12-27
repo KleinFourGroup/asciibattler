@@ -49,34 +49,25 @@ import {
   type SidePower,
   type TurnEndReason,
 } from './chipRule';
-import { redrawRejection } from './redraw';
-import { empowerRejection, empowerEffect, type EmpowerStackView } from './empower';
 import {
   resolveTurnGrants,
   resolveInstantHooks,
   battleRulesFor,
   battleBitsDaemonIds,
-  disabledTurnGrants,
   daemonRedrawHook,
   daemonEmpowerHook,
-  activeGrantIndex,
-  grantViews,
-  type TurnGrant,
-  type TurnGrants,
   type TurnGrantView,
-  type InstantOp,
 } from './daemon';
-import type { BattleRule } from '../sim/battleRules';
 import { cloneEffect, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
 import { Deck, type DeckHost } from './Deck';
 import { EventPhase, type EventHost } from './EventPhase';
+import { PreTurn, cloneInjectedRule, type PreTurnHost } from './PreTurn';
 import { Roster, type RosterHost } from './Roster';
 import { RunMap, type RunMapHost } from './RunMap';
 import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
 import { RECRUITMENT } from '../config/recruitment';
 import { HEALTH } from '../config/health';
-import { DECK } from '../config/deck';
 import { DIFFICULTY, scaledEnemyPool, type DifficultyMultipliers } from '../config/difficulty';
 import { ESCALATION_MAX, isEscalationLevel, withEscalation } from '../config/escalation';
 import { getEncounter, type Encounter } from '../config/encounters';
@@ -84,7 +75,7 @@ import { resolveWave, type WaveContext } from './encounters/wave';
 import { waveForTurn, type WaveCursor, type EncounterState } from './encounters/sequencer';
 import { selectEncounter } from './encounters/selection';
 import { DAEMONS, daemonById, type DaemonConfig } from '../config/daemons';
-import { packetById, PACKETS, type UseContext } from '../config/packets';
+import { packetById, PACKETS } from '../config/packets';
 import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
 import { getCamp } from '../config/camps';
 import type { EventPage, EventFlagValue } from '../config/events';
@@ -137,20 +128,6 @@ function sampleDistinct<T>(pool: readonly T[], count: number, rng: RNG): T[] {
   return copy.slice(0, n);
 }
 
-/** A copy of one battle rule, so the injected-rule stores and their saved
- *  images never share an object with the packet catalog or each other. The
- *  rules are flat data, never mutated once made. */
-function cloneBattleRule(rule: BattleRule): BattleRule {
-  const copy: BattleRule = { on: rule.on, effect: { ...rule.effect } };
-  if (rule.chance !== undefined) copy.chance = rule.chance;
-  if (rule.filter !== undefined) copy.filter = { ...rule.filter };
-  return copy;
-}
-
-function cloneInjectedRule(entry: InjectedRule): InjectedRule {
-  return { rule: cloneBattleRule(entry.rule), sourceId: entry.sourceId };
-}
-
 /** A saved `selectedEncounterId`'s encounter from the catalog: `null` for no
  *  encounter, and for an id the catalog no longer holds. */
 function resolveSelectedEncounter(id: string | null): Encounter | null {
@@ -186,6 +163,9 @@ export class Run {
   private readonly deck: Deck;
   /** The units, their deployments and their effects (`Roster.ts`). */
   private readonly roster: Roster;
+  /** The turn's grants, and the packets with the rules they inject
+   *  (`PreTurn.ts`). */
+  private readonly preTurn: PreTurn;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
@@ -200,28 +180,6 @@ export class Run {
    *  (`config/escalation.ts`), fixed for the run's life;
    *  `difficultyMultipliers` carries what it does. */
   readonly escalation: number;
-  /** The current turn's grant queue, resolved from the daemons' grant hooks
-   *  at each turn's start (`startNextTurn`, where a chance hook flips its
-   *  coin), in walk order; a packet's grant goes in at the cursor
-   *  (`handleUsePacket`). Each entry carries its own `used` and `passed` and
-   *  changes in place as commands land, so a save copies them. The cursor
-   *  (the active grant) is derived (`activeGrantIndex`), never stored. */
-  private turnGrants: TurnGrants;
-  /** The finality toggle: `RunConfig.passIsFinal`, else
-   *  `config/deck.json`'s `grantQueue`. On, grants fire strictly in order
-   *  (only the active one, and `passGrant` finalizes it); off, any pending
-   *  grant fires and `passGrant` does nothing. */
-  private readonly passIsFinal: boolean;
-  /**
-   * Packet-injected battle rules, in fire order: where the `injectRule` op
-   * lands. `encounter`-duration rules last through the encounter's end and
-   * are dropped at the next encounter's start; `run`-duration rules last the
-   * run. Each turn's `battleRules` takes the daemons' rules, then the
-   * run-duration ones, then the encounter-duration ones, each in its own
-   * order, so the evaluation order is fixed.
-   */
-  injectedEncounterRules: InjectedRule[];
-  injectedRunRules: InjectedRule[];
   /**
    * The active encounter's enemy pool: filled at each encounter's start
    * (`enemyPoolOf`, the encounter's `healthPool` under the enemy-morale
@@ -321,7 +279,6 @@ export class Run {
     // boss pick below reads the forced ids.
     const inputs = resolveRunInputs(config);
     this.events = new EventPhase(Run.eventHost(this), inputs);
-    this.passIsFinal = inputs.passIsFinal;
     // The Escalation level: unset is 0, off. A level off the ladder is a
     // caller's mistake and throws; the URL parser drops one before it gets
     // here. Pure of RNG, and at level 0 the multipliers are the resolved ones
@@ -341,8 +298,7 @@ export class Run {
         : this.character.roster.map((a) => rollUnit(a, teamRng, STARTING_LEVEL)),
     });
     this.deck = new Deck(Run.deckHost(this));
-    this.injectedEncounterRules = [];
-    this.injectedRunRules = [];
+    this.preTurn = new PreTurn(Run.preTurnHost(this), inputs.passIsFinal);
     // The encounter's state is set when one begins (`beginEncounter`).
     this.enemyHealth = 0;
     this.turnIndex = 0;
@@ -363,7 +319,6 @@ export class Run {
             : [config.daemon]
           : [this.resolveCharacterDaemon()],
     });
-    this.turnGrants = disabledTurnGrants();
     // The grants go last, once every store they add to exists. A daemon or
     // packet grant draws nothing; a unit grant draws its level off the
     // `'team'` stream after the roster, so no grant moves another stream.
@@ -553,19 +508,19 @@ export class Run {
         this.handleAdvanceTurn();
         break;
       case 'redrawCards':
-        this.handleRedrawCards(command.handIndices, command.grantIndex);
+        this.preTurn.handleRedrawCards(command.handIndices, command.grantIndex);
         break;
       case 'empowerUnit':
-        this.handleEmpowerUnit(command.handIndex, command.grantIndex);
+        this.preTurn.handleEmpowerUnit(command.handIndex, command.grantIndex);
         break;
       case 'passGrant':
-        this.handlePassGrant();
+        this.preTurn.handlePassGrant();
         break;
       case 'discardPacket':
         this.holdings.handleDiscardPacket(command.cacheIndex);
         break;
       case 'usePacket':
-        this.handleUsePacket(command.cacheIndex, command.handIndex, command.rosterIndex);
+        this.preTurn.handleUsePacket(command.cacheIndex, command.handIndex, command.rosterIndex);
         break;
       case 'chooseRestOption':
         this.handleChooseRestOption(command.optionIndex);
@@ -831,6 +786,39 @@ export class Run {
   }
   addEncounterEffect(rosterIndex: number, effect: StatusEffect): void {
     this.roster.addEncounterEffect(rosterIndex, effect);
+  }
+
+  // ── before a turn (`PreTurn.ts`) ──────────────────────────────────────────
+
+  /** What the pre-turn gate may use of the run. */
+  private static preTurnHost(run: Run): PreTurnHost {
+    return {
+      bus: run.bus,
+      get phase() {
+        return run.phase;
+      },
+      previewPoolAtRisk: () => run.previewPoolAtRisk(),
+      get holdings() {
+        return run.holdings;
+      },
+      get deck() {
+        return run.deck;
+      },
+      get roster() {
+        return run.roster;
+      },
+    };
+  }
+
+  // The bots and the tests read them through these.
+  get injectedEncounterRules(): InjectedRule[] {
+    return this.preTurn.injectedEncounterRules;
+  }
+  get injectedRunRules(): InjectedRule[] {
+    return this.preTurn.injectedRunRules;
+  }
+  grantViews(): TurnGrantView[] {
+    return this.preTurn.grantViews();
   }
 
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
@@ -1128,10 +1116,10 @@ export class Run {
     // reset that would clear them, and the last encounter's injected rules
     // expire; a rule injected for the run stays.
     this.roster.drainPendingEncounterEffects();
-    this.injectedEncounterRules = [];
+    this.preTurn.injectedEncounterRules = [];
     // The daemons' `encounterStart` hooks, on the `'daemon'` stream's site
     // 0 for this node. No shipped daemon has one.
-    this.executeInstantOps(
+    this.holdings.executeInstantOps(
       resolveInstantHooks(
         this.holdings.daemons,
         'encounterStart',
@@ -1191,11 +1179,11 @@ export class Run {
       this.holdings.daemons,
       this.streamRng('daemon', this.map.sectorIndex, this.map.currentNodeId, 1, this.turnIndex),
     );
-    this.turnGrants = resolution.grants;
+    this.preTurn.turnGrants = resolution.grants;
     // The walk's instant ops, executed here from its resolution: resolving
     // again would flip each coin twice (gotcha #115). Before the emit, so the
     // pre-turn screen reads their effect.
-    this.executeInstantOps(resolution.instants);
+    this.holdings.executeInstantOps(resolution.instants);
     if (this.pauseAtTurnGates) {
       this.phase = 'turn-intro';
       this.bus.emit('turn:starting', this.turnStartingPayload());
@@ -1222,10 +1210,10 @@ export class Run {
       enemyHealth: this.enemyHealth,
       enemyHealthMax: this.enemyHealthPoolMax,
       hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
-      drawPile: this.resolvePileForDisplay(this.deck.drawPile),
-      discardPile: this.resolvePileForDisplay(this.deck.discardPile),
-      grants: this.grantViews(),
-      empowerStacks: this.empowerStacks(),
+      drawPile: this.preTurn.resolvePileForDisplay(this.deck.drawPile),
+      discardPile: this.preTurn.resolvePileForDisplay(this.deck.discardPile),
+      grants: this.preTurn.grantViews(),
+      empowerStacks: this.preTurn.empowerStacks(),
       // A gate is whether the daemon has the hook at all, not this turn's
       // resolution.
       daemons: this.holdings.daemons.map((d) => ({
@@ -1246,157 +1234,6 @@ export class Run {
           ? null
           : { ...this.lastTurn, fallen: this.fallenForTurn(this.turnIndex).thisTurn },
     };
-  }
-
-  /**
-   * Fire one held packet (the `usePacket` command).
-   *
-   * - The context comes from the phase: `turn-intro` is `preTurn`, `map` is
-   *   `outOfBattle`, and any other phase refuses. The packet's `usableIn`
-   *   must hold it; which contexts each op allows is checked at parse
-   *   (`PACKET_OP_CONTEXTS`).
-   * - Every check runs before anything changes, so a refusal is a no-op that
-   *   spends nothing (`Command.ts`).
-   * - The effect runs, then the slot is spent, with no undo, so packets take
-   *   effect in the order they are fired.
-   */
-  private handleUsePacket(cacheIndex: number, handIndex?: number, rosterIndex?: number): void {
-    const context: UseContext | null =
-      this.phase === 'turn-intro' ? 'preTurn' : this.phase === 'map' ? 'outOfBattle' : null;
-    if (context === null) return;
-    if (!isIndex(cacheIndex, this.holdings.cache.length)) return;
-    // Every write to the cache checks the id against the catalog, as a load
-    // does, so a miss here cannot happen; it is guarded anyway.
-    const packet = packetById(this.holdings.cache[cacheIndex]!);
-    if (packet === undefined) return;
-    if (!packet.usableIn.includes(context)) return;
-    // The unit target, before anything changes: before a turn a hand
-    // position (as a redraw or an empower names a card), at the map a roster
-    // slot. A packet with no target ignores both.
-    let targetSlot: number | null = null;
-    // A hand op needs the position as well as the slot, since a discard
-    // splices the hand. Set only for a unit target before a turn.
-    let targetHandIndex: number | null = null;
-    if (packet.target === 'unit') {
-      if (context === 'preTurn') {
-        if (!isIndex(handIndex, this.deck.hand.length)) return;
-        targetSlot = this.deck.hand[handIndex]!;
-        targetHandIndex = handIndex;
-      } else {
-        if (!isIndex(rosterIndex, this.roster.team.length)) return;
-        targetSlot = rosterIndex;
-      }
-    }
-    const effect = packet.effect;
-    // Discarding the hand's last card would field an empty team, a loss
-    // that looks like a misclick, so it is refused as a bad target is.
-    if (effect.op === 'discardCards' && this.deck.hand.length <= 1) return;
-    // A draw at a full hand could deal nothing, so it is refused rather than
-    // spent. A draw that reaches the cap partway still deals what fits.
-    if (effect.op === 'drawCards' && this.deck.hand.length >= DECK.maxHandSize) return;
-    let handChanged = false;
-    switch (effect.op) {
-      case 'applyBuff':
-        // The empower's builder (`empowerEffect`). Before a turn the buff
-        // goes on the encounter's store; at the map it waits in the pending
-        // store until the next encounter starts. Both merge by key, so a
-        // second fire on one unit stacks as a second empower does.
-        if (context === 'preTurn') {
-          this.roster.addEncounterEffect(targetSlot!, empowerEffect(effect.buff));
-        } else {
-          this.roster.addPendingEffect(targetSlot!, empowerEffect(effect.buff));
-        }
-        break;
-      case 'grantRedraws': {
-        // Put in at the cursor, or at the end of a spent queue, so under
-        // strict finality the packet's redraw is the active grant at once
-        // and the grant it displaced comes next. Its source id is the
-        // packet's (`grantViews` names a source from either catalog).
-        const entry: TurnGrant = {
-          daemonId: packet.id,
-          effect: {
-            kind: 'redraw',
-            budget: effect.redrawsPerTurn,
-            maxCards: effect.maxCardsPerTurn,
-          },
-          used: 0,
-          passed: false,
-        };
-        const cursor = activeGrantIndex(this.turnGrants);
-        this.turnGrants.splice(cursor ?? this.turnGrants.length, 0, entry);
-        break;
-      }
-      case 'injectRule':
-        // A copy, so the saved store shares nothing with the catalog. The
-        // entry keeps its packet's id, which labels a bits tally the rule
-        // earns (`handleTurnEnded`).
-        (effect.duration === 'run' ? this.injectedRunRules : this.injectedEncounterRules).push({
-          rule: cloneBattleRule(effect.rule),
-          sourceId: packet.id,
-        });
-        break;
-      case 'healPool':
-        this.executeInstantOps([effect]);
-        break;
-      case 'drawCards':
-        // This turn's draw: the cards join the hand, and the `drawAmount`
-        // fold, and with it the wave's basis, is untouched (`runStats.ts`).
-        // It stops at the cap or when the deck is dealt out, and the packet
-        // is spent either way, as a heal at a full pool is.
-        for (let i = 0; i < effect.count; i++) {
-          if (this.deck.hand.length >= DECK.maxHandSize) break;
-          if (!this.deck.drawOne()) break;
-        }
-        handChanged = true;
-        break;
-      case 'discardCards':
-        this.deck.discard(targetHandIndex!);
-        handChanged = true;
-        break;
-    }
-    // Spend the slot; `run:packetUsed` carries the pre-turn state derived
-    // again.
-    this.holdings.cache.splice(cacheIndex, 1);
-    this.holdings.emitCacheChanged();
-    this.bus.emit('run:packetUsed', {
-      packetId: packet.id,
-      context,
-      playerHealth: this.holdings.playerHealth,
-      grants: this.grantViews(),
-      empowerStacks: this.empowerStacks(),
-      // A packet that moved the pool moved the bound's cap. The preview
-      // rolls the turn's wave, which exists only inside an encounter, so at
-      // the map there is no bound: 0.
-      poolAtRisk: this.phase === 'turn-intro' ? this.previewPoolAtRisk() : 0,
-    });
-    // The hand's emit goes last: the repaints above rebuild the pre-turn
-    // card row without enter animations, and the screen plays its enter set
-    // once, so the hand change that carries them must be the dispatch's
-    // last rebuild.
-    if (handChanged) this.emitHandChanged();
-  }
-
-  /**
-   * Execute resolved instant ops: `gainBits` through `gainBits`, `healPool`
-   * onto the player's pool up to its maximum. The callers resolve them (a
-   * daemon walk's coins, a packet's use, a reward's heal), so this draws
-   * nothing.
-   */
-  private executeInstantOps(ops: readonly InstantOp[]): void {
-    for (const op of ops) {
-      // Exhaustive, so a new `InstantOp` fails to compile here. An event's
-      // ops have their own executor, `executeEventOp`.
-      switch (op.op) {
-        case 'gainBits':
-          this.holdings.gainBits(op.amount);
-          break;
-        case 'healPool':
-          this.holdings.setPlayerHealth(Math.min(HEALTH.playerHealthMax, this.holdings.playerHealth + op.amount), 'heal');
-          break;
-        default:
-          op satisfies never;
-      }
-    }
   }
 
   /**
@@ -1533,8 +1370,8 @@ export class Run {
       // here, which the sim never sees.
       battleRules: [
         ...battleRulesFor(this.holdings.daemons),
-        ...this.injectedRunRules.map((e) => e.rule),
-        ...this.injectedEncounterRules.map((e) => e.rule),
+        ...this.preTurn.injectedRunRules.map((e) => e.rule),
+        ...this.preTurn.injectedEncounterRules.map((e) => e.rule),
       ],
     };
     this.currentEncounter = battleEncounter;
@@ -1593,7 +1430,7 @@ export class Run {
         // With exactly one the portion names it; with more the tally cannot
         // be split, and it names none.
         const earners = new Set(battleBitsDaemonIds(this.holdings.daemons));
-        for (const entry of [...this.injectedRunRules, ...this.injectedEncounterRules]) {
+        for (const entry of [...this.preTurn.injectedRunRules, ...this.preTurn.injectedEncounterRules]) {
           if (entry.rule.effect.op === 'gainBits') earners.add(entry.sourceId);
         }
         portions.push(
@@ -1779,172 +1616,6 @@ export class Run {
   }
 
   /**
-   * The grant queue as the payloads, the fuzz and the screens read it: one
-   * view per entry, whose index is the one a command names, with the budget
-   * left and `active` on the first pending grant. Derived at each call.
-   */
-  grantViews(): TurnGrantView[] {
-    // A source may be a packet (Reroute puts in its own grant), so the name
-    // falls through to the packet catalog.
-    return grantViews(
-      this.turnGrants,
-      (sourceId) =>
-        this.holdings.daemons.find((d) => d.id === sourceId)?.name ??
-        packetById(sourceId)?.name ??
-        sourceId,
-    );
-  }
-
-  /**
-   * The grant a redraw or an empower names, or null when it may not be
-   * used: the entry exists, its kind is the command's, it is not passed,
-   * and with `passIsFinal` on it is the active grant. With it off any grant
-   * not passed may be used, in any order. The budget is the validators'
-   * check (`redrawRejection`, `empowerRejection`).
-   */
-  private targetableGrant(
-    grantIndex: number,
-    kind: TurnGrant['effect']['kind'],
-  ): TurnGrant | null {
-    const grant = this.turnGrants[grantIndex];
-    if (grant === undefined || grant.effect.kind !== kind) return null;
-    if (grant.passed) return null;
-    if (this.passIsFinal && grantIndex !== activeGrantIndex(this.turnGrants)) return null;
-    return grant;
-  }
-
-  /**
-   * Redraw chosen hand cards at the pre-turn gate (the `redrawCards`
-   * command): the deck swaps them for new ones (`Deck.swap`), spending one
-   * use of the redraw grant `grantIndex` names (`targetableGrant`). A
-   * refusal is a no-op that spends nothing (`Command.ts`).
-   *
-   * A unit redrawn away takes no deployment and no fatigue, with no code
-   * here: `beginTurn` records only the hand it fields, and runs after this.
-   */
-  private handleRedrawCards(handIndices: readonly number[], grantIndex: number): void {
-    if (this.phase !== 'turn-intro') return;
-    const grant = this.targetableGrant(grantIndex, 'redraw');
-    if (grant === null || grant.effect.kind !== 'redraw') return;
-    const rejection = redrawRejection(handIndices, this.deck.hand.length, {
-      used: grant.used,
-      budget: grant.effect.budget,
-      maxCards: grant.effect.maxCards,
-    });
-    if (rejection !== null) return;
-    this.deck.swap(handIndices);
-    grant.used += 1;
-    this.emitHandChanged();
-  }
-
-  /**
-   * The one `turn:handRedrawn` emit, for every change to the hand before a
-   * turn (a redraw, a packet's draw or discard): the hand, both piles, the
-   * grants and the badges derived again, so the pre-turn screen swaps them
-   * in place. The piles go again because cards moved between them, and the
-   * badges because a refill may seat an empowered card and a discard moves
-   * the positions.
-   */
-  private emitHandChanged(): void {
-    this.bus.emit('turn:handRedrawn', {
-      hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
-      drawPile: this.resolvePileForDisplay(this.deck.drawPile),
-      discardPile: this.resolvePileForDisplay(this.deck.discardPile),
-      grants: this.grantViews(),
-      empowerStacks: this.empowerStacks(),
-      // The risk bound moves with the hand. Every hand change happens at the
-      // gate, where the preview has its wave; elsewhere 0.
-      poolAtRisk: this.phase === 'turn-intro' ? this.previewPoolAtRisk() : 0,
-    });
-  }
-
-  /**
-   * Close the active grant unspent (the `passGrant` command, the pre-turn
-   * strip's Pass). Only under `passIsFinal`: with it off a pass is the
-   * screen's navigation, and marking the grant would make it final by the
-   * back door. Starting the fight needs no pass of the rest: the queue is
-   * built anew each turn, so a grant left unspent lapses.
-   */
-  private handlePassGrant(): void {
-    if (this.phase !== 'turn-intro') return;
-    if (!this.passIsFinal) return;
-    const cursor = activeGrantIndex(this.turnGrants);
-    if (cursor === null) return;
-    this.turnGrants[cursor]!.passed = true;
-    this.bus.emit('turn:grantPassed', { grants: this.grantViews() });
-  }
-
-  /**
-   * The badge column, parallel to `hand`, whose shape `turn:starting`'s
-   * doc gives. Derived at each call, so it stays right across redraws and
-   * an empowered card drawn again. A daemon's buff key comes from its
-   * authored empower hook, not the turn's resolution, so a turn whose coin
-   * denied the grant still badges the stacks it has.
-   */
-  private empowerStacks(): EmpowerStackView[][] {
-    // Every owned empower daemon's key; each daemon authors its own.
-    const buffKeys = new Set<string>();
-    for (const d of this.holdings.daemons) {
-      const hook = daemonEmpowerHook(d);
-      if (hook !== undefined) buffKeys.add(hook.buff.key);
-    }
-    // A packet's `applyBuff` key badges too. The whole catalog's, which is
-    // safe: a key the store does not hold adds nothing.
-    for (const p of PACKETS) {
-      if (p.effect.op === 'applyBuff') buffKeys.add(p.effect.buff.key);
-    }
-    // In store order, which is the order gained. Copies: the store merges in
-    // place, so an entry shared with a payload someone keeps would drift.
-    return this.deck.hand.map((idx) =>
-      (this.roster.encounterEffects[idx] ?? [])
-        .filter((effect) => buffKeys.has(effect.key))
-        .map((effect) => {
-          const { key, magnitude, mods } = cloneEffect(effect);
-          return { key, magnitude, mods };
-        }),
-    );
-  }
-
-  /**
-   * A deck pile's roster indices as templates for the pre-turn pile views,
-   * in recruitment order (ascending index) rather than draw order, so a
-   * view shows what the pile holds without revealing the next draw.
-   */
-  private resolvePileForDisplay(pile: readonly number[]): UnitTemplate[] {
-    return [...pile].sort((a, b) => a - b).map((idx) => this.roster.team[idx]!);
-  }
-
-  /**
-   * Empower one hand card at the pre-turn gate (the `empowerUnit` command),
-   * spending one use of the empower grant `grantIndex` names
-   * (`targetableGrant`): its roster slot gains the grant's buff in the
-   * encounter's store, so the buff lasts the encounter, put on the unit at
-   * each turn's deploy, this turn's included, since `beginTurn` runs after
-   * the gate. The store merges by key per the buff's policy: at the shipped
-   * `merge: "add"`, empowering the unit again on a later turn stacks. The
-   * buff is on the slot, not the fielded copy, so it outlasts the card
-   * being redrawn away or left out of a later hand. A refusal is a no-op
-   * that spends nothing (`Command.ts`).
-   */
-  private handleEmpowerUnit(handIndex: number, grantIndex: number): void {
-    if (this.phase !== 'turn-intro') return;
-    const grant = this.targetableGrant(grantIndex, 'empower');
-    if (grant === null || grant.effect.kind !== 'empower') return;
-    const rejection = empowerRejection(handIndex, this.deck.hand.length, {
-      used: grant.used,
-      budget: grant.effect.budget,
-    });
-    if (rejection !== null) return;
-    this.roster.addEncounterEffect(this.deck.hand[handIndex]!, empowerEffect(grant.effect.buff));
-    grant.used += 1;
-    this.bus.emit('turn:unitEmpowered', {
-      handIndex,
-      grants: this.grantViews(),
-      empowerStacks: this.empowerStacks(),
-    });
-  }
-
-  /**
    * Accept one pending reward portion (an index into `pendingRewards`).
    * Bits settle through `gainBits` at the accept, so a daemon taken earlier
    * in the same offer counts. A daemon joins at once, so the won
@@ -1985,7 +1656,7 @@ export class Run {
       this.roster.appendRosterUnit(portion.template);
     } else if (portion.kind === 'poolHealth') {
       // The instant ops cap the heal at the maximum.
-      this.executeInstantOps([{ op: 'healPool', amount: portion.amount }]);
+      this.holdings.executeInstantOps([{ op: 'healPool', amount: portion.amount }]);
     } else {
       // `addPacket` throws on an unknown id.
       this.holdings.addPacket(portion.packetId);
@@ -2031,7 +1702,7 @@ export class Run {
     // the parse allows only on this trigger; on the `'daemon'` stream's site
     // 2 for this node. A heal here can leave a lost run a pool above 0,
     // which changes nothing: the run is over.
-    this.executeInstantOps(
+    this.holdings.executeInstantOps(
       resolveInstantHooks(
         this.holdings.daemons,
         'encounterEnd',
@@ -2288,7 +1959,7 @@ export class Run {
       // A copy of each grant, since `used` and `passed` change in place; the
       // buffs go by reference, never changed (`empowerEffect` copies their
       // mods when it applies one).
-      turnGrants: this.turnGrants.map((g) => ({ ...g })),
+      turnGrants: this.preTurn.turnGrants.map((g) => ({ ...g })),
       currentSectorId: this.map.currentSectorId,
       currentSectorNodeId: this.map.currentSectorNodeId,
       nodeMap: this.map.nodeMap,
@@ -2310,8 +1981,8 @@ export class Run {
       // store is; the injected rules copied by entry, never changed but kept
       // apart from the live lists.
       pendingEncounterEffects: this.roster.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
-      injectedEncounterRules: this.injectedEncounterRules.map(cloneInjectedRule),
-      injectedRunRules: this.injectedRunRules.map(cloneInjectedRule),
+      injectedEncounterRules: this.preTurn.injectedEncounterRules.map(cloneInjectedRule),
+      injectedRunRules: this.preTurn.injectedRunRules.map(cloneInjectedRule),
       playerHealth: this.holdings.playerHealth,
       enemyHealth: this.enemyHealth,
       turnIndex: this.turnIndex,
@@ -2366,12 +2037,11 @@ export class Run {
       subscriptions: Array<() => void>;
       lastTurn: LastTurn | null;
       difficultyMultipliers: DifficultyMultipliers;
-      turnGrants: TurnGrants;
-      passIsFinal: boolean;
       holdings: Holdings;
       map: RunMap;
       deck: Deck;
       roster: Roster;
+      preTurn: PreTurn;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
     };
@@ -2382,7 +2052,6 @@ export class Run {
     run.pauseAtTurnGates = false;
     // The config's inputs, resolved as the constructor resolves them.
     const inputs = resolveRunInputs(config);
-    m.passIsFinal = inputs.passIsFinal;
     // The level is the snapshot's, whatever the config says (a rollout's
     // clone loads with none), and the multipliers derive from it over the
     // config's overrides. A level off the ladder rejects, as an unknown
@@ -2409,19 +2078,11 @@ export class Run {
       );
     }
     m.character = character;
-    // The turn's resolved grants restore as they are, so a save at the
-    // pre-turn gate keeps Mercury's flip; a copy of each, which the live run
-    // changes in place.
-    m.turnGrants = snap.turnGrants.map((g) => ({ ...g }));
     // The boss and the cleared sector are checked as they are read.
     m.map = new RunMap(Run.mapHost(run), inputs, { saved: snap });
     m.roster = new Roster(Run.rosterHost(run), { saved: snap });
     m.deck = new Deck(Run.deckHost(run), snap);
-    // The packets' stores, copied as `toJSON` copies them. The injected
-    // rules are plain data, their status ids checked at battle setup
-    // (`World.installBattleRules`), never during a tick.
-    m.injectedEncounterRules = snap.injectedEncounterRules.map(cloneInjectedRule);
-    m.injectedRunRules = snap.injectedRunRules.map(cloneInjectedRule);
+    m.preTurn = new PreTurn(Run.preTurnHost(run), inputs.passIsFinal, snap);
     m.enemyHealth = snap.enemyHealth;
     m.turnIndex = snap.turnIndex;
     m.clearedCamps = snap.clearedCamps.slice();

@@ -17,6 +17,7 @@ import type { DifficultyMultipliers } from '../config/difficulty';
 import { daemonById, type DaemonConfig } from '../config/daemons';
 import { packetById } from '../config/packets';
 import type { RunSnapshot } from './RunSnapshot';
+import type { InstantOp } from './daemon';
 
 /** What the holdings need from the run. `Run.holdingsHost` answers it. */
 export interface HoldingsHost {
@@ -80,9 +81,9 @@ export class Holdings {
    * changes it applies at once. The list may hold more than that capacity
    * when a daemon shrinks it under what it holds; the overflow
    * (`cacheOverflow`) stands until the forced discards resolve it. Changed by
-   * `addPacket`, `handleDiscardPacket` (a sale and an event's removal go
-   * through it) and `handleUsePacket`, each emitting `run:cacheChanged`, and
-   * at construction by a granted packet.
+   * `addPacket` and `handleDiscardPacket` (a sale, a use and an event's
+   * removal go through it), each emitting `run:cacheChanged`, and at
+   * construction by a granted packet.
    */
   cache: string[];
   /**
@@ -298,11 +299,37 @@ export class Holdings {
 
   /** The one `run:cacheChanged` emit: a copy of the ids and the size, so a
    *  reader repaints from the payload alone. */
-  emitCacheChanged(): void {
+  private emitCacheChanged(): void {
     this.run.bus.emit('run:cacheChanged', {
       packetIds: this.cache.slice(),
       size: this.effectiveCacheSize,
     });
+  }
+
+  /**
+   * Execute resolved instant ops: `gainBits` through `gainBits`, `healPool`
+   * onto the player's pool up to its maximum. The callers resolve them (a
+   * daemon walk's coins, a packet's use, a reward's heal), so this draws
+   * nothing.
+   */
+  executeInstantOps(ops: readonly InstantOp[]): void {
+    for (const op of ops) {
+      // Exhaustive, so a new `InstantOp` fails to compile here. An event's
+      // ops have their own executor, `executeEventOp`.
+      switch (op.op) {
+        case 'gainBits':
+          this.gainBits(op.amount);
+          break;
+        case 'healPool':
+          this.setPlayerHealth(
+            Math.min(HEALTH.playerHealthMax, this.playerHealth + op.amount),
+            'heal',
+          );
+          break;
+        default:
+          op satisfies never;
+      }
+    }
   }
 
   /**

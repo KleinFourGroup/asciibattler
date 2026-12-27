@@ -84,7 +84,7 @@ part over about 600.
 - ☑ **186d — the deck** (`none`): 185a's sketch, six operations.
 - ☑ **186e — the roster** (`none`), and the event phase's list over the
   parts it uses.
-- ☐ **186f — before a turn** (`none`): grants, redraws, empowers, packets.
+- ☑ **186f — before a turn** (`none`): grants, redraws, empowers, packets.
 - ☐ **186g — the port** (`none`).
 - ☐ **186h — after a fight** (`none`): rewards, promotions, recruits, the
   rest.

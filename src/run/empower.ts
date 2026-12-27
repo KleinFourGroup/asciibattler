@@ -2,7 +2,7 @@
  * The empower's rules, pure so they are tested without a `Run`: at the
  * pre-turn gate the player picks one drawn card, and its roster slot gains
  * the granting source's buff for the rest of the encounter. Grants are queued
- * per source as the redraw's are (`redraw.ts`). `Run.handleEmpowerUnit` is
+ * per source as the redraw's are (`redraw.ts`). `PreTurn.handleEmpowerUnit` is
  * the caller.
  */
 

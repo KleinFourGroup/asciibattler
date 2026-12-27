@@ -174,8 +174,9 @@ Proofs: 0 of 35 journals differ (1 of 35 with `swap` left in the order the
 cards were chosen); the two fuzz shapes give the same six files. 32 of 34
 plants are caught, five by `Deck.test.ts`. One left changes nothing (a draw
 from an empty deck, tried again). The other is a gap in the packets' code:
-no test fires a Surge that reaches the hand's cap partway; 186f moves that
-code and tests it.
+the one test of a Surge that reaches the hand's cap uses the default roster
+of ten, and ten is the cap, so its deck runs out at the same card and the
+cap itself goes unread. 186f moves that code and tests it.
 
 Found here and fixed: 186b left the Electron probe `text-scale.js` calling
 `run.handleDiscardPacket`, which had moved. It sends the `discardPacket`
@@ -204,3 +205,22 @@ files. 45 of 46 plants are caught by tests and the last by the journals (34
 of 35 differ with the node out of the `levelup` stream's key). Three needed
 `Roster.test.ts`: the two copies a load makes, and the level a config gives
 a starting unit, which no test read.
+
+### 186f — before a turn (2026-12-27)
+
+`PreTurn.ts` (406 lines) holds the grants and which one is up, the pass,
+and the packets with the rules they inject. It asks the run for the bus,
+the phase, the risk preview, and members of the holdings, the deck and the
+roster. The executor of instant ops (`gainBits`, `healPool`) went to
+`Holdings`, which is all it changes, so no list needs an entry for it. A
+packet's spend goes through the cache's one removal now
+(`handleDiscardPacket`), where it had its own copy of the two lines.
+
+Proofs: 0 of 35 journals differ (3 of 35 with a redraw's use left
+uncounted); the two fuzz shapes give the same six files. The plants found
+this code the least tested so far: 35 of 51 were caught by the tests as
+they stood. `PreTurn.test.ts` (8 tests) catches 13 more, among them an
+empower or a pass sent outside the gate, a packet aimed at no roster slot,
+and the hand's cap on a Surge. The three left change nothing a run can
+reach: two checks made twice, and the store of a rule that lasts the run,
+which no shipped packet injects.

@@ -4,7 +4,7 @@
  * drawn into their places. Each source that grants a redraw this turn has its
  * own entry in the turn's grant queue, and a source that granted none has
  * none. A grant carries `budget` redraw actions, each swapping up to
- * `maxCards` cards. `Run.handleRedrawCards` is the caller.
+ * `maxCards` cards. `PreTurn.handleRedrawCards` is the caller.
  */
 
 /** One redraw grant's live state, as the validator reads it: a `TurnGrant`

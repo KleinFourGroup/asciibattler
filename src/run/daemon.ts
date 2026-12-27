@@ -58,7 +58,7 @@ export interface TurnGrant {
 /** The turn's grants in queue order: the owned daemons in ownership order
  *  and each one's rules in authored order, as the walk resolves them, with
  *  a packet's grant put in at the cursor so it is the active one at once
- *  (`Run.handleUsePacket`). Saved with the run, so a save at the gate
+ *  (`PreTurn.handleUsePacket`). Saved with the run, so a save at the gate
  *  restores the same flips and the same cursor. */
 export type TurnGrants = TurnGrant[];
 

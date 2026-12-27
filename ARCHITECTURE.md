@@ -252,6 +252,10 @@ src/
     Roster.ts                # The units and, beside each, its deployments and effects, every list
                              #      indexed by roster slot; units join and leave through it alone
                              #      (gotcha #118), and XP is banked here
+    PreTurn.ts               # Before a turn is fought: its grants (redraws and empowers, strict order or
+                             #      any), a pass, and the packets with the rules they inject; each
+                             #      command checks everything before it changes anything, then the
+                             #      screen is told the pre-turn state derived again
     Uses.ts                  # The type a part's list names another part with: the members it uses,
                              #      none of them to be written, held by the compiler
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
@@ -271,7 +275,7 @@ src/
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
                              # Its parts are files of their own (Holdings.ts, RunMap.ts, Deck.ts,
-                             #      Roster.ts, EventPhase.ts): Run answers each part's list of needs
+                             #      Roster.ts, PreTurn.ts, EventPhase.ts): Run answers each part's list of needs
                              #      (`Run.holdingsHost` and its like) and keeps its public names as
                              #      one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;

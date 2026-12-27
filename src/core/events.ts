@@ -662,7 +662,7 @@ export interface GameEvents extends Record<string, unknown> {
    * The pre-turn hand changed: a `redrawCards` command sent the selected
    * cards to the discard and fresh draws took their places, or a packet's
    * hand op grew it (`drawCards`) or shrank it (`discardCards`).
-   * `Run.emitHandChanged` is the one emit site. It carries the whole new
+   * `PreTurn.emitHandChanged` is the one emit site. It carries the whole new
    * hand, in the draw-order contract of `turn:starting`, so the pre-turn
    * screen swaps its card row and controls in place; the hand's length may
    * differ from the drawn size. It fires only in `turn-intro`, since the

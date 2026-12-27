@@ -114,6 +114,9 @@ C2 and C4).
   before it existed kept failing (the error overlay, `ENOENT` for a path
   outside the repo) after the file was written, on every reload, until the
   server restarted (seen once, 2026-10-22). Write the imported sheet first.
+- A script fetched from `scratch/` is served as first read until the server
+  restarts, since the watcher skips that folder: change its query
+  (`?v=2`) after each edit.
 - The dev server stamps the build's ID into each page it serves, so
   `ready()`'s `build` names the commit and the tree's state as of that
   load (`-dirty` while anything but the friction log is uncommitted), not as of the server's

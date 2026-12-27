@@ -55,6 +55,33 @@ the expected cells shifted by one, all 1,650 painted strokes are reported,
 so the check can fail. One drag by the pane's own pointer, a brush of 3
 under a quarter turn, painted four unbroken strokes.
 
+### The user's read of 184a and 184b, and 184b-post (2026-12-27)
+
+"It looks great, but I have one bug to report": the grid ran off the bottom
+of the window. They asked for the cause and not the number to be fixed: the
+grid fits itself to the space the bars leave, cells square, centred in it.
+
+- **The cause:** `editor.ts` guessed the height of everything above the grid
+  as 220 px, and 184a's Stroke row made it more. 35 px over at 1920 × 1080.
+- **The fix:** the page is one window tall, the bars take their own height,
+  and the stylesheet fits the largest whole-pixel square cell into what is
+  left (`.stage`, in container units). No code measures the page, so a new
+  row can't bring this back. The resize listener, which rebuilt the grid, is
+  gone. Glyphs scale with their cell.
+- **On a lean, for the user's eye:** the legend is the last card in the side
+  pane, which scrolls by itself, because under the grid it cost 110 px of
+  height (cells of 25 px in place of 29). The tool rows share one place, the
+  tallest setting its height, so the grid keeps its size when the layer or
+  its tool changes; it used to shift by up to 54 px. In a window under 1400
+  wide or 900 high the help texts are hidden.
+
+Checked with the free space read from the neighbouring boxes and not from
+the editor's sizing: 13 window sizes from 800 × 1200 to 3440 × 1300, five
+boards, every layer and neutral tool, 30 reads a size, 0 wrong and no change
+of size in Chromium; five of the sizes in Firefox 162, headless, the same.
+Five planted faults are each caught, and so was the old page (66 wrong). The
+184a stroke check again: 286 strokes, 0 wrong.
+
 ## Phase 185 — the trial
 
 ### 185a — the event phase in an object of its own (2026-12-24, at its stop)

@@ -24,7 +24,7 @@ stays visible.
 
 - **Terrain** — paints surface tile kinds, one a cell. The sub-tool radio
   picks among water, chasm, fire, healing, deep water, hills, ice, sand and
-  mud; the legend under the grid says what each does.
+  mud; the legend, last in the side pane, says what each does.
 - **Neutral units** — paints solid entities sitting on top of the floor.
   Sub-tool radio:
   - `wall` (#) — blocks pathing AND line of sight.

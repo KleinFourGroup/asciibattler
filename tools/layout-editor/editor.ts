@@ -410,19 +410,6 @@ window.addEventListener('mouseup', endStroke);
 gridEl.addEventListener('mouseleave', () => {
   strokeAt = null;
 });
-// Re-fit the grid when the viewport changes so cells keep filling the
-// available pane width. Throttled to a rAF so resize spam doesn't
-// rebuild on every event.
-let resizePending = false;
-window.addEventListener('resize', () => {
-  if (resizePending) return;
-  resizePending = true;
-  requestAnimationFrame(() => {
-    resizePending = false;
-    buildGrid();
-    refreshGrid();
-  });
-});
 refreshAll();
 restoreAfterSave();
 restoreAfterSectorAdd();
@@ -446,12 +433,9 @@ function populateSizeSelects(): void {
 /**
  * Build (or rebuild) the DOM grid for the current `gridW × gridH`.
  * Replaces all children of `#grid` and rebinds the per-cell mouse
- * handlers. Cells are kept **square**: the cell side is the smaller of
- * the width-fit (≈ half the viewport, clamped to the pane) and the
- * height-fit (the viewport minus page chrome), so the whole grid stays
- * visible without scrolling whatever the aspect ratio — a tall layout
- * shrinks to a narrower square-celled column rather than stretching its
- * cells to flat rectangles, and a wide one shrinks horizontally.
+ * handlers. The stylesheet sizes it: `.grid` fits the largest square cell
+ * into `.stage`, the space the bars leave, so nothing here measures the
+ * page.
  *
  * **Y-axis convention** — rows are appended in reverse y order so
  * y=0 lands at the BOTTOM of the CSS grid (last-appended →
@@ -468,24 +452,8 @@ function populateSizeSelects(): void {
  */
 function buildGrid(): void {
   gridEl.innerHTML = '';
-  gridEl.style.gridTemplateColumns = `repeat(${gridW}, 1fr)`;
-  gridEl.style.gridTemplateRows = `repeat(${gridH}, 1fr)`;
-  // Square cells: fit BOTH budgets and take the smaller side so nothing
-  // scrolls and cells never stretch to rectangles.
-  //   - width budget: ~half the viewport, clamped to the grid-pane column
-  //     so a narrow window doesn't blow out the layout.
-  //   - height budget: the viewport minus page chrome (header, size-row,
-  //     legend, padding).
-  // Minimum 6px so cells stay clickable on extreme tall/wide grids.
-  const pane = gridEl.parentElement!;
-  const targetGridW = Math.min(window.innerWidth * 0.5, pane.clientWidth);
-  const availH = Math.max(120, window.innerHeight - 220);
-  const cell = Math.max(
-    6,
-    Math.min(Math.floor(targetGridW / gridW), Math.floor(availH / gridH)),
-  );
-  gridEl.style.width = `${gridW * cell}px`;
-  gridEl.style.height = `${gridH * cell}px`;
+  gridEl.style.setProperty('--cols', String(gridW));
+  gridEl.style.setProperty('--rows', String(gridH));
 
   // Pre-allocate cellEls so we can index by [y][x] normally while
   // appending DOM children in reverse y order (see docstring).

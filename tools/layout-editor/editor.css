@@ -40,10 +40,12 @@ body {
   min-height: 100vh;
 }
 
+/* The page is one window tall and never scrolls: the bars take their own
+   height, the grid's stage takes the rest, and the side pane scrolls. */
 #editor-root {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
   padding: 16px 24px 24px;
   gap: 16px;
 }
@@ -92,13 +94,13 @@ body {
 
 .workspace {
   display: grid;
-  /* Grid pane gets all the remaining horizontal space (roughly half the
-     viewport on a normal monitor); side pane is fixed at a comfortable
-     reading width. The grid sizing in editor.ts scales cells to fill
-     this column. */
+  /* Grid pane gets all the remaining horizontal space; side pane is fixed
+     at a comfortable reading width. */
   grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 24px;
-  align-items: start;
+  flex: 1;
+  min-height: 0;
 }
 
 .grid-pane {
@@ -106,6 +108,36 @@ body {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  /* Only in a window too short for the bars and the stage's least height. */
+  overflow-y: auto;
+  scrollbar-color: var(--dark-stone) transparent;
+}
+
+/* The space the bars leave, which the grid is fitted to and centred in. */
+.stage {
+  flex: 1 0 240px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* Rows of which one shows at a time, all in one place: the largest sets the
+   size, so the grid keeps its own when the layer or its tool changes. */
+.stack {
+  display: grid;
+  align-items: start;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.stack > .neutral-row[hidden],
+.stack > .region-row[hidden],
+.stack > .rubble-controls[hidden] {
+  display: flex;
+  visibility: hidden;
 }
 
 .size-row,
@@ -120,6 +152,18 @@ body {
 .size-row label.inline,
 .layer-row label.inline {
   flex: 0 0 auto;
+}
+
+/* In a small window the height goes to the grid before the help texts. */
+@media (max-width: 1400px), (max-height: 900px) {
+  .size-row,
+  .layer-row {
+    flex-wrap: wrap;
+  }
+
+  .grid-pane .hint {
+    display: none;
+  }
 }
 
 .size-row select,
@@ -209,6 +253,7 @@ body {
 
 .neutral-kind-radios {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -374,8 +419,8 @@ body {
    ref: camp dropdown + weight input + remove; the row family styling. */
 .camp-list {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 4px 20px;
 }
 
 .camp-ref-row {
@@ -427,10 +472,18 @@ body {
 }
 
 .grid {
+  /* The largest whole-pixel square of which --cols by --rows fit in .stage
+     (cqw and cqh are its width and height; the 2px is the border). editor.ts
+     sets --cols and --rows. */
+  --cell: max(
+    6px,
+    round(down, min((100cqw - 2px) / var(--cols), (100cqh - 2px) / var(--rows)), 1px)
+  );
+  --glyph: calc(var(--cell) * 0.56);
+  --badge-glyph: calc(var(--cell) * 0.5);
   display: grid;
-  /* grid-template-columns / -rows + dimensions are assigned by editor.ts
-     each time the size changes, so a W×H rebuild only swaps two style
-     properties and replaces the cell children. */
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   user-select: none;
@@ -486,7 +539,7 @@ body {
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--badge-glyph);
   pointer-events: none;
   z-index: 2;
 }
@@ -519,7 +572,7 @@ body {
   place-items: center;
   color: var(--fluorescent-blue);
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -568,7 +621,7 @@ body {
   place-items: center;
   color: var(--terminal-stone);
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -584,7 +637,7 @@ body {
   place-items: center;
   color: #ffaa33;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -600,7 +653,7 @@ body {
   place-items: center;
   color: var(--fluorescent-blue);
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -625,7 +678,7 @@ body {
   place-items: center;
   color: #2f9fc0;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -641,7 +694,7 @@ body {
   place-items: center;
   color: #9bbf6a;
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--badge-glyph);
   pointer-events: none;
 }
 
@@ -657,7 +710,7 @@ body {
   place-items: center;
   color: #cfe6f0;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -673,7 +726,7 @@ body {
   place-items: center;
   color: #d8c188;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -689,7 +742,7 @@ body {
   place-items: center;
   color: #9a7b46;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--glyph);
   pointer-events: none;
 }
 
@@ -784,7 +837,7 @@ body {
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--badge-glyph);
   pointer-events: none;
   z-index: 2;
   background: var(--dark-terminal-amber);
@@ -805,7 +858,7 @@ body {
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--badge-glyph);
   pointer-events: none;
   z-index: 2;
   background: #2a2140;
@@ -825,7 +878,7 @@ body {
   display: grid;
   place-items: center;
   font-family: var(--font-glyphs, inherit);
-  font-size: 20px;
+  font-size: var(--badge-glyph);
   pointer-events: none;
   z-index: 2;
   background: #1f2a1c;
@@ -935,6 +988,13 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--dark-stone) transparent;
+}
+
+.side-pane > * {
+  flex: none;
 }
 
 .card {

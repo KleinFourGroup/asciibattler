@@ -57,108 +57,95 @@
             </label>
             <span class="hint">Symmetry repeats painting and erasing, on every layer; a mirrored spawn tile goes to the other side&rsquo;s region. The brush is for terrain, walls and half cover.</span>
           </div>
-          <div id="terrain-row" class="neutral-row">
-            <span class="neutral-label">Kind</span>
-            <div class="neutral-kind-radios" role="radiogroup" aria-label="Active terrain kind">
-              <label class="inline"><input type="radio" name="terrain-kind" value="water" checked /> water (~)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="chasm" /> chasm (.)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="fire" /> fire (^)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="healing" /> healing (+)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="deepWater" /> deep water (&#x2248;)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="hills" /> hills (&#x25B2;)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="ice" /> ice (*)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="sand" /> sand (&#x2234;)</label>
-              <label class="inline"><input type="radio" name="terrain-kind" value="mud" /> mud (%)</label>
-            </div>
-            <span class="hint">Water/sand slow pathing; mud is worst + poisons on enter; hills slow; ice is fast; deep water + chasm are impassable. Fire chips HP; healing heals; water/deep water douse burn.</span>
-          </div>
-          <div id="neutral-row" class="neutral-row" hidden>
-            <span class="neutral-label">Kind</span>
-            <div class="neutral-kind-radios" role="radiogroup" aria-label="Active neutral unit kind">
-              <label class="inline"><input type="radio" name="neutral-kind" value="wall" checked /> wall (#)</label>
-              <label class="inline"><input type="radio" name="neutral-kind" value="halfCover" /> half-cover (&#x2565;)</label>
-              <label class="inline"><input type="radio" name="neutral-kind" value="rubble" /> rubble (&#x2584;)</label>
-              <label class="inline"><input type="radio" name="neutral-kind" value="totem" /> totem</label>
-            </div>
-            <div id="rubble-controls" class="rubble-controls" hidden>
-              <label class="inline">
-                Size
-                <select id="rubble-size">
-                  <option value="1">1&times;1</option>
-                  <option value="2">2&times;2</option>
-                  <option value="3">3&times;3</option>
-                </select>
-              </label>
-              <label class="inline">
-                HP
-                <input id="rubble-hp" type="number" min="1" step="1" placeholder="default" />
-              </label>
-            </div>
-            <div id="totem-controls" class="rubble-controls" hidden>
-              <label class="inline">
-                Kind
-                <select id="totem-kind"></select>
-              </label>
-            </div>
-            <div id="wall-hp-controls" class="rubble-controls">
-              <label class="inline">
-                Look
-                <select id="neutral-look"></select>
-              </label>
-              <label class="inline">
-                HP
-                <input id="wall-hp" type="number" min="1" step="1" placeholder="indestructible" />
-              </label>
-            </div>
-            <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Its look may be a tree (a wall) or the shrub (a half cover), which plays as the stone one does and is indestructible; mixed trees picks each cell&rsquo;s tree by the cell. Rubble is a destructible N&times;N block (click places its bottom-left corner, extending right and up); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
-          </div>
-          <div id="region-row" class="region-row" hidden>
-            <div class="region-row-line">
-              <span class="region-label">Region</span>
-              <div id="region-picker" class="region-picker" role="radiogroup" aria-label="Active spawn region"></div>
-              <button id="add-region-btn" type="button" class="small-btn">+ Add region</button>
-            </div>
-            <div class="region-row-line">
-              <span class="region-label">Availability</span>
-              <div id="availability-radios" class="availability-radios" role="radiogroup" aria-label="Active region availability">
-                <label class="inline"><input type="radio" name="availability" value="player" /> player</label>
-                <label class="inline"><input type="radio" name="availability" value="enemy" /> enemy</label>
-                <label class="inline"><input type="radio" name="availability" value="both" checked /> both</label>
+          <div class="stack">
+            <div id="terrain-row" class="neutral-row">
+              <span class="neutral-label">Kind</span>
+              <div class="neutral-kind-radios" role="radiogroup" aria-label="Active terrain kind">
+                <label class="inline"><input type="radio" name="terrain-kind" value="water" checked /> water (~)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="chasm" /> chasm (.)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="fire" /> fire (^)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="healing" /> healing (+)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="deepWater" /> deep water (&#x2248;)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="hills" /> hills (&#x25B2;)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="ice" /> ice (*)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="sand" /> sand (&#x2234;)</label>
+                <label class="inline"><input type="radio" name="terrain-kind" value="mud" /> mud (%)</label>
               </div>
-              <button id="delete-region-btn" type="button" class="small-btn danger-outline">Delete region</button>
-              <span class="hint">Left-click paints into the active region (at most 10 tiles; the oldest goes first); right-click removes a tile.</span>
+              <span class="hint">Water/sand slow pathing; mud is worst + poisons on enter; hills slow; ice is fast; deep water + chasm are impassable. Fire chips HP; healing heals; water/deep water douse burn.</span>
+            </div>
+            <div id="neutral-row" class="neutral-row" hidden>
+              <span class="neutral-label">Kind</span>
+              <div class="neutral-kind-radios" role="radiogroup" aria-label="Active neutral unit kind">
+                <label class="inline"><input type="radio" name="neutral-kind" value="wall" checked /> wall (#)</label>
+                <label class="inline"><input type="radio" name="neutral-kind" value="halfCover" /> half-cover (&#x2565;)</label>
+                <label class="inline"><input type="radio" name="neutral-kind" value="rubble" /> rubble (&#x2584;)</label>
+                <label class="inline"><input type="radio" name="neutral-kind" value="totem" /> totem</label>
+              </div>
+              <div class="stack">
+                <div id="rubble-controls" class="rubble-controls" hidden>
+                  <label class="inline">
+                    Size
+                    <select id="rubble-size">
+                      <option value="1">1&times;1</option>
+                      <option value="2">2&times;2</option>
+                      <option value="3">3&times;3</option>
+                    </select>
+                  </label>
+                  <label class="inline">
+                    HP
+                    <input id="rubble-hp" type="number" min="1" step="1" placeholder="default" />
+                  </label>
+                </div>
+                <div id="totem-controls" class="rubble-controls" hidden>
+                  <label class="inline">
+                    Kind
+                    <select id="totem-kind"></select>
+                  </label>
+                </div>
+                <div id="wall-hp-controls" class="rubble-controls">
+                  <label class="inline">
+                    Look
+                    <select id="neutral-look"></select>
+                  </label>
+                  <label class="inline">
+                    HP
+                    <input id="wall-hp" type="number" min="1" step="1" placeholder="indestructible" />
+                  </label>
+                </div>
+              </div>
+              <span class="hint">Walls block pathing + LOS. Half-cover blocks pathing but ranged shots pass over. Give a wall/half-cover HP to make it destructible (ochre &ldquo;cracked&rdquo; badge); blank = indestructible. Its look may be a tree (a wall) or the shrub (a half cover), which plays as the stone one does and is indestructible; mixed trees picks each cell&rsquo;s tree by the cell. Rubble is a destructible N&times;N block (click places its bottom-left corner, extending right and up); HP blank uses the size&rsquo;s default. May sit on terrain. A totem carries an aura; it stands clear of other neutrals, spawn tiles, chasms and deep water, and off the only route between the regions. Painting a totem of another kind changes its kind.</span>
+            </div>
+            <div id="region-row" class="region-row" hidden>
+              <div class="region-row-line">
+                <span class="region-label">Region</span>
+                <div id="region-picker" class="region-picker" role="radiogroup" aria-label="Active spawn region"></div>
+                <button id="add-region-btn" type="button" class="small-btn">+ Add region</button>
+              </div>
+              <div class="region-row-line">
+                <span class="region-label">Availability</span>
+                <div id="availability-radios" class="availability-radios" role="radiogroup" aria-label="Active region availability">
+                  <label class="inline"><input type="radio" name="availability" value="player" /> player</label>
+                  <label class="inline"><input type="radio" name="availability" value="enemy" /> enemy</label>
+                  <label class="inline"><input type="radio" name="availability" value="both" checked /> both</label>
+                </div>
+                <button id="delete-region-btn" type="button" class="small-btn danger-outline">Delete region</button>
+                <span class="hint">Left-click paints into the active region (at most 10 tiles; the oldest goes first); right-click removes a tile.</span>
+              </div>
+            </div>
+            <div id="camps-row" class="region-row" hidden>
+              <div class="region-row-line">
+                <span class="region-label">Camps</span>
+                <div id="camp-list" class="camp-list"></div>
+                <button id="add-camp-btn" type="button" class="small-btn">+ Add camp</button>
+              </div>
+              <div class="region-row-line">
+                <span class="hint">Left-click paints a camp-spawn tile (&#x2302;) on any cell a unit can occupy; right-click removes it. At battle setup each tile rolls ONE camp from this weighted list (blank weight = 1) and drip-spawns it through the tile. Author camps in the <a href="/tools/camp-editor/">camp editor</a>.</span>
+              </div>
             </div>
           </div>
-          <div id="camps-row" class="region-row" hidden>
-            <div class="region-row-line">
-              <span class="region-label">Camps</span>
-              <div id="camp-list" class="camp-list"></div>
-              <button id="add-camp-btn" type="button" class="small-btn">+ Add camp</button>
-            </div>
-            <div class="region-row-line">
-              <span class="hint">Left-click paints a camp-spawn tile (&#x2302;) on any cell a unit can occupy; right-click removes it. At battle setup each tile rolls ONE camp from this weighted list (blank weight = 1) and drip-spawns it through the tile. Author camps in the <a href="/tools/camp-editor/">camp editor</a>.</span>
-            </div>
+          <div class="stage">
+            <div id="grid" class="grid" data-active-layer="terrain"></div>
           </div>
-          <div id="grid" class="grid" data-active-layer="terrain"></div>
-          <ul class="legend">
-            <li><span class="swatch water"></span> Water (~) — pathing cost 2</li>
-            <li><span class="swatch chasm"></span> Chasm (.) — impassable</li>
-            <li><span class="swatch fire"></span> Fire (^) — chip damage per tick</li>
-            <li><span class="swatch healing"></span> Healing (+) — chip heal per tick</li>
-            <li><span class="swatch deepWater"></span> Deep water (&#x2248;) — impassable</li>
-            <li><span class="swatch hills"></span> Hills (&#x25B2;) — cost 3</li>
-            <li><span class="swatch ice"></span> Ice (*) — cost 1</li>
-            <li><span class="swatch sand"></span> Sand (&#x2234;) — cost 2</li>
-            <li><span class="swatch mud"></span> Mud (%) — cost 4, poison</li>
-            <li><span class="swatch wall"></span> Wall (#) — blocks pathing + LOS</li>
-            <li><span class="swatch halfCover"></span> Half-cover (&#x2565;) — pathing blocker, LOS-transparent</li>
-            <li><span class="swatch cracked"></span> Ochre wall/cover — destructible (has HP)</li>
-            <li><span class="swatch rubble"></span> Rubble (&#x2584;) — destructible N&times;N block</li>
-            <li><span class="swatch campSpawn"></span> Camp spawn (&#x2302;) — drips a rolled neutral camp at battle setup</li>
-            <li><span class="swatch totem"></span> Totem — scenery with an aura, its glyph on the badge</li>
-            <li><span class="swatch erase"></span> Right-click — erases active layer at the cell</li>
-            <li><span class="swatch region-0"></span> Spawn regions — color-coded by index</li>
-          </ul>
         </div>
         <aside class="side-pane">
           <section class="card">
@@ -253,6 +240,28 @@
               <code>config/layouts.json</code> when Save isn't available. Then
               <code>npm test</code> to validate.
             </p>
+          </section>
+          <section class="card">
+            <h2>Legend</h2>
+            <ul class="legend">
+              <li><span class="swatch water"></span> Water (~) — pathing cost 2</li>
+              <li><span class="swatch chasm"></span> Chasm (.) — impassable</li>
+              <li><span class="swatch fire"></span> Fire (^) — chip damage per tick</li>
+              <li><span class="swatch healing"></span> Healing (+) — chip heal per tick</li>
+              <li><span class="swatch deepWater"></span> Deep water (&#x2248;) — impassable</li>
+              <li><span class="swatch hills"></span> Hills (&#x25B2;) — cost 3</li>
+              <li><span class="swatch ice"></span> Ice (*) — cost 1</li>
+              <li><span class="swatch sand"></span> Sand (&#x2234;) — cost 2</li>
+              <li><span class="swatch mud"></span> Mud (%) — cost 4, poison</li>
+              <li><span class="swatch wall"></span> Wall (#) — blocks pathing + LOS</li>
+              <li><span class="swatch halfCover"></span> Half-cover (&#x2565;) — pathing blocker, LOS-transparent</li>
+              <li><span class="swatch cracked"></span> Ochre wall/cover — destructible (has HP)</li>
+              <li><span class="swatch rubble"></span> Rubble (&#x2584;) — destructible N&times;N block</li>
+              <li><span class="swatch campSpawn"></span> Camp spawn (&#x2302;) — drips a rolled neutral camp at battle setup</li>
+              <li><span class="swatch totem"></span> Totem — scenery with an aura, its glyph on the badge</li>
+              <li><span class="swatch erase"></span> Right-click — erases active layer at the cell</li>
+              <li><span class="swatch region-0"></span> Spawn regions — color-coded by index</li>
+            </ul>
           </section>
         </aside>
       </section>

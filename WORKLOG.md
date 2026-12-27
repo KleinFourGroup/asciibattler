@@ -72,7 +72,7 @@ no recorded run uses.
 One probe (`text-scale.js`) and one recipe (`browser-pane.md`) name private
 methods that move.
 
-### The cut, proposed (2026-12-27)
+### The cut (2026-12-27, signed the same day)
 
 Each step is one commit, and each is proven the way the trial was: the 35
 journals, the fuzz shape of 24 seeds at 11 hops against the code before it,
@@ -98,3 +98,6 @@ the smoke fires on every step.
 what follows a fight, since both hand out experience and promotions.
 (4) The names: `Holdings`, `RunMap`, `Deck`, `Roster`, `PreTurn`, `Port`,
 `AfterFight`.
+
+**Signed:** "Signing that plan and the calls as leaned!" The same message
+reads the editor's grid: "Oh that's looking so much better, Claude!"

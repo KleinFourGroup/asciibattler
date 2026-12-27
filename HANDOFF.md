@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §186's cut, at its sign** — the trial is kept, and the cut that takes `Run.ts` apart, 186a to 186i, is proposed ([WORKLOG.md](WORKLOG.md) §186); signed, it goes into [ROADMAP.md](ROADMAP.md) and runs to 186i's stop. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** 184b-post, the layout editor's grid.
+- **NEXT — ROUND 15 (The split): §186, `Run.ts` taken apart** — the cut is signed, 186a to 186i ([ROADMAP.md](ROADMAP.md); the audit is [WORKLOG.md](WORKLOG.md) §186), and it runs to 186i's stop. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

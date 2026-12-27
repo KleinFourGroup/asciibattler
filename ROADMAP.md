@@ -55,10 +55,8 @@ Read by the user, "it looks great", with one finding
   turn, and a quarter turn on a square board.
 - ☑ **184b — brushes 1 to 5 tiles wide** (`batch`): terrain, walls and
   half cover.
-- ◐ **184b-post — the grid fits its space** (`batch`): square cells, as
-  large as the bars leave room for, centred. *Look:* the grid at your own
-  window's size, resized, on each layer. *Wrong:* a grid off the page or
-  off centre, or one that jumps when the layer changes.
+- ☑ **184b-post — the grid fits its space** (`batch`): square cells, as
+  large as the bars leave room for, centred. Read 2026-12-27.
 
 ## Phase 185 — the trial ✅ (closed 2026-12-27)
 
@@ -69,13 +67,28 @@ Kept, by the user's word (`archive/worklog-phase-185.md`).
 
 ## Phase 186 — `Run.ts`
 
-The cut is proposed (WORKLOG §186). The types and the config checks,
-which hold no state; the deck and the roster; packets, grants, bits and health; the
-port, rest, rewards and the map; the save's halves. The public names stay
-on `Run` as one-line calls. **Risk:** medium-high (shared state).
-**Predicted:** no bump, no stream. **Reads, foreseen:** each step `none`;
-the finished file a `stop`. **Exit:** near 2,200 lines, no new part over
-about 600.
+Cut and signed 2026-12-27 (WORKLOG §186, with the audit). Each step is one
+commit, proven by the journals, the 24-seed fuzz shape at 11 hops against
+the code before it, a plant in each moved method, and `Run.test.ts`
+untouched. The public names stay on `Run` as one-line calls. **Risk:**
+medium-high (shared state). **Predicted:** no bump, no stream; the smoke
+fires on every step. **Exit:** `Run.ts` at 1,800 to 2,000 lines, no new
+part over about 600.
+
+- ☐ **186a — types and config checks** (`none`): two files, no state.
+- ☐ **186b — holdings** (`none`): bits, morale, cache, daemons and the
+  stats folded from them.
+- ☐ **186c — the map** (`none`): node maps, sectors, the boss, the script's
+  placements; tests of two script warnings first.
+- ☐ **186d — the deck** (`none`): 185a's sketch, six operations.
+- ☐ **186e — the roster** (`none`), and the event phase's list over the
+  parts it uses.
+- ☐ **186f — before a turn** (`none`): grants, redraws, empowers, packets.
+- ☐ **186g — the port** (`none`).
+- ☐ **186h — after a fight** (`none`): rewards, promotions, recruits, the
+  rest.
+- ☐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
+  sizes before and after, a paired timing of the bots' runs.
 
 ## Phase 187 — `World.ts`
 

@@ -234,12 +234,18 @@ src/
       EffectAbility.ts       #   Y3: the single generic Ability wrapping an AbilityDef (replaces MeleeStrike/…; one class + data)
 
   run/
+    RunSnapshot.ts           # The save's shape and the types the run shares with the screens, the
+                             #      battle and the bots (RunPhase, BattleEncounter, PortStock,
+                             #      FallenRecord), with RUN_SCHEMA_VERSION; Run.ts names them again
+    runInputs.ts             # A RunConfig checked and resolved once (`resolveRunInputs`): the forced
+                             #      ids, the script against the acts, a port's goods; a new run and a
+                             #      load read the same inputs
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
                              # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
                              # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
                              # + deckRng). rest/boss resolution (G3); XP banking; dispatch(RunCommand) +
-                             # toJSON/fromJSON (A2). RUN_SCHEMA_VERSION: live value in the HANDOFF 🧭;
-                             # 113e: exported, and a change to RunSnapshot's structure fails `npm test`
+                             # toJSON/fromJSON (A2). The save's version: live value in the HANDOFF 🧭;
+                             # a change to RunSnapshot's structure fails `npm test`
                              # until it is bumped and re-pinned (tests/save-fingerprint.test.ts)
                              # 115a: fromJSON(snap, bus, config?) — the config inputs a snapshot
                              #      doesn't carry (`resolveRunInputs`, shared with the constructor);

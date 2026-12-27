@@ -378,6 +378,13 @@ describe('the refusals at construction', () => {
     expect(() => runOf(1, { script: [{ hop: 4, encounter: 'banditQueen' }] })).toThrow(/only on its act's last hop/);
     expect(() => runOf(1, { script: [{ hop: 4, encounter: 'no-such' }] })).toThrow(/unknown forcedEncounterId/);
   });
+
+  it('a dial\'s unknown layout and event, and a starting act before the first', () => {
+    expect(() => runOf(1, { forcedLayoutId: 'no-such' })).toThrow(/unknown forcedLayoutId="no-such"/);
+    expect(() => runOf(1, { forcedEventId: 'no-such' })).toThrow(/unknown forcedEventId="no-such"/);
+    expect(() => runOf(1, { startAct: 0 })).toThrow(/startAct=0/);
+    expect(() => runOf(1, { forcedLayoutId: 'river', forcedEventId: 'mines', startAct: 1 })).not.toThrow();
+  });
 });
 
 describe('the warnings', () => {
@@ -393,6 +400,9 @@ describe('the warnings', () => {
   it('an entry for an act the run does not play', () => {
     const { run } = runOf(1, { script: [{ act: 2, hop: 3, kind: 'rest' }] });
     expect(run.scriptWarnings).toEqual(['script: 2.3:rest never applies: the run does not play act 2']);
+    // The full walk has an act 1 with a length; a run started past it plays none of it.
+    const past = new Run(1, new EventBus<GameEvents>(), { startAct: 2, script: [{ act: 1, hop: 3, kind: 'rest' }] });
+    expect(past.scriptWarnings).toEqual(['script: 1.3:rest never applies: the run does not play act 1']);
   });
 
   it('none for a run without a script', () => {

@@ -27,7 +27,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, PoolChangeReason, PromotionInfo } from '../core/events';
 import { glyphForArchetype, ALL_ARCHETYPES } from '../sim/archetypes';
-import { RNG, deriveRng } from '../core/RNG';
+import { type RNG, deriveRng } from '../core/RNG';
 import type { RngStreamKey } from '../core/rngStreams';
 import type { UnitTemplate } from '../sim/Unit';
 import { rollUnit } from '../sim/archetypes';
@@ -41,23 +41,19 @@ import {
 } from './NodeMap';
 import {
   addressOf,
-  dialEntries,
-  entryToString,
   hopKind,
   placedEvents,
-  scriptConflicts,
   scriptItem,
   scriptPort,
   scriptedEvent,
-  type EncounterKindOf,
   type PortGood,
   type ScriptEntry,
   type ScriptItem,
 } from './RunScript';
-import { FORCE_PROCEDURAL, sectorAdvanceConfig, type RunConfig } from './RunConfig';
+import { FORCE_PROCEDURAL, type RunConfig } from './RunConfig';
 import { getSector, type SectorDef } from '../config/sectors';
-import { SECTOR_MAP, type SectorMap } from '../config/sectorMap';
-import { pickStartSector, pickNextSector, isSectorSink, remainingSectorHops, sectorsAtAct } from './sectorWalk';
+import type { SectorMap } from '../config/sectorMap';
+import { pickStartSector, pickNextSector, isSectorSink, remainingSectorHops } from './sectorWalk';
 import { avgTeamLevel, rollOffer, recruitLevelBonus, draftPoolsFor } from './Recruitment';
 import {
   characterById,
@@ -99,14 +95,9 @@ import { RECRUITMENT } from '../config/recruitment';
 import { TERRAIN } from '../config/terrain';
 import { HEALTH } from '../config/health';
 import { DECK } from '../config/deck';
-import {
-  DIFFICULTY,
-  resolveDifficultyMultipliers,
-  scaledEnemyPool,
-  type DifficultyMultipliers,
-} from '../config/difficulty';
+import { DIFFICULTY, scaledEnemyPool, type DifficultyMultipliers } from '../config/difficulty';
 import { ESCALATION_MAX, isEscalationLevel, withEscalation } from '../config/escalation';
-import { getEncounter, type Encounter, type EncounterKind } from '../config/encounters';
+import { getEncounter, type Encounter } from '../config/encounters';
 import { resolveWave, type WaveContext } from './encounters/wave';
 import { waveForTurn, type WaveCursor, type EncounterState } from './encounters/sequencer';
 import { selectEncounter } from './encounters/selection';
@@ -114,92 +105,42 @@ import { DAEMONS, daemonById, type DaemonConfig } from '../config/daemons';
 import { packetById, PACKETS, type UseContext } from '../config/packets';
 import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
 import { getCamp } from '../config/camps';
-import { EVENTS, type EventDef, type EventPage, type EventFlagValue } from '../config/events';
+import type { EventPage, EventFlagValue } from '../config/events';
 import { rollRewards, type RewardPortion } from './rewards';
 import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
-import { LAYOUT_IDS, THEMES, getLayout, type Theme } from '../sim/layouts';
+import { getLayout, type Theme } from '../sim/layouts';
 import { LEVELING } from '../config/leveling';
 import { xpToNext } from '../sim/xp';
 import { simulateLevelUps } from '../sim/leveling';
 import { growthRatesForArchetype } from '../sim/archetypes';
 import type { Archetype } from '../sim/archetypes';
+import { encounterKindOf, resolveRunInputs, withoutFirstNode } from './runInputs';
+import {
+  RUN_SCHEMA_VERSION,
+  type RunPhase,
+  type PortStock,
+  type PortUnitSlot,
+  type PortPacketSlot,
+  type PortDaemonSlot,
+  type BattleEncounter,
+  type FallenRecord,
+  type ClearedSector,
+  type LastTurn,
+  type InjectedRule,
+  type EncounterMap,
+  type RunSnapshot,
+} from './RunSnapshot';
 
-/**
- * Where the run stands, saved with it. Every full-screen beat is a phase, so
- * `Game` routes on the phase and a save restores the screen (`resume`).
- * - `map` — choosing the next node from the frontier; a run and each new
- *   sector start here.
- * - `port` — docked at a port node, its stock rolled on entry; `leavePort`
- *   returns to `map`.
- * - `event` — an event node's page; an outcome returns to `map`, opens a
- *   fight (`battle`), or ends the run (`defeat`).
- * - `rest` — a rest node's gate; `chooseRestOption` applies the rest, then
- *   `promotion` if a unit leveled, else `map`.
- * - `turn-intro` — the pre-turn gate, entered only with `pauseAtTurnGates`;
- *   `advanceTurn` starts the battle. The headless loop goes straight to
- *   `battle`.
- * - `battle` — a turn being fought.
- * - `turn-outcome` — the post-turn gate, entered only with
- *   `pauseAtTurnGates`; `advanceTurn` runs the gate chain.
- * - `reward` — an offer from a turn that did not lose the run: its bits
- *   tally, a wiped camp's loot, a won encounter's loot.
- * - `promotion` — units leveled, at a turn's end or a rest.
- * - `recruit` — the offer after a won encounter that was not the sector's
- *   terminal; `chooseRecruit` or `passRecruit` returns to `map`.
- * - `sectorCleared` — a sector's terminal won with the sector map going on;
- *   the next sector is already in place, and `dismissSectorCleared` returns
- *   to its `map`.
- * - `defeat`, `complete` — the run's ends.
- *
- * After a turn the gate chain is reward, then promotion, then the next turn
- * or the encounter's end (`continueFromTurnGate`), on the gated and the
- * headless path alike.
- */
-export type RunPhase =
-  | 'map'
-  | 'port'
-  | 'event'
-  | 'rest'
-  | 'turn-intro'
-  | 'battle'
-  | 'turn-outcome'
-  | 'reward'
-  | 'promotion'
-  | 'recruit'
-  | 'sectorCleared'
-  | 'defeat'
-  | 'complete';
-
-/**
- * A port's stock: rolled once on docking (`rollPortStock`), saved while
- * docked so a save keeps it, and dropped on `leavePort`, since a port is
- * never re-entered. A slot is marked `sold` rather than spliced out, so the
- * buy commands' indices stay put and the port screen shows the slot sold.
- *
- * A unit slot holds the whole rolled template, as a recruit offer does, at a
- * jittered price; a packet or daemon slot holds a catalog id at the price
- * book's price.
- */
-interface PortUnitSlot {
-  readonly template: UnitTemplate;
-  readonly price: number;
-  sold: boolean;
-}
-interface PortPacketSlot {
-  readonly packetId: string;
-  readonly price: number;
-  sold: boolean;
-}
-interface PortDaemonSlot {
-  readonly daemonId: string;
-  readonly price: number;
-  sold: boolean;
-}
-export interface PortStock {
-  readonly units: PortUnitSlot[];
-  readonly packets: PortPacketSlot[];
-  readonly daemons: PortDaemonSlot[];
-}
+// Named here too, where the rest of the game, the bots and the tests have
+// always found them.
+export { RUN_SCHEMA_VERSION } from './RunSnapshot';
+export type {
+  BattleEncounter,
+  FallenRecord,
+  PortStock,
+  RunPhase,
+  RunSnapshot,
+} from './RunSnapshot';
 
 /**
  * Up to `count` distinct entries of `pool`, uniformly, by a partial
@@ -219,102 +160,6 @@ function sampleDistinct<T>(pool: readonly T[], count: number, rng: RNG): T[] {
   return copy.slice(0, n);
 }
 
-export interface BattleEncounter {
-  readonly worldSeed: number;
-  /**
-   * The board generator's seed (`generateTerrain`, `src/sim/terrainGen.ts`),
-   * apart from `worldSeed` so the board's draws and the units' never shift
-   * each other.
-   */
-  readonly terrainSeed: number;
-  /** A hand-authored layout's id, which `generateTerrain` loads in place of
-   *  a procedural board; `null` for a procedural one. */
-  readonly layoutId: string | null;
-  /**
-   * The board's size: a procedural board is square, its side drawn in
-   * `[TERRAIN.proceduralMinSize, TERRAIN.proceduralMaxSize]` off the
-   * encounter's map stream; a layout gives its own `gridW` and `gridH`.
-   */
-  readonly gridW: number;
-  readonly gridH: number;
-  /**
-   * The terrain palette, cosmetic only. A layout gives its own theme; a
-   * procedural board takes the current sector's, so a sector reads as one
-   * place.
-   */
-  readonly theme: Theme;
-  readonly playerTeam: readonly UnitTemplate[];
-  readonly enemyTeam: readonly UnitTemplate[];
-  /**
-   * The battle rules the World installs at construction: the owned daemons'
-   * battle hooks (`battleRulesFor`), then the packets' injected rules, as
-   * plain data (their meaning is in `src/sim/battleRules.ts`). Riding the
-   * encounter, they reach every place that builds a World from one: the
-   * battle scene, the fuzz harness, the replays. Optional so a test's
-   * hand-built encounter can leave it out (none); `beginTurn` always sets it.
-   */
-  readonly battleRules?: readonly BattleRule[];
-  /**
-   * The authored encounter's kind. Battle setup reads it for the camp pull,
-   * which a boss board goes without: the boss's wave defends the pool rather
-   * than detour onto a camp (`spawnCamps`). Optional so a test's hand-built
-   * encounter can leave it out (no boss); `beginTurn` always sets it.
-   */
-  readonly kind?: EncounterKind;
-  /** The camps cleared on this encounter's earlier turns, by their number
-   *  on the board, which battle setup leaves out (`spawnCamps`). Left out
-   *  when there are none. */
-  readonly clearedCamps?: readonly number[];
-}
-
-/**
- * The save format's version. A save at any other version is rejected, with
- * no migration: the store's run slot is stamped with this number and
- * refuses a save at another before `fromJSON` sees it
- * (`src/store/runSlot.ts`), and `fromJSON` refuses one too. A change to
- * `RunSnapshot`'s structure, a new member of a union it saves such as
- * `RunPhase` included, fails `npm test` until this number moves
- * (`tests/save-fingerprint.test.ts`, then `npm run save:fingerprint`).
- */
-export const RUN_SCHEMA_VERSION = 53;
-
-/**
- * One row of the fallen ledger: a combatant that fell, where and when.
- * `sector` and `node` name the encounter's instance, since an encounter id
- * can recur across sectors; `turn` is 1-based, the turn being fought when
- * the unit fell; `power` is what the casualty rule booked
- * (`unit:died.power`), so a side's rows over a battle sum to its
- * `battle:ended.fallenPower`.
- */
-export interface FallenRecord {
-  readonly sector: number;
-  readonly node: number;
-  readonly hop: number;
-  readonly encounterId: string;
-  readonly turn: number;
-  readonly side: 'player' | 'enemy';
-  readonly archetype: string;
-  readonly level: number;
-  readonly power: number;
-  readonly tick: number;
-}
-
-/** The sector-cleared gate's two facts that the Run can't re-derive
- *  once the next sector has replaced the cleared one: which sector was
- *  cleared (by id; its title resolves from the catalog) and the pool before
- *  the seam's heal. */
-interface ClearedSector {
-  readonly sectorId: string;
-  readonly poolBefore: number;
-}
-
-/** The active encounter's last resolved turn, as `turn:resolved`
- *  reported it. Who fell in it is already in the fallen ledger. */
-interface LastTurn {
-  readonly winner: 'player' | 'enemy' | 'draw';
-  readonly reason: TurnEndReason;
-}
-
 /** A copy of one battle rule, so the injected-rule stores and their saved
  *  images never share an object with the packet catalog or each other. The
  *  rules are flat data, never mutated once made. */
@@ -323,17 +168,6 @@ function cloneBattleRule(rule: BattleRule): BattleRule {
   if (rule.chance !== undefined) copy.chance = rule.chance;
   if (rule.filter !== undefined) copy.filter = { ...rule.filter };
   return copy;
-}
-
-/** One packet-injected battle rule and the packet it came from. The sim
- *  never sees the wrapper, since the battle compile strips it to the rule,
- *  but the run keeps the source so a rule's earnings can be credited (the
- *  bits tally's label). No shipped packet injects a run-duration rule
- *  (`src/config/packets.test.ts`); `venom` injects an encounter-duration
- *  one. */
-interface InjectedRule {
-  rule: BattleRule;
-  sourceId: string;
 }
 
 function cloneInjectedRule(entry: InjectedRule): InjectedRule {
@@ -352,172 +186,6 @@ function resolveSelectedEncounter(id: string | null): Encounter | null {
 function gateState<T>(value: T | null, phase: RunPhase, field: string): T {
   if (value === null) throw new Error(`Run.resume: the '${phase}' phase with no ${field}`);
   return value;
-}
-
-/**
- * An encounter's battlefield, built once for the whole encounter: in
- * `beginEncounter`, or for a boss at the sector's entry with the boss's
- * pick. One board an encounter, so the pre-turn redraw is chosen knowing
- * the field, and an encounter reads as one fight on one field; what changes
- * a turn is the enemy wave and the world seed. `gridW` and `gridH` are kept
- * because a procedural board's side can't be recovered from `layoutId:
- * null`.
- */
-interface EncounterMap {
-  readonly layoutId: string | null;
-  readonly gridW: number;
-  readonly gridH: number;
-  readonly terrainSeed: number;
-  readonly theme: Theme;
-}
-
-export interface RunSnapshot {
-  schemaVersion: typeof RUN_SCHEMA_VERSION;
-  /** The run's randomness root. Every stream derives per occurrence as
-   *  `deriveRng(streamRoot, key, ...stableIds)` (`src/core/rngStreams.ts`
-   *  holds the keys), so no stream's state is saved: each occurrence
-   *  finishes between saves and derives again from this root and the ids
-   *  and counters below. A live run's is its seed as an unsigned integer; a
-   *  rollout clone replaces it (`cloneRunForRollout`), so every occurrence
-   *  after the clone differs and the rollout cannot see the real run's
-   *  draws. */
-  streamRoot: number;
-  /** Sectors entered so far, 0 for the starting sector: the first stable id
-   *  of every sector-scoped stream key. */
-  sectorIndex: number;
-  /** Pile shuffles so far, the `'deck'` stream's occurrence counter, since a
-   *  shuffle has no node of its own: the encounter-start shuffle and a
-   *  mid-encounter reshuffle of the discards both count. */
-  deckShuffleIndex: number;
-  /** Event occurrences resolved so far (a node's entry, or one choice), the
-   *  `'event'` stream's occurrence counter, since a page can be visited
-   *  again and has no id to key on. */
-  eventStep: number;
-  /** The docked port's stock, `null` when not docked; a save restores the
-   *  stock, prices and sold flags. Its packet and daemon ids are checked
-   *  against the catalogs on load, an unknown one rejected. */
-  portStock: PortStock | null;
-  /** The open event and page, `null` outside the `event` phase; a save
-   *  restores the page. Both ids are checked on load against the catalog the
-   *  load passes (`RunConfig.eventCatalog`, else the shipped one), an unknown
-   *  one rejected. */
-  activeEvent: { eventId: string; pageId: string } | null;
-  /** The event flags, for the run's whole life: written by `setFlag` ops and
-   *  by a page opening (its event's visited flag, `visitedFlagFor`), read by
-   *  `flagSet` and `flagIs` conditions and the event pool's filter. A sector
-   *  advance leaves them, so a chain of events can span sectors. */
-  eventFlags: Record<string, EventFlagValue>;
-  /** A start-encounter outcome's reward refs, which replace the fought
-   *  encounter's own at its won turn; each ref's table is checked on load.
-   *  `null` for none, and cleared when the encounter ends either way, so it
-   *  applies only to the fight the event opened. */
-  pendingRewardOverride: readonly EncounterRewardRef[] | null;
-  /** The owned daemons by id, in the order gained, each resolved from the
-   *  catalog on load; an unknown id rejects. A daemon built in memory for a
-   *  test does not survive a save. Empty, the run holds no daemon, so no
-   *  pre-turn grant comes from one. */
-  daemonIds: string[];
-  /** The run's character by id, resolved from the catalog on load; an
-   *  unknown id rejects. Its pools and weights are read from the def, never
-   *  saved. */
-  characterId: string;
-  /** The run's Escalation level, 0 (off) to `ESCALATION_MAX`
-   *  (`config/escalation.ts`); a level off the ladder rejects on load. The
-   *  difficulty multipliers are derived from it, never saved. It is saved,
-   *  and not only among the run's dials, because a rollout clone loads the
-   *  snapshot with no config. */
-  escalation: number;
-  /** The current turn's grant queue (`resolveTurnGrants`, with each entry's
-   *  `used` and `passed`), saved so a save at the gate restores the same
-   *  chance flips and the same cursor. */
-  turnGrants: TurnGrants;
-  /** The run's place on the sector map: the chosen sector, whose length,
-   *  theme and pools drive the active node map, and the sector-map node it
-   *  was chosen at, which the walk advances from when the sector's terminal
-   *  is cleared. The `SectorMap` itself is not saved (`RunConfig.sectorMap`;
-   *  a load falls back to the shipped map). */
-  currentSectorId: string;
-  currentSectorNodeId: string;
-  nodeMap: NodeMap;
-  /** The sector's boss, picked at the sector's entry so it can be shown
-   *  ahead: the encounter by id, resolved on load (an unknown id rejects),
-   *  and its built battlefield. Drawn on its own stream, keyed to the
-   *  sector (`'boss'`); never null, since every sector's terminal is a boss. */
-  bossEncounterId: string;
-  bossEncounterMap: EncounterMap;
-  team: UnitTemplate[];
-  /** Each roster slot's deployment count, parallel to `team`. */
-  deploymentCounts: number[];
-  /** Each roster slot's encounter-scoped status effects, parallel to `team`:
-   *  added by `addEncounterEffect` (an empower, a drained out-of-battle
-   *  buff), put on the unit at each turn's deploy, and cleared at an
-   *  encounter's start. */
-  encounterEffects: StatusEffect[][];
-  /** The encounter's card deck, as roster indices in three piles: `drawPile`
-   *  is the shuffled draw stack, drawn from its end; `discardPile` collects
-   *  fought hands; `hand` is this turn's cards. Rebuilt from the roster at
-   *  each encounter's start. */
-  drawPile: number[];
-  discardPile: number[];
-  hand: number[];
-  /** The run's bits, an integer floored at 0, kept for the whole run. */
-  bits: number;
-  /** The cache: owned packet ids in the order gained, each checked against
-   *  the catalog on load (an unknown id rejects). It may hold more than the
-   *  derived `cacheSize`, when a daemon shrinks the cache under what it
-   *  holds; the overflow is derived, never saved (`Run.cacheOverflow`). */
-  cache: string[];
-  /** Out-of-battle `applyBuff` fires (overclock), per roster slot like
-   *  `encounterEffects`, held until the next encounter's start and moved
-   *  into `encounterEffects` right after that store is cleared. */
-  pendingEncounterEffects: StatusEffect[][];
-  /** Packet-injected battle rules with their sources, in fire order.
-   *  `encounter`-duration ones are dropped at the next encounter's start;
-   *  `run`-duration ones last the run. Both join each turn's `battleRules`
-   *  after the daemon rules. */
-  injectedEncounterRules: InjectedRule[];
-  injectedRunRules: InjectedRule[];
-  /** The player's pool, kept for the whole run. */
-  playerHealth: number;
-  /** The active encounter's enemy pool, filled at each encounter's start. */
-  enemyHealth: number;
-  /** Turns resolved in the active encounter; the max-turns cap reads it. */
-  turnIndex: number;
-  /** As on `Run`: the active encounter's cleared camps. */
-  clearedCamps: number[];
-  /** The active encounter's catalog id, `null` outside an encounter;
-   *  `fromJSON` resolves the encounter from it. */
-  selectedEncounterId: string | null;
-  /** The wave sequencer's cursor, `null` before the encounter's first wave;
-   *  saved so a resumed encounter continues the same waves. */
-  waveCursor: WaveCursor | null;
-  /** The active encounter's battlefield, which every turn fights on; `null`
-   *  outside an encounter. */
-  encounterMap: EncounterMap | null;
-  currentNodeId: number;
-  phase: RunPhase;
-  currentEncounter: BattleEncounter | null;
-  /** The run's fallen ledger, in death order. */
-  fallenLedger: FallenRecord[];
-  currentOffer: UnitTemplate[] | null;
-  visitedNodes: number[];
-  /** The promotions waiting to be shown: set at the turn boundary or rest
-   *  that leveled a unit, through the `reward` phase that may come first,
-   *  until `dismissPromotion`. Saved so a resumed `promotion` shows the same
-   *  deltas. */
-  pendingPromotions: PromotionInfo[] | null;
-  /** The reward offer not yet resolved, as `currentOffer` is for a recruit:
-   *  built once at the turn boundary (the bits tally first at any turn that
-   *  did not lose the run, then a wiped camp's loot, then a won encounter's
-   *  roll), each accept or decline removing its portion. Saved so a resumed
-   *  offer is the same offer. */
-  pendingRewards: RewardPortion[] | null;
-  /** Set only in the `sectorCleared` phase; the cleared sector's id is
-   *  checked against the catalog on load. */
-  clearedSector: ClearedSector | null;
-  /** The active encounter's last resolved turn; `null` before its first
-   *  turn resolves and outside an encounter. */
-  lastTurn: LastTurn | null;
 }
 
 /** The starting level, bound to a local for its call sites. */
@@ -3768,217 +3436,6 @@ export class Run {
     m.warningsLive = true;
     return run;
   }
-}
-
-/**
- * Check a `RunConfig.forcedLayoutId` against the layout library when the
- * inputs resolve, at construction and on a load, so a mistyped id throws at
- * the run's start rather than at its first battle. Absent passes (the
- * normal roll), and so does `FORCE_PROCEDURAL`, a procedural map every
- * battle.
- */
-function checkForcedLayoutId(id: string | undefined): void {
-  if (id === undefined || id === FORCE_PROCEDURAL) return;
-  if (!LAYOUT_IDS.includes(id)) {
-    throw new Error(`Run: unknown forcedLayoutId="${id}" (not in LAYOUT_IDS)`);
-  }
-}
-
-/**
- * Check a `RunConfig.forcedEncounterId` against the encounter catalog when
- * the inputs resolve, so a mistyped id throws at the run's start rather
- * than inside a selection. Absent passes (the sector's pools). The fuzz
- * harness's `--encounter=<id>` and the URL dial set it, to fight one
- * encounter at every node of its kind.
- */
-function checkForcedEncounterId(id: string | undefined): void {
-  if (id === undefined) return;
-  if (getEncounter(id) === undefined) {
-    throw new Error(`Run: unknown forcedEncounterId="${id}" (not in the encounter catalog)`);
-  }
-}
-
-/**
- * Check a `RunConfig.forcedEventId` against the run's event catalog when
- * the inputs resolve. The run's catalog, not the shipped one, so a test
- * with a bespoke `eventCatalog` can force its own events.
- */
-function checkForcedEventId(id: string | undefined, catalog: readonly EventDef[]): void {
-  if (id === undefined) return;
-  if (!catalog.some((e) => e.id === id)) {
-    throw new Error(`Run: unknown forcedEventId="${id}" (not in the event catalog)`);
-  }
-}
-
-/**
- * A config for the node-map generator with `firstNodeKind` taken out, since
- * the first-node dial reaches the map through the script (`Run.stampScript`).
- */
-function withoutFirstNode(config: RunConfig | undefined): RunConfig | undefined {
-  if (config?.firstNodeKind === undefined) return config;
-  const { firstNodeKind: _stamped, ...rest } = config;
-  return rest;
-}
-
-const encounterKindOf: EncounterKindOf = (id) => getEncounter(id)?.kind;
-
-/**
- * The lengths an act can have, in hops: under `hopCount` the starting act's
- * alone, since the probe plays no other; otherwise `sectorHops`, or the own
- * length of each sector a walk can be in there (`sectorsAtAct`). Empty for an
- * act the run never plays.
- */
-function actLengths(
-  config: RunConfig | undefined,
-  sectorMap: SectorMap,
-  startAct: number,
-  act: number,
-): number[] {
-  if (act < startAct) return [];
-  if (config?.hopCount !== undefined) return act === startAct ? [config.hopCount] : [];
-  const sectors = sectorsAtAct(sectorMap, act);
-  return [...new Set(sectors.map((id) => config?.sectorHops ?? getSector(id)?.length ?? 0))];
-}
-
-/**
- * Check the script against the catalogs and the run's acts, as the forcing
- * dials are checked: an unknown id, a contradiction (`scriptConflicts`), a
- * numbered hop past every length its act can have, or a boss encounter away
- * from its act's last hop throws. An entry for an act the run never plays
- * only warns; the warnings come back.
- */
-function checkScript(
-  script: readonly ScriptEntry[],
-  config: RunConfig | undefined,
-  sectorMap: SectorMap,
-  startAct: number,
-  eventCatalog: readonly EventDef[],
-): string[] {
-  for (const e of script) {
-    checkForcedLayoutId(e.layout);
-    checkForcedEncounterId(e.encounter);
-    checkForcedEventId(e.event, eventCatalog);
-    if (e.theme !== undefined && !THEMES.includes(e.theme)) {
-      throw new Error(`Run: unknown script theme="${e.theme}" (not in THEMES)`);
-    }
-    if (e.port !== undefined) checkPortGoods(e);
-  }
-  const problems = scriptConflicts(script, startAct, encounterKindOf);
-  if (problems.length > 0) throw new Error(`Run: the script contradicts itself: ${problems.join('; ')}`);
-  const warnings: string[] = [];
-  for (const e of script) {
-    if (e.hop === 'all' && e.act === undefined) continue;
-    const act = e.act ?? startAct;
-    const lengths = actLengths(config, sectorMap, startAct, act);
-    if (lengths.length === 0) {
-      warnings.push(`script: ${entryToString(e)} never applies: the run does not play act ${act}`);
-      continue;
-    }
-    if (e.hop === 'all') continue;
-    const longest = Math.max(...lengths);
-    if (e.hop > longest) {
-      throw new Error(`Run: script entry ${entryToString(e)} is past act ${act}'s end (${longest} hops)`);
-    }
-    if (e.encounter !== undefined && encounterKindOf(e.encounter) === 'boss' && !lengths.includes(e.hop)) {
-      throw new Error(
-        `Run: script entry ${entryToString(e)}: a boss encounter goes only on its act's last hop (${lengths.join(' or ')})`,
-      );
-    }
-  }
-  return warnings;
-}
-
-/**
- * Check a script's port stock as the URL parse does (`parsePortGoods`): each
- * good in its catalog, a unit's level at least 1, and no more goods of a
- * kind than the shipped slots (`PRICES.portStock`), else throw.
- */
-function checkPortGoods(e: ScriptEntry): void {
-  const slots = { unit: PRICES.portStock.units, packet: PRICES.portStock.packets, daemon: PRICES.portStock.daemons };
-  const count = { unit: 0, packet: 0, daemon: 0 };
-  for (const good of e.port ?? []) {
-    const known =
-      good.kind === 'unit'
-        ? (ALL_ARCHETYPES as readonly string[]).includes(good.archetype) &&
-          (good.level === undefined || (Number.isInteger(good.level) && good.level >= 1))
-        : good.kind === 'packet'
-          ? packetById(good.id) !== undefined
-          : daemonById(good.id) !== undefined;
-    if (!known) throw new Error(`Run: script entry ${entryToString(e)}: no such ${good.kind} good`);
-    if (++count[good.kind] > slots[good.kind]) {
-      throw new Error(`Run: script entry ${entryToString(e)}: a port holds ${slots[good.kind]} goods of the ${good.kind} kind`);
-    }
-  }
-}
-
-/** The config inputs a Run reads after construction. A snapshot does not
- *  carry them, so a load takes them from the config it is passed, which the
- *  run slot builds from the save's dials. */
-interface RunInputs {
-  readonly sectorMap: SectorMap;
-  readonly script: readonly ScriptEntry[];
-  readonly startAct: number;
-  readonly scriptWarnings: readonly string[];
-  readonly eventCatalog: readonly EventDef[];
-  readonly singleSectorRun: boolean;
-  readonly sectorHopsOverride: number | undefined;
-  readonly sectorScatterConfig: RunConfig | undefined;
-  readonly rootStampedByDial: boolean;
-  readonly passIsFinal: boolean;
-  readonly drawAmountAdd: number;
-  readonly difficultyMultipliers: DifficultyMultipliers;
-}
-
-/**
- * Resolve a RunConfig into the inputs the constructor and `fromJSON` both
- * assign, so a run loaded with its config reads what the live run read. No
- * config gives the shipped defaults. Draws nothing. Throws on a forced id
- * the catalogs do not hold, and on `hopCount` with `sectorHops`: one is a
- * single sector's probe, the other the whole sector walk on shortened
- * sectors, so together they contradict.
- */
-function resolveRunInputs(config: RunConfig | undefined): RunInputs {
-  const eventCatalog = config?.eventCatalog ?? EVENTS;
-  const sectorMap = config?.sectorMap ?? SECTOR_MAP;
-  // The forcing dials are checked as they always were, then enter the script
-  // as its cases, before its own entries. The starting act must be one a
-  // walk of the map reaches.
-  checkForcedLayoutId(config?.forcedLayoutId);
-  checkForcedEncounterId(config?.forcedEncounterId);
-  checkForcedEventId(config?.forcedEventId, eventCatalog);
-  const startAct = config?.startAct ?? 1;
-  if (!Number.isInteger(startAct) || startAct < 1 || sectorsAtAct(sectorMap, startAct).length === 0) {
-    throw new Error(`Run: startAct=${String(startAct)} is past the sector map's end`);
-  }
-  const script = [...dialEntries(config), ...(config?.script ?? [])];
-  const unplayed = checkScript(script, config, sectorMap, startAct, eventCatalog);
-  const inputs: RunInputs = {
-    sectorMap,
-    script,
-    startAct,
-    scriptWarnings: [...(config?.scriptWarnings ?? []), ...unplayed],
-    eventCatalog,
-    singleSectorRun: config?.hopCount !== undefined,
-    sectorHopsOverride: config?.sectorHops,
-    sectorScatterConfig: sectorAdvanceConfig(config),
-    // The dial's own stamp, a root given the bare kind; a root holding a
-    // named event opens it whatever pool it would draw from.
-    rootStampedByDial: script.some((e) => e.hop === 1 && (e.act ?? startAct) === startAct && e.kind === 'event'),
-    passIsFinal: config?.passIsFinal ?? DECK.grantQueue.passIsFinal,
-    drawAmountAdd: config?.drawAmountAdd ?? 0,
-    difficultyMultipliers: resolveDifficultyMultipliers({
-      waveSize: config?.waveSizeMultiplier,
-      levelBudget: config?.levelBudgetMultiplier,
-      bits: config?.bitsMultiplier,
-      enemyMorale: config?.enemyMoraleMultiplier,
-    }),
-  };
-  if (config?.hopCount !== undefined && config.sectorHops !== undefined) {
-    throw new Error(
-      'Run: hopCount (single-sector probe) and sectorHops (shortened full walk) are mutually exclusive',
-    );
-  }
-  return inputs;
 }
 
 /**

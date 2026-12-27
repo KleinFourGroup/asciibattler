@@ -101,3 +101,20 @@ what follows a fight, since both hand out experience and promotions.
 
 **Signed:** "Signing that plan and the calls as leaned!" The same message
 reads the editor's grid: "Oh that's looking so much better, Claude!"
+
+### 186a — types and config checks (2026-12-27)
+
+`RunSnapshot.ts` (374 lines) holds the save's shape and the shared types,
+`runInputs.ts` (258) the checks on a `RunConfig`. `Run.ts` names the types
+its importers use again, so none of the 43 changed; `saveShape.ts` reads
+the save's type from its new file, and the fingerprint is the one pinned.
+
+Proofs: the moved text is word for word the old one bar the comment above
+`encounterKindOf`; 0 of 35 journals differ (35 of 35 under a plant); the
+two fuzz shapes give the same six files. Of 17 plants, 12 were caught as
+the tests stood and four more after two tests of refusals nobody checked
+(an unknown layout or event dial, a starting act of 0, an entry for an act
+before the starting one). The last changes nothing: `withoutFirstNode`
+keeps the first-node dial from the map generator, which would stamp the
+root as the script does afterwards (4,800 maps, 0 differ). It stays, since
+the step moves code and removes none.

@@ -30,7 +30,7 @@ export interface SaveShape {
   readonly body: string;
 }
 
-const ROOT_FILE = 'src/run/Run.ts';
+const ROOT_FILE = 'src/run/RunSnapshot.ts';
 const ROOT_TYPE = 'RunSnapshot';
 const VERSION_PROPERTY = 'schemaVersion';
 const VERSION_PLACEHOLDER = '<RUN_SCHEMA_VERSION>';
@@ -222,7 +222,7 @@ export function judge(pinned: Pin, current: SaveShape): Verdict {
       message:
         `RunSnapshot's structure changed and RUN_SCHEMA_VERSION is still ${current.version}. ` +
         `A save written before this change would load into the new shape, so bump RUN_SCHEMA_VERSION ` +
-        `(src/run/Run.ts) and then run \`npm run save:fingerprint\`. If a save from before the change ` +
+        `(src/run/RunSnapshot.ts) and then run \`npm run save:fingerprint\`. If a save from before the change ` +
         `still loads correctly, re-pin without a bump and say why: ` +
         `\`npm run save:fingerprint -- --compatible="<reason>"\`.\nFirst difference, ${firstDifference(pinned.body, current.body)}`,
     };

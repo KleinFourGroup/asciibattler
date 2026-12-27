@@ -29,7 +29,7 @@ import type { EncounterRewardRef } from '../config/rewards';
 import { eventPoolAtHop, type SectorDef } from '../config/sectors';
 import { isIndex } from './Command';
 import type { NodeMap } from './NodeMap';
-import type { RunPhase, RunSnapshot } from './Run';
+import type { RunPhase, RunSnapshot } from './RunSnapshot';
 import type { RunStatKey } from './runStats';
 
 /** What the event phase needs from the run. `Run.eventHost` answers it. */

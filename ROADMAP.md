@@ -75,7 +75,8 @@ medium-high (shared state). **Predicted:** no bump, no stream; the smoke
 fires on every step. **Exit:** `Run.ts` at 1,800 to 2,000 lines, no new
 part over about 600.
 
-- ☐ **186a — types and config checks** (`none`): two files, no state.
+- ☑ **186a — types and config checks** (`none`): two files, no state
+  (`RunSnapshot.ts`, `runInputs.ts`).
 - ☐ **186b — holdings** (`none`): bits, morale, cache, daemons and the
   stats folded from them.
 - ☐ **186c — the map** (`none`): node maps, sectors, the boss, the script's

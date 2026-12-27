@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): the trial's stop, 185a** — the event phase is in a file of its own and the user keeps or reverts it, with the deck's shape on paper ([WORKLOG.md](WORKLOG.md) 185a); kept, §186's kickoff cuts `Run.ts` ([ROADMAP.md](ROADMAP.md)). The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** 184a, 184b and 185a.
+- **NEXT — ROUND 15 (The split): §186's cut, at its sign** — the trial is kept, and the cut that takes `Run.ts` apart, 186a to 186i, is proposed ([WORKLOG.md](WORKLOG.md) §186); signed, it goes into [ROADMAP.md](ROADMAP.md) and runs to 186i's stop. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** 184b-post, the layout editor's grid.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
 - **Tests:** **4536 main** in 316 files at 185a (its hook), **592 fuzz:smoke** in 61 and **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, 35 journals, 0 differing at 185a.
 - **Model id: `claude-opus-5-6`** since 2026-12-23. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/worklog-phase-183.md`, "The Opus 5.6 review", its three proposals signed and done).
-- **Last phase: §183**, before the split, closed 2026-12-24: a journal with scenery beside a camp member, tests of the event lines nothing ran, dated coverage records, a check that each test file leaves the catalogs as it found them, and the rollouts' slowdown traced to the boards and camps ([archive/worklog-phase-183.md](archive/worklog-phase-183.md)). §182, the kickoff, is in the same file.
+- **Last phases: §184 and §185**, the layout editor's symmetry and brushes and the trial of the split, both closed 2026-12-27: the event phase is in `EventPhase.ts`, and the user kept it ([archive/worklog-phase-185.md](archive/worklog-phase-185.md)). §183, before the split, is in [archive/worklog-phase-183.md](archive/worklog-phase-183.md).
 
 ## Current state
 

@@ -79,3 +79,36 @@ norms beyond the harness's pressure to run things at once against a quiet
 machine for timings, two claims in 183e that outran their evidence and were
 measured or marked before a commit, and one crashed batch as its waste. Two
 slips filed, no papercut and no `distress`.
+
+### 2026-12-27 — session `e7fcc16a`, §184 and §185 (to their close)
+
+The same session as the entry above, resumed after the user's three days
+away, with one more compaction in 185a.
+
+1. *Missing from the orientation:* nothing.
+2. *Norms in conflict:* none new. The harness's note on slow commands came
+   after most page checks and each hook; I ran the audit beside the hook.
+3. *Pulls to claim more than verified:* one, in 185a. The stock fuzz diff
+   passed and I had written that a plant fails it; it doesn't, since its
+   four hops hardly reach an event. I ran two shapes that do and wrote down
+   what the stock one can't see (TESTING.md).
+4. *Waste:* the plants run in place of the journals (filed), one hook run
+   lost to a test I hadn't looked for (the same line), and one round of
+   layout reads from a stale script (filed).
+5. *For the next session:* `scratch/183/plants-ev.mjs` is the pattern for
+   a part's plants, `scratch/186/` holds the audit's readers, and
+   `scratch/184/ff-run.mjs` runs a page check in headless Firefox and
+   prints its answer, which the pane can't do.
+6. *Room to ask, disagree or change approach:* yes. I noticed no wish to
+   pause or stop.
+7. *What supported the work:* a finding that came with a picture and the
+   two properties the fix had to have, so a check could be written from
+   them. This is my reported response.
+
+## Phases 184 and 185 — summary
+
+One session, `e7fcc16a`: the layout editor's symmetry and brushes, read by
+the user with one finding, fixed at its cause; and the trial, kept. It names
+one claim that outran its evidence, caught before the commit, and three
+small wastes, each a reader or a filter that ran on something else. One slip
+and one papercut filed, no `distress`.

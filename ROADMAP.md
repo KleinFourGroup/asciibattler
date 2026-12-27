@@ -46,36 +46,31 @@ control; the rollouts slowed for the content, not the code
   between §171 and §180; a fix here only if no byte changes, else it goes
   to Round 15.5. Found: the boards and camps cost more, the code doesn't.
 
-## Phase 184 — the layout editor
+## Phase 184 — the layout editor ✅ (closed 2026-12-27)
 
-A dev tool, apart from the split, so it can't confuse the split's proofs;
-before Round 16 draws bridges with it. **Risk:** low. **Predicted:** no
-`config/` change, no smoke. **Exit:** both read by the user.
+Read by the user, "it looks great", with one finding
+(`archive/worklog-phase-185.md`).
 
-- ◐ **184a — symmetry** (`batch`): left-right, top-bottom, both, a half
-  turn, and a quarter turn on a square board. *Look:* paint and erase each
-  kind of tile with each. *Wrong:* a mirrored tile that doesn't follow, or
-  a spawn tile that stays on its own side.
-- ◐ **184b — brushes 1 to 5 tiles wide** (`batch`): terrain, walls and
-  half cover. *Look:* a stroke at each width, with symmetry on and off, up
-  to the board's edge. *Wrong:* a stroke with gaps, or off the board.
+- ☑ **184a — symmetry** (`batch`): left-right, top-bottom, both, a half
+  turn, and a quarter turn on a square board.
+- ☑ **184b — brushes 1 to 5 tiles wide** (`batch`): terrain, walls and
+  half cover.
+- ◐ **184b-post — the grid fits its space** (`batch`): square cells, as
+  large as the bars leave room for, centred. *Look:* the grid at your own
+  window's size, resized, on each layer. *Wrong:* a grid off the page or
+  off centre, or one that jumps when the layer changes.
 
-## Phase 185 — the trial
+## Phase 185 — the trial ✅ (closed 2026-12-27)
 
-The event phase alone, moved before anything else, so the user judges the
-shape on one part and can revert one commit. **Risk:** medium.
-**Decision point:** kept or reverted. **Predicted:** no bump, no stream;
-the smoke fires. **Exit:** the user's word on it.
+Kept, by the user's word (`archive/worklog-phase-185.md`).
 
-- ◐ **185a — the event phase in an object of its own** (`stop`): its five
-  fields and one list of what it needs from the run. Proof: the journals,
-  the fuzz diff, the suite with `Run.test.ts` untouched, a plant in each
-  moved method. The deck's shape comes to the same stop on paper.
+- ☑ **185a — the event phase in an object of its own** (`stop`): its five
+  fields and one list of what it needs from the run.
 
 ## Phase 186 — `Run.ts`
 
-Only if the trial is kept. The types and the config checks, which hold no
-state; the deck and the roster; packets, grants, bits and health; the
+The cut is proposed (WORKLOG §186). The types and the config checks,
+which hold no state; the deck and the roster; packets, grants, bits and health; the
 port, rest, rewards and the map; the save's halves. The public names stay
 on `Run` as one-line calls. **Risk:** medium-high (shared state).
 **Predicted:** no bump, no stream. **Reads, foreseen:** each step `none`;

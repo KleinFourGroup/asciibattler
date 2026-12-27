@@ -5,156 +5,96 @@ Per-phase narrative log (AGENTS "The planning stack"; `process/planning.md`
 scope changes, playtest verdicts and the checks run land here under the
 matching `## Phase N`; the ROADMAP stays a plan. The file holds the phase
 in progress: at each phase close it moves to `archive/worklog-phase-N.md`
-and a fresh one starts. This round's phases before
-this one: [archive/worklog-phase-183.md](archive/worklog-phase-183.md) (the
-Opus 5.6 review, the kickoff, §182, with the fight lab's measurements and
-the signs, and §183, before the split: the scenery journal, the event
-tests, the dated coverage records, the catalog check, why the rollouts got
-slower). Round 14's are `archive/worklog-phase-174.md` to
-`archive/worklog-phase-181.md`.
+and a fresh one starts. This round's phases before this one:
+[archive/worklog-phase-183.md](archive/worklog-phase-183.md) (the Opus 5.6
+review, the kickoff, §182, and §183, before the split) and
+[archive/worklog-phase-185.md](archive/worklog-phase-185.md) (§184, the
+layout editor, and §185, the trial, with the deck's shape on paper).
 
-## Phase 184 — the layout editor
+## Phase 186 — `Run.ts`
 
-Built while §183's last step waited on its measurements; nothing in it
-touches the game.
+### The kickoff: the audit (2026-12-27)
 
-### 184a — symmetry (2026-12-24, unread)
+Read at `c921b02d`, `Run.ts` at 4,000 lines. The scripts are in
+`scratch/186/`: `map.mjs` (each member's lines, the fields it reads and
+writes and what it calls, from the syntax tree), `parts.mjs` (a grouping's
+sizes and what each part would need), `outside.mjs` (every use of a member
+outside the file, by the type checker) and `cover.mjs` (which lines the
+proofs run). A write through a local alias is not seen, so write counts are
+floors.
 
-A Symmetry picker beside the layers: left-right, top-bottom, both, a half
-turn, and a quarter turn that a board which isn't square greys out. It
-repeats painting and erasing on every layer, rubble blocks included.
-`tools/layout-editor/stroke.ts` works out the cells, apart from the page, so
-it is tested.
+**The parts, and what each needs from outside itself.** Lines are what
+would move, fields and comments included, before each part's list and its
+half of the save.
 
-- **A mirrored spawn tile** goes to the region nearest it, which is the
-  other side's, except where the active region lies across the mirror line
-  and is its own mirror (the bottom band under left-right, on most shipped
-  layouts). Going always to "the other region" would have pulled that
-  layout's top band down. Checked on every shipped layout whose regions
-  mirror each other: each tile goes back to the region it is in.
-- **A fast drag** left gaps, since the browser reports a few points of it.
-  A stroke now fills the cells between.
-- **Rubble** that would overlap its own image isn't placed.
-- The README said three layers, four terrain kinds, a cap of 8 spawn tiles
-  (it is 10) and that rubble grows down from the cell clicked (it grows up).
+| part | lines | names it needs | from |
+|---|---|---|---|
+| types and config checks | 667 | none, no state | |
+| holdings: bits, morale, cache, daemons, the stats folded from them | 273 | 2 | the run |
+| the map: node maps, sectors, the boss, the script's placements | 403 | 5 | the run, holdings |
+| the deck | 89 | 3 | the run, holdings |
+| the roster | 201 | 8 | the run, the map, the deck |
+| before a turn: grants, redraws, empowers, packets | 334 | 18 | the run, holdings, the deck, the roster |
+| the port | 193 | 22 | the run, holdings, the map, the roster |
+| after a fight: rewards, promotions, recruits, the rest | 196 | 21 | the run, holdings, the roster, the map |
 
-Checked in the Browser pane by mouse events: 13 kinds of tile, every
-symmetry, a square board and one that isn't, painting and then erasing from
-an image, 286 strokes against cells worked out in the check. Not judged: how
-it feels to use, and Firefox.
+- *The order follows from it.* The first four need almost nothing, and the
+  last three need mostly the first four. The event phase went first with
+  nothing to stand on, so its list spells out 13 names of the holdings,
+  three of the roster and four of the map one by one.
+- *So a list can name a part and what is used of it*, checked by the
+  compiler (`Pick<Holdings, 'bits' | 'spendBits'>`; tried on a small copy,
+  it refuses a name the list leaves out and a write to one it gives as
+  read-only). The event phase's 25
+  entries become 8, the lists stay exact, and `Run`'s side of each is a
+  line and not a line a name.
+- *What stays on `Run`:* the constructor, the commands' switch, the
+  encounter loop from its start through its turns to its end, the fallen
+  ledger, and the save, whose key order the journals' hashes hold. 1,615
+  lines as they stand. The 24 fields and 17 methods that others call keep a
+  one-line form there; with those and the lists, less the parts' halves of
+  the load, I expect 1,800 to 2,000. The roadmap foresaw near 2,200.
 
-### 184b — brushes 1 to 5 tiles wide (2026-12-24, unread)
+**What the proofs run** (the records of 2026-12-24, over the same text):
+of 431 statement lines that would move, 380 are run by the journals or the
+fuzz diff, 88 %, against 68 % for the events; 45 by the tests alone; 6 by
+nothing, four of them throws on a broken catalog or phase and two of them
+warnings a script gives (`stampScript`). The two get tests ahead of the
+map's step. Of the 45, 14 are in the packets' handler, for kinds of packet
+no recorded run uses.
 
-A square brush for terrain, walls and half cover, greyed out for the tools
-that place one thing at a time. An even width reaches one further right and
-up, the way a rubble block grows. Symmetry repeats the whole brush.
+**Who else touches them.** Tests write three of the fields (`cache`,
+`playerHealth`, `currentNodeId`), so those three keep a setter. No test in
+`Run.test.ts` needs a change: its two private reads are of
+`deploymentCounts`, which keeps its public name, and
+`difficultyMultipliers`, which stays on `Run`. `resume-gates.test.ts` and
+`runSlot.test.ts` read map fields by private names and change a line each.
+One probe (`text-scale.js`) and one recipe (`browser-pane.md`) name private
+methods that move.
 
-Checked the same way: 11 kinds, 5 widths, every symmetry, a drag in the
-middle and a click in each corner, painted then erased, 3,300 strokes. With
-the expected cells shifted by one, all 1,650 painted strokes are reported,
-so the check can fail. One drag by the pane's own pointer, a brush of 3
-under a quarter turn, painted four unbroken strokes.
+### The cut, proposed (2026-12-27)
 
-### The user's read of 184a and 184b, and 184b-post (2026-12-27)
+Each step is one commit, and each is proven the way the trial was: the 35
+journals, the fuzz shape of 24 seeds at 11 hops against the code before it,
+a plant in each moved method, `Run.test.ts` untouched. No bump, no stream;
+the smoke fires on every step.
 
-"It looks great, but I have one bug to report": the grid ran off the bottom
-of the window. They asked for the cause and not the number to be fixed: the
-grid fits itself to the space the bars leave, cells square, centred in it.
+- **186a — types and config checks** (`none`): the save's and the port's
+  types to one file, the config's checks to another. No state.
+- **186b — holdings** (`none`).
+- **186c — the map** (`none`), with tests of the two script warnings first.
+- **186d — the deck** (`none`): the six operations of 185a's sketch.
+- **186e — the roster** (`none`), and the event phase's list shortened over
+  the holdings, the map and the roster.
+- **186f — before a turn** (`none`).
+- **186g — the port** (`none`).
+- **186h — after a fight** (`none`).
+- **186i — the finished file** (`stop`): `Run.ts` read top to bottom and
+  its comments put right, the sizes before and after, and a paired timing
+  of the bots' runs on the code before §185 and after.
 
-- **The cause:** `editor.ts` guessed the height of everything above the grid
-  as 220 px, and 184a's Stroke row made it more. 35 px over at 1920 × 1080.
-- **The fix:** the page is one window tall, the bars take their own height,
-  and the stylesheet fits the largest whole-pixel square cell into what is
-  left (`.stage`, in container units). No code measures the page, so a new
-  row can't bring this back. The resize listener, which rebuilt the grid, is
-  gone. Glyphs scale with their cell.
-- **On a lean, for the user's eye:** the legend is the last card in the side
-  pane, which scrolls by itself, because under the grid it cost 110 px of
-  height (cells of 25 px in place of 29). The tool rows share one place, the
-  tallest setting its height, so the grid keeps its size when the layer or
-  its tool changes; it used to shift by up to 54 px. In a window under 1400
-  wide or 900 high the help texts are hidden.
-
-Checked with the free space read from the neighbouring boxes and not from
-the editor's sizing: 13 window sizes from 800 × 1200 to 3440 × 1300, five
-boards, every layer and neutral tool, 30 reads a size, 0 wrong and no change
-of size in Chromium; five of the sizes in Firefox 162, headless, the same.
-Five planted faults are each caught, and so was the old page (66 wrong). The
-184a stroke check again: 286 strokes, 0 wrong.
-
-## Phase 185 — the trial
-
-### 185a — the event phase in an object of its own (2026-12-24, at its stop)
-
-`src/run/EventPhase.ts`, 485 lines, holds the phase's five fields and its
-thirteen methods. The first thing in it is `EventHost`, the list of what it
-needs from the run, 25 entries: where the run stands (4), what the player
-has (8), what an outcome does to it (10), the bus, the phase and its random
-stream. `Run` answers the list in one place (`Run.eventHost`) and keeps
-every public name as a one-line call.
-
-**Before and after.** `Run.ts` 4,317 lines to 4,000: 403 went, and 86 stand
-in their place, most of them the answers to the list and the calls. The two files
-together are 168 lines longer than the one was. The class's bodies are the
-old methods word for word but for `this.` turned into `this.run.` where they
-reach the run, one call to start a fight in the two places that did it by
-hand, one entry for what the run's script says of events, and one lookup of
-an event by id where there were six (123n's lead).
-
-**Choices made on a lean.** The list is an object `Run` builds, not `Run`
-itself, since most of what is on it is private and making it public is the
-widened access the charter rules out. The save's checks of the event's ids
-moved with it, called where they stood, so a bad save fails on the same
-error first. `isIndex`, the bad-index rule, went to `Command.ts`, whose
-header states that rule, because both files use it.
-
-**The proof.** Journals: 0 of 35 differ, and 4 of 35 under a plant (event
-nodes never becoming fights). `Run.test.ts` untouched and passing in `npm
-test`. No bump, no new stream. The fuzz diff against `a7b87281` passes on
-both its shapes, which says little here: the same plant leaves its 4-hop
-shape unchanged, so I ran two that reach events, old code against new, 24
-seeds at 11 hops and 12 more with events at every chance. Every summary,
-roster and fight file is the same, and the plant changes the first.
-
-**The plants:** 57, 25 in the file, at least one a method, and 32 in the list's
-answers and the calls around it (`scratch/183/plants-ev.mjs`). Eight weren't
-caught at first by the run's three test files (a stream for each choice, the
-one-draw rule, the health change's reason, the bits fold, the hop, the
-save's two fields, a load whose page is gone). Those gaps were there before
-the move. Seven tests close them, committed ahead of it and passing on the
-old code, and all 57 are caught.
-
-**One test had to move with it.** `tests/integration/resume-gates.test.ts`
-reads the config's inputs off the run by their private names, and two of
-them, the event catalog and the root's dial stamp, now sit on the event
-phase. The full suite caught it, after my own runs of the three event files
-had passed. The test looks in both places now, and still fails when a load
-forgets the config. So keeping the public names doesn't keep every test
-still. For §186, the other tests that read `Run`'s private fields:
-`Run.test.ts` (`deploymentCounts`, `difficultyMultipliers`),
-`runRollout.test.ts` (`difficultyMultipliers`) and `runSlot.test.ts`
-(`singleSectorRun`). Moving the first with the roster would change a line of
-`Run.test.ts`.
-
-### The deck's shape, on paper
-
-The kickoff called the deck the harder case, since its fields are written
-from four methods outside it. Read again with the trial in hand, it needs
-less than the event phase and asks more of the code around it.
-
-- **It holds** the hand, the draw pile, the discard pile and the shuffle
-  counter.
-- **It needs two things of the run:** the bus, for its cues, and its random
-  stream. The draw amount and the roster's size are handed to it.
-- **It does six things**, in place of the writes: `start(size)`, build and
-  shuffle at an encounter's start; `deal(count)`, discard the hand and deal
-  the next; `swap(positions)`, a redraw; `drawOne()`, a Surge;
-  `discard(position)`, a Cull; `forget(slot)`, when a unit leaves the
-  roster, whose numbers the piles hold.
-- **What stays on `Run`:** whether a redraw or a packet is allowed, what it
-  costs, and telling the screen, since those read the grants, the cache and
-  the wave.
-
-So the event phase was a move, and the deck would be a small rewrite of
-about fifteen lines in four methods, with names for what those lines do.
-The proofs are the same.
+**Leans put with it.** (1) A list names a part and what is used of it.
+(2) The deck is the small rewrite 185a sketched. (3) The rest sits with
+what follows a fight, since both hand out experience and promotions.
+(4) The names: `Holdings`, `RunMap`, `Deck`, `Roster`, `PreTurn`, `Port`,
+`AfterFight`.

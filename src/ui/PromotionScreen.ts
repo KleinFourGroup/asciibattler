@@ -13,7 +13,7 @@
  * beat to the revealed end, silently. Continue is always enabled and
  * dismisses at once: the screen comes at any turn a unit levels, so the
  * player is never held behind the animation. It dispatches
- * `dismissPromotion`, which Run routes (`handleDismissPromotion`): inside
+ * `dismissPromotion`, which `AfterFight.handleDismissPromotion` routes: inside
  * an encounter the turn's gate chain goes on, after a rest the map.
  *
  * When no unit leveled, Run skips the screen; it has no empty state.

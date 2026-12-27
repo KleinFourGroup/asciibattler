@@ -267,7 +267,7 @@ export function battleRulesFor(daemons: readonly DaemonConfig[]): BattleRule[] {
 /**
  * The owned daemons that earn battle bits: the ids of those with a battle
  * `gainBits` hook, in ownership order. With the injected rules' sources
- * they are the earners `Run.handleTurnEnded` credits the tally portion to,
+ * they are the earners `AfterFight.rollSpoils` credits the tally portion to,
  * which it does only when there is one, since the World's tally is a single
  * number.
  */

@@ -6,7 +6,7 @@
  * The layout and classes are the event screen's (EventScreen.ts), in the
  * rest node's hue (`.event-screen--rest`), so a rest reads as the same kind
  * of page an event is. The content is not an event: a rest is a phase and a
- * command of its own (Run.ts, `handleChooseRestOption`).
+ * command of its own (AfterFight.ts, `handleChooseRestOption`).
  *
  * Display honesty: the effect line is `run.restPreview()`, which reads the
  * same pool arithmetic the option applies, so the line can't promise a heal

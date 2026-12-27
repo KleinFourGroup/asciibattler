@@ -1,7 +1,7 @@
 /**
  * The run's node map: a layered DAG the player crosses one hop at a time.
  * The terminal is the `boss`. In the middle hops sit `rest` nodes (the pool
- * heals and every unit banks XP, `Run.resolveRest`), `elite` nodes (an
+ * heals and every unit banks XP, `AfterFight.resolveRest`), `elite` nodes (an
  * optional, harder fight from the sector's elite pool), `port` nodes (the
  * shop, at least one a map unless a dial zeroes them; `Run.handleEnterNode`)
  * and `event` nodes (the choose-your-own-adventure stops); every other node

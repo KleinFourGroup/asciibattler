@@ -240,3 +240,23 @@ one bit short, a swap naming no packet, the removal service away from the
 dock), and one by the journals (1 of 35, a sample drawn unevenly). The one
 left changes nothing: the floor of 1 under a unit's price, which no shipped
 price comes near.
+
+### 186h — after a fight (2026-12-27)
+
+`AfterFight.ts` (437 lines) holds the spoils of a turn, the gate chain, the
+promotions, the recruits and the rest. `rollSpoils` and `offerRecruits` are
+new, for what `handleTurnEnded` and `advancePastBattle` did in place.
+`handleTurnEnded` passes it three facts: the bits tally, the camp kills,
+and a won encounter's rewards. `continueAfterTurn` reads the turn's result
+itself, where its two callers passed it.
+
+One order moved: a load checks an event's reward refs with the offers,
+before the event's own ids rather than after, so a save broken in both ways
+names the other fault first.
+
+Proofs: 0 of 35 journals differ (8 of 35 with an owned daemon left in the
+roll); the two fuzz shapes give the same six files. All 68 plants are
+caught: 54 by the tests as they stood, 14 by `AfterFight.test.ts` (9 tests:
+a load's copies and its refusal of an unknown table, whose rule earned the
+bits, an owned daemon, an event's rewards in place of the encounter's, and
+the commands that arrive out of phase).

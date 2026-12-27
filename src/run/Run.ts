@@ -33,13 +33,11 @@ import type { UnitTemplate } from '../sim/Unit';
 import { rollUnit } from '../sim/archetypes';
 import type { NodeMap } from './NodeMap';
 import type { RunConfig } from './RunConfig';
-import { avgTeamLevel, rollOffer, recruitLevelBonus, draftPoolsFor } from './Recruitment';
 import {
   characterById,
   DEFAULT_CHARACTER_ID,
   type CharacterConfig,
 } from '../config/characters';
-import type { UnitRarity } from '../config/units';
 import { fatigueEffect } from './fatigue';
 import {
   turnCharges,
@@ -52,15 +50,15 @@ import {
   resolveTurnGrants,
   resolveInstantHooks,
   battleRulesFor,
-  battleBitsDaemonIds,
   daemonRedrawHook,
   daemonEmpowerHook,
   type TurnGrantView,
 } from './daemon';
 import { cloneEffect, type StatusEffect } from '../sim/statusEffects';
-import { isIndex, type RunCommand } from './Command';
+import type { RunCommand } from './Command';
 import { Deck, type DeckHost } from './Deck';
 import { EventPhase, type EventHost } from './EventPhase';
+import { AfterFight, copyRefs, type AfterFightHost } from './AfterFight';
 import { Port, type PortHost } from './Port';
 import { PreTurn, cloneInjectedRule, type PreTurnHost } from './PreTurn';
 import { Roster, type RosterHost } from './Roster';
@@ -76,11 +74,8 @@ import { waveForTurn, type WaveCursor, type EncounterState } from './encounters/
 import { selectEncounter } from './encounters/selection';
 import { daemonById, type DaemonConfig } from '../config/daemons';
 import { packetById } from '../config/packets';
-import { rewardTableById, type EncounterRewardRef } from '../config/rewards';
-import { getCamp } from '../config/camps';
 import type { EventPage, EventFlagValue } from '../config/events';
-import { rollRewards, type RewardPortion } from './rewards';
-import { LEVELING } from '../config/leveling';
+import type { RewardPortion } from './rewards';
 import type { Archetype } from '../sim/archetypes';
 import { resolveRunInputs } from './runInputs';
 import {
@@ -143,11 +138,11 @@ export class Run {
   private readonly preTurn: PreTurn;
   /** The docked port's stock, and the trade there (`Port.ts`). */
   private readonly port: Port;
+  /** The rewards, promotions and recruits after a fight, and a rest
+   *  (`AfterFight.ts`). */
+  private readonly afterFight: AfterFight;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
-  /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
-   *  won turn's boundary, cleared in `finishEncounter`. */
-  private pendingRewardOverride: readonly EncounterRewardRef[] | null = null;
   /** The run's character, fixed for the run's life: it gives the starting
    *  roster and daemon, and the draft pools (its blacklist and weights) at
    *  every recruit offer and port stock, both read from the def as each is
@@ -186,8 +181,8 @@ export class Run {
   /**
    * The active encounter's battlefield, built once (`EncounterMap`); every
    * turn fights on it. `null` outside an encounter: cleared in
-   * `finishEncounter`, and never set at a rest, so `handleDismissPromotion`
-   * reads it to tell a turn's promotion from a rest's.
+   * `finishEncounter`, and never set at a rest, so `AfterFight` can tell a
+   * turn's promotion from a rest's (`AfterFightHost.inEncounter`).
    */
   encounterMap: EncounterMap | null;
   phase: RunPhase = 'map';
@@ -203,23 +198,6 @@ export class Run {
   /** The run's fallen ledger (`FallenRecord`), appended to and never cut;
    *  read through `fallenForTurn` or the snapshot. */
   fallenLedger: FallenRecord[] = [];
-  /** The recruit offer after a won encounter, cleared on a choice or a pass. */
-  currentOffer: UnitTemplate[] | null = null;
-  /**
-   * The promotions waiting to be shown (`RunSnapshot`): set in
-   * `handleTurnEnded` when `bankXpAwards` reports level-ups, or by a rest;
-   * cleared by `handleDismissPromotion`, which re-enters the encounter loop
-   * or, after a rest, returns to the map.
-   */
-  pendingPromotions: PromotionInfo[] | null = null;
-  /**
-   * The reward offer not yet resolved (`RunSnapshot`): built once in
-   * `handleTurnEnded` at a turn that did not lose the run.
-   * `continueFromTurnGate` holds the `reward` phase while it is set; each
-   * accept or decline removes its portion, and resolving the last re-enters
-   * the gate chain.
-   */
-  pendingRewards: RewardPortion[] | null = null;
   /** Set at every turn boundary, cleared at an encounter's start and end;
    *  `turn:starting` carries it with the turn's fallen rows (`LastTurn`). */
   private lastTurn: LastTurn | null = null;
@@ -256,6 +234,7 @@ export class Run {
     // boss pick below reads the forced ids.
     const inputs = resolveRunInputs(config);
     this.port = new Port(Run.portHost(this));
+    this.afterFight = new AfterFight(Run.afterFightHost(this));
     this.events = new EventPhase(Run.eventHost(this), inputs);
     // The Escalation level: unset is 0, off. A level off the ladder is a
     // caller's mistake and throws; the URL parser drops one before it gets
@@ -359,14 +338,6 @@ export class Run {
     return daemon;
   }
 
-  /** The character's draft pools, derived at each roll (an empty blacklist
-   *  returns the shared table). The recruit offer and the port stock both
-   *  draw through it, so a port follows the character's pools as a recruit
-   *  does. */
-  private draftPools(): Readonly<Record<UnitRarity, readonly Archetype[]>> {
-    return draftPoolsFor(this.character.blacklist);
-  }
-
   private subscribe(): void {
     this.subscriptions.push(
       // A `battle:ended` ends a turn, not the node. `winner` does not route
@@ -444,10 +415,10 @@ export class Run {
         this.handleEnterNode(command.nodeId);
         break;
       case 'chooseRecruit':
-        this.handleChooseRecruit(command.unitTemplate);
+        this.afterFight.handleChooseRecruit(command.unitTemplate);
         break;
       case 'passRecruit':
-        this.handlePassRecruit();
+        this.afterFight.handlePassRecruit();
         break;
       case 'leavePort':
         this.port.handleLeavePort();
@@ -471,16 +442,16 @@ export class Run {
         this.port.handlePayToRemoveUnit(command.rosterIndex);
         break;
       case 'dismissPromotion':
-        this.handleDismissPromotion();
+        this.afterFight.handleDismissPromotion();
         break;
       case 'dismissSectorCleared':
         this.map.handleDismissSectorCleared();
         break;
       case 'acceptReward':
-        this.handleAcceptReward(command.index, command.swapCacheIndex);
+        this.afterFight.handleAcceptReward(command.index, command.swapCacheIndex);
         break;
       case 'declineReward':
-        this.handleDeclineReward(command.index);
+        this.afterFight.handleDeclineReward(command.index);
         break;
       case 'advanceTurn':
         this.handleAdvanceTurn();
@@ -501,7 +472,7 @@ export class Run {
         this.preTurn.handleUsePacket(command.cacheIndex, command.handIndex, command.rosterIndex);
         break;
       case 'chooseRestOption':
-        this.handleChooseRestOption(command.optionIndex);
+        this.afterFight.handleChooseRestOption(command.optionIndex);
         break;
       case 'resetRun':
       case 'chooseCharacter':
@@ -814,6 +785,61 @@ export class Run {
     return this.port.portStock;
   }
 
+  // ── after a fight (`AfterFight.ts`) ───────────────────────────────────────
+
+  /** What the gates after a fight may use of the run. */
+  private static afterFightHost(run: Run): AfterFightHost {
+    return {
+      bus: run.bus,
+      get phase() {
+        return run.phase;
+      },
+      set phase(phase) {
+        run.phase = phase;
+      },
+      rewardRng: (key) =>
+        run.streamRng(key, run.map.sectorIndex, run.map.currentNodeId, run.turnIndex),
+      offerRng: () => run.streamRng('offer', run.map.sectorIndex, run.map.currentNodeId),
+      get inEncounter() {
+        return run.encounterMap !== null;
+      },
+      continueAfterTurn: () => run.continueAfterTurn(),
+      get character() {
+        return run.character;
+      },
+      get map() {
+        return run.map;
+      },
+      get holdings() {
+        return run.holdings;
+      },
+      get roster() {
+        return run.roster;
+      },
+      get preTurn() {
+        return run.preTurn;
+      },
+    };
+  }
+
+  // The gate screens, the bots and the tests read the offers through these;
+  // a test and a fixtured screen set a reward.
+  get pendingRewards(): RewardPortion[] | null {
+    return this.afterFight.pendingRewards;
+  }
+  set pendingRewards(rewards: RewardPortion[] | null) {
+    this.afterFight.pendingRewards = rewards;
+  }
+  get pendingPromotions(): PromotionInfo[] | null {
+    return this.afterFight.pendingPromotions;
+  }
+  get currentOffer(): UnitTemplate[] | null {
+    return this.afterFight.currentOffer;
+  }
+  restPreview(): { readonly heal: number; readonly xp: number } | null {
+    return this.afterFight.restPreview();
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -828,7 +854,7 @@ export class Run {
       },
       eventRng: (step) => run.streamRng('event', step),
       startFight: (named) => {
-        if (named !== undefined) run.pendingRewardOverride = named.rewardOverride;
+        if (named !== undefined) run.afterFight.pendingRewardOverride = named.rewardOverride;
         run.phase = 'battle';
         run.beginEncounter(named?.encounterId);
       },
@@ -1233,65 +1259,12 @@ export class Run {
     // screen noise.
     if (result !== 'lost') {
       const promotions = this.roster.bankXpAwards(xpAwards);
-      if (promotions.length > 0) this.pendingPromotions = promotions;
-      const portions: RewardPortion[] = [];
-      // The bits the battle earned (the World's tally) are a reward portion
-      // the player may decline, so a tally puts the reward gate between
-      // turns. It settles at the accept through `gainBits`, so the
-      // `bitsGain` fold applies (Laverna stacks with Moneta). It leads the
-      // offer, ahead of the rolled loot.
-      if (tallies !== undefined && tallies.bits > 0) {
-        // The earners are the daemons with battle-bits hooks (Dis Pater,
-        // Laverna) and the injected `gainBits` rules' packets (no shipped
-        // packet injects one), by id: two copies of a daemon are one earner.
-        // With exactly one the portion names it; with more the tally cannot
-        // be split, and it names none.
-        const earners = new Set(battleBitsDaemonIds(this.holdings.daemons));
-        for (const entry of [...this.preTurn.injectedRunRules, ...this.preTurn.injectedEncounterRules]) {
-          if (entry.rule.effect.op === 'gainBits') earners.add(entry.sourceId);
-        }
-        portions.push(
-          earners.size === 1
-            ? { kind: 'bits', base: tallies.bits, source: [...earners][0]! }
-            : { kind: 'bits', base: tallies.bits },
-        );
-      }
-      // A camp's loot: each camp the player wiped this turn pays its rewards
-      // whoever won the battle, since withholding it would punish twice the
-      // detour that lost the fight. A camp the enemy killed pays nothing,
-      // which is the player's loss. Camp loot comes after the tally and
-      // before the win's roll. One turn's boundary is one occurrence of the
-      // two reward streams, keyed (sectorIndex, nodeId, turnIndex), which
-      // the camps and the win share.
-      const rewardRng = this.streamRng('reward', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
-      const rewardBitsRng = this.streamRng('rewardBits', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
-      // One turn's camps and its win are one offer on the screen, so what one
-      // of them pays is left out of the next one's roll, as an owned daemon is.
-      const ownedOrOffered = (): ReadonlySet<string> =>
-        new Set([...this.holdings.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
-      const squadLevel = Math.round(avgTeamLevel(this.roster.team));
-      for (const kill of campKills ?? []) {
-        if (kill.killedBy !== 'player') continue;
-        const refs = getCamp(kill.defId)?.rewards;
-        if (refs === undefined || refs.length === 0) continue;
-        const loot = rollRewards(refs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng, squadLevel);
-        portions.push(...loot.map((portion) => ({ ...portion, camp: kill.defId })));
-      }
-      // A won encounter rolls its rewards here, at the boundary rather than
-      // at the gate, so the state saved at the gate holds the offer. An
-      // empty offer is null, and the gate chain skips the reward phase.
-      if (result === 'won') {
-        // An event's `start-encounter` can name the fight's loot: its refs
-        // replace the encounter's, each with its own trigger, as a catalog
-        // encounter's are. Cleared at `finishEncounter`, so it applies only
-        // to the fight the event opened.
-        const rewardRefs: readonly EncounterRewardRef[] =
-          this.pendingRewardOverride ?? this.selectedEncounter?.rewards ?? [];
-        portions.push(
-          ...rollRewards(rewardRefs, rewardTableById, ownedOrOffered(), rewardRng, rewardBitsRng, squadLevel),
-        );
-      }
-      this.pendingRewards = portions.length > 0 ? portions : null;
+      if (promotions.length > 0) this.afterFight.pendingPromotions = promotions;
+      this.afterFight.rollSpoils({
+        bits: tallies?.bits ?? 0,
+        campKills,
+        won: result === 'won' ? (this.selectedEncounter?.rewards ?? []) : null,
+      });
     }
     if (this.pauseAtTurnGates) {
       // The turn-outcome gate. No screen shows it: `Game` sends
@@ -1318,34 +1291,8 @@ export class Run {
     } else {
       // With the gates off, the gate chain runs at once; the headless loop
       // resolves each gate it stops at, which re-enters the chain.
-      this.continueFromTurnGate();
+      this.afterFight.continueFromTurnGate();
     }
-  }
-
-  /**
-   * The gate chain after a turn, in order: the reward (the loot while the
-   * win is fresh), the promotion, then `continueAfterTurn` (the next turn,
-   * or the encounter's end). Any boundary the encounter does not lose can
-   * offer a reward (a tally, a camp's loot), so the reward gate can stand
-   * between two turns. The reward's last resolution re-enters here and the
-   * promotion's dismissal goes on to `continueAfterTurn`, so the order holds
-   * on both paths and whichever gate a load lands on. `turnResult` is read
-   * again here: a pause can only raise the player's pool (a `poolHealth`
-   * reward), which cannot change the route, so it routes as the boundary
-   * did.
-   */
-  private continueFromTurnGate(): void {
-    if (this.pendingRewards !== null) {
-      this.phase = 'reward';
-      this.bus.emit('reward:offered', { rewards: this.pendingRewards.slice() });
-      return;
-    }
-    if (this.pendingPromotions !== null) {
-      this.phase = 'promotion';
-      this.bus.emit('promotion:pending', { promotions: this.pendingPromotions });
-      return;
-    }
-    this.continueAfterTurn(this.turnResult());
   }
 
   /**
@@ -1403,11 +1350,15 @@ export class Run {
   }
 
   /**
-   * Act on a turn's result: end the encounter, won or lost, or start the
+   * Act on the turn's result: end the encounter, won or lost, or start the
    * next turn. The gate chain's last step, once the reward and the
-   * promotion are clear.
+   * promotion are clear (`AfterFight.continueFromTurnGate`). The result is
+   * read again here: a pause can only raise the player's pool (a
+   * `poolHealth` reward), which cannot change the route, so it routes as the
+   * boundary did.
    */
-  private continueAfterTurn(result: 'won' | 'lost' | 'ongoing'): void {
+  private continueAfterTurn(): void {
+    const result = this.turnResult();
     if (result === 'lost') {
       this.finishEncounter('defeat');
     } else if (result === 'won') {
@@ -1428,83 +1379,8 @@ export class Run {
       this.phase = 'battle';
       this.beginTurn();
     } else if (this.phase === 'turn-outcome') {
-      this.continueFromTurnGate();
+      this.afterFight.continueFromTurnGate();
     }
-  }
-
-  /**
-   * Accept one pending reward portion (an index into `pendingRewards`).
-   * Bits settle through `gainBits` at the accept, so a daemon taken earlier
-   * in the same offer counts. A daemon joins at once, so the won
-   * encounter's `encounterEnd` hooks, which run later in `finishEncounter`,
-   * include it: the loot works for the fight it dropped from. Out of phase
-   * or a bad index is a no-op (`Command.ts`). The last portion's resolution
-   * re-enters the gate chain.
-   *
-   * A packet portion with room in the cache is taken, `swapCacheIndex`
-   * ignored. With the cache full it is taken only by naming a held slot to
-   * discard first, and anything else is a no-op that leaves the offer
-   * whole, so the check comes before the splice. The discard goes through
-   * `handleDiscardPacket`, so a swap emits `run:cacheChanged` twice, which
-   * the payload makes harmless.
-   */
-  private handleAcceptReward(index: number, swapCacheIndex?: number): void {
-    if (this.phase !== 'reward' || this.pendingRewards === null) return;
-    const peeked = this.pendingRewards[index];
-    if (peeked === undefined) return;
-    if (peeked.kind === 'packet' && !this.holdings.cacheHasRoom) {
-      if (!isIndex(swapCacheIndex, this.holdings.cache.length)) return;
-      this.holdings.handleDiscardPacket(swapCacheIndex);
-    }
-    const portion = this.takePendingReward(index);
-    if (portion === null) return; // cannot happen after the peek; guarded anyway
-    if (portion.kind === 'bits') {
-      this.holdings.gainBits(portion.base);
-    } else if (portion.kind === 'daemon') {
-      const daemon = daemonById(portion.daemonId);
-      if (daemon === undefined) {
-        // The reward tables' daemon ids are checked at load, so a miss is
-        // corruption, and throws rather than lose the reward.
-        throw new Error(`Run.handleAcceptReward: unknown daemon id '${portion.daemonId}'`);
-      }
-      this.holdings.addDaemon(daemon);
-    } else if (portion.kind === 'unit') {
-      // The template was rolled with the offer, as a port's is.
-      this.roster.appendRosterUnit(portion.template);
-    } else if (portion.kind === 'poolHealth') {
-      // The instant ops cap the heal at the maximum.
-      this.holdings.executeInstantOps([{ op: 'healPool', amount: portion.amount }]);
-    } else {
-      // `addPacket` throws on an unknown id.
-      this.holdings.addPacket(portion.packetId);
-    }
-    this.afterRewardResolved();
-  }
-
-  /** Decline one pending reward portion; each portion is declined or taken
-   *  alone. The same no-op checks as the accept. */
-  private handleDeclineReward(index: number): void {
-    if (this.takePendingReward(index) === null) return;
-    this.afterRewardResolved();
-  }
-
-  /** Take portion `index` out of the pending offer, or null for a stray
-   *  command (out of phase, no offer, a bad index). */
-  private takePendingReward(index: number): RewardPortion | null {
-    if (this.phase !== 'reward' || this.pendingRewards === null) return null;
-    const portion = this.pendingRewards[index];
-    if (portion === undefined) return null;
-    this.pendingRewards.splice(index, 1);
-    return portion;
-  }
-
-  /** After a portion resolves: wait for the rest, or with the offer empty
-   *  clear it and re-enter the gate chain (the promotion, then the next
-   *  turn or the encounter's end). */
-  private afterRewardResolved(): void {
-    if (this.pendingRewards !== null && this.pendingRewards.length > 0) return;
-    this.pendingRewards = null;
-    this.continueFromTurnGate();
   }
 
   /**
@@ -1534,7 +1410,7 @@ export class Run {
     this.lastTurn = null;
     // An event's reward override too, on either outcome, so it never
     // outlives the fight it was for.
-    this.pendingRewardOverride = null;
+    this.afterFight.pendingRewardOverride = null;
     if (outcome === 'defeat') {
       this.phase = 'defeat';
       this.bus.emit('run:defeated', {});
@@ -1559,126 +1435,8 @@ export class Run {
         this.map.advanceSector();
       }
     } else {
-      this.phase = 'recruit';
-      // A recruit's level follows the team, not the hop, so a draft stays
-      // useful to a leveled roster: the team's rounded mean level, plus a
-      // geometric bonus drawn for each card on its own, so a lucky offer
-      // shows one standout rather than lifting every card; each capped at
-      // the level cap. The pools and weights are the character's, the slot
-      // count and the tier weights the folds'.
-      const offerRng = this.streamRng('offer', this.map.sectorIndex, this.map.currentNodeId);
-      const baseLevel = Math.round(avgTeamLevel(this.roster.team));
-      this.currentOffer = rollOffer(
-        offerRng,
-        this.holdings.effectiveOfferSize,
-        (cardRng) =>
-          Math.min(
-            LEVELING.levelCap,
-            baseLevel + recruitLevelBonus(cardRng, RECRUITMENT.recruitBonusChance),
-          ),
-        this.draftPools(),
-        this.character.weightOverrides,
-        this.holdings.effectiveRarityWeights(),
-      );
-      this.bus.emit('recruit:offered', { units: this.currentOffer });
+      this.afterFight.offerRecruits();
     }
-  }
-
-  /**
-   * Take one option at the rest gate. A rest has one, index 0, the rest
-   * itself (`resolveRest`). Out of phase or any other index is a no-op
-   * (`Command.ts`).
-   */
-  private handleChooseRestOption(optionIndex: number): void {
-    if (this.phase !== 'rest') return;
-    if (optionIndex !== 0) return;
-    this.resolveRest();
-  }
-
-  /** The pool after a rest: healed by `restHealFraction` of its max, capped
-   *  at the max. `resolveRest` sets it and `restPreview` reports it. */
-  private restedPool(): number {
-    return Math.min(
-      HEALTH.playerHealthMax,
-      this.holdings.playerHealth + HEALTH.restHealFraction * HEALTH.playerHealthMax,
-    );
-  }
-
-  /** What taking the rest would do now, for the rest page's effect line:
-   *  how far the pool would rise (0 at a full pool) and the XP each unit
-   *  banks. Null outside the `rest` phase. */
-  restPreview(): { readonly heal: number; readonly xp: number } | null {
-    if (this.phase !== 'rest') return null;
-    return { heal: this.restedPool() - this.holdings.playerHealth, xp: LEVELING.restXp };
-  }
-
-  /**
-   * Take the rest: heal the pool (`restedPool`), then give every roster
-   * slot a flat `LEVELING.restXp` award through `bankXpAwards`, the path a
-   * battle's XP takes (it reads only `rosterIndex` and `xpGained`), so a
-   * rest can level units with no leveling path of its own. A rest offers no
-   * recruit: with a promotion it pauses on `promotion`, whose dismissal
-   * returns to the map, and otherwise it goes straight to `map`.
-   */
-  private resolveRest(): void {
-    // The heal comes first and always, so a rest that levels a unit heals
-    // too.
-    this.holdings.setPlayerHealth(this.restedPool(), 'rest');
-    const awards = this.roster.team.map((_, i) => ({
-      unitId: i,
-      rosterIndex: i,
-      damageDealt: 0,
-      xpGained: LEVELING.restXp,
-    }));
-    const promotions = this.roster.bankXpAwards(awards);
-    if (promotions.length > 0) {
-      this.phase = 'promotion';
-      this.pendingPromotions = promotions;
-      this.bus.emit('promotion:pending', { promotions });
-    } else {
-      this.phase = 'map';
-    }
-  }
-
-  /** Dismiss the promotion screen (the `dismissPromotion` command): inside
-   *  an encounter go on with the gate chain, after a rest return to the
-   *  map. A no-op out of phase (`Command.ts`). */
-  private handleDismissPromotion(): void {
-    if (this.phase !== 'promotion') return;
-    this.pendingPromotions = null;
-    // A battle's promotion comes at a turn's boundary, with the encounter
-    // still on: `encounterMap` is set, cleared only in `finishEncounter`,
-    // and a rest never sets it, so it tells the two apart. `turnResult`
-    // routes to the next turn or the encounter's end.
-    if (this.encounterMap !== null) {
-      this.continueAfterTurn(this.turnResult());
-      return;
-    }
-    // Only a rest promotes outside an encounter.
-    if (this.map.kindOf(this.map.currentNodeId) !== 'rest') {
-      throw new Error('Run.handleDismissPromotion: a promotion outside an encounter, on a node that is not a rest');
-    }
-    this.phase = 'map';
-  }
-
-  private handleChooseRecruit(unitTemplate: UnitTemplate): void {
-    if (this.phase !== 'recruit') return;
-    // Only a card of the offer joins; anything else is a no-op
-    // (`Command.ts`). Compared by value: a journal's replay and a resumed
-    // screen send copies of the offer's templates, not the objects.
-    const chosen = JSON.stringify(unitTemplate);
-    if (!(this.currentOffer ?? []).some((t) => JSON.stringify(t) === chosen)) return;
-    this.roster.appendRosterUnit(unitTemplate);
-    this.currentOffer = null;
-    this.phase = 'map';
-  }
-
-  /** Decline the offer: drop it and return to the map, the roster
-   *  untouched. */
-  private handlePassRecruit(): void {
-    if (this.phase !== 'recruit') return;
-    this.currentOffer = null;
-    this.phase = 'map';
   }
 
   /**
@@ -1710,16 +1468,16 @@ export class Run {
         return;
       case 'reward':
         this.bus.emit('reward:offered', {
-          rewards: gateState(this.pendingRewards, 'reward', 'pendingRewards').slice(),
+          rewards: gateState(this.afterFight.pendingRewards, 'reward', 'pendingRewards').slice(),
         });
         return;
       case 'promotion':
         this.bus.emit('promotion:pending', {
-          promotions: gateState(this.pendingPromotions, 'promotion', 'pendingPromotions'),
+          promotions: gateState(this.afterFight.pendingPromotions, 'promotion', 'pendingPromotions'),
         });
         return;
       case 'recruit':
-        this.bus.emit('recruit:offered', { units: gateState(this.currentOffer, 'recruit', 'currentOffer') });
+        this.bus.emit('recruit:offered', { units: gateState(this.afterFight.currentOffer, 'recruit', 'currentOffer') });
         return;
       case 'sectorCleared':
         gateState(this.map.clearedSector, 'sectorCleared', 'clearedSector');
@@ -1760,13 +1518,7 @@ export class Run {
       // pinned reward ref, which can be the authored catalog's own object.
       activeEvent: this.activeEvent === null ? null : { ...this.activeEvent },
       eventFlags: { ...this.events.eventFlags },
-      pendingRewardOverride:
-        this.pendingRewardOverride === null
-          ? null
-          : this.pendingRewardOverride.map((ref) => ({
-              table: ref.table,
-              trigger: { chance: ref.trigger.chance },
-            })),
+      pendingRewardOverride: copyRefs(this.afterFight.pendingRewardOverride),
       // The daemons and the character by id, resolved from the catalogs on
       // a load.
       daemonIds: this.holdings.daemons.map((d) => d.id),
@@ -1813,15 +1565,15 @@ export class Run {
       // Row copies, so the save shares nothing with the live list, which
       // only grows.
       fallenLedger: this.fallenLedger.map((r) => ({ ...r })),
-      currentOffer: this.currentOffer ? this.currentOffer.slice() : null,
+      currentOffer: this.afterFight.currentOffer ? this.afterFight.currentOffer.slice() : null,
       visitedNodes: Array.from(this.map.visitedNodes),
-      pendingPromotions: this.pendingPromotions
-        ? this.pendingPromotions.slice()
+      pendingPromotions: this.afterFight.pendingPromotions
+        ? this.afterFight.pendingPromotions.slice()
         : null,
       // A copy of each portion, so the save is apart from the live offer,
       // which a resolution splices.
-      pendingRewards: this.pendingRewards
-        ? this.pendingRewards.map((p) => ({ ...p }))
+      pendingRewards: this.afterFight.pendingRewards
+        ? this.afterFight.pendingRewards.map((p) => ({ ...p }))
         : null,
       clearedSector: this.map.clearedSector === null ? null : { ...this.map.clearedSector },
       lastTurn: this.lastTurn === null ? null : { ...this.lastTurn },
@@ -1860,8 +1612,8 @@ export class Run {
       roster: Roster;
       preTurn: PreTurn;
       port: Port;
+      afterFight: AfterFight;
       events: EventPhase;
-      pendingRewardOverride: readonly EncounterRewardRef[] | null;
     };
     const m = run as unknown as Mut;
     m.bus = bus;
@@ -1913,46 +1665,12 @@ export class Run {
     m.phase = snap.phase;
     m.currentEncounter = snap.currentEncounter;
     m.fallenLedger = snap.fallenLedger.map((r) => ({ ...r }));
-    m.currentOffer = snap.currentOffer ? snap.currentOffer.slice() : null;
-    m.pendingPromotions = snap.pendingPromotions
-      ? snap.pendingPromotions.slice()
-      : null;
-    // The pending offer, its daemon and packet portions checked against the
-    // catalogs, an unknown id rejecting rather than leave a reward that
-    // cannot be taken. A unit portion's template passes through as `team`'s
-    // do; a `poolHealth` portion carries only its amount.
-    m.pendingRewards = snap.pendingRewards
-      ? snap.pendingRewards.map((p) => {
-          if (p.kind === 'daemon' && daemonById(p.daemonId) === undefined) {
-            throw new Error(
-              `Run.fromJSON: pending reward references unknown daemon id '${p.daemonId}'`,
-            );
-          }
-          if (p.kind === 'packet' && packetById(p.packetId) === undefined) {
-            throw new Error(
-              `Run.fromJSON: pending reward references unknown packet id '${p.packetId}'`,
-            );
-          }
-          return { ...p };
-        })
-      : null;
+    // The pending offers, and an event's reward refs, checked as they are
+    // read.
+    m.afterFight = new AfterFight(Run.afterFightHost(run), snap);
     // The event's state, whose ids `EventPhase` checks against the load's
-    // catalog; then each pinned reward ref against the tables.
+    // catalog.
     m.events = new EventPhase(Run.eventHost(run), inputs, snap);
-    for (const ref of snap.pendingRewardOverride ?? []) {
-      if (rewardTableById(ref.table) === undefined) {
-        throw new Error(
-          `Run.fromJSON: pendingRewardOverride references unknown reward table '${ref.table}'`,
-        );
-      }
-    }
-    m.pendingRewardOverride =
-      snap.pendingRewardOverride === null
-        ? null
-        : snap.pendingRewardOverride.map((ref) => ({
-            table: ref.table,
-            trigger: { chance: ref.trigger.chance },
-          }));
     m.port = new Port(Run.portHost(run), snap);
     m.lastTurn = snap.lastTurn === null ? null : { ...snap.lastTurn };
     run['subscribe']();

@@ -48,8 +48,8 @@ import type { Theme } from '../sim/layouts';
  * - `defeat`, `complete` — the run's ends.
  *
  * After a turn the gate chain is reward, then promotion, then the next turn
- * or the encounter's end (`continueFromTurnGate`), on the gated and the
- * headless path alike.
+ * or the encounter's end (`AfterFight.continueFromTurnGate`), on the gated and
+ * the headless path alike.
  */
 export type RunPhase =
   | 'map'

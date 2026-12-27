@@ -257,6 +257,8 @@ src/
                              #      command checks everything before it changes anything, then the
                              #      screen is told the pre-turn state derived again
     Port.ts                  # A port: docking, its stock (rolled, or a script's) and the trade
+    AfterFight.ts            # What follows a fight: the spoils of a turn or a won encounter, the gate
+                             #      chain (reward, promotion, then on), the recruit offer; and a rest
     Uses.ts                  # The type a part's list names another part with: the members it uses,
                              #      none of them to be written, held by the compiler
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
@@ -276,9 +278,9 @@ src/
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
                              # Its parts are files of their own (Holdings.ts, RunMap.ts, Deck.ts,
-                             #      Roster.ts, PreTurn.ts, Port.ts, EventPhase.ts): Run answers each part's list of needs
-                             #      (`Run.holdingsHost` and its like) and keeps its public names as
-                             #      one-line calls
+                             #      Roster.ts, PreTurn.ts, Port.ts, AfterFight.ts, EventPhase.ts): Run answers
+                             #      each part's list of needs (`Run.holdingsHost` and its like) and keeps
+                             #      its public names as one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;
                              # beginTurn seeds fatigue + encounter effects
                              # K3: pre-turn redraw (handleRedrawCards at the turn-intro gate; per-turn budget, v13)

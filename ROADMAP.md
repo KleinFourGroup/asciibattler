@@ -86,7 +86,7 @@ part over about 600.
   parts it uses.
 - ☑ **186f — before a turn** (`none`): grants, redraws, empowers, packets.
 - ☑ **186g — the port** (`none`).
-- ☐ **186h — after a fight** (`none`): rewards, promotions, recruits, the
+- ☑ **186h — after a fight** (`none`): rewards, promotions, recruits, the
   rest.
 - ☐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
   sizes before and after, a paired timing of the bots' runs.

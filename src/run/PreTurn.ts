@@ -299,7 +299,7 @@ export class PreTurn {
       case 'injectRule':
         // A copy, so the saved store shares nothing with the catalog. The
         // entry keeps its packet's id, which labels a bits tally the rule
-        // earns (`handleTurnEnded`).
+        // earns (`AfterFight.rollSpoils`).
         (effect.duration === 'run' ? this.injectedRunRules : this.injectedEncounterRules).push({
           rule: cloneBattleRule(effect.rule),
           sourceId: packet.id,

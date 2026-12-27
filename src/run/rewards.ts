@@ -42,7 +42,7 @@ import { pickWeighted } from './sectorWalk';
  *   which the reward screen shows too, so a bits-gain daemon accepted earlier
  *   in the same offer raises the portions after it. `source` names the one
  *   source credited with a battle's bits tally, a daemon or an injected
- *   rule's source; `Run.handleTurnEnded` sets it only when exactly one source
+ *   rule's source; `AfterFight.rollSpoils` sets it only when exactly one source
  *   earns battle bits, since the tally cannot be split. It is for display:
  *   the settle ignores it, and this roller never sets it.
  * - `daemon` — a catalog id, settled by `Run.addDaemon`.
@@ -55,7 +55,7 @@ import { pickWeighted } from './sectorWalk';
  *   maximum.
  *
  * Any of them may carry `camp`, the def id of the camp whose loot it is, set
- * by `Run.handleTurnEnded` for the reward screen to name; the settle ignores
+ * by `AfterFight.rollSpoils` for the reward screen to name; the settle ignores
  * it.
  */
 export type RewardPortion = { readonly camp?: string } & (

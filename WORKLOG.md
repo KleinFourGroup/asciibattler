@@ -182,3 +182,25 @@ Found here and fixed: 186b left the Electron probe `text-scale.js` calling
 command now; that line was run against a `Run` one packet over (7 to 6),
 the probe itself was not. The other names the probes read off a run are
 public on `Run`.
+
+### 186e — the roster, and the event phase's list (2026-12-27)
+
+`Roster.ts` (256 lines) holds the units and the three lists beside them. It
+asks the run for the phase, the `levelup` stream and the deck's `forget`.
+`addPendingEffect` is new, for a write `Run` made into the list itself.
+
+`Uses.ts` is the signed call (1) as one type: a part's list names another
+part and the members it uses, none to be written. The compiler refused all
+five misuses planted: a field written, an array changed in place, a slot
+written, a name not on the list, a method replaced. `RunMap`'s list uses it
+too.
+
+The event phase's list went from 25 entries to 8: the bus, the phase, its
+stream, `startFight`, the character, and the map, the holdings and the
+roster by name.
+
+Proofs: 0 of 35 journals differ; the two fuzz shapes give the same six
+files. 45 of 46 plants are caught by tests and the last by the journals (34
+of 35 differ with the node out of the `levelup` stream's key). Three needed
+`Roster.test.ts`: the two copies a load makes, and the level a config gives
+a starting unit, which no test read.

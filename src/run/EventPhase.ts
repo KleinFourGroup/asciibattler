@@ -9,13 +9,12 @@
  */
 
 import type { EventBus } from '../core/EventBus';
-import type { GameEvents, PoolChangeReason } from '../core/events';
+import type { GameEvents } from '../core/events';
 import type { RNG } from '../core/RNG';
-import type { UnitTemplate } from '../sim/Unit';
 import { ALL_ARCHETYPES, rollUnit, type Archetype } from '../sim/archetypes';
 import { HEALTH } from '../config/health';
 import type { CharacterConfig } from '../config/characters';
-import { daemonById, type DaemonConfig } from '../config/daemons';
+import { daemonById } from '../config/daemons';
 import {
   visitedFlagFor,
   type EventCondition,
@@ -26,11 +25,13 @@ import {
   type EventPage,
 } from '../config/events';
 import type { EncounterRewardRef } from '../config/rewards';
-import { eventPoolAtHop, type SectorDef } from '../config/sectors';
+import { eventPoolAtHop } from '../config/sectors';
 import { isIndex } from './Command';
-import type { NodeMap } from './NodeMap';
+import type { Holdings } from './Holdings';
+import type { Roster } from './Roster';
+import type { RunMap } from './RunMap';
 import type { RunPhase, RunSnapshot } from './RunSnapshot';
-import type { RunStatKey } from './runStats';
+import type { Uses } from './Uses';
 
 /** What the event phase needs from the run. `Run.eventHost` answers it. */
 export interface EventHost {
@@ -42,45 +43,35 @@ export interface EventHost {
    *  phase draws on. */
   eventRng(step: number): RNG;
 
-  // Where the run stands.
-  readonly nodeMap: NodeMap;
-  readonly currentHop: number;
-  currentSector(): SectorDef;
-  /** What the run's script says of events at the current hop: the id a dial
-   *  forces, whether a numbered hop scripts one, and every event the script
-   *  places somewhere. */
-  eventScript(): {
-    readonly forcedId: string | undefined;
-    readonly scripted: boolean;
-    readonly placed: ReadonlySet<string>;
-  };
-
-  // What the player has.
-  readonly bits: number;
-  readonly playerHealth: number;
-  readonly team: readonly UnitTemplate[];
-  readonly cache: readonly string[];
-  readonly cacheHasRoom: boolean;
-  readonly daemons: readonly DaemonConfig[];
-  readonly character: CharacterConfig;
-  effectiveRunStats(): Readonly<Record<RunStatKey, number>>;
-
-  // What an outcome does to it.
-  gainBits(base: number): void;
-  spendBits(amount: number): boolean;
-  setPlayerHealth(next: number, reason: PoolChangeReason): void;
-  addPacket(packetId: string): void;
-  handleDiscardPacket(cacheIndex: number): void;
-  addDaemon(daemon: DaemonConfig): void;
-  removeDaemon(daemonId: string): void;
-  appendRosterUnit(unit: UnitTemplate): void;
-  removeRosterUnit(index: number): void;
   /** Turn the node into a fight: the node's own, or the one an outcome
    *  names, with the rewards it gives in place of the encounter's. */
   startFight(named?: {
     readonly encounterId: string;
     readonly rewardOverride: readonly EncounterRewardRef[] | null;
   }): void;
+
+  /** Whose roster and daemons it is; conditions read its id. */
+  readonly character: CharacterConfig;
+  /** Where the run stands, and what its script says of events there. */
+  readonly map: Uses<RunMap, 'nodeMap' | 'currentHop' | 'currentSector' | 'eventScript'>;
+  /** What the player has, and what an outcome does to it. */
+  readonly holdings: Uses<
+    Holdings,
+    | 'bits'
+    | 'playerHealth'
+    | 'cache'
+    | 'cacheHasRoom'
+    | 'daemons'
+    | 'effectiveRunStats'
+    | 'gainBits'
+    | 'spendBits'
+    | 'setPlayerHealth'
+    | 'addPacket'
+    | 'handleDiscardPacket'
+    | 'addDaemon'
+    | 'removeDaemon'
+  >;
+  readonly roster: Uses<Roster, 'team' | 'appendRosterUnit' | 'removeRosterUnit'>;
 }
 
 export class EventPhase {
@@ -144,12 +135,12 @@ export class EventPhase {
    * fight.
    */
   enterEventNode(nodeId: number): void {
-    const sector = this.run.currentSector();
+    const sector = this.run.map.currentSector();
     // With the `firstNodeKind` dial at `event`, a root draws from the
     // sector's regular pool, so the dial can test that pool at hop 0. The
     // flag is the run's, so a later sector's root is exempted too.
     const fromStartingPool =
-      nodeId === this.run.nodeMap.rootId &&
+      nodeId === this.run.map.nodeMap.rootId &&
       sector.startingEvents.length > 0 &&
       !this.rootStampedByDial;
     // One stream for the entry, keyed by the saved `eventStep`, which moves
@@ -158,7 +149,7 @@ export class EventPhase {
     const roll = entryRng.next();
     // A numbered hop's scripted event always opens: the roll is drawn and set
     // aside, as on a starting-events root, so no other draw moves.
-    const scripted = this.run.eventScript().scripted;
+    const scripted = this.run.map.eventScript().scripted;
     const combatResolved =
       roll < this.effectiveEventCombatChance() && !fromStartingPool && !scripted;
     const eventDef = combatResolved ? null : this.rollEventForNode(fromStartingPool, entryRng);
@@ -190,7 +181,7 @@ export class EventPhase {
    * survives, which returns `null` and the caller makes the node a fight.
    */
   private rollEventForNode(fromStartingPool: boolean, entryRng: RNG): EventDef | null {
-    const { forcedId, placed } = this.run.eventScript();
+    const { forcedId, placed } = this.run.map.eventScript();
     if (forcedId !== undefined) {
       const forced = this.defOf(forcedId);
       if (forced === undefined) {
@@ -198,10 +189,10 @@ export class EventPhase {
       }
       return forced;
     }
-    const sector = this.run.currentSector();
+    const sector = this.run.map.currentSector();
     const pool = fromStartingPool
-      ? sector.startingEvents.filter((e) => (e.minHop ?? 0) <= this.run.currentHop)
-      : eventPoolAtHop(sector, this.run.currentHop);
+      ? sector.startingEvents.filter((e) => (e.minHop ?? 0) <= this.run.map.currentHop)
+      : eventPoolAtHop(sector, this.run.map.currentHop);
     const eligible: Array<{ def: EventDef; weight: number }> = [];
     for (const entry of pool) {
       const def = this.defOf(entry.eventId);
@@ -264,22 +255,22 @@ export class EventPhase {
       case 'gainBits':
         // An earn, as a reward is, so the `bitsGain` and difficulty folds
         // apply (`gainBits`).
-        this.run.gainBits(op.amount);
+        this.run.holdings.gainBits(op.amount);
         break;
       case 'spendBits':
         // Floors at the balance: authors gate a real cost with
         // `bitsAtLeast`, and an ungated spend takes what there is.
-        this.run.spendBits(Math.min(op.amount, this.run.bits));
+        this.run.holdings.spendBits(Math.min(op.amount, this.run.holdings.bits));
         break;
       case 'healPool':
-        this.run.setPlayerHealth(
-          Math.min(HEALTH.playerHealthMax, this.run.playerHealth + op.amount),
+        this.run.holdings.setPlayerHealth(
+          Math.min(HEALTH.playerHealthMax, this.run.holdings.playerHealth + op.amount),
           'heal',
         );
         break;
       case 'damagePool':
-        this.run.setPlayerHealth(this.run.playerHealth - op.amount, 'damage');
-        if (this.run.playerHealth === 0) {
+        this.run.holdings.setPlayerHealth(this.run.holdings.playerHealth - op.amount, 'damage');
+        if (this.run.holdings.playerHealth === 0) {
           // An event can end the run: the defeat as `finishEncounter` makes
           // it, with no encounter state to clear.
           this.activeEvent = null;
@@ -294,29 +285,29 @@ export class EventPhase {
         // The grant is kept: a full cache goes over its size, and the
         // overflow (`cacheOverflow`) asks for discards. `addPacket` throws on
         // an unknown id.
-        this.run.addPacket(op.packetId);
+        this.run.holdings.addPacket(op.packetId);
         break;
       case 'removePacket': {
         // The first slot holding the id, through `handleDiscardPacket`; an
         // absent id does nothing (authors gate with `hasPacket`).
-        const cacheIndex = this.run.cache.indexOf(op.packetId);
-        if (cacheIndex !== -1) this.run.handleDiscardPacket(cacheIndex);
+        const cacheIndex = this.run.holdings.cache.indexOf(op.packetId);
+        if (cacheIndex !== -1) this.run.holdings.handleDiscardPacket(cacheIndex);
         break;
       }
       case 'addDaemon': {
         // Skipped when owned: rewards and port stock leave owned daemons out,
         // so a second copy would be the game's only one and would apply its
         // folds twice. Authors gate with `not hasDaemon`.
-        if (this.run.daemons.some((d) => d.id === op.daemonId)) break;
+        if (this.run.holdings.daemons.some((d) => d.id === op.daemonId)) break;
         const daemon = daemonById(op.daemonId);
         if (daemon === undefined) {
           throw new Error(`Run: event op addDaemon names unknown daemon id '${op.daemonId}'`);
         }
-        this.run.addDaemon(daemon);
+        this.run.holdings.addDaemon(daemon);
         break;
       }
       case 'removeDaemon':
-        this.run.removeDaemon(op.daemonId);
+        this.run.holdings.removeDaemon(op.daemonId);
         break;
       case 'grantUnit': {
         if (!(ALL_ARCHETYPES as readonly string[]).includes(op.archetype)) {
@@ -325,7 +316,9 @@ export class EventPhase {
           throw new Error(`Run: event op grantUnit names unknown archetype '${op.archetype}'`);
         }
         // The level-ups draw on the choice's stream; level 1 draws nothing.
-        this.run.appendRosterUnit(rollUnit(op.archetype as Archetype, choiceRng, op.level ?? 1));
+        this.run.roster.appendRosterUnit(
+          rollUnit(op.archetype as Archetype, choiceRng, op.level ?? 1),
+        );
         break;
       }
       case 'removeUnit': {
@@ -333,20 +326,20 @@ export class EventPhase {
         // nothing (authors gate with `rosterSizeAtLeast`). `random` draws one
         // index on the choice's stream; `weakest` and `strongest` go by
         // level, a tie to the lowest roster index, and draw nothing.
-        if (this.run.team.length <= 1) break;
+        if (this.run.roster.team.length <= 1) break;
         const pick = op.pick ?? 'random';
         let index: number;
         if (pick === 'random') {
-          index = choiceRng.int(0, this.run.team.length - 1);
+          index = choiceRng.int(0, this.run.roster.team.length - 1);
         } else {
           index = 0;
-          for (let i = 1; i < this.run.team.length; i++) {
-            const contender = this.run.team[i]!.level;
-            const incumbent = this.run.team[index]!.level;
+          for (let i = 1; i < this.run.roster.team.length; i++) {
+            const contender = this.run.roster.team[i]!.level;
+            const incumbent = this.run.roster.team[index]!.level;
             if (pick === 'weakest' ? contender < incumbent : contender > incumbent) index = i;
           }
         }
-        this.run.removeRosterUnit(index);
+        this.run.roster.removeRosterUnit(index);
         break;
       }
     }
@@ -379,21 +372,21 @@ export class EventPhase {
   private evaluateEventCondition(cond: EventCondition): boolean {
     switch (cond.kind) {
       case 'bitsAtLeast':
-        return this.run.bits >= cond.amount;
+        return this.run.holdings.bits >= cond.amount;
       case 'poolHealthAtLeast':
-        return this.run.playerHealth >= cond.amount;
+        return this.run.holdings.playerHealth >= cond.amount;
       case 'poolHealthAtMost':
-        return this.run.playerHealth <= cond.amount;
+        return this.run.holdings.playerHealth <= cond.amount;
       case 'hasDaemon':
-        return this.run.daemons.some((d) => d.id === cond.daemonId);
+        return this.run.holdings.daemons.some((d) => d.id === cond.daemonId);
       case 'hasPacket':
-        return this.run.cache.includes(cond.packetId);
+        return this.run.holdings.cache.includes(cond.packetId);
       case 'cacheHasRoom':
-        return this.run.cacheHasRoom;
+        return this.run.holdings.cacheHasRoom;
       case 'rosterSizeAtLeast':
-        return this.run.team.length >= cond.count;
+        return this.run.roster.team.length >= cond.count;
       case 'rosterSizeAtMost':
-        return this.run.team.length <= cond.count;
+        return this.run.roster.team.length <= cond.count;
       case 'characterIs':
         return this.run.character.id === cond.characterId;
       case 'flagSet':
@@ -464,7 +457,7 @@ export class EventPhase {
    *  read it here, never raw. The fold floors it at 0 and a multiplier can
    *  take it past 1, so this caps it at 1. */
   effectiveEventCombatChance(): number {
-    return Math.min(1, this.run.effectiveRunStats().eventCombatChance);
+    return Math.min(1, this.run.holdings.effectiveRunStats().eventCombatChance);
   }
 }
 

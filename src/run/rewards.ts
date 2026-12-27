@@ -50,7 +50,7 @@ import { pickWeighted } from './sectorWalk';
  *   the accept names a packet to swap out.
  * - `unit` — the whole template, rolled at offer time on the bits stream, so
  *   it is saved with the pending offer and the screen shows its real stats;
- *   settled by `Run.appendRosterUnit`.
+ *   settled by `Roster.appendRosterUnit`.
  * - `poolHealth` — settled through the instant ops, which cap the pool at its
  *   maximum.
  *

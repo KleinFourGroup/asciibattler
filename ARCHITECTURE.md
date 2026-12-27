@@ -249,6 +249,11 @@ src/
     Deck.ts                  # An encounter's hand and piles, all roster indices: the only place a card
                              #      moves or the deck shuffles, with the cue for each (deal, swap, drawOne,
                              #      discard, forget)
+    Roster.ts                # The units and, beside each, its deployments and effects, every list
+                             #      indexed by roster slot; units join and leave through it alone
+                             #      (gotcha #118), and XP is banked here
+    Uses.ts                  # The type a part's list names another part with: the members it uses,
+                             #      none of them to be written, held by the compiler
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
                              # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
                              # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
@@ -266,7 +271,7 @@ src/
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
                              # Its parts are files of their own (Holdings.ts, RunMap.ts, Deck.ts,
-                             #      EventPhase.ts): Run answers each part's list of needs
+                             #      Roster.ts, EventPhase.ts): Run answers each part's list of needs
                              #      (`Run.holdingsHost` and its like) and keeps its public names as
                              #      one-line calls
                              # K1: encounterEffects store (endOfEncounter, re-seeded at deploy) + addEncounterEffect;

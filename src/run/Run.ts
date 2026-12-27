@@ -26,7 +26,7 @@
 
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, PromotionInfo } from '../core/events';
-import { glyphForArchetype, ALL_ARCHETYPES } from '../sim/archetypes';
+import { ALL_ARCHETYPES } from '../sim/archetypes';
 import { type RNG, deriveRng } from '../core/RNG';
 import type { RngStreamKey } from '../core/rngStreams';
 import type { UnitTemplate } from '../sim/Unit';
@@ -67,10 +67,11 @@ import {
   type InstantOp,
 } from './daemon';
 import type { BattleRule } from '../sim/battleRules';
-import { cloneEffect, mergeEffectInto, type StatusEffect } from '../sim/statusEffects';
+import { cloneEffect, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
 import { Deck, type DeckHost } from './Deck';
 import { EventPhase, type EventHost } from './EventPhase';
+import { Roster, type RosterHost } from './Roster';
 import { RunMap, type RunMapHost } from './RunMap';
 import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
 import { RECRUITMENT } from '../config/recruitment';
@@ -90,9 +91,6 @@ import type { EventPage, EventFlagValue } from '../config/events';
 import { rollRewards, type RewardPortion } from './rewards';
 import { PRICES, unitPrice, packetPrice, daemonPrice, sellPrice } from '../config/prices';
 import { LEVELING } from '../config/leveling';
-import { xpToNext } from '../sim/xp';
-import { simulateLevelUps } from '../sim/leveling';
-import { growthRatesForArchetype } from '../sim/archetypes';
 import type { Archetype } from '../sim/archetypes';
 import { resolveRunInputs } from './runInputs';
 import {
@@ -186,6 +184,8 @@ export class Run {
   private readonly map: RunMap;
   /** The hand and the two piles behind it (`Deck.ts`). */
   private readonly deck: Deck;
+  /** The units, their deployments and their effects (`Roster.ts`). */
+  private readonly roster: Roster;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
@@ -212,30 +212,6 @@ export class Run {
    *  (only the active one, and `passGrant` finalizes it); off, any pending
    *  grant fires and `passGrant` does nothing. */
   private readonly passIsFinal: boolean;
-  team: UnitTemplate[];
-  /**
-   * Each roster slot's deployment count in the current encounter, parallel
-   * to `team`: cleared at an encounter's start (`resetDeploymentCounts`),
-   * raised for each turn a unit is dealt (`recordDeployment`). The fatigue
-   * debuff reads it at deploy (`fatigueEffect`). A recruit adds a `0`.
-   */
-  deploymentCounts: number[];
-  /**
-   * Each roster slot's encounter-scoped status effects (`RunSnapshot`),
-   * parallel to `team`: added by `addEncounterEffect`, put on the fielded
-   * unit at each turn's deploy as `endOfTurn` effects, cleared at an
-   * encounter's start. A recruit adds an empty list.
-   */
-  encounterEffects: StatusEffect[][];
-  /**
-   * Out-of-battle `applyBuff` fires (overclock), per roster slot like
-   * `encounterEffects`. Such a buff can't go into `encounterEffects`
-   * directly, since the next encounter's start clears that store, so it
-   * waits here and `beginEncounter` moves it in right after the clear. A
-   * pre-turn `applyBuff` goes straight onto the live encounter. A recruit
-   * adds an empty list.
-   */
-  pendingEncounterEffects: StatusEffect[][];
   /**
    * Packet-injected battle rules, in fire order: where the `injectRule` op
    * lands. `encounter`-duration rules last through the encounter's end and
@@ -359,14 +335,12 @@ export class Run {
     this.map = new RunMap(Run.mapHost(this), inputs, { config });
     const teamRng = this.streamRng('team');
     // The starting roster is the character's list; `startingRoster` wins.
-    this.team = config?.startingRoster
-      ? config.startingRoster.map((e) => rollUnit(e.archetype, teamRng, e.level))
-      : this.character.roster.map((a) => rollUnit(a, teamRng, STARTING_LEVEL));
-    // One deployment count and one encounter-effect list per roster unit.
-    this.deploymentCounts = new Array(this.team.length).fill(0);
-    this.encounterEffects = this.team.map(() => []);
+    this.roster = new Roster(Run.rosterHost(this), {
+      team: config?.startingRoster
+        ? config.startingRoster.map((e) => rollUnit(e.archetype, teamRng, e.level))
+        : this.character.roster.map((a) => rollUnit(a, teamRng, STARTING_LEVEL)),
+    });
     this.deck = new Deck(Run.deckHost(this));
-    this.pendingEncounterEffects = this.team.map(() => []);
     this.injectedEncounterRules = [];
     this.injectedRunRules = [];
     // The encounter's state is set when one begins (`beginEncounter`).
@@ -434,7 +408,7 @@ export class Run {
       return;
     }
     if ((ALL_ARCHETYPES as readonly string[]).includes(id)) {
-      this.appendRosterUnit(rollUnit(id as Archetype, unitLevelRng, STARTING_LEVEL));
+      this.roster.appendRosterUnit(rollUnit(id as Archetype, unitLevelRng, STARTING_LEVEL));
       return;
     }
     throw new Error(`Run: grant id '${id}' is not a daemon, packet, or unit archetype`);
@@ -814,6 +788,51 @@ export class Run {
     return this.deck.discardPile;
   }
 
+  // ── the roster (`Roster.ts`) ──────────────────────────────────────────────
+
+  /** What the roster may use of the run. */
+  private static rosterHost(run: Run): RosterHost {
+    return {
+      get phase() {
+        return run.phase;
+      },
+      levelupRng: () =>
+        run.streamRng('levelup', run.map.sectorIndex, run.map.currentNodeId, run.turnIndex),
+      get deck() {
+        return run.deck;
+      },
+    };
+  }
+
+  // The screens, the bots and the tests read and change it through these.
+  get team(): UnitTemplate[] {
+    return this.roster.team;
+  }
+  get deploymentCounts(): number[] {
+    return this.roster.deploymentCounts;
+  }
+  get encounterEffects(): StatusEffect[][] {
+    return this.roster.encounterEffects;
+  }
+  get pendingEncounterEffects(): StatusEffect[][] {
+    return this.roster.pendingEncounterEffects;
+  }
+  removeRosterUnit(index: number): void {
+    this.roster.removeRosterUnit(index);
+  }
+  resetDeploymentCounts(): void {
+    this.roster.resetDeploymentCounts();
+  }
+  resetEncounterEffects(): void {
+    this.roster.resetEncounterEffects();
+  }
+  recordDeployment(rosterIndices: readonly number[]): void {
+    this.roster.recordDeployment(rosterIndices);
+  }
+  addEncounterEffect(rosterIndex: number, effect: StatusEffect): void {
+    this.roster.addEncounterEffect(rosterIndex, effect);
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -827,49 +846,22 @@ export class Run {
         run.phase = phase;
       },
       eventRng: (step) => run.streamRng('event', step),
-      get nodeMap() {
-        return run.map.nodeMap;
-      },
-      get currentHop() {
-        return run.map.currentHop;
-      },
-      currentSector: () => run.map.currentSector(),
-      eventScript: () => run.map.eventScript(),
-      get bits() {
-        return run.holdings.bits;
-      },
-      get playerHealth() {
-        return run.holdings.playerHealth;
-      },
-      get team() {
-        return run.team;
-      },
-      get cache() {
-        return run.holdings.cache;
-      },
-      get cacheHasRoom() {
-        return run.holdings.cacheHasRoom;
-      },
-      get daemons() {
-        return run.holdings.daemons;
-      },
-      get character() {
-        return run.character;
-      },
-      effectiveRunStats: () => run.holdings.effectiveRunStats(),
-      gainBits: (base) => run.holdings.gainBits(base),
-      spendBits: (amount) => run.holdings.spendBits(amount),
-      setPlayerHealth: (next, reason) => run.holdings.setPlayerHealth(next, reason),
-      addPacket: (packetId) => run.holdings.addPacket(packetId),
-      handleDiscardPacket: (cacheIndex) => run.holdings.handleDiscardPacket(cacheIndex),
-      addDaemon: (daemon) => run.holdings.addDaemon(daemon),
-      removeDaemon: (daemonId) => run.holdings.removeDaemon(daemonId),
-      appendRosterUnit: (unit) => run.appendRosterUnit(unit),
-      removeRosterUnit: (index) => run.removeRosterUnit(index),
       startFight: (named) => {
         if (named !== undefined) run.pendingRewardOverride = named.rewardOverride;
         run.phase = 'battle';
         run.beginEncounter(named?.encounterId);
+      },
+      get character() {
+        return run.character;
+      },
+      get map() {
+        return run.map;
+      },
+      get holdings() {
+        return run.holdings;
+      },
+      get roster() {
+        return run.roster;
       },
     };
   }
@@ -920,7 +912,7 @@ export class Run {
     const stockRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
     const priceRng = this.streamRng('portPrice', this.map.sectorIndex, nodeId);
     const counts = PRICES.portStock;
-    const baseLevel = Math.round(avgTeamLevel(this.team));
+    const baseLevel = Math.round(avgTeamLevel(this.roster.team));
     // The Idol of Portunus forces the first slots' tier to legendary, as
     // many as its fold gives (`effectivePortLegendaryOffers`), up to the
     // slot count. Forcing changes no draw (`rollOffer`).
@@ -973,7 +965,7 @@ export class Run {
    */
   private stockPort(nodeId: number, goods: readonly PortGood[]): PortStock {
     const unitRng = this.streamRng('portStock', this.map.sectorIndex, nodeId);
-    const baseLevel = Math.round(avgTeamLevel(this.team));
+    const baseLevel = Math.round(avgTeamLevel(this.roster.team));
     const owned = new Set(this.holdings.daemons.map((d) => d.id));
     const stock: PortStock = { units: [], packets: [], daemons: [] };
     for (const good of goods) {
@@ -1006,7 +998,7 @@ export class Run {
     if (slot === undefined || slot.sold) return;
     if (!this.holdings.spendBits(slot.price)) return;
     slot.sold = true;
-    this.appendRosterUnit(slot.template);
+    this.roster.appendRosterUnit(slot.template);
   }
 
   /**
@@ -1070,10 +1062,10 @@ export class Run {
    */
   private handlePayToRemoveUnit(rosterIndex: number): void {
     if (this.phase !== 'port') return;
-    if (!isIndex(rosterIndex, this.team.length)) return;
-    if (this.team.length <= 1) return;
+    if (!isIndex(rosterIndex, this.roster.team.length)) return;
+    if (this.roster.team.length <= 1) return;
     if (!this.holdings.spendBits(PRICES.unitRemovalPrice)) return;
-    this.removeRosterUnit(rosterIndex);
+    this.roster.removeRosterUnit(rosterIndex);
   }
 
   /**
@@ -1127,15 +1119,15 @@ export class Run {
     this.lastTurn = null;
     // The deck is rebuilt from the roster as it is now, so a new recruit is
     // in it.
-    this.deck.start(this.team.length);
+    this.deck.start(this.roster.team.length);
     // Deployment counts are the encounter's; `beginTurn` adds each turn's
     // hand (`recordDeployment`).
-    this.resetDeploymentCounts();
-    this.resetEncounterEffects();
+    this.roster.resetDeploymentCounts();
+    this.roster.resetEncounterEffects();
     // The buffs a packet put on a unit away from battle land now, after the
     // reset that would clear them, and the last encounter's injected rules
     // expire; a rule injected for the run stays.
-    this.drainPendingEncounterEffects();
+    this.roster.drainPendingEncounterEffects();
     this.injectedEncounterRules = [];
     // The daemons' `encounterStart` hooks, on the `'daemon'` stream's site
     // 0 for this node. No shipped daemon has one.
@@ -1229,7 +1221,7 @@ export class Run {
       playerHealthMax: HEALTH.playerHealthMax,
       enemyHealth: this.enemyHealth,
       enemyHealthMax: this.enemyHealthPoolMax,
-      hand: this.deck.hand.map((idx) => this.team[idx]!),
+      hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
       drawPile: this.resolvePileForDisplay(this.deck.drawPile),
       discardPile: this.resolvePileForDisplay(this.deck.discardPile),
       grants: this.grantViews(),
@@ -1291,7 +1283,7 @@ export class Run {
         targetSlot = this.deck.hand[handIndex]!;
         targetHandIndex = handIndex;
       } else {
-        if (!isIndex(rosterIndex, this.team.length)) return;
+        if (!isIndex(rosterIndex, this.roster.team.length)) return;
         targetSlot = rosterIndex;
       }
     }
@@ -1310,9 +1302,9 @@ export class Run {
         // store until the next encounter starts. Both merge by key, so a
         // second fire on one unit stacks as a second empower does.
         if (context === 'preTurn') {
-          this.addEncounterEffect(targetSlot!, empowerEffect(effect.buff));
+          this.roster.addEncounterEffect(targetSlot!, empowerEffect(effect.buff));
         } else {
-          mergeEffectInto(this.pendingEncounterEffects[targetSlot!]!, empowerEffect(effect.buff));
+          this.roster.addPendingEffect(targetSlot!, empowerEffect(effect.buff));
         }
         break;
       case 'grantRedraws': {
@@ -1439,7 +1431,7 @@ export class Run {
     };
     const { spec, cursor } = waveForTurn(encounter.waves, this.waveCursor, encounterState, battleRng);
     const waveContext: WaveContext = {
-      roster: this.team,
+      roster: this.roster.team,
       // The basis of the wave's count and its level budget is the hand the
       // fold deals, `min(roster, effectiveDrawAmount)`, one number for
       // both, so they cannot disagree. A lasting draw modifier grows the
@@ -1447,7 +1439,7 @@ export class Run {
       // reaches it. A daemon that moves `drawAmount` owes its description
       // the coupling ("Foes muster to match"), since nothing else tells the
       // player.
-      handSize: Math.min(this.team.length, this.holdings.effectiveDrawAmount),
+      handSize: Math.min(this.roster.team.length, this.holdings.effectiveDrawAmount),
       waveSizeMultiplier: this.difficultyMultipliers.waveSize,
       levelBudgetMultiplier: this.difficultyMultipliers.levelBudget,
     };
@@ -1477,7 +1469,7 @@ export class Run {
   previewPoolsAtRisk(): { player: number; enemy: number } {
     const enemyTeam = this.currentEncounter?.enemyTeam ?? this.rollTurnWave().enemyTeam;
     const fielded = {
-      player: this.deck.hand.reduce((sum, idx) => sum + this.team[idx]!.stats.power, 0),
+      player: this.deck.hand.reduce((sum, idx) => sum + this.roster.team[idx]!.stats.power, 0),
       enemy: enemyTeam.reduce((sum, t) => sum + t.stats.power, 0),
     };
     return {
@@ -1512,9 +1504,9 @@ export class Run {
     // counts the earlier deployments this encounter, read before this
     // turn's is recorded (`fatigue.ts`).
     const stampedPlayerTeam = this.deck.hand.map((idx) => {
-      const t = this.team[idx]!;
-      const seedEffects: StatusEffect[] = this.encounterEffects[idx]!.map(cloneEffect);
-      const fatigue = fatigueEffect(this.deploymentCounts[idx]!);
+      const t = this.roster.team[idx]!;
+      const seedEffects: StatusEffect[] = this.roster.encounterEffects[idx]!.map(cloneEffect);
+      const fatigue = fatigueEffect(this.roster.deploymentCounts[idx]!);
       if (fatigue) seedEffects.push(fatigue);
       return {
         ...t,
@@ -1522,7 +1514,7 @@ export class Run {
         ...(seedEffects.length > 0 ? { effects: seedEffects } : {}),
       };
     });
-    this.recordDeployment(this.deck.hand);
+    this.roster.recordDeployment(this.deck.hand);
     const battleEncounter: BattleEncounter = {
       worldSeed,
       terrainSeed,
@@ -1586,7 +1578,7 @@ export class Run {
     // loot would be dead state, and a level-up pause before the defeat
     // screen noise.
     if (result !== 'lost') {
-      const promotions = this.bankXpAwards(xpAwards);
+      const promotions = this.roster.bankXpAwards(xpAwards);
       if (promotions.length > 0) this.pendingPromotions = promotions;
       const portions: RewardPortion[] = [];
       // The bits the battle earned (the World's tally) are a reward portion
@@ -1623,7 +1615,7 @@ export class Run {
       // of them pays is left out of the next one's roll, as an owned daemon is.
       const ownedOrOffered = (): ReadonlySet<string> =>
         new Set([...this.holdings.ownedDaemonIds(), ...portions.flatMap((p) => (p.kind === 'daemon' ? [p.daemonId] : []))]);
-      const squadLevel = Math.round(avgTeamLevel(this.team));
+      const squadLevel = Math.round(avgTeamLevel(this.roster.team));
       for (const kill of campKills ?? []) {
         if (kill.killedBy !== 'player') continue;
         const refs = getCamp(kill.defId)?.rewards;
@@ -1855,7 +1847,7 @@ export class Run {
    */
   private emitHandChanged(): void {
     this.bus.emit('turn:handRedrawn', {
-      hand: this.deck.hand.map((idx) => this.team[idx]!),
+      hand: this.deck.hand.map((idx) => this.roster.team[idx]!),
       drawPile: this.resolvePileForDisplay(this.deck.drawPile),
       discardPile: this.resolvePileForDisplay(this.deck.discardPile),
       grants: this.grantViews(),
@@ -1904,7 +1896,7 @@ export class Run {
     // In store order, which is the order gained. Copies: the store merges in
     // place, so an entry shared with a payload someone keeps would drift.
     return this.deck.hand.map((idx) =>
-      (this.encounterEffects[idx] ?? [])
+      (this.roster.encounterEffects[idx] ?? [])
         .filter((effect) => buffKeys.has(effect.key))
         .map((effect) => {
           const { key, magnitude, mods } = cloneEffect(effect);
@@ -1919,7 +1911,7 @@ export class Run {
    * view shows what the pile holds without revealing the next draw.
    */
   private resolvePileForDisplay(pile: readonly number[]): UnitTemplate[] {
-    return [...pile].sort((a, b) => a - b).map((idx) => this.team[idx]!);
+    return [...pile].sort((a, b) => a - b).map((idx) => this.roster.team[idx]!);
   }
 
   /**
@@ -1943,7 +1935,7 @@ export class Run {
       budget: grant.effect.budget,
     });
     if (rejection !== null) return;
-    this.addEncounterEffect(this.deck.hand[handIndex]!, empowerEffect(grant.effect.buff));
+    this.roster.addEncounterEffect(this.deck.hand[handIndex]!, empowerEffect(grant.effect.buff));
     grant.used += 1;
     this.bus.emit('turn:unitEmpowered', {
       handIndex,
@@ -1990,7 +1982,7 @@ export class Run {
       this.holdings.addDaemon(daemon);
     } else if (portion.kind === 'unit') {
       // The template was rolled with the offer, as a port's is.
-      this.appendRosterUnit(portion.template);
+      this.roster.appendRosterUnit(portion.template);
     } else if (portion.kind === 'poolHealth') {
       // The instant ops cap the heal at the maximum.
       this.executeInstantOps([{ op: 'healPool', amount: portion.amount }]);
@@ -2087,7 +2079,7 @@ export class Run {
       // the level cap. The pools and weights are the character's, the slot
       // count and the tier weights the folds'.
       const offerRng = this.streamRng('offer', this.map.sectorIndex, this.map.currentNodeId);
-      const baseLevel = Math.round(avgTeamLevel(this.team));
+      const baseLevel = Math.round(avgTeamLevel(this.roster.team));
       this.currentOffer = rollOffer(
         offerRng,
         this.holdings.effectiveOfferSize,
@@ -2144,13 +2136,13 @@ export class Run {
     // The heal comes first and always, so a rest that levels a unit heals
     // too.
     this.holdings.setPlayerHealth(this.restedPool(), 'rest');
-    const awards = this.team.map((_, i) => ({
+    const awards = this.roster.team.map((_, i) => ({
       unitId: i,
       rosterIndex: i,
       damageDealt: 0,
       xpGained: LEVELING.restXp,
     }));
-    const promotions = this.bankXpAwards(awards);
+    const promotions = this.roster.bankXpAwards(awards);
     if (promotions.length > 0) {
       this.phase = 'promotion';
       this.pendingPromotions = promotions;
@@ -2181,63 +2173,6 @@ export class Run {
     this.phase = 'map';
   }
 
-  /**
-   * Bank a batch of XP awards into `this.team` and return the promotions
-   * for the promotion screen. Each award's XP is added to its slot's
-   * template, which levels while the XP reaches `xpToNext` below the cap,
-   * each level's stats rolled (`simulateLevelUps`); at the cap the XP left
-   * is dropped, so it never piles up. An award without a roster slot (only
-   * a test's fake sends one) is skipped.
-   *
-   * One call is one occurrence of the `'levelup'` stream, keyed
-   * (sectorIndex, nodeId, turnIndex), drawn in the awards' order (a
-   * battle's is the World's spawn order, `computeXpAwards`). The batch runs
-   * at once, so no save lands inside it.
-   */
-  private bankXpAwards(
-    awards: GameEvents['battle:ended']['xpAwards'],
-  ): PromotionInfo[] {
-    const levelupRng = this.streamRng('levelup', this.map.sectorIndex, this.map.currentNodeId, this.turnIndex);
-    const promotions: PromotionInfo[] = [];
-    for (const award of awards) {
-      if (award.rosterIndex === null) continue;
-      const idx = award.rosterIndex;
-      const template = this.team[idx];
-      if (!template) continue;
-      const oldLevel = template.level;
-      const oldStats = template.stats;
-      let xp = template.xp + award.xpGained;
-      let level = template.level;
-      let stats = template.stats;
-      // `xpToNext` is Infinity at the cap, so the loop stops there; the drop
-      // below takes the XP left over.
-      while (level < LEVELING.levelCap && xp >= xpToNext(level)) {
-        xp -= xpToNext(level);
-        level += 1;
-        stats = simulateLevelUps(
-          stats,
-          growthRatesForArchetype(template.archetype as Archetype),
-          1,
-          levelupRng,
-        );
-      }
-      if (level >= LEVELING.levelCap) xp = 0;
-      this.team[idx] = { ...template, xp, level, stats };
-      if (level > oldLevel) {
-        promotions.push({
-          rosterIndex: idx,
-          archetype: template.archetype,
-          glyph: glyphForArchetype(template.archetype),
-          oldLevel,
-          newLevel: level,
-          oldStats,
-          newStats: stats,
-        });
-      }
-    }
-    return promotions;
-  }
-
   private handleChooseRecruit(unitTemplate: UnitTemplate): void {
     if (this.phase !== 'recruit') return;
     // Only a card of the offer joins; anything else is a no-op
@@ -2245,23 +2180,9 @@ export class Run {
     // screen send copies of the offer's templates, not the objects.
     const chosen = JSON.stringify(unitTemplate);
     if (!(this.currentOffer ?? []).some((t) => JSON.stringify(t) === chosen)) return;
-    this.appendRosterUnit(unitTemplate);
+    this.roster.appendRosterUnit(unitTemplate);
     this.currentOffer = null;
     this.phase = 'map';
-  }
-
-  /**
-   * Every way a unit joins the roster (a recruit, a port buy, a reward, an
-   * event's `grantUnit`, a construction grant) comes through here, which adds
-   * its slot to each list kept parallel to `team`; `removeRosterUnit` is
-   * the inverse (gotcha #118). A new unit has no deployments and no
-   * effects.
-   */
-  private appendRosterUnit(unitTemplate: UnitTemplate): void {
-    this.team.push(unitTemplate);
-    this.deploymentCounts.push(0);
-    this.encounterEffects.push([]);
-    this.pendingEncounterEffects.push([]);
   }
 
   /** Decline the offer: drop it and return to the map, the roster
@@ -2270,101 +2191,6 @@ export class Run {
     if (this.phase !== 'recruit') return;
     this.currentOffer = null;
     this.phase = 'map';
-  }
-
-  /**
-   * The only removal of a roster unit (the port's paid removal, an event's
-   * `removeUnit`), `appendRosterUnit`'s inverse (gotcha #118). Six lists
-   * hold roster indices, so a removal:
-   *
-   * - splices `deploymentCounts`, `encounterEffects` and
-   *   `pendingEncounterEffects` with `team`;
-   * - has the deck forget the slot, which renumbers its three piles
-   *   (`Deck.forget`).
-   *
-   * Only at the map, a port or an event: anywhere else roster indices live
-   * where a splice cannot reach them (a battle's `playerRosterIds`, XP not
-   * yet banked, `pendingPromotions`), and a throw beats a silent desync. An
-   * event is as safe as the map: no encounter state exists during one, and
-   * its effects run before a `start-encounter` routes. `pendingPromotions`
-   * is null in all three, since a promotion is dismissed before any is
-   * entered. The roster cannot be emptied, since a run with no units has no
-   * deck to draw. Emits nothing itself.
-   */
-  removeRosterUnit(index: number): void {
-    if (this.phase !== 'map' && this.phase !== 'port' && this.phase !== 'event') {
-      throw new Error(
-        `removeRosterUnit: only legal at the map, a port or an event (phase '${this.phase}')`,
-      );
-    }
-    if (!isIndex(index, this.team.length)) {
-      throw new Error(
-        `removeRosterUnit: index ${index} out of range (roster size ${this.team.length})`,
-      );
-    }
-    if (this.team.length <= 1) {
-      throw new Error('removeRosterUnit: cannot remove the last roster unit');
-    }
-    this.team.splice(index, 1);
-    this.deploymentCounts.splice(index, 1);
-    this.encounterEffects.splice(index, 1);
-    this.pendingEncounterEffects.splice(index, 1);
-    this.deck.forget(index);
-  }
-
-  /** Zero every deployment count, at an encounter's start
-   *  (`beginEncounter`). Public for the tests. */
-  resetDeploymentCounts(): void {
-    this.deploymentCounts.fill(0);
-  }
-
-  /** Clear every slot's encounter effects, at an encounter's start beside
-   *  `resetDeploymentCounts`, so none outlasts its encounter. A new `[]` a
-   *  slot keeps the list as long as `team`. Public for the tests. */
-  resetEncounterEffects(): void {
-    for (let i = 0; i < this.encounterEffects.length; i++) this.encounterEffects[i] = [];
-  }
-
-  /**
-   * Move the buffs packets put on units at the map into the encounter's
-   * store, and empty the pending slots. `beginEncounter` calls it right
-   * after `resetEncounterEffects`, so the buffs survive the reset. The
-   * instances move, merging by key, so no copy is needed: the pending slot
-   * is emptied in the same pass.
-   */
-  private drainPendingEncounterEffects(): void {
-    for (let i = 0; i < this.pendingEncounterEffects.length; i++) {
-      for (const effect of this.pendingEncounterEffects[i]!) {
-        this.addEncounterEffect(i, effect);
-      }
-      this.pendingEncounterEffects[i] = [];
-    }
-  }
-
-  /** Count a deployment for each slot fielded, once a turn with the hand
-   *  (`beginTurn`). An index out of range is ignored, so a stale hand
-   *  cannot write past the list. Public for the tests. */
-  recordDeployment(rosterIndices: readonly number[]): void {
-    for (const idx of rosterIndices) {
-      if (idx >= 0 && idx < this.deploymentCounts.length) {
-        this.deploymentCounts[idx]! += 1;
-      }
-    }
-  }
-
-  /**
-   * Add a status effect to a roster slot's encounter store (the
-   * `endOfEncounter` lifetime): it lasts the encounter, put on the fielded
-   * unit at each turn's deploy, merged by key per its policy. Pass an
-   * `endOfTurn` effect, since the store puts it on afresh each turn. A slot
-   * out of range is ignored. An empower, a packet's buff and the pending
-   * store's drain add here; `resetEncounterEffects` clears it at an
-   * encounter's start.
-   */
-  addEncounterEffect(rosterIndex: number, effect: StatusEffect): void {
-    const list = this.encounterEffects[rosterIndex];
-    if (list === undefined) return;
-    mergeEffectInto(list, effect);
   }
 
   /**
@@ -2470,11 +2296,11 @@ export class Run {
       // reference, as `encounterMap` does.
       bossEncounterId: this.map.bossEncounterId,
       bossEncounterMap: this.map.bossEncounterMap,
-      team: this.team.slice(),
-      deploymentCounts: this.deploymentCounts.slice(),
+      team: this.roster.team.slice(),
+      deploymentCounts: this.roster.deploymentCounts.slice(),
       // Deep copies: a merge changes an effect in place, so the save must
       // share nothing with the live store.
-      encounterEffects: this.encounterEffects.map((slot) => slot.map(cloneEffect)),
+      encounterEffects: this.roster.encounterEffects.map((slot) => slot.map(cloneEffect)),
       drawPile: this.deck.drawPile.slice(),
       discardPile: this.deck.discardPile.slice(),
       hand: this.deck.hand.slice(),
@@ -2483,7 +2309,7 @@ export class Run {
       // The packets' stores: the pending effects deep-copied as the live
       // store is; the injected rules copied by entry, never changed but kept
       // apart from the live lists.
-      pendingEncounterEffects: this.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
+      pendingEncounterEffects: this.roster.pendingEncounterEffects.map((slot) => slot.map(cloneEffect)),
       injectedEncounterRules: this.injectedEncounterRules.map(cloneInjectedRule),
       injectedRunRules: this.injectedRunRules.map(cloneInjectedRule),
       playerHealth: this.holdings.playerHealth,
@@ -2545,6 +2371,7 @@ export class Run {
       holdings: Holdings;
       map: RunMap;
       deck: Deck;
+      roster: Roster;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
     };
@@ -2588,14 +2415,11 @@ export class Run {
     m.turnGrants = snap.turnGrants.map((g) => ({ ...g }));
     // The boss and the cleared sector are checked as they are read.
     m.map = new RunMap(Run.mapHost(run), inputs, { saved: snap });
-    m.team = snap.team.slice();
-    m.deploymentCounts = snap.deploymentCounts.slice();
-    m.encounterEffects = snap.encounterEffects.map((slot) => slot.map(cloneEffect));
+    m.roster = new Roster(Run.rosterHost(run), { saved: snap });
     m.deck = new Deck(Run.deckHost(run), snap);
     // The packets' stores, copied as `toJSON` copies them. The injected
     // rules are plain data, their status ids checked at battle setup
     // (`World.installBattleRules`), never during a tick.
-    m.pendingEncounterEffects = snap.pendingEncounterEffects.map((slot) => slot.map(cloneEffect));
     m.injectedEncounterRules = snap.injectedEncounterRules.map(cloneInjectedRule);
     m.injectedRunRules = snap.injectedRunRules.map(cloneInjectedRule);
     m.enemyHealth = snap.enemyHealth;

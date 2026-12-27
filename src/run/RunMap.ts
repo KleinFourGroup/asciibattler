@@ -41,6 +41,7 @@ import { selectEncounter } from './encounters/selection';
 import { getLayout, type Theme } from '../sim/layouts';
 import { encounterKindOf, withoutFirstNode, type RunInputs } from './runInputs';
 import type { RunPhase, ClearedSector, EncounterMap, RunSnapshot } from './RunSnapshot';
+import type { Uses } from './Uses';
 
 /**
  * The procedural arena's side, uniform over `[TERRAIN.proceduralMinSize,
@@ -70,7 +71,7 @@ export interface RunMapHost {
    *  index. A fight's board draws on the stream its caller hands in. */
   streamRng(key: 'sector' | 'nodemap' | 'boss', sectorIndex: number): RNG;
   /** The pool, which the seam between two sectors heals to its floor. */
-  readonly holdings: Readonly<Pick<Holdings, 'playerHealth' | 'setPlayerHealth'>>;
+  readonly holdings: Uses<Holdings, 'playerHealth' | 'setPlayerHealth'>;
 }
 
 /** The map's half of a save. */

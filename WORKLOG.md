@@ -160,3 +160,25 @@ run. Two of the eight were real gaps, held by no byte proof either: a move
 to a node of the next hop that no edge reaches, and `dismissSectorCleared`
 outside its gate. As at 186b, a save with two bad ids can name the other
 one: the cleared sector is checked with the boss now.
+
+### 186d — the deck (2026-12-27)
+
+`Deck.ts` (148 lines) is the small rewrite signed with the cut: the hand,
+the two piles and the shuffle counter, six operations (`start`, `deal`,
+`swap`, `drawOne`, `discard`, `forget`), and one private place each for the
+draw, the discard and the shuffle. It asks the run for the bus and the
+`deck` stream. Whether a redraw or a packet is allowed, its cost and the
+screen's repaint stay with their callers.
+
+Proofs: 0 of 35 journals differ (1 of 35 with `swap` left in the order the
+cards were chosen); the two fuzz shapes give the same six files. 32 of 34
+plants are caught, five by `Deck.test.ts`. One left changes nothing (a draw
+from an empty deck, tried again). The other is a gap in the packets' code:
+no test fires a Surge that reaches the hand's cap partway; 186f moves that
+code and tests it.
+
+Found here and fixed: 186b left the Electron probe `text-scale.js` calling
+`run.handleDiscardPacket`, which had moved. It sends the `discardPacket`
+command now; that line was run against a `Run` one packet over (7 to 6),
+the probe itself was not. The other names the probes read off a run are
+public on `Run`.

@@ -625,7 +625,7 @@ export interface GameEvents extends Record<string, unknown> {
   };
 
   /**
-   * One card moved into the hand off the draw pile, in `drawCard()`: the
+   * One card moved into the hand off the draw pile, in `Deck.draw`: the
    * deal, a redraw's refill and a Surge all emit here. A presentation cue,
    * not state: the hand events (`turn:starting`, `turn:handRedrawn`) are
    * what the UI reconciles to, and these let the pile chips pulse once per
@@ -649,7 +649,7 @@ export interface GameEvents extends Record<string, unknown> {
 
   /**
    * The discard pile was shuffled back into the draw pile, inside
-   * `drawCard()` when the draw pile runs dry mid-draw. One event for the
+   * `Deck.draw` when the draw pile runs dry mid-draw. One event for the
    * whole flip, since the shuffle is one action and pulses once. Counts are
    * after the flip and before the card is taken (`discardPile` is always 0).
    */

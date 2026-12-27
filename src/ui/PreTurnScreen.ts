@@ -189,7 +189,7 @@ export class PreTurnScreen extends Screen {
     // discard, its epilogue and not this turn's story, so the playback drops
     // them: the screen opens with the discard count already past them, and
     // the story starts at the deal. They are always a strict prefix
-    // (`drawTurnHand` discards before it draws); a reshuffle during the deal
+    // (`Deck.deal` discards before it draws); a reshuffle during the deal
     // stays, and on a dry-pile turn the sequence opens on its flash. This is
     // presentation only: the Run's cue stream stays whole.
     const deal = [...dealCues];

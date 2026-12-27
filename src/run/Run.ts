@@ -69,6 +69,7 @@ import {
 import type { BattleRule } from '../sim/battleRules';
 import { cloneEffect, mergeEffectInto, type StatusEffect } from '../sim/statusEffects';
 import { isIndex, type RunCommand } from './Command';
+import { Deck, type DeckHost } from './Deck';
 import { EventPhase, type EventHost } from './EventPhase';
 import { RunMap, type RunMapHost } from './RunMap';
 import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
@@ -174,8 +175,6 @@ export class Run {
    *  derives from it per occurrence (`streamRng`), so one occurrence's draws
    *  never move another's. */
   readonly streamRoot: number;
-  /** The `'deck'` stream's occurrence counter (`RunSnapshot`). */
-  private deckShuffleIndex: number;
   /** The docked port's stock (`PortStock`), `null` when not docked: rolled
    *  in `handleEnterNode`, dropped at `leavePort`. */
   portStock: PortStock | null = null;
@@ -185,6 +184,8 @@ export class Run {
   /** The sector and its node map, the node the run is on, the boss and the
    *  script (`RunMap.ts`). */
   private readonly map: RunMap;
+  /** The hand and the two piles behind it (`Deck.ts`). */
+  private readonly deck: Deck;
   /** The event phase, with the open page and the flags (`EventPhase.ts`). */
   private readonly events: EventPhase;
   /** A start-encounter outcome's reward refs (`RunSnapshot`): read at the
@@ -226,17 +227,6 @@ export class Run {
    * encounter's start. A recruit adds an empty list.
    */
   encounterEffects: StatusEffect[][];
-  /**
-   * The card deck, as roster indices (`RunSnapshot`). Each turn draws up to
-   * `effectiveDrawAmount` cards into `hand`, since only the hand fights,
-   * reshuffling `discardPile` into `drawPile` when the draw pile is empty;
-   * the fought hand goes to `discardPile` at the next turn's start. Rebuilt
-   * and shuffled from the roster at each encounter's start, so no deck state
-   * crosses encounters. Public so the turn loop and tests can read the piles.
-   */
-  drawPile: number[];
-  discardPile: number[];
-  hand: number[];
   /**
    * Out-of-battle `applyBuff` fires (overclock), per roster slot like
    * `encounterEffects`. Such a buff can't go into `encounterEffects`
@@ -342,7 +332,6 @@ export class Run {
     // Every stream derives per occurrence off this root (`streamRng`), so
     // there is no draw order across streams to keep.
     this.streamRoot = seed >>> 0;
-    this.deckShuffleIndex = 0;
     // The character first. Unset, the default (the Soldier), so a bare
     // headless construction works; the catalog's boot check makes the
     // default resolve, and a miss still throws.
@@ -376,11 +365,7 @@ export class Run {
     // One deployment count and one encounter-effect list per roster unit.
     this.deploymentCounts = new Array(this.team.length).fill(0);
     this.encounterEffects = this.team.map(() => []);
-    // The deck is empty until an encounter builds and shuffles it
-    // (`beginEncounter`); between encounters the piles mean nothing.
-    this.drawPile = [];
-    this.discardPile = [];
-    this.hand = [];
+    this.deck = new Deck(Run.deckHost(this));
     this.pendingEncounterEffects = this.team.map(() => []);
     this.injectedEncounterRules = [];
     this.injectedRunRules = [];
@@ -808,6 +793,27 @@ export class Run {
     return this.map.scriptWarnings;
   }
 
+  // ── the deck (`Deck.ts`) ──────────────────────────────────────────────────
+
+  /** What the deck may use of the run. */
+  private static deckHost(run: Run): DeckHost {
+    return {
+      bus: run.bus,
+      deckRng: (shuffle) => run.streamRng('deck', shuffle),
+    };
+  }
+
+  // The tests, the bots and the rollouts read the piles through these.
+  get hand(): number[] {
+    return this.deck.hand;
+  }
+  get drawPile(): number[] {
+    return this.deck.drawPile;
+  }
+  get discardPile(): number[] {
+    return this.deck.discardPile;
+  }
+
   // ── the event phase (`EventPhase.ts`) ─────────────────────────────────────
 
   /** What the event phase may read, call and write of the run. */
@@ -1119,12 +1125,9 @@ export class Run {
     this.turnIndex = 0;
     this.clearedCamps = [];
     this.lastTurn = null;
-    // The draw pile is rebuilt from the roster as it is now, so a new
-    // recruit is in it, and shuffled; the hand and discard start empty.
-    this.drawPile = this.team.map((_, i) => i);
-    this.streamRng('deck', this.deckShuffleIndex++).shuffle(this.drawPile);
-    this.discardPile = [];
-    this.hand = [];
+    // The deck is rebuilt from the roster as it is now, so a new recruit is
+    // in it.
+    this.deck.start(this.team.length);
     // Deployment counts are the encounter's; `beginTurn` adds each turn's
     // hand (`recordDeployment`).
     this.resetDeploymentCounts();
@@ -1187,7 +1190,7 @@ export class Run {
    * `turn:starting` carries it and `beginTurn` fields it; both paths draw.
    */
   private startNextTurn(): void {
-    this.drawTurnHand();
+    this.deck.deal(this.holdings.effectiveDrawAmount);
     // The daemons' `turnStart` hooks, on the `'daemon'` stream's site 1 for
     // this turn, on both paths. A chance hook (Mercury) flips its coin here.
     // The resolution is the turn's new queue, so no grant's `used` or
@@ -1226,9 +1229,9 @@ export class Run {
       playerHealthMax: HEALTH.playerHealthMax,
       enemyHealth: this.enemyHealth,
       enemyHealthMax: this.enemyHealthPoolMax,
-      hand: this.hand.map((idx) => this.team[idx]!),
-      drawPile: this.resolvePileForDisplay(this.drawPile),
-      discardPile: this.resolvePileForDisplay(this.discardPile),
+      hand: this.deck.hand.map((idx) => this.team[idx]!),
+      drawPile: this.resolvePileForDisplay(this.deck.drawPile),
+      discardPile: this.resolvePileForDisplay(this.deck.discardPile),
       grants: this.grantViews(),
       empowerStacks: this.empowerStacks(),
       // A gate is whether the daemon has the hook at all, not this turn's
@@ -1251,17 +1254,6 @@ export class Run {
           ? null
           : { ...this.lastTurn, fallen: this.fallenForTurn(this.turnIndex).thisTurn },
     };
-  }
-
-  /**
-   * Discard the last turn's hand and draw this one, once a turn from
-   * `startNextTurn`. The deck's one draw, a reshuffle, is keyed by its own
-   * counter, so when the hand is drawn moves no other stream.
-   */
-  private drawTurnHand(): void {
-    // Each card through `discardCard`, the one discard site, which cues it.
-    for (const idx of this.hand) this.discardCard(idx);
-    this.hand = this.drawHand();
   }
 
   /**
@@ -1295,8 +1287,8 @@ export class Run {
     let targetHandIndex: number | null = null;
     if (packet.target === 'unit') {
       if (context === 'preTurn') {
-        if (!isIndex(handIndex, this.hand.length)) return;
-        targetSlot = this.hand[handIndex]!;
+        if (!isIndex(handIndex, this.deck.hand.length)) return;
+        targetSlot = this.deck.hand[handIndex]!;
         targetHandIndex = handIndex;
       } else {
         if (!isIndex(rosterIndex, this.team.length)) return;
@@ -1306,10 +1298,10 @@ export class Run {
     const effect = packet.effect;
     // Discarding the hand's last card would field an empty team, a loss
     // that looks like a misclick, so it is refused as a bad target is.
-    if (effect.op === 'discardCards' && this.hand.length <= 1) return;
+    if (effect.op === 'discardCards' && this.deck.hand.length <= 1) return;
     // A draw at a full hand could deal nothing, so it is refused rather than
     // spent. A draw that reaches the cap partway still deals what fits.
-    if (effect.op === 'drawCards' && this.hand.length >= DECK.maxHandSize) return;
+    if (effect.op === 'drawCards' && this.deck.hand.length >= DECK.maxHandSize) return;
     let handChanged = false;
     switch (effect.op) {
       case 'applyBuff':
@@ -1360,18 +1352,13 @@ export class Run {
         // It stops at the cap or when the deck is dealt out, and the packet
         // is spent either way, as a heal at a full pool is.
         for (let i = 0; i < effect.count; i++) {
-          if (this.hand.length >= DECK.maxHandSize) break;
-          const card = this.drawCard();
-          if (card === undefined) break;
-          this.hand.push(card);
+          if (this.deck.hand.length >= DECK.maxHandSize) break;
+          if (!this.deck.drawOne()) break;
         }
         handChanged = true;
         break;
       case 'discardCards':
-        // The targeted card goes to the discard and the hand shrinks, with no
-        // refill as a redraw has.
-        this.discardCard(this.hand[targetHandIndex!]!);
-        this.hand.splice(targetHandIndex!, 1);
+        this.deck.discard(targetHandIndex!);
         handChanged = true;
         break;
     }
@@ -1490,7 +1477,7 @@ export class Run {
   previewPoolsAtRisk(): { player: number; enemy: number } {
     const enemyTeam = this.currentEncounter?.enemyTeam ?? this.rollTurnWave().enemyTeam;
     const fielded = {
-      player: this.hand.reduce((sum, idx) => sum + this.team[idx]!.stats.power, 0),
+      player: this.deck.hand.reduce((sum, idx) => sum + this.team[idx]!.stats.power, 0),
       enemy: enemyTeam.reduce((sum, t) => sum + t.stats.power, 0),
     };
     return {
@@ -1524,7 +1511,7 @@ export class Run {
     // and seeded with its slot's encounter effects and its fatigue. Fatigue
     // counts the earlier deployments this encounter, read before this
     // turn's is recorded (`fatigue.ts`).
-    const stampedPlayerTeam = this.hand.map((idx) => {
+    const stampedPlayerTeam = this.deck.hand.map((idx) => {
       const t = this.team[idx]!;
       const seedEffects: StatusEffect[] = this.encounterEffects[idx]!.map(cloneEffect);
       const fatigue = fatigueEffect(this.deploymentCounts[idx]!);
@@ -1535,7 +1522,7 @@ export class Run {
         ...(seedEffects.length > 0 ? { effects: seedEffects } : {}),
       };
     });
-    this.recordDeployment(this.hand);
+    this.recordDeployment(this.deck.hand);
     const battleEncounter: BattleEncounter = {
       worldSeed,
       terrainSeed,
@@ -1836,16 +1823,9 @@ export class Run {
 
   /**
    * Redraw chosen hand cards at the pre-turn gate (the `redrawCards`
-   * command): discard them and draw replacements into the same positions,
-   * spending one use of the redraw grant `grantIndex` names
-   * (`targetableGrant`). A refusal is a no-op that spends nothing
-   * (`Command.ts`).
-   *
-   * Positions are taken in ascending order, so the order they were chosen
-   * in never changes the outcome. The cards are discarded before any draw,
-   * so the piles always hold enough to refill every position and the hand
-   * keeps its size; when the draw pile runs dry the reshuffle may hand a
-   * discarded card straight back.
+   * command): the deck swaps them for new ones (`Deck.swap`), spending one
+   * use of the redraw grant `grantIndex` names (`targetableGrant`). A
+   * refusal is a no-op that spends nothing (`Command.ts`).
    *
    * A unit redrawn away takes no deployment and no fatigue, with no code
    * here: `beginTurn` records only the hand it fields, and runs after this.
@@ -1854,15 +1834,13 @@ export class Run {
     if (this.phase !== 'turn-intro') return;
     const grant = this.targetableGrant(grantIndex, 'redraw');
     if (grant === null || grant.effect.kind !== 'redraw') return;
-    const rejection = redrawRejection(handIndices, this.hand.length, {
+    const rejection = redrawRejection(handIndices, this.deck.hand.length, {
       used: grant.used,
       budget: grant.effect.budget,
       maxCards: grant.effect.maxCards,
     });
     if (rejection !== null) return;
-    const positions = [...handIndices].sort((a, b) => a - b);
-    for (const pos of positions) this.discardCard(this.hand[pos]!);
-    for (const pos of positions) this.hand[pos] = this.drawCard()!;
+    this.deck.swap(handIndices);
     grant.used += 1;
     this.emitHandChanged();
   }
@@ -1877,9 +1855,9 @@ export class Run {
    */
   private emitHandChanged(): void {
     this.bus.emit('turn:handRedrawn', {
-      hand: this.hand.map((idx) => this.team[idx]!),
-      drawPile: this.resolvePileForDisplay(this.drawPile),
-      discardPile: this.resolvePileForDisplay(this.discardPile),
+      hand: this.deck.hand.map((idx) => this.team[idx]!),
+      drawPile: this.resolvePileForDisplay(this.deck.drawPile),
+      discardPile: this.resolvePileForDisplay(this.deck.discardPile),
       grants: this.grantViews(),
       empowerStacks: this.empowerStacks(),
       // The risk bound moves with the hand. Every hand change happens at the
@@ -1925,7 +1903,7 @@ export class Run {
     }
     // In store order, which is the order gained. Copies: the store merges in
     // place, so an entry shared with a payload someone keeps would drift.
-    return this.hand.map((idx) =>
+    return this.deck.hand.map((idx) =>
       (this.encounterEffects[idx] ?? [])
         .filter((effect) => buffKeys.has(effect.key))
         .map((effect) => {
@@ -1960,12 +1938,12 @@ export class Run {
     if (this.phase !== 'turn-intro') return;
     const grant = this.targetableGrant(grantIndex, 'empower');
     if (grant === null || grant.effect.kind !== 'empower') return;
-    const rejection = empowerRejection(handIndex, this.hand.length, {
+    const rejection = empowerRejection(handIndex, this.deck.hand.length, {
       used: grant.used,
       budget: grant.effect.budget,
     });
     if (rejection !== null) return;
-    this.addEncounterEffect(this.hand[handIndex]!, empowerEffect(grant.effect.buff));
+    this.addEncounterEffect(this.deck.hand[handIndex]!, empowerEffect(grant.effect.buff));
     grant.used += 1;
     this.bus.emit('turn:unitEmpowered', {
       handIndex,
@@ -2301,11 +2279,8 @@ export class Run {
    *
    * - splices `deploymentCounts`, `encounterEffects` and
    *   `pendingEncounterEffects` with `team`;
-   * - renumbers the three deck piles, which hold index values: the removed
-   *   index goes, and every higher one drops by one. Always, though away
-   *   from an encounter the piles are dead until `beginEncounter` builds
-   *   them again, since the saved rule (every pile value below
-   *   `team.length`) must not depend on the caller's phase.
+   * - has the deck forget the slot, which renumbers its three piles
+   *   (`Deck.forget`).
    *
    * Only at the map, a port or an event: anywhere else roster indices live
    * where a splice cannot reach them (a battle's `playerRosterIds`, XP not
@@ -2334,11 +2309,7 @@ export class Run {
     this.deploymentCounts.splice(index, 1);
     this.encounterEffects.splice(index, 1);
     this.pendingEncounterEffects.splice(index, 1);
-    const renumber = (pile: number[]): number[] =>
-      pile.filter((v) => v !== index).map((v) => (v > index ? v - 1 : v));
-    this.hand = renumber(this.hand);
-    this.drawPile = renumber(this.drawPile);
-    this.discardPile = renumber(this.discardPile);
+    this.deck.forget(index);
   }
 
   /** Zero every deployment count, at an encounter's start
@@ -2394,67 +2365,6 @@ export class Run {
     const list = this.encounterEffects[rosterIndex];
     if (list === undefined) return;
     mergeEffectInto(list, effect);
-  }
-
-  /**
-   * Draw the turn's hand, `effectiveDrawAmount` cards, from the end of
-   * `drawPile`, the discard shuffled back in when it runs out. It stops
-   * early only when both piles are empty, so a roster smaller than the draw
-   * fields everyone. Returns the roster indices; the caller seats them in
-   * `this.hand`.
-   */
-  private drawHand(): number[] {
-    const hand: number[] = [];
-    while (hand.length < this.holdings.effectiveDrawAmount) {
-      const card = this.drawCard();
-      if (card === undefined) break; // deck fully dealt this turn
-      hand.push(card);
-    }
-    return hand;
-  }
-
-  /**
-   * Discard one card, `drawCard`'s mirror: onto the discard pile, with its
-   * cue, so every discard (the last turn's hand, a redraw, a Cull) emits
-   * from one site. The cue is presentation, not state (`events.ts`), and
-   * draws nothing.
-   */
-  private discardCard(rosterIndex: number): void {
-    this.discardPile.push(rosterIndex);
-    this.bus.emit('deck:cardDiscarded', {
-      drawPile: this.drawPile.length,
-      discardPile: this.discardPile.length,
-    });
-  }
-
-  /**
-   * Draw one card: pop `drawPile`, shuffling the discard back in when it is
-   * empty, the deck's one draw, on a `'deck'` occurrence keyed by its own
-   * counter. `undefined` only when both piles are empty. The turn's deal, a
-   * redraw's refill and a packet's draw share it.
-   */
-  private drawCard(): number | undefined {
-    if (this.drawPile.length === 0) {
-      if (this.discardPile.length === 0) return undefined;
-      this.drawPile = this.discardPile;
-      this.discardPile = [];
-      this.streamRng('deck', this.deckShuffleIndex++).shuffle(this.drawPile);
-      // One cue for the whole shuffle, with the counts after it and before
-      // the pop.
-      this.bus.emit('deck:reshuffled', {
-        drawPile: this.drawPile.length,
-        discardPile: 0,
-      });
-    }
-    // The pile is guaranteed non-empty here (the guard above returned or
-    // reshuffled), so the pop always yields a card.
-    const card = this.drawPile.pop()!;
-    // The card's cue, with the counts after the pop.
-    this.bus.emit('deck:cardDrawn', {
-      drawPile: this.drawPile.length,
-      discardPile: this.discardPile.length,
-    });
-    return card;
   }
 
   /**
@@ -2520,7 +2430,7 @@ export class Run {
       // stream derives.
       streamRoot: this.streamRoot,
       sectorIndex: this.map.sectorIndex,
-      deckShuffleIndex: this.deckShuffleIndex,
+      deckShuffleIndex: this.deck.deckShuffleIndex,
       eventStep: this.events.eventStep,
       // A copy of each slot, since a sale sets `sold` in place; the
       // templates go by reference, never changed after the roll.
@@ -2565,9 +2475,9 @@ export class Run {
       // Deep copies: a merge changes an effect in place, so the save must
       // share nothing with the live store.
       encounterEffects: this.encounterEffects.map((slot) => slot.map(cloneEffect)),
-      drawPile: this.drawPile.slice(),
-      discardPile: this.discardPile.slice(),
-      hand: this.hand.slice(),
+      drawPile: this.deck.drawPile.slice(),
+      discardPile: this.deck.discardPile.slice(),
+      hand: this.deck.hand.slice(),
       bits: this.holdings.bits,
       cache: this.holdings.cache.slice(),
       // The packets' stores: the pending effects deep-copied as the live
@@ -2634,9 +2544,9 @@ export class Run {
       passIsFinal: boolean;
       holdings: Holdings;
       map: RunMap;
+      deck: Deck;
       events: EventPhase;
       pendingRewardOverride: readonly EncounterRewardRef[] | null;
-      deckShuffleIndex: number;
     };
     const m = run as unknown as Mut;
     m.bus = bus;
@@ -2661,7 +2571,6 @@ export class Run {
     // The root and the counters are all there is to restore: each stream
     // derives again at its occurrence, and no occurrence spans a save.
     m.streamRoot = snap.streamRoot;
-    m.deckShuffleIndex = snap.deckShuffleIndex;
     // The daemon and packet ids are checked as they are read.
     m.holdings = new Holdings(Run.holdingsHost(run), inputs.drawAmountAdd, savedHoldings(snap));
     // The character by id, rejecting an unknown one as the daemons do: a
@@ -2682,9 +2591,7 @@ export class Run {
     m.team = snap.team.slice();
     m.deploymentCounts = snap.deploymentCounts.slice();
     m.encounterEffects = snap.encounterEffects.map((slot) => slot.map(cloneEffect));
-    m.drawPile = snap.drawPile.slice();
-    m.discardPile = snap.discardPile.slice();
-    m.hand = snap.hand.slice();
+    m.deck = new Deck(Run.deckHost(run), snap);
     // The packets' stores, copied as `toJSON` copies them. The injected
     // rules are plain data, their status ids checked at battle setup
     // (`World.installBattleRules`), never during a tick.

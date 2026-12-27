@@ -463,7 +463,7 @@ export default async function survey(arg = {}) {
         await settle();
         if (!(await openCache())) notes.push('cache: no modal came up one over');
         else await scan(`cache(over:${run.cache.length}/${cap})`);
-        while (run.cache.length > cap) run.handleDiscardPacket(run.cache.length - 1);
+        while (run.cache.length > cap) run.dispatch({ kind: 'discardPacket', cacheIndex: run.cache.length - 1 });
         await settle();
       } catch (e) {
         notes.push(`cache one over: ${e instanceof Error ? e.message : String(e)}`);

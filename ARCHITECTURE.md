@@ -246,6 +246,9 @@ src/
     RunMap.ts                # Where the run is: the sector it walks, its node map, the node it stands
                              #      on and the trail, the boss ahead, and what the script places on the
                              #      hops. Enters each sector, and builds the board of any fight
+    Deck.ts                  # An encounter's hand and piles, all roster indices: the only place a card
+                             #      moves or the deck shuffles, with the cue for each (deal, swap, drawOne,
+                             #      discard, forget)
     Run.ts                   # State machine: map|turn-intro|battle|turn-outcome|promotion|recruit|
                              # reward (48b)|port (50c)|event (74b)|sectorCleared (67)|defeat|complete.
                              # H4 encounter loop (health pools + turns) + H5 card deck (draw/hand/discard
@@ -262,7 +265,7 @@ src/
                              #      overrides times the level's factors (`withEscalation`), derived at
                              #      construction and on a load; a load reads the SNAPSHOT's level, so
                              #      a rollout clone, which loads with no config, plays at it
-                             # Its parts are files of their own (Holdings.ts, RunMap.ts,
+                             # Its parts are files of their own (Holdings.ts, RunMap.ts, Deck.ts,
                              #      EventPhase.ts): Run answers each part's list of needs
                              #      (`Run.holdingsHost` and its like) and keeps its public names as
                              #      one-line calls
@@ -784,8 +787,8 @@ turn:starting           { turn; hop; pools; hand; drawPile; discardPile; grants;
 turn:resolved           { turn; winner; reason; pool chips; result; pools; fallen }  # H4b: the turn-outcome cue (gated path only); 96.5d: no screen consumes it any more — Game buffers it for the NEXT pre-turn screen's "last turn" strip and dispatches the advance itself after the battle's outro (the live bar carried the moment); 91a2: the chips are the APPLIED losses (not a re-derivation of the rule); 91d: reason (decisive | mutualWipe | cap) so the screen labels the chips by the rule set the turn paid; 94d: fallen = {thisTurn, encounter} rows off Run.fallenLedger (the rows add up to the chips)
 pools:chipped           { turn; playerBefore; playerAfter; enemyBefore; enemyAfter; playerCharge; enemyCharge } # 89a: the pools as resolveTurn APPLIED them (both paths) — the fuzz telemetry's trajectory source; 91a2: + the rule's UNCAPPED charge per side (src/run/chipRule.ts turnCharges — the fallen, + the opposing survivors on a 'cap' turn; the overkill read's pre-clamp number)
 turn:handRedrawn        { hand; drawPile; discardPile; grants; empowerStacks; poolAtRisk }  # K3/49d: the pre-turn hand CHANGED (redraw, or 65c packet draw/discard — hand length may differ from the drawn size) — full new hand + the re-derived queue (K4: + re-derived badge column; R2: + refreshed draw/discard piles); 96.5c: + the risk bound re-derived for the NEW hand (the pre-turn risk line repaints from it — it painted once at turn start and went stale after a redraw); gate-only, 0 elsewhere
-deck:cardDrawn          { drawPile; discardPile }                # 65f: ONE card left the draw pile (the drawCard chokepoint — deal/redraw/Surge); a presentation CUE, never authoritative (the swap events above are) — the serial pile-pulse feed
-deck:cardDiscarded      { drawPile; discardPile }                # 65f: ONE card hit the discard (recycle/redraw send-off/Cull; the discardCard chokepoint) — same cue-not-truth contract
+deck:cardDrawn          { drawPile; discardPile }                # 65f: ONE card left the draw pile (the Deck.draw chokepoint — deal/redraw/Surge); a presentation CUE, never authoritative (the swap events above are) — the serial pile-pulse feed
+deck:cardDiscarded      { drawPile; discardPile }                # 65f: ONE card hit the discard (recycle/redraw send-off/Cull; the Deck.toDiscard chokepoint) — same cue-not-truth contract
 deck:reshuffled         { drawPile; discardPile }                # 65f: the discard flipped back into the draw pile — ONE cue for the whole flip (a single distinct pulse by design, not a serial tick)
 turn:unitEmpowered      { handIndex; grants; empowerStacks }                    # K4/49d: an empowerUnit command landed — the re-derived queue + per-card empower stacks
 turn:grantPassed        { grants }                                                  # 49d: a passGrant finalized the active grant (strict finality mode only) — the re-derived queue for the strip's auto-arm

@@ -1452,7 +1452,7 @@ turn-end reason and objective).
 - **Deck-event triggers** (R3): `cardDrawn`, `cardDiscarded`,
   `deckReshuffled` and `handRedrawn` as a trigger domain, from the three
   `deck:*` events that are cues alone today; their legality rows and fire
-  sites in `drawCard` and `discardCard`; a site id on the `daemon` key;
+  sites in `Deck.draw` and `Deck.toDiscard`; a site id on the `daemon` key;
   whether the encounter-start shuffle counts (it emits no
   `deck:reshuffled` today); a serialized per-draw counter if any hook is
   chance-gated.

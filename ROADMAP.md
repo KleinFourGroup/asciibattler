@@ -81,7 +81,7 @@ part over about 600.
   stats folded from them.
 - ☑ **186c — the map** (`none`): node maps, sectors, the boss, the script's
   placements; tests of two script warnings first.
-- ☐ **186d — the deck** (`none`): 185a's sketch, six operations.
+- ☑ **186d — the deck** (`none`): 185a's sketch, six operations.
 - ☐ **186e — the roster** (`none`), and the event phase's list over the
   parts it uses.
 - ☐ **186f — before a turn** (`none`): grants, redraws, empowers, packets.

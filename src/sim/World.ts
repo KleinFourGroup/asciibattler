@@ -2,9 +2,9 @@ import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
 import { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
-import { GRID_SIZE, secondsToTicks } from '../config';
+import { GRID_SIZE } from '../config';
 import type { Unit, Archetype, Behavior, Team, UnitTemplate } from './Unit';
-import { phasesBeginningAt, type Action, type ActionPhase, type ActiveAction } from './Action';
+import type { Action, ActionPhase, ActiveAction } from './Action';
 import type { WorldCommand } from './Command';
 import type { ObjectiveTeam, TeamObjective } from './objective';
 import type { StatusDef } from './effects/statusSchema';
@@ -16,12 +16,8 @@ import { processChainHops, type PendingChainHop } from './effects/interpreter';
 import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
 import { GROUND, claimantOf, isFree, unitAt, type Claim, type OccupancyPlane } from './occupancy';
 import { affectsMatch } from './effects/targeting';
-import { SIM } from '../config/sim';
-import { TILE_DEFS, TileGrid } from './TileGrid';
-import { SPAWN_ACTION_ID } from './actions/SpawnAction';
-import { SWAP_ACTION_ID, isReservedSwapPartner, preFlipSwap } from './actions/SwapAction';
-import { MOVE_ACTION_ID } from './actions/MoveAction';
-import { FORCED_MOVE_ACTION_ID, ForcedMoveAction, forcedMovePhases } from './actions/ForcedMoveAction';
+import { TileGrid } from './TileGrid';
+import { isReservedSwapPartner } from './actions/SwapAction';
 import type { SpawnRegion } from './layouts';
 import { Ledger, type LedgerHost } from './world/Ledger';
 import { Objectives, type ObjectivesHost } from './world/Objectives';
@@ -32,6 +28,7 @@ import { Camps, type CampsHost, type CampInstance } from './world/Camps';
 import { PressOn, type PressOnHost } from './world/PressOn';
 import { Strikes, type StrikesHost } from './world/Strikes';
 import { Statuses, type StatusesHost } from './world/Statuses';
+import { ForcedMoves, type ForcedMovesHost } from './world/ForcedMoves';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
@@ -116,6 +113,8 @@ export class World {
   private readonly strikes: Strikes;
   /** How a status comes and goes (`Statuses.ts`). */
   private readonly statuses: Statuses;
+  /** Pushes and pulls (`ForcedMoves.ts`). */
+  private readonly forced: ForcedMoves;
 
   private readonly bus: EventBus<GameEvents>;
   /** The ticks run so far. An object, so the parts share it as a plain field:
@@ -174,6 +173,7 @@ export class World {
     this.press = new PressOn(World.pressHost(this));
     this.strikes = new Strikes(World.strikesHost(this));
     this.statuses = new Statuses(World.statusesHost(this));
+    this.forced = new ForcedMoves(World.forcedHost(this));
   }
 
   get currentTick(): number {
@@ -387,32 +387,6 @@ export class World {
   }
 
   /**
-   * A forced move's landing, as its slide ends (`ForcedMoveAction`). On a
-   * tile that drops (a chasm, deep water) the unit falls: `unit:fell`, then
-   * every HP it has is taken through `dealDamage`, defense bypassed, so the
-   * pusher is credited as a blow's striker is (the XP ledger, a camp's
-   * hostility and kill stamp), and the pusher's `kill` hooks fire; the
-   * tick's reap removes it. No `unit:attacked` is emitted, so no hit is
-   * drawn, and no `dealHit`, since nothing struck it. A pusher gone by now
-   * is credited with nothing, as a status tick whose source died is; a
-   * victim a blow killed during its slide has fallen to that blow, and
-   * nothing more happens. On any other tile the enter effects run
-   * (`applyTileEnterEffects`).
-   */
-  landForcedMove(unit: Unit, pusherId: number | null): void {
-    const into = this.tileGrid.kindAt(unit.position);
-    if (TILE_DEFS[into].drops !== true) {
-      this.statuses.applyTileEnterEffects(unit);
-      return;
-    }
-    if (unit.currentHp <= 0) return;
-    const pusher = pusherId === null ? undefined : this.findUnit(pusherId);
-    this.emit('unit:fell', { unitId: unit.id, into, pusherId: pusher?.id ?? null });
-    this.strikes.dealDamage(pusher, unit, unit.currentHp, { bypassDefense: true });
-    if (pusher) this.fireTrigger('kill', { attacker: pusher, victim: unit });
-  }
-
-  /**
    * Queues a chain hop for a later tick; the interpreter's chain pushes here
    * and `processChainHops` fires the due ones. The queue is plain data, and
    * the firing stays in the interpreter.
@@ -433,64 +407,6 @@ export class World {
         this.reapUnit(unit);
       }
     }
-  }
-
-  /**
-   * A forced move, a push or a pull: puts `unit` on `to` at once and holds it
-   * there while its glyph slides `cells` cells (`ForcedMoveAction`), at
-   * `SIM.pushSecondsPerCell` a cell. The cell changes now, not at a flip, so a
-   * victim pushed out of a cluster leaves its cell for the next one pushed
-   * into it.
-   *
-   * What the unit was doing ends first, since a flip still to come would move
-   * it again from wherever this leaves it:
-   * - a step before its flip: `unit:moveAborted`, as the in-flight abort tells
-   *   it; its cooldown reset, so it steps again from the landing;
-   * - a swap before its exchange: `unit:swapAborted`, as `removeUnit` tells
-   *   it, and its partner's reservation dropped; its cooldown reset;
-   * - an ability: cleared with nothing more fired, its cooldown spent;
-   * - a hold already on it (a spawn's lockout, an earlier push's): kept, the
-   *   new hold lasting to whichever ends later.
-   * Every claim it holds is released. The unit lands as the slide ends
-   * (`landForcedMove`): the tile's enter effects run, or on a tile that
-   * drops it falls, credited to `pusherId`. `unit:moved` draws the slide and
-   * `unit:shoved` marks it as forced.
-   *
-   * The caller has found `to` with `pushLanding`: free and unclaimed, and
-   * passable unless the landing drops.
-   */
-  forceMove(unit: Unit, to: GridCoord, cells: number, pusherId: number | null = null): void {
-    const slideTicks = Math.max(1, secondsToTicks(cells * SIM.pushSecondsPerCell));
-    let holdTicks = slideTicks;
-    const aa = unit.activeAction;
-    if (aa !== null) {
-      const id = aa.action.id;
-      if (id === SPAWN_ACTION_ID || id === FORCED_MOVE_ACTION_ID) {
-        holdTicks = Math.max(slideTicks, aa.finishTick - this.clock.tick);
-      } else if (id === MOVE_ACTION_ID) {
-        const dest = aa.action.destinationCell?.();
-        if (dest !== undefined && claimantOf(this, dest) === unit.id) {
-          this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
-        }
-        unit.actionCooldowns.set(id, 0);
-      } else if (id === SWAP_ACTION_ID) {
-        const swap = preFlipSwap(aa, this.clock.tick);
-        if (swap !== null) {
-          const d = swap.toData();
-          this.bus.emit('unit:swapAborted', { unitA: unit.id, unitB: d.otherId, cellA: d.from, cellB: d.to });
-        }
-        unit.actionCooldowns.set(id, 0);
-      }
-      this.actions.clearActiveAction(unit);
-    }
-    this.cellClaims.releaseClaimsBy(unit.id);
-
-    const from = unit.position;
-    unit.position = { ...to };
-    this.bus.emit('unit:moved', { unitId: unit.id, from, to: { ...to }, durationTicks: slideTicks });
-    this.bus.emit('unit:shoved', { unitId: unit.id, from, to: { ...to }, durationTicks: slideTicks });
-    const held = this.actions.seatAction(unit, new ForcedMoveAction(pusherId), forcedMovePhases(slideTicks, holdTicks));
-    for (const phase of phasesBeginningAt(held.phases, 0)) this.actions.emitActionPhase(unit, held.action, phase);
   }
 
   /**
@@ -1056,6 +972,32 @@ export class World {
 
   applyTileEnterEffects(unit: Unit): void {
     this.statuses.applyTileEnterEffects(unit);
+  }
+
+  // ── the forced moves (`ForcedMoves.ts`) ────────────────────────────────────
+
+  /** What a forced move may use of the battle. */
+  private static forcedHost(world: World): ForcedMovesHost {
+    return {
+      bus: world.bus,
+      clock: world.clock,
+      tileGrid: world.tileGrid,
+      findUnit: (id) => world.findUnit(id),
+      fireTrigger: (name, ctx) => world.fireTrigger(name, ctx),
+      claimantOf: (cell) => claimantOf(world, cell),
+      claims: world.cellClaims,
+      actions: world.actions,
+      strikes: world.strikes,
+      statuses: world.statuses,
+    };
+  }
+
+  forceMove(unit: Unit, to: GridCoord, cells: number, pusherId: number | null = null): void {
+    this.forced.forceMove(unit, to, cells, pusherId);
+  }
+
+  landForcedMove(unit: Unit, pusherId: number | null): void {
+    this.forced.landForcedMove(unit, pusherId);
   }
 }
 

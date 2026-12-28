@@ -50,28 +50,32 @@ export class ActionRunner {
   constructor(private readonly world: ActionsHost) {}
 
   /**
-   * A unit leaves the grid with an action in flight, or none. A swap before
-   * its flip will never land, but both sprites began their slides at
-   * `start`, so the abort is told to the renderer and the pathing metrics as
-   * the two-body fact it is; otherwise the partner's sprite finishes a slide
-   * the sim never made and rests on the wrong tile until it next moves.
-   * `SwapAction.applyEffect`'s abort is the other site. A partner removed
-   * before the flip needs nothing here, since the actor's flip degrades or
-   * aborts when it fires; after the flip the exchange has landed.
+   * Tells the renderer and the pathing metrics that `unit`'s swap will never
+   * land, if it has one that is not at its flip yet. Both sprites began their
+   * slides at `start`; untold, the partner's finishes a slide the sim never
+   * made and rests on the wrong tile until it next moves.
+   * `SwapAction.applyEffect`'s abort is the other site.
+   */
+  tellSwapAbort(unit: Unit): void {
+    const swap = preFlipSwap(unit.activeAction, this.world.clock.tick);
+    if (swap === null) return;
+    const { otherId, from, to } = swap.toData();
+    this.world.bus.emit('unit:swapAborted', {
+      unitA: unit.id,
+      unitB: otherId,
+      cellA: from,
+      cellB: to,
+    });
+  }
+
+  /**
+   * A unit leaves the grid, with an action in flight or none. As a swap's
+   * actor it takes its reservation with it. As a partner it needs nothing:
+   * the actor's swap is still seated, and its flip degrades or aborts when it
+   * fires; after the flip the exchange has landed.
    */
   unitLeaves(unit: Unit): void {
-    const swap = preFlipSwap(unit.activeAction, this.world.clock.tick);
-    if (swap !== null) {
-      const d = swap.toData();
-      this.world.bus.emit('unit:swapAborted', {
-        unitA: unit.id,
-        unitB: d.otherId,
-        cellA: d.from,
-        cellB: d.to,
-      });
-    }
-    // An actor takes its reservation with it. A removed partner's entry
-    // stays: the actor's swap is still seated.
+    this.tellSwapAbort(unit);
     this.unindexReservation(unit);
   }
 

@@ -179,6 +179,9 @@ src/
                              #      behind the unit def's gates) and two off, the periodic ticks, and
                              #      what a tile or an aura sustains every tick: put on once, then topped
                              #      up, so two auras of one status don't stack. No state
+      ForcedMoves.ts         # A push or a pull: what the unit was doing ends, it is put on its
+                             #      landing at once and held while its glyph slides, and there it
+                             #      meets the tile, or falls where the tile drops. No state
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

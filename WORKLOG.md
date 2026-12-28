@@ -254,3 +254,20 @@ bench against 187a's commit, 16 processes: 0.998 (0.990 to 1.009), where
 187g read 1.008; a World's copy costs 7 % more than at 187a, where it read
 10. `Run.ts` answers its parts with such getters too, and no battle's tick
 reads them, so it stays as it is.
+
+### 187h — forced moves (2026-12-28)
+
+`world/ForcedMoves.ts` (149 lines): a push or a pull, from the throw to the
+landing. A swap cut short was told in two places, by a push and by a unit
+leaving the grid; `ActionRunner.tellSwapAbort` tells it for both.
+`World.ts` 1,066 → 1,003, and nothing is left in it to move.
+
+New tests: a push tells of a step or a swap only before its flip, and a
+fall takes all a unit has whatever its defense, credited to nobody once the
+pusher is gone.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files, 25 of
+26 plants caught, 8 of them by the new tests or `SwapAction.test.ts`. The
+last drops a clear before a seat that clears by itself, so it changes
+nothing. The bench against 187a's commit, 16 processes: 1.004 with a wide
+spread (0.983 to 1.028); 187i runs it again.

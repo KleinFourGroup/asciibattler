@@ -17,7 +17,7 @@ import { LEVELING } from '../config/leveling';
 import { xpToNext } from '../sim/xp';
 import { simulateLevelUps } from '../sim/leveling';
 import type { RunPhase, RunSnapshot } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /** What the roster needs from the run. `Run.rosterHost` answers it. */
 export interface RosterHost {

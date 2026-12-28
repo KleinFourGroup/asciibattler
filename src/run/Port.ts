@@ -29,7 +29,7 @@ import type {
   PortDaemonSlot,
   RunSnapshot,
 } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /**
  * Up to `count` distinct entries of `pool`, uniformly, by a partial

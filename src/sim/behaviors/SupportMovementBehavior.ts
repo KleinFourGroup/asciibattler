@@ -302,7 +302,7 @@ function stepToward(
   }
   // Claims enter the healer's costs only (the inbound premium), not the
   // commit check below, which tests bodies; a stale destination is caught as
-  // the move runs (`World.destinationBlocked`, occupied or claimed). So a
+  // the move runs (`Claims.destinationBlocked`, occupied or claimed). So a
   // claim changes which route the healer prefers, never what it may step
   // onto.
   const cost = {
@@ -332,7 +332,7 @@ function stepToward(
  * One cell directly away from `enemyPos`, the healer's panic step, by
  * `positioning.awayStep` (`effects/reposition.retreatCell` shares it; each
  * chooses its set). Every cell of a body is occupied. Claims are left out:
- * this is a move proposal, and `World.destinationBlocked` checks occupied or
+ * this is a move proposal, and `Claims.destinationBlocked` checks occupied or
  * claimed as it runs, where the effects' instant reposition must fold claims
  * in itself. Null when boxed in.
  */

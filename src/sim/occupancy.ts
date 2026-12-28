@@ -95,7 +95,7 @@ export function cellIndex(c: GridCoord, gridW: number): number {
 
 /**
  * The unit, if any, occupying `cell` on `plane`: the occupancy point query.
- * `World.isOccupied`, the move's destination check (`destinationBlocked`)
+ * `Claims.isOccupied`, the move's destination check (`destinationBlocked`)
  * and the bot's sensors ask here. A scan of `world.units`, which is small.
  */
 export function unitAt(
@@ -302,7 +302,7 @@ export interface Claim {
 
 /**
  * The id of the unit holding a claim on `cell` on `plane`, or undefined: the
- * claim point query. `World.destinationBlocked` asks it, so a stale move
+ * claim point query. `Claims.destinationBlocked` asks it, so a stale move
  * whose destination a peer has just claimed aborts.
  */
 export function claimantOf(

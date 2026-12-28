@@ -31,7 +31,7 @@ import type { Holdings } from './Holdings';
 import type { Roster } from './Roster';
 import type { RunMap } from './RunMap';
 import type { RunPhase, RunSnapshot } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /** What the event phase needs from the run. `Run.eventHost` answers it. */
 export interface EventHost {

@@ -26,7 +26,7 @@ import { getCamp } from '../config/camps';
 import { rollRewards, type RewardPortion } from './rewards';
 import { LEVELING } from '../config/leveling';
 import type { RunPhase, RunSnapshot } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /** A copy of pinned reward refs, any of which can be the authored catalog's
  *  own object. */

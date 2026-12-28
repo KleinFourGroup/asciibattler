@@ -289,7 +289,7 @@ function proposeWander(unit: Unit, world: World): ActionProposal | null {
   // Every cell of a body, so a rubble's body cells don't read as free; a
   // step onto one would be aborted at execution and the tick spent on
   // `unit:moveAborted`. Claims are left out: this is a move proposal, and
-  // `World.destinationBlocked` checks occupied or claimed as it runs, where
+  // `Claims.destinationBlocked` checks occupied or claimed as it runs, where
   // `retreatCell`'s instant reposition skips that check and folds claims in
   // itself.
   const occupied = occupiedCells(world, GROUND, { excludeId: unit.id });

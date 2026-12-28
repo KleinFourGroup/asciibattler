@@ -670,7 +670,7 @@ export function stepDurationTicks(world: World, dest: GridCoord, base: number): 
  * A* goes around a soft cell only when the detour costs less than the
  * penalty, and otherwise through it, to the step's abstain, sidestep or
  * wait. The penalties choose routes only: the step's collision check and the
- * selector's destination check (`World.destinationBlocked`) stay strict.
+ * selector's destination check (`Claims.destinationBlocked`) stay strict.
  * Walls and half cover never reach here (`findPath`'s hard blockers). Every
  * penalty stays finite and at least 0, so a cell costs at least 1 and the
  * Chebyshev heuristic stays admissible (gotcha #34). The penalties and the

@@ -157,3 +157,25 @@ plants 46 are caught, 15 of them by the new tests alone, which no test
 caught before. The last changes nothing: the payload's copy of the fallen
 is taken as the battle ends. The bench against 187a's commit, 8 processes:
 0.993 (0.970 to 1.020).
+
+### 187d — the claims and the actions (2026-12-28)
+
+`world/Claims.ts` (85 lines) and `world/ActionRunner.ts` (305), the one part
+that holds the World whole. `World.ts` 2,249 → 1,991. A unit leaving the
+grid tells the actions, which settle its swap and its reservation.
+`Uses.ts`, the type a part's list names another part with, went from `run/`
+to `core/`, since the World's parts use it too.
+
+New tests of the best proposal, the cooldown's own key, an action of no
+length, a phase's target, and the reserved partners, the throw on a broken
+index among them. 187b's open plant, the first of two equal proposals, is
+caught here.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files. 38 of
+39 plants caught; the last drops a claim's plane, of which there is one.
+The bench against 187a's commit, 24 processes in two runs: 1.009 (0.965 to
+1.044), under the bar of 1.01 with nothing to spare. The two runs alone read
+1.013 and 1.005, so it is watched at every step.
+
+Seen and left: a boss that waits in the spawn queue joins without its flag.
+Nothing in the shipped game makes a wave long enough; in TODO.

@@ -15,15 +15,7 @@ import {
   type UnitStats,
   type UnitTemplate,
 } from './Unit';
-import {
-  totalTicks,
-  phasesBeginningAt,
-  type Action,
-  type ActionProposal,
-  type ActionPhase,
-  type ActionPhaseName,
-  type ActiveAction,
-} from './Action';
+import { phasesBeginningAt, type Action, type ActionPhase, type ActiveAction } from './Action';
 import {
   abilityIdsForArchetype,
   rangeForArchetype,
@@ -49,7 +41,6 @@ import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
 import {
   GROUND,
   anchorFootprint,
-  cellKey,
   claimantOf,
   isFree,
   unitAt,
@@ -79,6 +70,8 @@ import type { SpawnRegion } from './layouts';
 import { ZERO_STATS, deriveStats, inertDerived } from './stats';
 import { Ledger, type LedgerHost } from './world/Ledger';
 import { Objectives, type ObjectivesHost } from './world/Objectives';
+import { Claims, type ClaimsHost } from './world/Claims';
+import { ActionRunner, type ActionsHost } from './world/ActionRunner';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
@@ -154,30 +147,6 @@ export class World {
   pendingChainHops: PendingChainHop[] = [];
 
   /**
-   * The cell claims, keyed by `cellKey(cell)`. A moving unit claims its
-   * destination from the move's start to its flip (`MoveAction`), and the
-   * pathing predicate treats a claimed cell as blocked, so two units never
-   * converge on one free cell. Changed only through `claimCell`,
-   * `releaseClaim` and `releaseClaimsBy`; read through `occupancy.ts`'s
-   * claim queries.
-   */
-  readonly claims: Map<string, Claim> = new Map();
-
-  /**
-   * partnerId → actorId for every action in flight that names a reserved
-   * partner (`Action.reservedPartnerId`, which `SwapAction` implements), so
-   * `isReservedSwapPartner` answers by lookup rather than by scanning every
-   * unit's action each call. Kept only by `seatActiveAction`,
-   * `clearActiveAction` and `removeUnit` (an actor leaving `units` ends its
-   * reservation); `fromJSON` rebuilds it by seating through the same calls,
-   * so it is not serialized. A removed partner's entry stays while the
-   * actor's swap is in flight, and the flip degrades or aborts on its own.
-   * A test recomputes it by scanning (`scanReservedSwapPartners`) and
-   * compares.
-   */
-  private readonly swapReservedPartners: Map<number, number> = new Map();
-
-  /**
    * The daemons' battle rules, as plain data (`battleRules.ts` says how they
    * fire). Set once a battle by `installBattleRules`, which also registers
    * their trigger handlers: the data is serialized, and `fromJSON` registers
@@ -205,6 +174,13 @@ export class World {
   private readonly ledger: Ledger;
   /** What each team is ordered to do (`Objectives.ts`). */
   private readonly objectives: Objectives;
+  /** The cells moving units are headed to (`Claims.ts`). */
+  private readonly cellClaims: Claims;
+  /** Its claims by cell, the same map: `occupancy.ts` reads it for every step
+   *  a unit weighs. */
+  readonly claims: ReadonlyMap<string, Claim>;
+  /** What the units are doing (`ActionRunner.ts`). */
+  private readonly actions: ActionRunner;
 
   private readonly bus: EventBus<GameEvents>;
   private tickCount = 0;
@@ -275,6 +251,9 @@ export class World {
     this.combatRng = combatRng ?? rng.fork();
     this.ledger = new Ledger(World.ledgerHost(this));
     this.objectives = new Objectives(World.objectivesHost(this));
+    this.cellClaims = new Claims(World.claimsHost(this));
+    this.claims = this.cellClaims.byCell;
+    this.actions = new ActionRunner(World.actionsHost(this));
   }
 
   get currentTick(): number {
@@ -717,7 +696,7 @@ export class World {
 
       this.expireStatuses(unit);
 
-      if (unit.activeAction !== null && this.walkAction(unit, unit.activeAction)) continue;
+      if (unit.activeAction !== null && this.actions.walkAction(unit, unit.activeAction)) continue;
 
       // A unit reserved as the partner of a swap in flight is skipped for the
       // swap's whole window. Before the flip it must not start an action the
@@ -736,7 +715,7 @@ export class World {
       // refreshing it here moves the re-target decision and `outOfLosTicks`
       // on exactly once a tick.
       updateTarget(unit, this);
-      this.startBest(unit);
+      this.actions.startBest(unit);
     }
 
     // After the tick's deaths and moves, seat the queued units whose region
@@ -785,152 +764,6 @@ export class World {
         });
       }
     }
-  }
-
-  /**
-   * An action in flight walks its phase timeline: each phase that begins at
-   * this offset emits `action:phase`, in declared order (zero-length phases
-   * share a boundary, so several can emit on one tick), and `applyEffect`
-   * fires at `impact`. Returns whether the unit is still busy: false on the
-   * tick its action ends, when it may start another.
-   */
-  private walkAction(unit: Unit, aa: ActiveAction): boolean {
-    const offset = this.tickCount - aa.startTick;
-
-    // An action seated this tick by another unit's effect (a forced move,
-    // `forceMove`) emitted its offset-0 phases where it was seated; the
-    // unit is busy and walks nothing until its next boundary. A unit's own
-    // action is never seen here at offset 0, since `startBest` seats it
-    // after this walk.
-    if (offset === 0) return true;
-
-    // A move holds its destination's claim until its flip
-    // (`MoveAction.applyEffect`, at `impact`), so a held claim marks a unit
-    // still on `from`. If the destination has become occupied or
-    // untraversable since the move began, the move aborts here, before the
-    // phase walk, rather than flip onto a bad cell: the unit stays on
-    // `from`, the claim is released, the move's cooldown resets so it
-    // retries next tick, and `unit:moveAborted` drives the renderer's
-    // settle-back. A peer's move can't cause it, since the claim blocks
-    // convergence; a knockback or a changed tile could.
-    // `destinationBlocked` ignores the mover's own claim and body.
-    // `moveAbortInflight.test.ts` exercises it.
-    const dest = aa.action.destinationCell?.();
-    if (dest !== undefined && claimantOf(this, dest) === unit.id && this.destinationBlocked(unit, dest)) {
-      this.releaseClaim(dest);
-      unit.actionCooldowns.set(aa.action.id, 0);
-      this.clearActiveAction(unit);
-      this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
-      return true;
-    }
-
-    // Before a phase boundary emits, the action may hold fire
-    // (`holdCheck`: a def with a `releaseGate` whose target left the firing
-    // band during the windup). The action then clears with nothing fired
-    // (no phase event, no effect, no draw), and its cooldown is set to the
-    // re-aim ticks returned rather than to 0: the crew shifts its aim, it
-    // doesn't re-crank. `unit:actionHeld` drives the renderer's re-aim bar.
-    for (const phase of phasesBeginningAt(aa.phases, offset)) {
-      const reaimTicks = aa.action.holdCheck?.(phase, unit, this) ?? null;
-      if (reaimTicks !== null) {
-        unit.actionCooldowns.set(aa.action.id, reaimTicks);
-        this.clearActiveAction(unit);
-        this.bus.emit('unit:actionHeld', {
-          unitId: unit.id,
-          actionId: aa.action.id,
-          reaimTicks,
-        });
-        return true;
-      }
-      this.emitActionPhase(unit, aa.action, phase);
-      if (phase === 'impact' && aa.action.applyEffect) {
-        aa.action.applyEffect(unit, this, offset, 'impact');
-      }
-    }
-    if (this.tickCount < aa.finishTick) return true;
-    this.clearActiveAction(unit);
-    return false;
-  }
-
-  /**
-   * A free unit polls its behaviours and starts the best proposal whose
-   * cooldown is up, the first of the highest score, or idles.
-   */
-  private startBest(unit: Unit): void {
-    let best: ActionProposal | null = null;
-    for (const behavior of unit.behaviors) {
-      const proposal = behavior.proposeAction(unit, this);
-      if (proposal === null) continue;
-      // An ability keys its cooldown by its own id, so two abilities that
-      // build the same action keep separate cooldowns; without a key it is
-      // the action's id.
-      const cdKey = proposal.cooldownKey ?? proposal.action.id;
-      const remainingCd = unit.actionCooldowns.get(cdKey) ?? 0;
-      if (remainingCd > 0) continue;
-      if (best === null || proposal.score > best.score) best = proposal;
-    }
-    if (best === null) return;
-
-    // A move whose destination is occupied, claimed by another unit or
-    // untraversable as it would start is dropped: it spends no cooldown, so
-    // the unit retries next tick from where it stands, and `unit:moveAborted`
-    // tells the renderer.
-    const dest = best.action.destinationCell?.();
-    if (dest !== undefined && this.destinationBlocked(unit, dest)) {
-      this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
-      return;
-    }
-
-    const cdKey = best.cooldownKey ?? best.action.id;
-
-    // An action with a zero-length timeline and no `applyEffect` resolves
-    // within this tick: `start()` runs and the action is never seated.
-    // `activeAction` is serialized, and a zero-length action seated here
-    // would sit on the unit until the next tick's sweep, across the boundary
-    // where snapshots are taken. A cooldown of 0 is not set either, since
-    // `actionCooldowns` serializes 0 entries: a wait leaves the world's bytes
-    // as an idle unit would. Only `WaitAction` matches (a move's cooldown is
-    // at least 1, and moves and effects have `applyEffect`); its tests pin
-    // that it leaves no state.
-    if (totalTicks(best.phases) === 0 && !best.action.applyEffect) {
-      if (best.cooldown > 0) unit.actionCooldowns.set(cdKey, best.cooldown);
-      best.action.start(unit, this);
-      for (const phase of phasesBeginningAt(best.phases, 0)) {
-        this.emitActionPhase(unit, best.action, phase);
-      }
-      return;
-    }
-
-    unit.actionCooldowns.set(cdKey, best.cooldown);
-    const activeAction = this.seatAction(unit, best.action, best.phases);
-    best.action.start(unit, this);
-    // The offset-0 phases emit on the start tick, after `start()`, so the
-    // renderer hears the first phase the tick the action begins, as an
-    // action already in flight is handled above. An offset-0 `impact` with
-    // an `applyEffect` fires it here: a one-tick move's or swap's flip lands
-    // on its start tick.
-    for (const phase of phasesBeginningAt(activeAction.phases, 0)) {
-      this.emitActionPhase(unit, activeAction.action, phase);
-      if (phase === 'impact' && activeAction.action.applyEffect) {
-        activeAction.action.applyEffect(unit, this, 0, 'impact');
-      }
-    }
-  }
-
-  /**
-   * Emits one `action:phase`, with the target the action reports through
-   * `phaseTarget()` (a unit for a homing action, a cell for a ground target).
-   * For the renderer; it changes no sim state.
-   */
-  private emitActionPhase(unit: Unit, action: Action, phase: ActionPhaseName): void {
-    const { targetId, targetCell } = action.phaseTarget?.() ?? {};
-    this.bus.emit('action:phase', {
-      unitId: unit.id,
-      actionId: action.id,
-      phase,
-      targetId,
-      targetCell,
-    });
   }
 
   /**
@@ -1224,55 +1057,10 @@ export class World {
         if (queue.length === 0) break;
         // A unit seated on a moving unit's claimed destination would collide
         // with it at its flip.
-        if (this.isOccupied(tile) || claimantOf(this, tile) !== undefined) continue;
+        if (this.cellClaims.isOccupied(tile) || claimantOf(this, tile) !== undefined) continue;
         const template = queue.shift()!;
         this.spawnFromQueue(template, team, tile);
       }
-    }
-  }
-
-  private isOccupied(coord: GridCoord): boolean {
-    return unitAt(this, coord) !== undefined;
-  }
-
-  /**
-   * Whether a move's destination is invalid as it runs: untraversable (an
-   * infinite-cost tile), occupied by another unit, or claimed by another
-   * unit. The mover is never on `dest` yet, since it is still on `from`; its
-   * id is excluded anyway.
-   */
-  private destinationBlocked(unit: Unit, dest: GridCoord): boolean {
-    if (!isFinite(this.tileGrid.costAt(dest))) return true;
-    const occupant = unitAt(this, dest);
-    if (occupant !== undefined && occupant.id !== unit.id) return true;
-    // A proposal made stale by a peer's claim on its cell aborts.
-    const claimant = claimantOf(this, dest);
-    return claimant !== undefined && claimant !== unit.id;
-  }
-
-  /**
-   * Claims `cell` for `unitId` as a move's destination (`MoveAction.start`).
-   * Until it is released, at the flip or an abort, the pathing predicate
-   * treats the cell as blocked for every other unit, so a second unit
-   * routes around it rather than converging. One claim a cell: a second
-   * write replaces the first.
-   */
-  claimCell(cell: GridCoord, unitId: number, plane: OccupancyPlane = GROUND): void {
-    this.claims.set(cellKey(cell), { cell: { x: cell.x, y: cell.y }, unitId, plane });
-  }
-
-  /** Releases the claim on `cell`, at the flip or an abort; nothing if unclaimed. */
-  releaseClaim(cell: GridCoord): void {
-    this.claims.delete(cellKey(cell));
-  }
-
-  /**
-   * Releases every claim `unitId` holds. The reap calls it, so a unit that
-   * dies mid-move leaves no block on the destination it never reached.
-   */
-  releaseClaimsBy(unitId: number): void {
-    for (const [key, claim] of this.claims) {
-      if (claim.unitId === unitId) this.claims.delete(key);
     }
   }
 
@@ -1322,16 +1110,16 @@ export class World {
         }
         unit.actionCooldowns.set(id, 0);
       }
-      this.clearActiveAction(unit);
+      this.actions.clearActiveAction(unit);
     }
-    this.releaseClaimsBy(unit.id);
+    this.cellClaims.releaseClaimsBy(unit.id);
 
     const from = unit.position;
     unit.position = { ...to };
     this.bus.emit('unit:moved', { unitId: unit.id, from, to: { ...to }, durationTicks: slideTicks });
     this.bus.emit('unit:shoved', { unitId: unit.id, from, to: { ...to }, durationTicks: slideTicks });
-    const held = this.seatAction(unit, new ForcedMoveAction(pusherId), forcedMovePhases(slideTicks, holdTicks));
-    for (const phase of phasesBeginningAt(held.phases, 0)) this.emitActionPhase(unit, held.action, phase);
+    const held = this.actions.seatAction(unit, new ForcedMoveAction(pusherId), forcedMovePhases(slideTicks, holdTicks));
+    for (const phase of phasesBeginningAt(held.phases, 0)) this.actions.emitActionPhase(unit, held.action, phase);
   }
 
   /**
@@ -1651,116 +1439,16 @@ export class World {
     });
   }
 
-  /**
-   * Seats `action` starting now, its `finishTick` now plus its phases'
-   * ticks, as the selector, the spawn lockouts and most test fixtures do,
-   * and keeps the reserved-partner index. Returns the seated action, whose
-   * offset-0 phases the tick then fires.
-   */
-  seatAction(unit: Unit, action: Action, phases: readonly ActionPhase[]): ActiveAction {
-    const aa: ActiveAction = {
-      action,
-      startTick: this.tickCount,
-      finishTick: this.tickCount + totalTicks(phases),
-      phases,
-    };
-    this.seatActiveAction(unit, aa);
-    return aa;
-  }
-
-  /**
-   * Seats a built `ActiveAction` with its own ticks (`fromJSON`'s rehydrate,
-   * a test's backdated action); every seat goes through here, which keeps
-   * `swapReservedPartners`. Seating over an action is legal (a fixture
-   * re-seats a copy with another `startTick`): the old reservation is
-   * unindexed first, so nothing counts twice. Throws if the action reserves
-   * a partner another actor has reserved: every proposer's
-   * `isSwappablePartner` gate rules that out, so reaching it means a gate
-   * was bypassed.
-   */
-  seatActiveAction(unit: Unit, aa: ActiveAction): void {
-    this.unindexReservation(unit);
-    const pid = aa.action.reservedPartnerId?.();
-    if (pid !== undefined) {
-      const holder = this.swapReservedPartners.get(pid);
-      if (holder !== undefined && holder !== unit.id) {
-        throw new Error(
-          `seatActiveAction: unit ${pid} is already the reserved partner of ${holder}; ` +
-            `unit ${unit.id} may not reserve it too (the isSwappablePartner gate was bypassed)`,
-        );
-      }
-      this.swapReservedPartners.set(pid, unit.id);
-    }
-    unit._setActiveAction(aa);
-  }
-
-  /**
-   * Clears the unit's action in flight (at `finishTick`, an abort, a test
-   * shedding a spawn lockout) and drops its partner reservation, if any.
-   * Nothing on an idle unit.
-   */
-  clearActiveAction(unit: Unit): void {
-    this.unindexReservation(unit);
-    unit._setActiveAction(null);
-  }
-
-  /** Drops the partner reservation `unit`'s action holds, if any. */
-  private unindexReservation(unit: Unit): void {
-    const pid = unit.activeAction?.action.reservedPartnerId?.();
-    if (pid === undefined) return;
-    const holder = this.swapReservedPartners.get(pid);
-    if (holder !== unit.id) {
-      throw new Error(
-        `swapReservedPartners desync: clearing unit ${unit.id}'s reservation of ${pid} ` +
-          `but the index holds ${holder === undefined ? 'no entry' : `actor ${holder}`}`,
-      );
-    }
-    this.swapReservedPartners.delete(pid);
-  }
-
-  /** Whether `unitId` is a swap's reserved partner. The sim asks through
-   *  `isReservedSwapPartner` (`SwapAction.ts`), which reads this. */
-  isSwapReservedPartner(unitId: number): boolean {
-    return this.swapReservedPartners.has(unitId);
-  }
-
-  /** The whole index, for the test that recomputes it by scanning
-   *  (`scanReservedSwapPartners`) and compares. */
-  get swapReservedPartnerIndex(): ReadonlyMap<number, number> {
-    return this.swapReservedPartners;
-  }
-
   removeUnit(id: number): void {
     const i = this.units.findIndex((u) => u.id === id);
-    // A removed actor's swap before its flip will never land, but both
-    // sprites began their slides at `start`, so the abort is told to the
-    // renderer and the pathing metrics as the two-body fact it is; otherwise
-    // the partner's sprite finishes a slide the sim never made and rests on
-    // the wrong tile until it next moves. `SwapAction.applyEffect`'s abort is
-    // the other site. A partner removed before the flip needs nothing here,
-    // since the actor's flip degrades or aborts when it fires; after the flip
-    // the exchange has landed.
     if (i >= 0) {
-      const swap = preFlipSwap(this.units[i]!.activeAction, this.tickCount);
-      if (swap !== null) {
-        const d = swap.toData();
-        this.bus.emit('unit:swapAborted', {
-          unitA: id,
-          unitB: d.otherId,
-          cellA: d.from,
-          cellB: d.to,
-        });
-      }
-      // An actor leaving `units` takes its reservation with it. A removed
-      // partner's entry stays: the actor's swap is still seated, and its flip
-      // degrades or aborts on its own.
-      this.unindexReservation(this.units[i]!);
+      this.actions.unitLeaves(this.units[i]!);
       this.unitList.splice(i, 1);
     }
     this.unitsById.delete(id);
     // A unit that dies mid-move leaves no block on the destination it never
     // reached.
-    this.releaseClaimsBy(id);
+    this.cellClaims.releaseClaimsBy(id);
   }
 
   /**
@@ -1910,7 +1598,7 @@ export class World {
       unit.abilities.push(createAbility(id));
     }
     if (!instant) {
-      this.seatAction(unit, new SpawnAction(), [{ phase: 'impact', ticks: SIM.spawnDurationTicks }]);
+      this.actions.seatAction(unit, new SpawnAction(), [{ phase: 'impact', ticks: SIM.spawnDurationTicks }]);
     }
     return unit;
   }
@@ -2053,7 +1741,7 @@ export class World {
       })),
       // A flat list, since the key is derived from `cell`; each cell is
       // copied.
-      claims: Array.from(this.claims.values()).map((c) => ({
+      claims: Array.from(this.cellClaims.byCell.values()).map((c) => ({
         cell: { x: c.cell.x, y: c.cell.y },
         unitId: c.unitId,
         plane: c.plane,
@@ -2114,7 +1802,7 @@ export class World {
       if (us.activeAction) {
         // Through `seatActiveAction`, which rebuilds the reserved-partner
         // index.
-        world.seatActiveAction(unit, {
+        world.actions.seatActiveAction(unit, {
           action: createAction(us.activeAction.actionId, us.activeAction.actionData, world),
           startTick: us.activeAction.startTick,
           finishTick: us.activeAction.finishTick,
@@ -2140,10 +1828,7 @@ export class World {
       world.pendingChainHops.push({ ...h, fromPos: { ...h.fromPos }, hitIds: h.hitIds.slice() });
     }
 
-    // Keyed again by cell.
-    for (const c of snap.claims) {
-      world.claims.set(cellKey(c.cell), { cell: { x: c.cell.x, y: c.cell.y }, unitId: c.unitId, plane: c.plane });
-    }
+    world.cellClaims.restore(snap);
 
     // Installing the rules registers their handlers again.
     world.installBattleRules(snap.battleRules);
@@ -2244,6 +1929,63 @@ export class World {
 
   setInitialObjective(team: ObjectiveTeam, objective: TeamObjective): void {
     this.objectives.setInitialObjective(team, objective);
+  }
+
+  // ── the claims on cells (`Claims.ts`) ──────────────────────────────────────
+
+  /** What the claims may read of the battle. */
+  private static claimsHost(world: World): ClaimsHost {
+    return {
+      tileGrid: world.tileGrid,
+      unitAt: (cell) => unitAt(world, cell),
+      claimantOf: (cell) => claimantOf(world, cell),
+    };
+  }
+
+  claimCell(cell: GridCoord, unitId: number, plane: OccupancyPlane = GROUND): void {
+    this.cellClaims.claimCell(cell, unitId, plane);
+  }
+
+  releaseClaim(cell: GridCoord): void {
+    this.cellClaims.releaseClaim(cell);
+  }
+
+  releaseClaimsBy(unitId: number): void {
+    this.cellClaims.releaseClaimsBy(unitId);
+  }
+
+  // ── the actions (`ActionRunner.ts`) ────────────────────────────────────────
+
+  /** What the actions may use of the battle. */
+  private static actionsHost(world: World): ActionsHost {
+    return {
+      whole: world,
+      bus: world.bus,
+      get tickCount() {
+        return world.tickCount;
+      },
+      claims: world.cellClaims,
+    };
+  }
+
+  seatAction(unit: Unit, action: Action, phases: readonly ActionPhase[]): ActiveAction {
+    return this.actions.seatAction(unit, action, phases);
+  }
+
+  seatActiveAction(unit: Unit, aa: ActiveAction): void {
+    this.actions.seatActiveAction(unit, aa);
+  }
+
+  clearActiveAction(unit: Unit): void {
+    this.actions.clearActiveAction(unit);
+  }
+
+  isSwapReservedPartner(unitId: number): boolean {
+    return this.actions.isSwapReservedPartner(unitId);
+  }
+
+  get swapReservedPartnerIndex(): ReadonlyMap<number, number> {
+    return this.actions.swapReservedPartnerIndex;
   }
 }
 

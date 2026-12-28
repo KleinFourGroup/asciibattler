@@ -55,6 +55,9 @@ src/
     Clock.ts                 # Fixed-timestep tick loop separated from render loop
     events.ts                # GameEvents catalog (typed event payloads)
     types.ts                 # Shared primitives: GridCoord
+    Uses.ts                  # The type a part's list names another part with (the Run's parts and the
+                             #      World's): the members it uses, none of them to be written, held
+                             #      by the compiler
 
   dev/                       # 53b: DEV-only surfaces; 117.5j: main.ts's DEV-gated dynamic import of devEntry.ts is the sole app entry, held by tests/dev-guard.test.ts, and scripts/dev-scan.mjs reads a build for what would have leaked (the gauntlet harness may import headless)
     devEntry.ts              #   117.5j: THE DEV ENTRY — `beforeBoot(search)` (the planted boot failures, the camp dial, a board fixture's URL) and `installDevHandle(game)`: `window.__game` with the trace recorder and its ring, the dev keys, the board explorer, 28's `__game.applyStatus(id, team|unitId)`, the planted running failures, and last `window.__probe`. Everything a page uses from this folder is imported here, statically; its chunk in a development-mode build (`devEntry-*.js`) is what the probe runner takes as proof that DEV was on (shell/electron/tree.mjs)
@@ -159,6 +162,11 @@ src/
                              #      from it, and `Run.gainBits` settles the bits
       Objectives.ts          # What each team is ordered to do. Changed mid-battle through the
                              #      command channel alone; an order whose target is gone reverts
+      Claims.ts              # The cells moving units are headed to, and whether a cell can still be
+                             #      moved onto. `World.claims` is its map, read by `occupancy.ts`
+      ActionRunner.ts        # What the units are doing: a free unit starts its best proposal, a busy
+                             #      one walks its phases; which units a swap has reserved. The one part
+                             #      that holds the World whole, since behaviours and effects take it
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed
@@ -272,8 +280,6 @@ src/
     Port.ts                  # A port: docking, its stock (rolled, or a script's) and the trade
     AfterFight.ts            # What follows a fight: the spoils of a turn or a won encounter, the gate
                              #      chain (reward, promotion, then on), the recruit offer; and a rest
-    Uses.ts                  # The type a part's list names another part with: the members it uses,
-                             #      none of them to be written, held by the compiler
     Run.ts                   # The run's state machine: the phases (`RunPhase`), the commands (`dispatch`), the
                              #      encounter loop, the fallen ledger and the save. The rest of a run is in the
                              #      parts above and EventPhase.ts: Run answers each part's list of needs

@@ -30,7 +30,7 @@ import type { Holdings } from './Holdings';
 import { DECK } from '../config/deck';
 import { packetById, PACKETS, type UseContext } from '../config/packets';
 import type { RunPhase, InjectedRule, RunSnapshot } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /** A copy of one battle rule, so the injected-rule stores and their saved
  *  images never share an object with the packet catalog or each other. The

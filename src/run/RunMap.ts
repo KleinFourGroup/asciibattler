@@ -41,7 +41,7 @@ import { selectEncounter } from './encounters/selection';
 import { getLayout, type Theme } from '../sim/layouts';
 import { encounterKindOf, withoutFirstNode, type RunInputs } from './runInputs';
 import type { RunPhase, ClearedSector, EncounterMap, RunSnapshot } from './RunSnapshot';
-import type { Uses } from './Uses';
+import type { Uses } from '../core/Uses';
 
 /**
  * The procedural arena's side, uniform over `[TERRAIN.proceduralMinSize,

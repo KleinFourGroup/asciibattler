@@ -125,3 +125,20 @@ files. Of 14 plants 11 are caught, and the other three change nothing: a
 cell no route reaches reads -1, and the lines they touch only say so
 sooner. The bench, 8 processes: 0.862 (0.858 to 0.875) of the time before.
 From here the split's bar is measured against this commit.
+
+### 187b — the save's types, and the tick in named steps (2026-12-28)
+
+`world/WorldSnapshot.ts` (252 lines) holds the save's shape, its version
+and a unit's half of it both ways. `tick` keeps the order of a tick; what
+each unit does in it is in `expireStatuses`, `walkAction` and `startBest`.
+`World.ts` 2,675 → 2,482.
+
+Two tests: a unit with every field away from its default comes back whole,
+and a save is not changed by a merge after it.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files. Of 37
+plants 33 are caught by the tests and one by the journals alone (a held
+unit stays busy that tick: 11 of 35). One changes nothing (a phase list is
+never written). Two pass everything and want tests when their code moves:
+the first of two equal proposals wins (187d), and a plain stat effect runs
+out silently (187g).

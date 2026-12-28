@@ -1,6 +1,6 @@
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
-import { RNG, type RNGSnapshot } from '../core/RNG';
+import { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
 import { distanceBetween } from '../core/grid';
 import { GRID_SIZE, secondsToTicks } from '../config';
@@ -36,7 +36,7 @@ import type { WorldCommand } from './Command';
 import { AT_WILL } from './objective';
 import type { ObjectiveTeam, TeamObjective } from './objective';
 import type { StatusEffect } from './statusEffects';
-import { cloneEffect, periodicTickAmount } from './statusEffects';
+import { periodicTickAmount } from './statusEffects';
 import { STATUS_DEFS, statusDef } from '../config/statuses';
 import type { StatusDef } from './effects/statusSchema';
 import { buildStatusEffect } from './effects/statusRuntime';
@@ -45,7 +45,7 @@ import type { TriggerContextMap, TriggerHandler, TriggerName } from './triggers'
 import { assertBattleRules, registerBattleRules, type BattleRule } from './battleRules';
 import { createAction } from './actions/registry';
 import { processChainHops, type PendingChainHop } from './effects/interpreter';
-import { createBehavior, createMovementBehavior } from './behaviors/registry';
+import { createMovementBehavior } from './behaviors/registry';
 import { createAbility } from './abilities/registry';
 import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
 import {
@@ -61,7 +61,7 @@ import {
 } from './occupancy';
 import { affectsMatch } from './effects/targeting';
 import { SIM } from '../config/sim';
-import { TILE_DEFS, TileGrid, type TileGridSnapshot } from './TileGrid';
+import { TILE_DEFS, TileGrid } from './TileGrid';
 import { AbilityBehavior } from './behaviors/AbilityBehavior';
 import { CampWanderBehavior } from './behaviors/CampWanderBehavior';
 import { SPAWN_ACTION_ID, SpawnAction } from './actions/SpawnAction';
@@ -80,19 +80,23 @@ const HEALING_STATUS = statusDef('rejuvenate');
 import type { SpawnRegion } from './layouts';
 import { ZERO_STATS, deriveStats, inertDerived } from './stats';
 import { computeXpAwards } from './xp';
+import {
+  WORLD_SCHEMA_VERSION,
+  savedUnit,
+  snapshotUnit,
+  type CampInstance,
+  type CampPendingUnit,
+  type PressOn,
+  type SpawnQueueSnapshot,
+  type SpawnRegionAssignment,
+  type WorldSnapshot,
+} from './world/WorldSnapshot';
 import { STATS } from '../config/stats';
 import { LEVELING } from '../config/leveling';
 import { NEUTRAL_DEFS, ALL_UNIT_DEFS } from '../config/units';
 import { getCamp } from '../config/camps';
 
-/**
- * The wire format's version. `fromJSON` refuses a snapshot of any other
- * version: there is no migration, because a missing field defaulted on load
- * would change the restored battle silently (a status dropped, a claim lost,
- * a side's fallen power under-charged). Bump it with any change to
- * `WorldSnapshot`'s shape or to what one of its fields means.
- */
-const WORLD_SCHEMA_VERSION = 46;
+export type { CampInstance, CampPendingUnit, WorldSnapshot } from './world/WorldSnapshot';
 
 /** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
  *  is alive and blocks pathing and line of sight. Never a damage target:
@@ -110,146 +114,6 @@ const QUEUE_TEAMS: readonly ObjectiveTeam[] = ['player', 'enemy'];
  *  scan that reverts an objective whose target died. Typed as a tuple so it
  *  indexes the `objectives` record directly. */
 const OBJECTIVE_TEAMS = ['player', 'enemy'] as const;
-
-interface ActiveActionSnapshot {
-  actionId: string;
-  actionData: unknown;
-  startTick: number;
-  finishTick: number;
-  /**
-   * The in-flight action's phase timeline. Every phase boundary, the impact
-   * tick among them, is derived from it on resume. Stored, because the
-   * cadence-scaled tick counts can't be rebuilt from the action's `toData()`.
-   */
-  phases: readonly ActionPhase[];
-}
-
-/** A unit's wire form. A field named as one of `Unit`'s is that field,
- *  documented there. */
-interface UnitSnapshot {
-  id: number;
-  team: Team;
-  archetype: UnitArchetype;
-  glyph: string;
-  level: number;
-  xp: number;
-  rosterIndex: number | null;
-  summonedBy: number | null;
-  campId: number | null;
-  boss: boolean;
-  stats: UnitStats;
-  derived: UnitDerived;
-  position: GridCoord;
-  currentHp: number;
-  blocksLineOfSight: boolean;
-  targetId: number | null;
-  outOfLosTicks: number;
-  dodgeMeter: number;
-  behaviors: string[];
-  /** The registry ids of `Unit.abilities`, in its order, since
-   *  `AbilityBehavior` breaks a score tie by it. Empty for walls and
-   *  half-cover. */
-  abilities: string[];
-  actionCooldowns: [string, number][];
-  activeAction: ActiveActionSnapshot | null;
-  /** Every active status, `endOfTurn` ones included, so the effective stats
-   *  and the lifetimes left resume as they were. */
-  effects: StatusEffect[];
-}
-
-/** One camp member not yet dripped in: one of its roster entry's `count`.
- *  Its stats are derived from the catalog when it spawns (gotcha #114). */
-export interface CampPendingUnit {
-  archetype: UnitArchetype;
-  level: number;
-}
-
-/**
- * One camp-spawn tile's camp for this battle.
- *
- * - `id` — the battle's key for the instance; `Unit.campId` points here.
- * - `defId` — the `config/camps.json` entry; its leash and rewards are read
- *   from the catalog when needed, never copied.
- * - `hostileTo` — the teams the whole camp fights: a team joins when it
- *   strikes a member (`markCampHostile`).
- * - `pending` — the members not yet dripped in, drained a tick at a time.
- * - `killedBy` — the team credited with clearing the camp, stamped when
- *   nothing is pending and no member lives (`campCleared`).
- */
-export interface CampInstance {
-  readonly id: number;
-  readonly defId: string;
-  readonly anchor: GridCoord;
-  readonly hostileTo: Set<ObjectiveTeam>;
-  readonly pending: CampPendingUnit[];
-  killedBy: ObjectiveTeam | null;
-}
-
-/**
- * Where a turn stands once its last enemy has fallen with a camp standing:
- *
- * - `offered`: the choice to press on is put, and the clock stands still.
- * - `pressed`: the squad is fighting on. `uncleared` is how many camps stood
- *   when it chose to, so one fewer is a camp cleared, and `actedTick` the
- *   last tick somebody in it stepped or struck.
- */
-type PressOn =
-  | { readonly state: 'offered' }
-  | { readonly state: 'pressed'; readonly uncleared: number; readonly actedTick: number };
-
-/** The wire form of `CampInstance`; `hostileTo` flattens to a fixed-order
- *  array so the image is deterministic. */
-interface CampInstanceSnapshot {
-  id: number;
-  defId: string;
-  anchor: GridCoord;
-  hostileTo: ObjectiveTeam[];
-  pending: CampPendingUnit[];
-  killedBy: ObjectiveTeam | null;
-}
-
-interface SpawnQueueSnapshot {
-  team: Team;
-  templates: UnitTemplate[];
-}
-
-interface SpawnRegionAssignment {
-  team: Team;
-  region: SpawnRegion;
-}
-
-/** The world's wire form. A field named as one of `World`'s is that field,
- *  documented there; a map travels as `[key, value]` pairs and a set as an
- *  array, so the image is plain JSON. */
-export interface WorldSnapshot {
-  schemaVersion: typeof WORLD_SCHEMA_VERSION;
-  gridW: number;
-  gridH: number;
-  tickCount: number;
-  ended: boolean;
-  nextUnitId: number;
-  rng: RNGSnapshot;
-  combatRng: RNGSnapshot;
-  units: UnitSnapshot[];
-  pendingCommands: WorldCommand[];
-  tileGrid: TileGridSnapshot;
-  spawnQueues: SpawnQueueSnapshot[];
-  spawnRegions: SpawnRegionAssignment[];
-  damageDealt: [number, number][];
-  playerRosterIds: [number, number][];
-  utilityDone: [number, number][];
-  objectives: { player: TeamObjective; enemy: TeamObjective };
-  pendingChainHops: PendingChainHop[];
-  claims: Claim[];
-  battleRules: BattleRule[];
-  tallies: { bits: number };
-  fallenPower: { player: number; enemy: number };
-  /** In ascending instance id, so the image doesn't depend on the map's
-   *  insertion order. */
-  camps: CampInstanceSnapshot[];
-  campRng: RNGSnapshot | null;
-  pressOn: PressOn | null;
-}
 
 /**
  * A battle: the grid, the units, the tick. Its RNG is the caller's, seeded
@@ -999,87 +863,9 @@ export class World {
         if (cd > 0) unit.actionCooldowns.set(actionId, cd - 1);
       }
 
-      // Before the unit acts, so a status just run out can't shape this
-      // tick's proposal. An `endOfTurn` effect lasts the battle and is never
-      // expired here. A status with a def emits `status:expired`; a plain stat
-      // effect expires silently.
-      for (const e of unit.expireEffects(this.tickCount)) {
-        if (e.key in STATUS_DEFS) {
-          this.bus.emit('status:expired', {
-            unitId: unit.id,
-            statusId: e.key,
-            sourceUnitId: e.sourceUnitId ?? null,
-          });
-        }
-      }
+      this.expireStatuses(unit);
 
-      // An action in flight walks its phase timeline: each phase that begins
-      // at this offset emits `action:phase`, in declared order (zero-length
-      // phases share a boundary, so several can emit on one tick), and
-      // `applyEffect` fires at `impact`.
-      if (unit.activeAction !== null) {
-        const aa = unit.activeAction;
-        const offset = this.tickCount - aa.startTick;
-
-        // An action seated this tick by another unit's effect (a forced move,
-        // `forceMove`) emitted its offset-0 phases where it was seated; the
-        // unit is busy and walks nothing until its next boundary. A unit's own
-        // action is never seen here at offset 0, since the selector seats it
-        // after this branch.
-        if (offset === 0) continue;
-
-        // A move holds its destination's claim until its flip
-        // (`MoveAction.applyEffect`, at `impact`), so a held claim marks a unit
-        // still on `from`. If the destination has become occupied or
-        // untraversable since the move began, the move aborts here, before the
-        // phase walk, rather than flip onto a bad cell: the unit stays on
-        // `from`, the claim is released, the move's cooldown resets so it
-        // retries next tick, and `unit:moveAborted` drives the renderer's
-        // settle-back. A peer's move can't cause it, since the claim blocks
-        // convergence; a knockback or a changed tile could.
-        // `destinationBlocked` ignores the mover's own claim and body.
-        // `moveAbortInflight.test.ts` exercises it.
-        const dest = aa.action.destinationCell?.();
-        if (dest !== undefined && claimantOf(this, dest) === unit.id && this.destinationBlocked(unit, dest)) {
-          this.releaseClaim(dest);
-          unit.actionCooldowns.set(aa.action.id, 0);
-          this.clearActiveAction(unit);
-          this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
-          continue;
-        }
-
-        // Before a phase boundary emits, the action may hold fire
-        // (`holdCheck`: a def with a `releaseGate` whose target left the firing
-        // band during the windup). The action then clears with nothing fired
-        // (no phase event, no effect, no draw), and its cooldown is set to the
-        // re-aim ticks returned rather than to 0: the crew shifts its aim, it
-        // doesn't re-crank. `unit:actionHeld` drives the renderer's re-aim bar.
-        let held = false;
-        for (const phase of phasesBeginningAt(aa.phases, offset)) {
-          const reaimTicks = aa.action.holdCheck?.(phase, unit, this) ?? null;
-          if (reaimTicks !== null) {
-            unit.actionCooldowns.set(aa.action.id, reaimTicks);
-            this.clearActiveAction(unit);
-            this.bus.emit('unit:actionHeld', {
-              unitId: unit.id,
-              actionId: aa.action.id,
-              reaimTicks,
-            });
-            held = true;
-            break;
-          }
-          this.emitActionPhase(unit, aa.action, phase);
-          if (phase === 'impact' && aa.action.applyEffect) {
-            aa.action.applyEffect(unit, this, offset, 'impact');
-          }
-        }
-        if (held) continue;
-        if (this.tickCount >= aa.finishTick) {
-          this.clearActiveAction(unit);
-        } else {
-          continue;
-        }
-      }
+      if (unit.activeAction !== null && this.walkAction(unit, unit.activeAction)) continue;
 
       // A unit reserved as the partner of a swap in flight is skipped for the
       // swap's whole window. Before the flip it must not start an action the
@@ -1091,72 +877,14 @@ export class World {
       // order may have started the swap this tick. The partner pays no
       // cooldown; the reserve ends with the actor's action (at `finishTick`,
       // or the flip's abort).
-      if (unit.activeAction === null && isReservedSwapPartner(unit.id, this)) continue;
+      if (isReservedSwapPartner(unit.id, this)) continue;
 
       // Once per free unit, before the behaviours poll: `MovementBehavior`
       // and the abilities read `unit.targetId` through `currentTarget`, and
       // refreshing it here moves the re-target decision and `outOfLosTicks`
       // on exactly once a tick.
       updateTarget(unit, this);
-
-      let best: ActionProposal | null = null;
-      for (const behavior of unit.behaviors) {
-        const proposal = behavior.proposeAction(unit, this);
-        if (proposal === null) continue;
-        // An ability keys its cooldown by its own id, so two abilities that
-        // build the same action keep separate cooldowns; without a key it is
-        // the action's id.
-        const cdKey = proposal.cooldownKey ?? proposal.action.id;
-        const remainingCd = unit.actionCooldowns.get(cdKey) ?? 0;
-        if (remainingCd > 0) continue;
-        if (best === null || proposal.score > best.score) best = proposal;
-      }
-      if (best === null) continue;
-
-      // A move whose destination is occupied, claimed by another unit or
-      // untraversable as it would start is dropped: it spends no cooldown, so
-      // the unit retries next tick from where it stands, and `unit:moveAborted`
-      // tells the renderer.
-      const dest = best.action.destinationCell?.();
-      if (dest !== undefined && this.destinationBlocked(unit, dest)) {
-        this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
-        continue;
-      }
-
-      const cdKey = best.cooldownKey ?? best.action.id;
-
-      // An action with a zero-length timeline and no `applyEffect` resolves
-      // within this tick: `start()` runs and the action is never seated.
-      // `activeAction` is serialized, and a zero-length action seated here
-      // would sit on the unit until the next tick's sweep, across the boundary
-      // where snapshots are taken. A cooldown of 0 is not set either, since
-      // `actionCooldowns` serializes 0 entries: a wait leaves the world's bytes
-      // as an idle unit would. Only `WaitAction` matches (a move's cooldown is
-      // at least 1, and moves and effects have `applyEffect`); its tests pin
-      // that it leaves no state.
-      if (totalTicks(best.phases) === 0 && !best.action.applyEffect) {
-        if (best.cooldown > 0) unit.actionCooldowns.set(cdKey, best.cooldown);
-        best.action.start(unit, this);
-        for (const phase of phasesBeginningAt(best.phases, 0)) {
-          this.emitActionPhase(unit, best.action, phase);
-        }
-        continue;
-      }
-
-      unit.actionCooldowns.set(cdKey, best.cooldown);
-      const activeAction = this.seatAction(unit, best.action, best.phases);
-      best.action.start(unit, this);
-      // The offset-0 phases emit on the start tick, after `start()`, so the
-      // renderer hears the first phase the tick the action begins, as an
-      // action already in flight is handled above. An offset-0 `impact` with
-      // an `applyEffect` fires it here: a one-tick move's or swap's flip lands
-      // on its start tick.
-      for (const phase of phasesBeginningAt(activeAction.phases, 0)) {
-        this.emitActionPhase(unit, activeAction.action, phase);
-        if (phase === 'impact' && activeAction.action.applyEffect) {
-          activeAction.action.applyEffect(unit, this, 0, 'impact');
-        }
-      }
+      this.startBest(unit);
     }
 
     // After the tick's deaths and moves, seat the queued units whose region
@@ -1187,6 +915,154 @@ export class World {
     this.reapDead();
 
     this.checkBattleEnd();
+  }
+
+  /**
+   * Takes the statuses whose time is up off `unit`, before it acts, so a
+   * status just run out can't shape this tick's proposal. An `endOfTurn`
+   * effect lasts the battle and is never expired here. A status with a def
+   * emits `status:expired`; a plain stat effect expires silently.
+   */
+  private expireStatuses(unit: Unit): void {
+    for (const e of unit.expireEffects(this.tickCount)) {
+      if (e.key in STATUS_DEFS) {
+        this.bus.emit('status:expired', {
+          unitId: unit.id,
+          statusId: e.key,
+          sourceUnitId: e.sourceUnitId ?? null,
+        });
+      }
+    }
+  }
+
+  /**
+   * An action in flight walks its phase timeline: each phase that begins at
+   * this offset emits `action:phase`, in declared order (zero-length phases
+   * share a boundary, so several can emit on one tick), and `applyEffect`
+   * fires at `impact`. Returns whether the unit is still busy: false on the
+   * tick its action ends, when it may start another.
+   */
+  private walkAction(unit: Unit, aa: ActiveAction): boolean {
+    const offset = this.tickCount - aa.startTick;
+
+    // An action seated this tick by another unit's effect (a forced move,
+    // `forceMove`) emitted its offset-0 phases where it was seated; the
+    // unit is busy and walks nothing until its next boundary. A unit's own
+    // action is never seen here at offset 0, since `startBest` seats it
+    // after this walk.
+    if (offset === 0) return true;
+
+    // A move holds its destination's claim until its flip
+    // (`MoveAction.applyEffect`, at `impact`), so a held claim marks a unit
+    // still on `from`. If the destination has become occupied or
+    // untraversable since the move began, the move aborts here, before the
+    // phase walk, rather than flip onto a bad cell: the unit stays on
+    // `from`, the claim is released, the move's cooldown resets so it
+    // retries next tick, and `unit:moveAborted` drives the renderer's
+    // settle-back. A peer's move can't cause it, since the claim blocks
+    // convergence; a knockback or a changed tile could.
+    // `destinationBlocked` ignores the mover's own claim and body.
+    // `moveAbortInflight.test.ts` exercises it.
+    const dest = aa.action.destinationCell?.();
+    if (dest !== undefined && claimantOf(this, dest) === unit.id && this.destinationBlocked(unit, dest)) {
+      this.releaseClaim(dest);
+      unit.actionCooldowns.set(aa.action.id, 0);
+      this.clearActiveAction(unit);
+      this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
+      return true;
+    }
+
+    // Before a phase boundary emits, the action may hold fire
+    // (`holdCheck`: a def with a `releaseGate` whose target left the firing
+    // band during the windup). The action then clears with nothing fired
+    // (no phase event, no effect, no draw), and its cooldown is set to the
+    // re-aim ticks returned rather than to 0: the crew shifts its aim, it
+    // doesn't re-crank. `unit:actionHeld` drives the renderer's re-aim bar.
+    for (const phase of phasesBeginningAt(aa.phases, offset)) {
+      const reaimTicks = aa.action.holdCheck?.(phase, unit, this) ?? null;
+      if (reaimTicks !== null) {
+        unit.actionCooldowns.set(aa.action.id, reaimTicks);
+        this.clearActiveAction(unit);
+        this.bus.emit('unit:actionHeld', {
+          unitId: unit.id,
+          actionId: aa.action.id,
+          reaimTicks,
+        });
+        return true;
+      }
+      this.emitActionPhase(unit, aa.action, phase);
+      if (phase === 'impact' && aa.action.applyEffect) {
+        aa.action.applyEffect(unit, this, offset, 'impact');
+      }
+    }
+    if (this.tickCount < aa.finishTick) return true;
+    this.clearActiveAction(unit);
+    return false;
+  }
+
+  /**
+   * A free unit polls its behaviours and starts the best proposal whose
+   * cooldown is up, the first of the highest score, or idles.
+   */
+  private startBest(unit: Unit): void {
+    let best: ActionProposal | null = null;
+    for (const behavior of unit.behaviors) {
+      const proposal = behavior.proposeAction(unit, this);
+      if (proposal === null) continue;
+      // An ability keys its cooldown by its own id, so two abilities that
+      // build the same action keep separate cooldowns; without a key it is
+      // the action's id.
+      const cdKey = proposal.cooldownKey ?? proposal.action.id;
+      const remainingCd = unit.actionCooldowns.get(cdKey) ?? 0;
+      if (remainingCd > 0) continue;
+      if (best === null || proposal.score > best.score) best = proposal;
+    }
+    if (best === null) return;
+
+    // A move whose destination is occupied, claimed by another unit or
+    // untraversable as it would start is dropped: it spends no cooldown, so
+    // the unit retries next tick from where it stands, and `unit:moveAborted`
+    // tells the renderer.
+    const dest = best.action.destinationCell?.();
+    if (dest !== undefined && this.destinationBlocked(unit, dest)) {
+      this.bus.emit('unit:moveAborted', { unitId: unit.id, from: unit.position, to: dest });
+      return;
+    }
+
+    const cdKey = best.cooldownKey ?? best.action.id;
+
+    // An action with a zero-length timeline and no `applyEffect` resolves
+    // within this tick: `start()` runs and the action is never seated.
+    // `activeAction` is serialized, and a zero-length action seated here
+    // would sit on the unit until the next tick's sweep, across the boundary
+    // where snapshots are taken. A cooldown of 0 is not set either, since
+    // `actionCooldowns` serializes 0 entries: a wait leaves the world's bytes
+    // as an idle unit would. Only `WaitAction` matches (a move's cooldown is
+    // at least 1, and moves and effects have `applyEffect`); its tests pin
+    // that it leaves no state.
+    if (totalTicks(best.phases) === 0 && !best.action.applyEffect) {
+      if (best.cooldown > 0) unit.actionCooldowns.set(cdKey, best.cooldown);
+      best.action.start(unit, this);
+      for (const phase of phasesBeginningAt(best.phases, 0)) {
+        this.emitActionPhase(unit, best.action, phase);
+      }
+      return;
+    }
+
+    unit.actionCooldowns.set(cdKey, best.cooldown);
+    const activeAction = this.seatAction(unit, best.action, best.phases);
+    best.action.start(unit, this);
+    // The offset-0 phases emit on the start tick, after `start()`, so the
+    // renderer hears the first phase the tick the action begins, as an
+    // action already in flight is handled above. An offset-0 `impact` with
+    // an `applyEffect` fires it here: a one-tick move's or swap's flip lands
+    // on its start tick.
+    for (const phase of phasesBeginningAt(activeAction.phases, 0)) {
+      this.emitActionPhase(unit, activeAction.action, phase);
+      if (phase === 'impact' && activeAction.action.applyEffect) {
+        activeAction.action.applyEffect(unit, this, 0, 'impact');
+      }
+    }
   }
 
   /**
@@ -2504,39 +2380,7 @@ export class World {
     world.nextUnitId = snap.nextUnitId;
 
     // Phase 1: bare units.
-    for (const us of snap.units) {
-      const unit = new Unit({
-        id: us.id,
-        team: us.team,
-        archetype: us.archetype,
-        glyph: us.glyph,
-        stats: us.stats,
-        derived: us.derived,
-        position: us.position,
-        blocksLineOfSight: us.blocksLineOfSight,
-        // Re-derived from archetype (static per archetype, not snapshotted).
-        targeting: targetingForArchetype(us.archetype),
-        level: us.level,
-        xp: us.xp,
-        rosterIndex: us.rosterIndex,
-        summonedBy: us.summonedBy,
-        campId: us.campId,
-        boss: us.boss,
-        // The constructor folds `effectiveStats` and `refreshDerived` from
-        // them again, and the restored `derived` is the same under that.
-        effects: us.effects,
-      });
-      unit.currentHp = us.currentHp;
-      unit.targetId = us.targetId;
-      unit.outOfLosTicks = us.outOfLosTicks;
-      unit.dodgeMeter = us.dodgeMeter;
-      for (const [actionId, cd] of us.actionCooldowns) {
-        unit.actionCooldowns.set(actionId, cd);
-      }
-      for (const kind of us.behaviors) unit.behaviors.push(createBehavior(kind));
-      for (const id of us.abilities) unit.abilities.push(createAbility(id));
-      world.placeUnits(unit);
-    }
+    for (const us of snap.units) world.placeUnits(savedUnit(us));
 
     // Phase 2: in-flight actions, now that every unit exists for id lookup.
     for (let i = 0; i < snap.units.length; i++) {
@@ -2635,41 +2479,4 @@ export class World {
  *  a summon. */
 function fallenPowerOf(unit: Unit): number {
   return unit.summonedBy != null ? 0 : unit.effectiveStats.power;
-}
-
-function snapshotUnit(unit: Unit): UnitSnapshot {
-  return {
-    id: unit.id,
-    team: unit.team,
-    archetype: unit.archetype,
-    glyph: unit.glyph,
-    level: unit.level,
-    xp: unit.xp,
-    rosterIndex: unit.rosterIndex,
-    summonedBy: unit.summonedBy,
-    campId: unit.campId,
-    boss: unit.boss,
-    stats: unit.stats,
-    derived: unit.derived,
-    position: unit.position,
-    currentHp: unit.currentHp,
-    blocksLineOfSight: unit.blocksLineOfSight,
-    targetId: unit.targetId,
-    outOfLosTicks: unit.outOfLosTicks,
-    dodgeMeter: unit.dodgeMeter,
-    behaviors: unit.behaviors.map((b) => b.kind),
-    abilities: unit.abilities.map((a) => a.id),
-    actionCooldowns: Array.from(unit.actionCooldowns.entries()),
-    activeAction: unit.activeAction
-      ? {
-          actionId: unit.activeAction.action.id,
-          actionData: unit.activeAction.action.toData(),
-          startTick: unit.activeAction.startTick,
-          finishTick: unit.activeAction.finishTick,
-          phases: unit.activeAction.phases.map((p) => ({ ...p })),
-        }
-      : null,
-    // Copies, since a merge changes a live unit's effects in place.
-    effects: unit.effects.map(cloneEffect),
-  };
 }

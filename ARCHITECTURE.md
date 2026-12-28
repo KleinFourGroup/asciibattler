@@ -151,6 +151,10 @@ src/
                              # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
                              # 75e: aggro + kill credit ride dealDamage (damage is hostility's SINGLE source — the whole camp marks hostile to the striking faction; the drip-aware killedBy stamp waits for pending+living empty); hasUnclearedHostileCamp holds an ENEMY's decisive end; the player's is holdsForCamps (press on: `offersPressOn` is the driver's setting, off for every bot and restored copy, not serialized; `pressOn`, where the offer or the press stands, is; tick() stands still while an offer does); runCampDripScan (75c: per-tick portal drip onto the anchor) + primeCampSpawns (75h2: the setup-time first-member prime)
                              # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, or on all of them where the radius is 'board', via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
+    world/                   # The World's parts, each with its own state; `World` makes them and
+                             #      keeps their public names as one-line calls
+      WorldSnapshot.ts       # The save's shape with WORLD_SCHEMA_VERSION, and a unit's half of it
+                             #      whole but for its action; World.ts names the types again
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

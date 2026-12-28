@@ -379,7 +379,7 @@ export class Run {
 
   /**
    * Append one ledger row for a combatant that fell in the live battle. The
-   * exclusions follow what the casualty rule books (`World.recordFallen`):
+   * exclusions follow what the casualty rule books (`Ledger.recordFallen`):
    * a neutral charges nobody, and a summon is booked at 0, a body its side
    * did not pay for. Outside a battle nothing is recorded.
    */

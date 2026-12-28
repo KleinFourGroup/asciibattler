@@ -80,7 +80,7 @@ export interface GameEvents extends Record<string, unknown> {
     survivorPower?: { player: number; enemy: number };
     /**
      * Σ`effectiveStats.power` over each team's combatants reaped this battle,
-     * booked by `World.recordFallen`: the casualties rule's input, each side
+     * booked by `Ledger.recordFallen`: the casualties rule's input, each side
      * paying its own fallen. A neutral charges nobody, and a summoned unit
      * (the `summonedBy` stamp) books 0 whatever its archetype weighs, since a
      * conjured body is not a loss its side paid for; a fielded one is.
@@ -301,7 +301,7 @@ export interface GameEvents extends Record<string, unknown> {
    * member but not for crumbling scenery; and the fallen ledger's input.
    *
    * `archetype` and `level` are the unit's; `power` is what
-   * `World.recordFallen` booked to its side's fallen total, the number the
+   * `Ledger.recordFallen` booked to its side's fallen total, the number the
    * casualties rule charges (0 for a neutral and for a summon), so the
    * deaths of a battle sum to `battle:ended.fallenPower` exactly (the Run
    * ledger's cross-check). `summoned` (the `summonedBy` stamp) says why a
@@ -372,8 +372,8 @@ export interface GameEvents extends Record<string, unknown> {
   /**
    * A team's objective went back to `atWill`: by the `clearObjective`
    * command, or on its own when an `engage` target died
-   * (`World.clearResolvedObjectives`). A `tile` target never reverts on its
-   * own. The World emits it only on a real change from a non-`atWill`
+   * (`Objectives.clearResolvedObjectives`). A `tile` target never reverts on
+   * its own. The World emits it only on a real change from a non-`atWill`
    * objective to `atWill`.
    */
   'objective:cleared': { team: ObjectiveTeam };

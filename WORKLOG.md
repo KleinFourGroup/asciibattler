@@ -142,3 +142,18 @@ unit stays busy that tick: 11 of 35). One changes nothing (a phase list is
 never written). Two pass everything and want tests when their code moves:
 the first of two equal proposals wins (187d), and a plain stat effect runs
 out silently (187g).
+
+### 187c — the ledger and the objectives (2026-12-28)
+
+`world/Ledger.ts` (243 lines) and `world/Objectives.ts` (126). `World.ts`
+2,482 → 2,249. The battle's XP is worked out in the ledger, and the three
+places that ordered a team now call one method.
+
+Tests of each part on its own, over a list of two or four names: the first
+time the World's books could be tested without a battle.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files. Of 47
+plants 46 are caught, 15 of them by the new tests alone, which no test
+caught before. The last changes nothing: the payload's copy of the fallen
+is taken as the battle ends. The bench against 187a's commit, 8 processes:
+0.993 (0.970 to 1.020).

@@ -95,7 +95,7 @@ in `src/sim/world/`.
 
 - ☑ **187a — the distance field in numbers** (`none`): `blockedAlly.ts`.
 - ☑ **187b — the save's types, and the tick in named steps** (`none`).
-- ☐ **187c — the ledger and the objectives** (`none`).
+- ☑ **187c — the ledger and the objectives** (`none`).
 - ☐ **187d — the claims and the actions** (`none`).
 - ☐ **187e — spawning** (`none`).
 - ☐ **187f — the camps and pressing on** (`none`).

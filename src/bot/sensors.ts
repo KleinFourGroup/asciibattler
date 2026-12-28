@@ -564,7 +564,7 @@ export function armyMinCut(
 
 interface AttritionRead {
   /** Σ `effectiveStats.power` over each side's living units, the sum
-   *  `World.survivorPower` takes (private there, so derived again here in
+   *  `Ledger.survivorPower` takes (the World keeps it, so derived again here in
    *  lockstep): the standing power a capped turn charges the other side's
    *  pool, on top of each pool's own fallen (`run/chipRule.ts`). */
   readonly ownPower: number;

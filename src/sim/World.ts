@@ -7,7 +7,6 @@ import { GRID_SIZE, secondsToTicks } from '../config';
 import {
   Unit,
   isCombatant,
-  sameSide,
   type Archetype,
   type Behavior,
   type Team,
@@ -33,7 +32,6 @@ import {
   scaledUnit,
 } from './archetypes';
 import type { WorldCommand } from './Command';
-import { AT_WILL } from './objective';
 import type { ObjectiveTeam, TeamObjective } from './objective';
 import type { StatusEffect } from './statusEffects';
 import { periodicTickAmount } from './statusEffects';
@@ -79,7 +77,8 @@ const FIRE_STATUS = statusDef('burn');
 const HEALING_STATUS = statusDef('rejuvenate');
 import type { SpawnRegion } from './layouts';
 import { ZERO_STATS, deriveStats, inertDerived } from './stats';
-import { computeXpAwards } from './xp';
+import { Ledger, type LedgerHost } from './world/Ledger';
+import { Objectives, type ObjectivesHost } from './world/Objectives';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
@@ -92,7 +91,6 @@ import {
   type WorldSnapshot,
 } from './world/WorldSnapshot';
 import { STATS } from '../config/stats';
-import { LEVELING } from '../config/leveling';
 import { NEUTRAL_DEFS, ALL_UNIT_DEFS } from '../config/units';
 import { getCamp } from '../config/camps';
 
@@ -109,11 +107,6 @@ const NOMINAL_NEUTRAL_MAXHP = 1;
  * template) and never enter a camp's `hostileTo`.
  */
 const QUEUE_TEAMS: readonly ObjectiveTeam[] = ['player', 'enemy'];
-
-/** The teams that carry an objective (neutrals never do), for the per-team
- *  scan that reverts an objective whose target died. Typed as a tuple so it
- *  indexes the `objectives` record directly. */
-const OBJECTIVE_TEAMS = ['player', 'enemy'] as const;
 
 /**
  * A battle: the grid, the units, the tick. Its RNG is the caller's, seeded
@@ -193,13 +186,6 @@ export class World {
   private battleRules: readonly BattleRule[] = [];
 
   /**
-   * The run resources the battle earns: the battle rules add to it,
-   * `battle:ended` carries it, and Run settles it through `gainBits`, where
-   * the `bitsGain` fold applies.
-   */
-  private readonly tallies = { bits: 0 };
-
-  /**
    * The camps, instance id → camp. A camp's facts live here, not on its
    * units: behaviours hold no state (`behaviors/registry.ts`), and a camp's
    * hostility outlives the member that was struck. Empty on a camp-free
@@ -214,6 +200,11 @@ export class World {
    * (`cloneForRollout`), so a camp's dice are sampled, not foreseen.
    */
   private _campRng: RNG | null = null;
+
+  /** What the battle has earned and cost so far (`Ledger.ts`). */
+  private readonly ledger: Ledger;
+  /** What each team is ordered to do (`Objectives.ts`). */
+  private readonly objectives: Objectives;
 
   private readonly bus: EventBus<GameEvents>;
   private tickCount = 0;
@@ -247,50 +238,6 @@ export class World {
    * by the queue's order and the tiles'.
    */
   private readonly spawnRegions: Map<Team, SpawnRegion> = new Map();
-  /**
-   * The damage dealt over the battle, attacker id → total, read once at
-   * `battle:ended` for `xpAwards`. What counts is `recordDamage`'s rule.
-   */
-  private readonly damageDealt: Map<number, number> = new Map();
-  /**
-   * Every player unit spawned this battle with a roster slot, unit id →
-   * `rosterIndex`, set in `addUnit`. An entry outlives its unit, so a
-   * fallen unit is still paid at `battle:ended` (`computeXpAwards` says
-   * how).
-   */
-  private readonly playerRosterIds: Map<number, number> = new Map();
-  /**
-   * The effective HP healed over the battle, healer id → total, read once
-   * at `battle:ended` for the healing slice of `xpAwards`. Fed through
-   * `recordHealing` by the heal op and by a periodic heal that has a source;
-   * a steal feeds it nothing (`stealHp`), and a healing tile's `rejuvenate`
-   * has no source, so a tile earns nobody XP.
-   */
-  private readonly utilityDone: Map<number, number> = new Map();
-  /**
-   * Each side's fallen power: the sum of `effectiveStats.power` over its
-   * combatants reaped this battle, booked by `recordFallen` in `reapUnit`
-   * before the splice. It reads the stat `survivorPower` reads, so for
-   * every unit on the grid fielded = survivors + fallen. Neutrals, camp
-   * members among them, are charged to neither side, and a summon is booked
-   * at 0. The casualty chip rule's input, each side paying for its own dead
-   * (`run/chipRule.ts`). Serialized, because the dead are gone from `units`.
-   */
-  private readonly fallenPower = { player: 0, enemy: 0 };
-  /**
-   * Each team's steering objective, always present. Changed mid-battle only
-   * through the command channel (`applyCommand`), so a change lands at the
-   * drain at the tick's top; read through `objectiveFor(team)` by
-   * `updateTarget` and `MovementBehavior`, each steering by the acting
-   * unit's team. In the game only the camp pull sets the enemy's
-   * (`battleSetup.ts`). An objective whose target is gone reverts to
-   * `atWill` (`clearResolvedObjectives`); a `tile` holds until replaced. The
-   * record is fixed and only its slots are reassigned, so it is `readonly`.
-   */
-  private readonly objectives: { player: TeamObjective; enemy: TeamObjective } = {
-    player: AT_WILL,
-    enemy: AT_WILL,
-  };
   /**
    * Whether this World's driver is asked to press on (`press:offered`) when
    * the last enemy falls with a camp standing. Off, the squad withdraws at
@@ -326,6 +273,8 @@ export class World {
     this.gridH = gridH;
     this.tileGrid = tileGrid ?? new TileGrid(gridW, gridH);
     this.combatRng = combatRng ?? rng.fork();
+    this.ledger = new Ledger(World.ledgerHost(this));
+    this.objectives = new Objectives(World.objectivesHost(this));
   }
 
   get currentTick(): number {
@@ -339,31 +288,6 @@ export class World {
   /** Whether the press-on offer stands, unanswered: the clock doesn't move. */
   get pressOffered(): boolean {
     return this.pressOn?.state === 'offered';
-  }
-
-  /** The team's objective. A camp member or scenery carries none and reads
-   *  `atWill`. */
-  objectiveFor(team: Team): TeamObjective {
-    return isCombatant(team) ? this.objectives[team] : AT_WILL;
-  }
-
-  /**
-   * Sets a team's objective before the first tick, as a harness's battle
-   * plan does (`tests/fuzz/campRaid.ts`). A direct write, as the rest of
-   * spawn-time setup is (`spawnUnit`, `installCamps`, `primeCampSpawns`): an
-   * order enqueued at setup drains after tick 0's driver has decided under
-   * `atWill`, and the driver's own command replaces the plan in that drain.
-   * Mid-battle, an objective changes only through the command channel, and
-   * the throw holds that boundary.
-   */
-  setInitialObjective(team: ObjectiveTeam, objective: TeamObjective): void {
-    if (this.currentTick > 0) {
-      throw new Error(
-        'setInitialObjective: setup-phase only (before the first tick) — mid-battle objectives go through the command channel',
-      );
-    }
-    this.objectives[team] = objective;
-    this.bus.emit('objective:set', { team, objective });
   }
 
   /**
@@ -475,16 +399,6 @@ export class World {
     return this.campById(campId)?.hostileTo.has(team) ?? false;
   }
 
-  /** Adds bits to the battle's tally; a battle rule's `gainBits` calls it. */
-  tallyBits(amount: number): void {
-    this.tallies.bits += amount;
-  }
-
-  /** Test-only read of the bits tally. */
-  bitsTallied(): number {
-    return this.tallies.bits;
-  }
-
   /**
    * Fires a trigger to its handlers, in registration order. They run inside
    * the step that fired them and change state directly, so what they change
@@ -565,44 +479,6 @@ export class World {
   }
 
   /**
-   * Books damage to the XP ledger; `dealDamage` calls it after the HP
-   * change. It filters here, so `damageDealt.get(id)` at the battle's end is
-   * already the damage that earns XP:
-   *
-   * - damage to the attacker's own team is not booked (a confused unit's
-   *   blast can hit its side);
-   * - damage to scenery (a wall, half-cover, rubble) is not booked,
-   *   since XP rides on opposed combat; a camp member's is, so camp fights
-   *   earn XP;
-   * - a summon's damage is booked to its summoner (below).
-   *
-   * Overkill is booked as dealt, not clamped to the HP the target had.
-   */
-  recordDamage(attackerId: number, target: Unit, damage: number): void {
-    if (damage <= 0) return;
-    if (target.team === 'scenery') return;
-    const attacker = this.findUnit(attackerId);
-    if (!attacker) return;
-    if (sameSide(attacker.team, target.team)) return;
-    // A summon has no roster slot, so an entry of its own would never be paid.
-    // Its damage goes to the summoner's, scaled by `summonDamageXpShare`, so a
-    // caster that only summons still levels. The credit stands after the
-    // summon or the summoner dies (`playerRosterIds` keeps the dead); a share
-    // of 0 books summon damage nowhere.
-    if (attacker.summonedBy != null) {
-      const credited = Math.round(damage * LEVELING.summonDamageXpShare);
-      if (credited > 0) {
-        this.damageDealt.set(
-          attacker.summonedBy,
-          (this.damageDealt.get(attacker.summonedBy) ?? 0) + credited,
-        );
-      }
-      return;
-    }
-    this.damageDealt.set(attackerId, (this.damageDealt.get(attackerId) ?? 0) + damage);
-  }
-
-  /**
    * The one place HP falls: `defense` mitigation, the HP change, the XP
    * ledger, and the camp's hostility and kill credit. Every source of damage
    * comes here, a strike through `applyDamage` and a damage-over-time tick
@@ -627,7 +503,7 @@ export class World {
       ? rawDamage
       : Math.max(STATS.minDamage, rawDamage - target.effectiveStats.defense);
     target.currentHp -= final;
-    if (attacker) this.recordDamage(attacker.id, target, final);
+    if (attacker) this.ledger.recordDamage(attacker.id, target, final);
     // Here, so a blast's splash and a tick with a living source count too: a
     // team that damages a camp member makes the whole camp hostile to it, and
     // the blow that clears the camp stamps `killedBy`. An attacker that is
@@ -755,25 +631,6 @@ export class World {
     return removed;
   }
 
-  /** Test-only read of the damage ledger. */
-  damageDealtBy(attackerId: number): number {
-    return this.damageDealt.get(attackerId) ?? 0;
-  }
-
-  /**
-   * Books healing to the XP ledger. `amount` is the HP the heal restored,
-   * clamped at maxHp, so healing a full ally earns nothing. Called by the
-   * interpreter's heal op and by a periodic heal that has a source.
-   *
-   * It has no team check, unlike `recordDamage`: heals target allies, and
-   * `computeXpAwards` pays only ids in `playerRosterIds`, so an enemy
-   * healer's entry is never paid.
-   */
-  recordHealing(healerId: number, amount: number): void {
-    if (amount <= 0) return;
-    this.utilityDone.set(healerId, (this.utilityDone.get(healerId) ?? 0) + amount);
-  }
-
   /**
    * A steal: heals `striker` by `fraction` of the HP its blows removed, rounded,
    * and clamped at its max HP. A striker at 0 takes nothing, since a body about
@@ -793,11 +650,6 @@ export class World {
       healerId: striker.id,
       stolenFrom: [...bled],
     });
-  }
-
-  /** Test-only read of the healing ledger. */
-  utilityDoneBy(unitId: number): number {
-    return this.utilityDone.get(unitId) ?? 0;
   }
 
   /**
@@ -851,7 +703,7 @@ export class World {
     // After the drain, so an objective set this tick at a target already gone
     // reverts too, and before the units step, so `updateTarget` targets by
     // default this same tick.
-    this.clearResolvedObjectives();
+    this.objectives.clearResolvedObjectives();
 
     for (const unit of this.units.slice()) {
       if (unit.currentHp <= 0) {
@@ -1232,7 +1084,7 @@ export class World {
           unit.currentHp = Math.min(unit.derived.maxHp, before + magnitude);
           amount = unit.currentHp - before;
           if (amount > 0 && effect.sourceUnitId != null) {
-            this.recordHealing(effect.sourceUnitId, amount);
+            this.ledger.recordHealing(effect.sourceUnitId, amount);
           }
         }
         this.bus.emit('status:ticked', {
@@ -1609,11 +1461,10 @@ export class World {
       case 'noop':
         return;
       case 'setObjective':
-        this.objectives[command.team] = command.objective;
-        this.bus.emit('objective:set', { team: command.team, objective: command.objective });
+        this.objectives.setObjective(command.team, command.objective);
         return;
       case 'clearObjective':
-        this.setObjectiveAtWill(command.team);
+        this.objectives.setObjectiveAtWill(command.team);
         return;
       case 'pressOn':
         if (this.pressOffered) this.beginPress();
@@ -1631,7 +1482,7 @@ export class World {
    */
   private beginPress(): void {
     this.pressOn = { state: 'pressed', uncleared: this.unclearedCamps().length, actedTick: this.tickCount };
-    const order = this.objectives.player;
+    const order = this.objectives.byTeam.player;
     if ((order.mode === 'engage' || order.mode === 'focus') && order.target.kind === 'neutral') {
       const mark = this.findUnit(order.target.unitId);
       if (mark !== undefined && mark.campId !== null && mark.currentHp > 0) return;
@@ -1648,9 +1499,10 @@ export class World {
     }
     // None on the board: the camp's last members are still to drip in.
     if (nearest === null) return;
-    const objective: TeamObjective = { mode: 'engage', target: { kind: 'neutral', unitId: nearest.id } };
-    this.objectives.player = objective;
-    this.bus.emit('objective:set', { team: 'player', objective });
+    this.objectives.setObjective('player', {
+      mode: 'engage',
+      target: { kind: 'neutral', unitId: nearest.id },
+    });
   }
 
   /** The camps not cleared, in id order. */
@@ -1680,49 +1532,6 @@ export class World {
     this.pressOn = { state: 'offered' };
     this.bus.emit('press:offered', { camps: camps.map((c) => ({ campId: c.id, defId: c.defId })) });
     return true;
-  }
-
-  /**
-   * Reverts to `atWill` each team's `engage` or `focus` whose target is
-   * resolved:
-   *
-   * - an `enemy` target that is no longer a living enemy of the team (it
-   *   died, was removed, or the id was never valid);
-   * - a `neutral` target Targeting no longer admits
-   *   (`validNeutralObjectiveTarget`): destroyed, or no longer destructible
-   *   or a camp's.
-   *
-   * A tile target holds until replaced, a cleared camp's anchor tile among
-   * them. Both teams are scanned, and the test is relative to the
-   * objective's team. `setObjectiveAtWill` keeps a second revert silent.
-   */
-  private clearResolvedObjectives(): void {
-    for (const team of OBJECTIVE_TEAMS) {
-      const obj = this.objectives[team];
-      // Only the targeted modes can resolve; atWill/hold carry no target.
-      if (obj.mode !== 'engage' && obj.mode !== 'focus') continue;
-      if (obj.target.kind === 'enemy') {
-        const target = this.findUnit(obj.target.unitId);
-        const alive =
-          target !== undefined &&
-          target.team !== team &&
-          isCombatant(target.team) &&
-          target.currentHp > 0;
-        if (!alive) this.setObjectiveAtWill(team);
-      } else if (obj.target.kind === 'neutral') {
-        if (validNeutralObjectiveTarget(this, obj.target.unitId) === null) {
-          this.setObjectiveAtWill(team);
-        }
-      }
-    }
-  }
-
-  /** Reverts a team to `atWill` and emits `objective:cleared`, only when the
-   *  objective was something else; a redundant clear is silent. */
-  private setObjectiveAtWill(team: ObjectiveTeam): void {
-    if (this.objectives[team].mode === 'atWill') return;
-    this.objectives[team] = AT_WILL;
-    this.bus.emit('objective:cleared', { team });
   }
 
   private checkBattleEnd(): void {
@@ -1788,8 +1597,6 @@ export class World {
    * The one emit of `battle:ended`, for `checkBattleEnd`, a `withdraw` and
    * `resolveAtCap`. Nothing once ended, so a tick cap racing a natural end
    * can't emit twice.
-   * Every battle's awards are paid, win or lose, to survivors and fallen
-   * alike (`computeXpAwards`), since the roster outlives a battle.
    */
   private emitBattleEnded(
     winner: 'player' | 'enemy' | 'draw',
@@ -1798,16 +1605,6 @@ export class World {
     if (this._ended) return;
     this._ended = true;
     this.pressOn = null;
-    const livingPlayerIds = new Set<number>();
-    for (const u of this.units) {
-      if (u.team === 'player' && u.currentHp > 0) livingPlayerIds.add(u.id);
-    }
-    const xpAwards = computeXpAwards(
-      this.playerRosterIds,
-      livingPlayerIds,
-      this.damageDealt,
-      this.utilityDone,
-    );
     // The camps cleared, in id order; omitted when there are none.
     const campKills: { campId: number; defId: string; killedBy: 'player' | 'enemy' }[] = [];
     for (const camp of this.campsList()) {
@@ -1822,82 +1619,13 @@ export class World {
       // rule's survivors surcharge keys on the cap alone (a mutual wipe is
       // the heaviest casualty turn there is, never a stall).
       reason,
-      xpAwards,
-      survivorPower: this.survivorPower(),
+      xpAwards: this.ledger.xpAwards(),
+      survivorPower: this.ledger.survivorPower(),
       // Copies, so the payload shares nothing with the live accumulators.
-      fallenPower: { ...this.fallenPower },
-      tallies: { ...this.tallies },
+      fallenPower: { ...this.ledger.fallenPower },
+      tallies: { ...this.ledger.tallies },
       ...(campKills.length > 0 ? { campKills } : {}),
     });
-  }
-
-  /**
-   * The sum of `power` over each team's living units on the grid. A queued
-   * unit never reached the grid and counts nothing, though `checkBattleEnd`
-   * counts a queue as alive.
-   */
-  private survivorPower(): { player: number; enemy: number } {
-    let player = 0;
-    let enemy = 0;
-    // Summed off `survivorsByUnit`, so the two can't drift: the live bar's
-    // survivor events at the battle's end are one row each of the units this
-    // sum counts.
-    for (const u of this.survivorsByUnit()) {
-      if (u.team === 'player') player += u.power;
-      else enemy += u.power;
-    }
-    return { player, enemy };
-  }
-
-  /**
-   * The living combatants on the grid, one row each: `survivorPower`'s
-   * per-unit form, under the same filter. The live bar reads it at
-   * `battle:ended` for its end sequence (`HUD`, through `run/chipRule.ts`'s
-   * loss events); the sim never does.
-   */
-  survivorsByUnit(): { unitId: number; team: 'player' | 'enemy'; power: number }[] {
-    const out: { unitId: number; team: 'player' | 'enemy'; power: number }[] = [];
-    for (const u of this.units) {
-      if (u.currentHp <= 0) continue;
-      // `effectiveStats.power`, so a status that moves power counts at the
-      // turn's end; it equals `stats.power` on a unit with no effects.
-      if (u.team === 'player' || u.team === 'enemy') {
-        out.push({ unitId: u.id, team: u.team, power: u.effectiveStats.power });
-      }
-    }
-    return out;
-  }
-
-  /** A copy of the fallen power booked so far this battle: a reader that
-   *  attaches mid-battle (a restore) opens its ghost from it. For display. */
-  fallenPowerSoFar(): { player: number; enemy: number } {
-    return { ...this.fallenPower };
-  }
-
-  /**
-   * Books a reaped combatant's power to its side's fallen total. `reapUnit`
-   * calls it before the splice, while the unit's effects still fold, so the
-   * fallen read the `effectiveStats.power` the survivors do. A neutral
-   * charges nobody: a camp member's death is no side's loss, while a player
-   * unit a camp kills is the player's (the team is booked, not the killer).
-   * A summon (`summonedBy`) is booked at 0 whatever its archetype's power:
-   * a conjured body is not a loss its side paid for. The catalog can't say
-   * it with a power of 0, since encounters and camps field ghouls, and a
-   * fielded ghoul is a body like any other.
-   */
-  private recordFallen(unit: Unit): number {
-    if (unit.team !== 'player' && unit.team !== 'enemy') return 0;
-    const booked = fallenPowerOf(unit);
-    this.fallenPower[unit.team] += booked;
-    return booked;
-  }
-
-  /** The power `team` would book if every unit it has standing fell now:
-   *  what the press-on offer puts at risk. For display. */
-  powerAtStake(team: ObjectiveTeam): number {
-    let sum = 0;
-    for (const u of this.units) if (u.team === team && u.currentHp > 0) sum += fallenPowerOf(u);
-    return sum;
   }
 
   /**
@@ -1909,7 +1637,7 @@ export class World {
    */
   private reapUnit(unit: Unit): void {
     this.fireTrigger('death', { unit, team: unit.team });
-    const power = this.recordFallen(unit);
+    const power = this.ledger.recordFallen(unit);
     this.removeUnit(unit.id);
     this.bus.emit('unit:died', {
       unitId: unit.id,
@@ -2233,11 +1961,8 @@ export class World {
       ...(init.effects && init.effects.length > 0 ? { effects: init.effects } : {}),
     });
     this.placeUnits(unit);
-    // Booked before any death can reap it. Only a player unit with a roster
-    // slot earns XP, the filter `computeXpAwards` pays by.
-    if (unit.team === 'player' && unit.rosterIndex !== null) {
-      this.playerRosterIds.set(unit.id, unit.rosterIndex);
-    }
+    // Booked before any death can reap it.
+    this.ledger.enrol(unit);
     this.bus.emit('unit:spawned', { unitId: unit.id, instant });
     // For every unit entering the grid, scenery included; a handler filters
     // by team.
@@ -2313,12 +2038,12 @@ export class World {
       tileGrid: this.tileGrid.toJSON(),
       spawnQueues,
       spawnRegions,
-      damageDealt: Array.from(this.damageDealt.entries()),
-      playerRosterIds: Array.from(this.playerRosterIds.entries()),
-      utilityDone: Array.from(this.utilityDone.entries()),
+      damageDealt: Array.from(this.ledger.damageDealt.entries()),
+      playerRosterIds: Array.from(this.ledger.playerRosterIds.entries()),
+      utilityDone: Array.from(this.ledger.utilityDone.entries()),
       // A copy of the record, whose slots are reassigned; the objectives
       // themselves are immutable, so they are shared.
-      objectives: { player: this.objectives.player, enemy: this.objectives.enemy },
+      objectives: { player: this.objectives.byTeam.player, enemy: this.objectives.byTeam.enemy },
       // Each hop's mutable parts (`fromPos`, `hitIds`) are copied; `op` and
       // `resolution`, fixed at the cast, are shared.
       pendingChainHops: this.pendingChainHops.map((h) => ({
@@ -2336,8 +2061,8 @@ export class World {
       // The rules are fixed for the battle, so they are shared; the tally and
       // the fallen power are live, so they are copied.
       battleRules: this.battleRules.slice(),
-      tallies: { ...this.tallies },
-      fallenPower: { ...this.fallenPower },
+      tallies: { ...this.ledger.tallies },
+      fallenPower: { ...this.ledger.fallenPower },
       // `hostileTo` in `QUEUE_TEAMS`' order, so the image doesn't depend on
       // the order the hostility came in. The mutable parts are copied, so a
       // later drip doesn't reach the snapshot.
@@ -2407,21 +2132,8 @@ export class World {
       world.spawnRegions.set(entry.team, entry.region);
     }
 
-    // The ledgers, so `battle:ended` pays what the battle unrestored would.
-    for (const [attackerId, total] of snap.damageDealt) {
-      world.damageDealt.set(attackerId, total);
-    }
-    // `addUnit` doesn't run on a rehydrate (phase 1 calls `placeUnits`), so
-    // the roster ids come back from the snapshot alone.
-    for (const [unitId, rosterIndex] of snap.playerRosterIds) {
-      world.playerRosterIds.set(unitId, rosterIndex);
-    }
-    for (const [unitId, total] of snap.utilityDone) {
-      world.utilityDone.set(unitId, total);
-    }
-
-    world.objectives.player = snap.objectives.player;
-    world.objectives.enemy = snap.objectives.enemy;
+    world.ledger.restore(snap);
+    world.objectives.restore(snap);
 
     // Each hop's mutable parts are copied.
     for (const h of snap.pendingChainHops) {
@@ -2435,11 +2147,6 @@ export class World {
 
     // Installing the rules registers their handlers again.
     world.installBattleRules(snap.battleRules);
-    world.tallies.bits = snap.tallies.bits;
-    // The dead are gone from `units`, so their power comes back from the
-    // snapshot alone.
-    world.fallenPower.player = snap.fallenPower.player;
-    world.fallenPower.enemy = snap.fallenPower.enemy;
 
     // Every `defId` must be in the catalog: the leash and the rewards are read
     // from the def when needed, so a missing one would fail far from here,
@@ -2473,10 +2180,70 @@ export class World {
 
     return world;
   }
+
+  // ── the ledger (`Ledger.ts`) ───────────────────────────────────────────────
+
+  /** What the ledger may read of the battle. */
+  private static ledgerHost(world: World): LedgerHost {
+    return { units: world.units, findUnit: (id) => world.findUnit(id) };
+  }
+
+  tallyBits(amount: number): void {
+    this.ledger.tallyBits(amount);
+  }
+
+  bitsTallied(): number {
+    return this.ledger.bitsTallied();
+  }
+
+  recordDamage(attackerId: number, target: Unit, damage: number): void {
+    this.ledger.recordDamage(attackerId, target, damage);
+  }
+
+  damageDealtBy(attackerId: number): number {
+    return this.ledger.damageDealtBy(attackerId);
+  }
+
+  recordHealing(healerId: number, amount: number): void {
+    this.ledger.recordHealing(healerId, amount);
+  }
+
+  utilityDoneBy(unitId: number): number {
+    return this.ledger.utilityDoneBy(unitId);
+  }
+
+  survivorsByUnit(): { unitId: number; team: 'player' | 'enemy'; power: number }[] {
+    return this.ledger.survivorsByUnit();
+  }
+
+  fallenPowerSoFar(): { player: number; enemy: number } {
+    return this.ledger.fallenPowerSoFar();
+  }
+
+  powerAtStake(team: ObjectiveTeam): number {
+    return this.ledger.powerAtStake(team);
+  }
+
+  // ── the objectives (`Objectives.ts`) ───────────────────────────────────────
+
+  /** What the objectives may read of the battle. */
+  private static objectivesHost(world: World): ObjectivesHost {
+    return {
+      bus: world.bus,
+      get tickCount() {
+        return world.tickCount;
+      },
+      findUnit: (id) => world.findUnit(id),
+      validNeutralTarget: (unitId) => validNeutralObjectiveTarget(world, unitId),
+    };
+  }
+
+  objectiveFor(team: Team): TeamObjective {
+    return this.objectives.objectiveFor(team);
+  }
+
+  setInitialObjective(team: ObjectiveTeam, objective: TeamObjective): void {
+    this.objectives.setInitialObjective(team, objective);
+  }
 }
 
-/** What a combatant books when it falls (`recordFallen`): its power, and 0 for
- *  a summon. */
-function fallenPowerOf(unit: Unit): number {
-  return unit.summonedBy != null ? 0 : unit.effectiveStats.power;
-}

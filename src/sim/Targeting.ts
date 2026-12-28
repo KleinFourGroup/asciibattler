@@ -450,7 +450,7 @@ function canApproach(unit: Unit, world: World, rubble: Unit): boolean {
  * while it is a living destructible neutral (rubble, a destructible wall or
  * cover) or a living camp member (an order on a camp, hostile or not: the
  * ordered blow is what makes it hostile), else null. The focus and engage
- * pursuits admit an order by it, and `World.clearResolvedObjectives` keeps
+ * pursuits admit an order by it, and `Objectives.clearResolvedObjectives` keeps
  * one by it. An indestructible wall, with no hp, is never valid, so a stray
  * click on one reverts to `atWill` rather than pinning the team.
  */
@@ -472,7 +472,7 @@ export function validNeutralObjectiveTarget(world: World, unitId: number): numbe
  *
  * - A unit focus commits straight to that unit; the movement drives the
  *   approach and the abilities fire in range. The objective reverts to
- *   `atWill` when the target dies (`World.clearResolvedObjectives`).
+ *   `atWill` when the target dies (`Objectives.clearResolvedObjectives`).
  * - A neutral focus commits straight to a destructible neutral or a camp
  *   member (`validNeutralObjectiveTarget`), over any reachable hostile.
  *   Reverted to `atWill` when it is gone.
@@ -499,7 +499,7 @@ function updateFocusTarget(unit: Unit, world: World, target: ObjectiveTarget): v
     // movement approaches an inert one best-effort, around the hard blocker
     // (`positioning.ts`). An invalid one gives null, and the objective
     // reverts to `atWill` at the top of a tick, before the units step
-    // (`World.clearResolvedObjectives`).
+    // (`Objectives.clearResolvedObjectives`).
     unit.targetId = validNeutralObjectiveTarget(world, target.unitId);
     unit.outOfLosTicks = 0;
     // A focused camp member behind rubble gets the break too; the fallback

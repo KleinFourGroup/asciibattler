@@ -8,8 +8,8 @@
  * NEW objective is only chosen once the previous target is killed (no
  * thrashing). The no-thrash rule falls out of the auto-revert — an `engage`
  * enemy objective reverts to `atWill` the tick its target dies
- * (`World.clearResolvedObjectives`), so the bot simply refills when the player
- * team's objective is `atWill` (`decideObjectiveCommand` below).
+ * (`Objectives.clearResolvedObjectives`), so the bot simply refills when the
+ * player team's objective is `atWill` (`decideObjectiveCommand` below).
  *
  * The proclivity is ONE team-wide policy per run (there is a single shared
  * objective). The menu covers `none`, `random`, highest/lowest of a base stat,

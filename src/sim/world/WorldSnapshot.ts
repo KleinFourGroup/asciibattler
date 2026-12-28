@@ -30,7 +30,7 @@ import type { RNGSnapshot } from '../../core/RNG';
 import type { GridCoord } from '../../core/types';
 
 /**
- * The wire format's version. `fromJSON` refuses a snapshot of any other
+ * The wire format's version. `World.fromJSON` refuses a snapshot of any other
  * version: there is no migration, because a missing field defaulted on load
  * would change the restored battle silently (a status dropped, a claim lost,
  * a side's fallen power under-charged). Bump it with any change to
@@ -98,10 +98,10 @@ export interface CampPendingUnit {
  * - `defId` — the `config/camps.json` entry; its leash and rewards are read
  *   from the catalog when needed, never copied.
  * - `hostileTo` — the teams the whole camp fights: a team joins when it
- *   strikes a member (`markCampHostile`).
+ *   strikes a member (`World.markCampHostile`).
  * - `pending` — the members not yet dripped in, drained a tick at a time.
  * - `killedBy` — the team credited with clearing the camp, stamped when
- *   nothing is pending and no member lives (`campCleared`).
+ *   nothing is pending and no member lives (`World.campCleared`).
  */
 export interface CampInstance {
   readonly id: number;

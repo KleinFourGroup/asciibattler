@@ -135,8 +135,7 @@ src/
                              # phase timeline (F2), overflow scan, tile-effect pass, reapDead, checkBattleEnd.
                              # Serializable; WorldSnapshot (live version: HANDOFF 🧭; bumped E1 → 49e: I1 = agility→speed + precision/evasion; I5 = melee→mercenary rename + subclasses; I6 = removed UnitDerived.critChance, crit is per-ability now; J1 = added the shared objective; K1 = per-unit status effects; §31 = effect-scaling op-resolution slots; §36a = the in-flight claim registry; 47f = battleRules + tallies; 49e = the applyStatus applyTo axis)
                              # K1: registerTrigger/fireTrigger — combat/lifecycle trigger dispatch (the L daemon seam; NOT bus events)
-                             # E1: combatRng (forked from rng); E4/F6: damageDealt + utilityDone XP ledgers
-                             # J1: objective (player-team shared steering, tile|enemy) — set via WorldCommand, auto-clears on enemy death
+                             # E1: combatRng (forked from rng)
                              # GP2: applyDamage() — the single combat-damage chokepoint (HP -= + ledger
                              #      + unit:attacked emit + subtractive defense mitigation); tile damage bypasses it
                              # Round 9 (§137): no to-hit roll (precision, evasion, accuracy and the tile mods deleted)
@@ -144,9 +143,8 @@ src/
                              #     dealMiss/evade and returns null, and any other strike returns the HP it removed
                              # K1: applyDamage reads effectiveStats (def) + fires dealHit/takeHit/kill triggers (post-resolution)
                              # 47f: installBattleRules (once per battle; data serialized, handlers re-registered on fromJSON)
-                             #      + tallies {bits} (battle-earned run resources → the battle:ended payload, settled by Run.gainBits)
                              # 75b: the CAMP REGISTRY (v34→v35) — camps Map<id, CampInstance {defId, anchor, hostileTo per-faction, pending drip queue, killedBy}> + the presence-gated campRng (null on camp-free worlds — byte-identity is the exit gate; cloneForRollout carries it conditionally); installCamps (once per battle) / campById / campsList / markCampHostile / campHostileTo
-                             # 91a1: the FALLEN LEDGER (v35→v36) — fallenPower {player, enemy} booked by recordFallen at BOTH reap sites (the step-1 death check + reapDead) before the splice, neutrals excluded, effectiveStats.power (the survivorPower stat); rides battle:ended with `reason` ('decisive' | 'mutualWipe' | 'cap' — resolveAtCap is the only 'cap'); serialized (the dead are gone from `units`, so a v35 save is rejected)
+                             # `battle:ended` carries a `reason` beside the winner: 'decisive' | 'mutualWipe' | 'cap' (`resolveAtCap` is the only 'cap')
                              # v36→v37→v38: the damage trial's `strike` arm, added and removed again with the trial; a v37 snapshot is rejected
                              # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
                              # 75e: aggro + kill credit ride dealDamage (damage is hostility's SINGLE source — the whole camp marks hostile to the striking faction; the drip-aware killedBy stamp waits for pending+living empty); hasUnclearedHostileCamp holds an ENEMY's decisive end; the player's is holdsForCamps (press on: `offersPressOn` is the driver's setting, off for every bot and restored copy, not serialized; `pressOn`, where the offer or the press stands, is; tick() stands still while an offer does); runCampDripScan (75c: per-tick portal drip onto the anchor) + primeCampSpawns (75h2: the setup-time first-member prime)
@@ -155,6 +153,12 @@ src/
                              #      keeps their public names as one-line calls
       WorldSnapshot.ts       # The save's shape with WORLD_SCHEMA_VERSION, and a unit's half of it
                              #      whole but for its action; World.ts names the types again
+      Ledger.ts              # What the battle has earned and cost: damage and healing by unit (a
+                             #      summon's to its summoner), the bits, each side's fallen power. It
+                             #      outlives the units, whose dead leave the grid; `battle:ended` pays
+                             #      from it, and `Run.gainBits` settles the bits
+      Objectives.ts          # What each team is ordered to do. Changed mid-battle through the
+                             #      command channel alone; an order whose target is gone reverts
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

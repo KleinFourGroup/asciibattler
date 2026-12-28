@@ -42,7 +42,7 @@ export function campRaidEligible(layoutId: string | undefined): boolean {
  *  an order was placed (false = campless board, nothing enqueued). */
 export function orderCampRaid(world: World): boolean {
   // ⚠ `campId !== null`, matching the sim's own neutral-target validity
-  // read (World.clearResolvedObjectives): non-camp units carry campId
+  // read (Objectives.clearResolvedObjectives): non-camp units carry campId
   // NULL, not undefined — an `!== undefined` filter matches EVERY unit
   // and hands the order a player-unit id, which the sim silently reverts
   // the same tick (caught by the 85d A/B probe; the unit test's

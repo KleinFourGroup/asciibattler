@@ -20,7 +20,7 @@ import type { GridCoord } from '../core/types';
  *
  * - `atWill` — the default, with no target: nearest-enemy targeting and
  *   ordinary pathing. A team reverts here when the target of its `engage`
- *   or `focus` is gone (`World.clearResolvedObjectives`).
+ *   or `focus` is gone (`Objectives.clearResolvedObjectives`).
  * - `engage` — the attack-move: converge on the target, within a leashed
  *   engage radius, and fight back when struck
  *   (`Targeting.updateObjectiveTarget`).

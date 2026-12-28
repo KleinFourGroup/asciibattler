@@ -29,7 +29,7 @@ export type PressState =
 /** What pressing on needs from the battle. `World.pressHost` answers it. */
 export interface PressOnHost {
   readonly bus: EventBus<GameEvents>;
-  readonly tickCount: number;
+  readonly clock: { readonly tick: number };
   readonly units: readonly Unit[];
   findUnit(id: number): Unit | undefined;
   readonly camps: Uses<Camps, 'unclearedCamps'>;
@@ -67,7 +67,7 @@ export class PressOn {
       actor = (payload as GameEvents['unit:missed']).attackerId;
     else return;
     if (this.world.findUnit(actor)?.team !== 'player') return;
-    this.state = { ...this.state, actedTick: this.world.tickCount };
+    this.state = { ...this.state, actedTick: this.world.clock.tick };
   }
 
   /**
@@ -79,7 +79,7 @@ export class PressOn {
     this.state = {
       state: 'pressed',
       uncleared: this.world.camps.unclearedCamps().length,
-      actedTick: this.world.tickCount,
+      actedTick: this.world.clock.tick,
     };
     const order = this.world.objectives.byTeam.player;
     if ((order.mode === 'engage' || order.mode === 'focus') && order.target.kind === 'neutral') {
@@ -120,7 +120,7 @@ export class PressOn {
     if (camps.length === 0) return false;
     const press = this.state;
     if (press?.state === 'pressed' && camps.length === press.uncleared) {
-      return this.world.tickCount - press.actedTick < SIM.pressStallTicks;
+      return this.world.clock.tick - press.actedTick < SIM.pressStallTicks;
     }
     if (!this.asks) return false;
     const strikers = this.world.units.some(

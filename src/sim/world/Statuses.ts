@@ -34,7 +34,7 @@ const HEALING_STATUS = statusDef('rejuvenate');
 /** What the statuses need from the battle. `World.statusesHost` answers it. */
 export interface StatusesHost {
   readonly bus: EventBus<GameEvents>;
-  readonly tickCount: number;
+  readonly clock: { readonly tick: number };
   readonly units: readonly Unit[];
   readonly tileGrid: TileGrid;
   findUnit(id: number): Unit | undefined;
@@ -55,7 +55,7 @@ export class Statuses {
    * emits `status:expired`; a plain stat effect expires silently.
    */
   expireStatuses(unit: Unit): void {
-    for (const e of unit.expireEffects(this.world.tickCount)) {
+    for (const e of unit.expireEffects(this.world.clock.tick)) {
       if (e.key in STATUS_DEFS) {
         this.world.bus.emit('status:expired', {
           unitId: unit.id,
@@ -99,7 +99,7 @@ export class Statuses {
     target.addEffect(
       buildStatusEffect(
         def,
-        this.world.tickCount,
+        this.world.clock.tick,
         magnitude,
         sourceUnitId,
         durationSecondsOverride,
@@ -166,7 +166,7 @@ export class Statuses {
       for (const effect of unit.effects) {
         const def = STATUS_DEFS[effect.key];
         if (!def?.periodic) continue;
-        if (effect.nextTickAt === undefined || this.world.tickCount < effect.nextTickAt) continue;
+        if (effect.nextTickAt === undefined || this.world.clock.tick < effect.nextTickAt) continue;
 
         const op = def.periodic.op;
         // A scaled op reads its applier's stat live, while the applier is
@@ -287,7 +287,7 @@ export class Statuses {
     if (existing) {
       existing.lifetime = {
         kind: 'ticks',
-        expiresAtTick: this.world.tickCount + Math.max(1, secondsToTicks(def.durationSeconds)),
+        expiresAtTick: this.world.clock.tick + Math.max(1, secondsToTicks(def.durationSeconds)),
       };
       if (
         def.periodic &&

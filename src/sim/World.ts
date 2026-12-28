@@ -118,7 +118,10 @@ export class World {
   private readonly statuses: Statuses;
 
   private readonly bus: EventBus<GameEvents>;
-  private tickCount = 0;
+  /** The ticks run so far. An object, so the parts share it as a plain field:
+   *  a getter in a host's literal would leave the host in the engine's slow form,
+   *  and the tick reads it for every unit. */
+  private readonly clock = { tick: 0 };
   private _ended = false;
   /**
    * A one-way latch, set on the first tick both teams field a living
@@ -174,7 +177,7 @@ export class World {
   }
 
   get currentTick(): number {
-    return this.tickCount;
+    return this.clock.tick;
   }
 
   get ended(): boolean {
@@ -246,14 +249,14 @@ export class World {
    * Each drained command emits `command:applied` stamped with its effective
    * tick, the first tick whose actions can see it: the current tick for the
    * drain inside `tick()`, which runs before the units step, and
-   * `tickCount + 1` here, where tick `tickCount` has already run. So a replay
+   * the next one here, where the current one has already run. So a replay
    * injects every command stamped E before tick E runs, parked or not
    * (`replayTrace.ts`). The emit follows `applyCommand`, so a subscriber sees
    * the state after it, and any `objective:set` it produced comes first. A
    * `withdraw` ends the battle once the whole queue is applied.
    */
   drainCommands(): void {
-    this.drain(this.tickCount + 1);
+    this.drain(this.clock.tick + 1);
   }
 
   private drain(effectiveTick: number): void {
@@ -307,12 +310,12 @@ export class World {
       this.drainCommands();
       if (this._ended || this.press.pressOffered) return;
     }
-    this.tickCount++;
-    this.bus.emit('tick', { tick: this.tickCount });
+    this.clock.tick++;
+    this.bus.emit('tick', { tick: this.clock.tick });
 
     // The units step after this drain, so its effective tick is this one
     // (`drainCommands`).
-    this.drain(this.tickCount);
+    this.drain(this.clock.tick);
 
     // After the drain, so an objective set this tick at a target already gone
     // reverts too, and before the units step, so `updateTarget` targets by
@@ -463,7 +466,7 @@ export class World {
     if (aa !== null) {
       const id = aa.action.id;
       if (id === SPAWN_ACTION_ID || id === FORCED_MOVE_ACTION_ID) {
-        holdTicks = Math.max(slideTicks, aa.finishTick - this.tickCount);
+        holdTicks = Math.max(slideTicks, aa.finishTick - this.clock.tick);
       } else if (id === MOVE_ACTION_ID) {
         const dest = aa.action.destinationCell?.();
         if (dest !== undefined && claimantOf(this, dest) === unit.id) {
@@ -471,7 +474,7 @@ export class World {
         }
         unit.actionCooldowns.set(id, 0);
       } else if (id === SWAP_ACTION_ID) {
-        const swap = preFlipSwap(aa, this.tickCount);
+        const swap = preFlipSwap(aa, this.clock.tick);
         if (swap !== null) {
           const d = swap.toData();
           this.bus.emit('unit:swapAborted', { unitA: unit.id, unitB: d.otherId, cellA: d.from, cellB: d.to });
@@ -617,7 +620,7 @@ export class World {
       level: unit.level,
       power,
       summoned: unit.summonedBy != null,
-      tick: this.tickCount,
+      tick: this.clock.tick,
     });
   }
 
@@ -661,7 +664,7 @@ export class World {
       schemaVersion: WORLD_SCHEMA_VERSION,
       gridW: this.gridW,
       gridH: this.gridH,
-      tickCount: this.tickCount,
+      tickCount: this.clock.tick,
       ended: this._ended,
       nextUnitId: this.spawns.nextUnitId,
       rng: this.rng.toJSON(),
@@ -721,7 +724,7 @@ export class World {
       TileGrid.fromJSON(snap.tileGrid),
       combatRng,
     );
-    world.tickCount = snap.tickCount;
+    world.clock.tick = snap.tickCount;
     world._ended = snap.ended;
 
     // Phase 1: bare units.
@@ -814,9 +817,7 @@ export class World {
   private static objectivesHost(world: World): ObjectivesHost {
     return {
       bus: world.bus,
-      get tickCount() {
-        return world.tickCount;
-      },
+      clock: world.clock,
       findUnit: (id) => world.findUnit(id),
       validNeutralTarget: (unitId) => validNeutralObjectiveTarget(world, unitId),
     };
@@ -860,9 +861,7 @@ export class World {
     return {
       whole: world,
       bus: world.bus,
-      get tickCount() {
-        return world.tickCount;
-      },
+      clock: world.clock,
       claims: world.cellClaims,
     };
   }
@@ -989,9 +988,7 @@ export class World {
   private static pressHost(world: World): PressOnHost {
     return {
       bus: world.bus,
-      get tickCount() {
-        return world.tickCount;
-      },
+      clock: world.clock,
       units: world.units,
       findUnit: (id) => world.findUnit(id),
       camps: world.camps,
@@ -1039,9 +1036,7 @@ export class World {
   private static statusesHost(world: World): StatusesHost {
     return {
       bus: world.bus,
-      get tickCount() {
-        return world.tickCount;
-      },
+      clock: world.clock,
       units: world.units,
       tileGrid: world.tileGrid,
       findUnit: (id) => world.findUnit(id),

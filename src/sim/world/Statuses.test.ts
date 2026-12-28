@@ -92,7 +92,7 @@ describe('the passes', () => {
     bus.on('status:ticked', (e) => told.push(`${e.statusId} ${e.amount}`));
     const statuses = new Statuses({
       bus,
-      tickCount: 100,
+      clock: { tick: 100 },
       units: [unit, mate],
       tileGrid,
       findUnit: (id) => [unit, mate].find((u) => u.id === id),

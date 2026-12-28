@@ -11,10 +11,10 @@ import { AT_WILL, type TeamObjective } from '../objective';
 import { EventBus } from '../../core/EventBus';
 import type { GameEvents } from '../../core/events';
 
-function orders(tickCount = 0, target?: { team: Team; currentHp: number }) {
+function orders(tick = 0, target?: { team: Team; currentHp: number }) {
   return new Objectives({
     bus: new EventBus<GameEvents>(),
-    tickCount,
+    clock: { tick },
     findUnit: () => target as Unit | undefined,
     validNeutralTarget: () => null,
   });

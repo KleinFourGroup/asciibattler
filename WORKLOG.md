@@ -239,3 +239,18 @@ Proofs: 0 of 35 journals differ, the two shapes the same six files, 55 of
 55 plants caught, 12 of them by the new tests. The bench against 187a's
 commit, 16 processes: 1.008 (1.001 to 1.018), under the bar, but copying a
 World costs 10 % more than it did. Why is the next entry's.
+
+### 187g-post — one clock, shared (2026-12-28)
+
+The World answered each part's list with `tickCount` as a getter written in
+an object literal. V8 leaves an object made that way in its slow form, once
+a second World makes one: checked with `%HasFastProperties`, false for every
+such list and true for one of plain fields. A read cost about 14 ns against
+1, and the tick reads it for every unit. The World now holds its tick in an
+object, `clock`, and gives the parts that.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files. The
+bench against 187a's commit, 16 processes: 0.998 (0.990 to 1.009), where
+187g read 1.008; a World's copy costs 7 % more than at 187a, where it read
+10. `Run.ts` answers its parts with such getters too, and no battle's tick
+reads them, so it stays as it is.

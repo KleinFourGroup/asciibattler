@@ -27,7 +27,7 @@ function press(units: Unit[], order: TeamObjective = AT_WILL) {
   const orders: TeamObjective[] = [];
   const part = new PressOn({
     bus: new EventBus<GameEvents>(),
-    tickCount: TICK,
+    clock: { tick: TICK },
     units,
     findUnit: (id) => units.find((u) => u.id === id),
     camps: { unclearedCamps: () => [{ id: 1 } as CampInstance] },

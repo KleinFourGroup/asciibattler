@@ -13,7 +13,7 @@ import type { WorldSnapshot } from './WorldSnapshot';
 /** What the objectives need from the battle. `World.objectivesHost` answers it. */
 export interface ObjectivesHost {
   readonly bus: EventBus<GameEvents>;
-  readonly tickCount: number;
+  readonly clock: { readonly tick: number };
   findUnit(id: number): Unit | undefined;
   /** `validNeutralObjectiveTarget` (`Targeting.ts`): the id while an order on
    *  that rubble or camp member still stands, else null. */
@@ -68,7 +68,7 @@ export class Objectives {
    * command channel, and the throw holds that boundary.
    */
   setInitialObjective(team: ObjectiveTeam, objective: TeamObjective): void {
-    if (this.world.tickCount > 0) {
+    if (this.world.clock.tick > 0) {
       throw new Error(
         'setInitialObjective: setup-phase only (before the first tick) — mid-battle objectives go through the command channel',
       );

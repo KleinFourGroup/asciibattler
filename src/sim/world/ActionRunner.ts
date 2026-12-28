@@ -29,7 +29,7 @@ export interface ActionsHost {
    *  effects change one. */
   readonly whole: World;
   readonly bus: EventBus<GameEvents>;
-  readonly tickCount: number;
+  readonly clock: { readonly tick: number };
   readonly claims: Uses<Claims, 'destinationBlocked' | 'releaseClaim'>;
 }
 
@@ -60,7 +60,7 @@ export class ActionRunner {
    * aborts when it fires; after the flip the exchange has landed.
    */
   unitLeaves(unit: Unit): void {
-    const swap = preFlipSwap(unit.activeAction, this.world.tickCount);
+    const swap = preFlipSwap(unit.activeAction, this.world.clock.tick);
     if (swap !== null) {
       const d = swap.toData();
       this.world.bus.emit('unit:swapAborted', {
@@ -83,7 +83,7 @@ export class ActionRunner {
    * tick its action ends, when it may start another.
    */
   walkAction(unit: Unit, aa: ActiveAction): boolean {
-    const offset = this.world.tickCount - aa.startTick;
+    const offset = this.world.clock.tick - aa.startTick;
 
     // An action seated this tick by another unit's effect (a forced move,
     // `World.forceMove`) emitted its offset-0 phases where it was seated; the
@@ -139,7 +139,7 @@ export class ActionRunner {
         aa.action.applyEffect(unit, this.world.whole, offset, 'impact');
       }
     }
-    if (this.world.tickCount < aa.finishTick) return true;
+    if (this.world.clock.tick < aa.finishTick) return true;
     this.clearActiveAction(unit);
     return false;
   }
@@ -234,8 +234,8 @@ export class ActionRunner {
   seatAction(unit: Unit, action: Action, phases: readonly ActionPhase[]): ActiveAction {
     const aa: ActiveAction = {
       action,
-      startTick: this.world.tickCount,
-      finishTick: this.world.tickCount + totalTicks(phases),
+      startTick: this.world.clock.tick,
+      finishTick: this.world.clock.tick + totalTicks(phases),
       phases,
     };
     this.seatActiveAction(unit, aa);

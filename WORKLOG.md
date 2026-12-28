@@ -83,7 +83,7 @@ Lines are what would move, before each part's list and half of the save.
   `camps.test.ts` and `pressOn.test.ts` on Windows, so the parts go in a
   folder, `src/sim/world/`.
 
-### The cut, put to the user (2026-12-28)
+### The cut, signed (2026-12-28)
 
 Each step is one commit, proven as §186's were: the 35 journals, the two
 fuzz shapes, a plant in each moved method, `World.test.ts` untouched, and
@@ -108,3 +108,7 @@ whole, the one part that does, because a behaviour and an action each take
 a World by their own interface. (3) The parts in `src/sim/world/`. (4) The
 names: `Ledger`, `Objectives`, `Claims`, `ActionRunner`, `Spawns`, `Camps`,
 `PressOn`, `Strikes`, `Statuses`, `ForcedMoves`.
+
+**Signed** 2026-12-28, the cut, its reads and the four calls as leaned, and
+with them the two left from §186: `RunMap.ts` stays whole at 633 lines, and
+`World.ts` takes `Run.ts`'s shape.

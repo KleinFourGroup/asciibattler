@@ -89,13 +89,20 @@ the user; no result moved (`archive/worklog-phase-186.md`).
 
 ## Phase 187 — `World.ts`
 
-The cut is proposed, 187a to 187i (WORKLOG §187, with the bench and the
-audit). The snapshot's types, the ledgers, the camps with the press on,
-spawning, statuses, damage, claims and forced moves, action seating, and
-`tick` in named steps. **Risk:** medium-high (speed, and a battle cloned
-for every rollout). **Predicted:** no bump, no stream. **Reads,
-foreseen:** each step `none`; the finished file with its bench a `stop`.
-**Exit:** near 1,400 lines, no slower.
+Signed 2026-12-28, with its reads and four calls (WORKLOG §187). The split
+at most 1 % slower than the code after 187a. No bump, no stream; the parts
+in `src/sim/world/`.
+
+- ☐ **187a — the distance field in numbers** (`none`): `blockedAlly.ts`.
+- ☐ **187b — the save's types, and the tick in named steps** (`none`).
+- ☐ **187c — the ledger and the objectives** (`none`).
+- ☐ **187d — the claims and the actions** (`none`).
+- ☐ **187e — spawning** (`none`).
+- ☐ **187f — the camps and pressing on** (`none`).
+- ☐ **187g — strikes and statuses** (`none`).
+- ☐ **187h — forced moves** (`none`).
+- ☐ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
+  the sizes, the bench over 16 processes.
 
 ## Phase 188 — the close
 

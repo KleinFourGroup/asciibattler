@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §187's cut, at its sign** — the bench is built and the cut that takes `World.ts` apart, 187a to 187i, is proposed with four calls ([WORKLOG.md](WORKLOG.md) §187); signed, it goes into [ROADMAP.md](ROADMAP.md) and runs to 187i's stop. `scratch/186/` holds the proof scripts and `scratch/187/` the bench, the mover and the sketches. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 15 (The split): §187, `World.ts`, building** — the cut is signed ([ROADMAP.md](ROADMAP.md) §187) and runs to 187i's stop; the next unticked step is the next to build. `scratch/187/` holds the proof scripts, the bench, the mover and the sketches.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

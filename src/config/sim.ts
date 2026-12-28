@@ -100,7 +100,7 @@
  *
  * - `pressStallSeconds` — how long a squad pressing on against a camp may
  *   go with nobody stepping or striking before it withdraws
- *   (`World.holdsForCamps`), so one that can't get there doesn't sit out
+ *   (`PressOn.holdsForCamps`), so one that can't get there doesn't sit out
  *   the turn's limit. Converted to `pressStallTicks`.
  * - `spawnDurationSeconds` — the lockout of a unit that joins a battle under
  *   way (a reinforcement from the overflow queue, a camp's drip, a

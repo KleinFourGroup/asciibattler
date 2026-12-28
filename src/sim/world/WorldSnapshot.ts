@@ -1,7 +1,6 @@
 /**
- * The battle as it is saved, and the camp's and the press-on's state that it
- * holds. No battle here and no rules: `World.toJSON` writes a
- * `WorldSnapshot`, and `World.fromJSON` checks and restores one. A unit's
+ * The battle as it is saved. No battle here and no rules: `World.toJSON`
+ * writes a `WorldSnapshot`, and `World.fromJSON` checks and restores one. A unit's
  * half is whole in this file but for its action, which may name another unit
  * and so waits until they all exist.
  */
@@ -20,6 +19,8 @@ import {
 } from '../Unit';
 import type { ActionPhase } from '../Action';
 import type { WorldCommand } from '../Command';
+import type { CampPendingUnit } from './Camps';
+import type { PressState } from './PressOn';
 import type { ObjectiveTeam, TeamObjective } from '../objective';
 import type { BattleRule } from '../battleRules';
 import type { PendingChainHop } from '../effects/interpreter';
@@ -84,46 +85,6 @@ export interface UnitSnapshot {
   effects: StatusEffect[];
 }
 
-/** One camp member not yet dripped in: one of its roster entry's `count`.
- *  Its stats are derived from the catalog when it spawns (gotcha #114). */
-export interface CampPendingUnit {
-  archetype: UnitArchetype;
-  level: number;
-}
-
-/**
- * One camp-spawn tile's camp for this battle.
- *
- * - `id` — the battle's key for the instance; `Unit.campId` points here.
- * - `defId` — the `config/camps.json` entry; its leash and rewards are read
- *   from the catalog when needed, never copied.
- * - `hostileTo` — the teams the whole camp fights: a team joins when it
- *   strikes a member (`World.markCampHostile`).
- * - `pending` — the members not yet dripped in, drained a tick at a time.
- * - `killedBy` — the team credited with clearing the camp, stamped when
- *   nothing is pending and no member lives (`World.campCleared`).
- */
-export interface CampInstance {
-  readonly id: number;
-  readonly defId: string;
-  readonly anchor: GridCoord;
-  readonly hostileTo: Set<ObjectiveTeam>;
-  readonly pending: CampPendingUnit[];
-  killedBy: ObjectiveTeam | null;
-}
-
-/**
- * Where a turn stands once its last enemy has fallen with a camp standing:
- *
- * - `offered`: the choice to press on is put, and the clock stands still.
- * - `pressed`: the squad is fighting on. `uncleared` is how many camps stood
- *   when it chose to, so one fewer is a camp cleared, and `actedTick` the
- *   last tick somebody in it stepped or struck.
- */
-export type PressOn =
-  | { readonly state: 'offered' }
-  | { readonly state: 'pressed'; readonly uncleared: number; readonly actedTick: number };
-
 /** The wire form of `CampInstance`; `hostileTo` flattens to a fixed-order
  *  array so the image is deterministic. */
 interface CampInstanceSnapshot {
@@ -175,7 +136,7 @@ export interface WorldSnapshot {
    *  insertion order. */
   camps: CampInstanceSnapshot[];
   campRng: RNGSnapshot | null;
-  pressOn: PressOn | null;
+  pressOn: PressState | null;
 }
 
 /** A unit as it is saved. */

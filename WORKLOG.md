@@ -204,3 +204,22 @@ commit. Run again whole, each at its own commit in a worktree: 187a and
 187b pass everything; 187c fails its typecheck and one docs test, both on
 that rename, and passes its other 4,586 tests and the smoke. 187d, whose
 hook ran on a still tree, puts it right. The commits are local.
+
+### 187f — the camps and pressing on (2026-12-28)
+
+`world/Camps.ts` (323 lines): the camps on the board and their stream,
+members dripping in, whom a camp has turned on, who cleared it.
+`world/PressOn.ts` (139): the offer to press on, the press, and when a won
+turn runs on. `World.ts` 1,675 → 1,414.
+
+New tests take each part alone, on a board of stand-in answers: where a
+member may drip in, a save's order and copies, which acts keep a press
+going, whom the squad is sent at. No shipped camp member is bigger than a
+tile, so the scatter of a bigger body is tested on a bandit grown for the
+test.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files, 59 of
+59 plants caught: 38 by a test that was there, 15 by the new ones alone,
+and 6 by a battle that never ends (stopped after a minute, where the
+control passes on the same files). The bench against 187a's commit, 16
+processes: 1.000 (0.994 to 1.009).

@@ -197,6 +197,8 @@ describe('withdrawing', () => {
     const never = board({ asks: false });
     winField(never);
     expect(asked.ended).toEqual(never.ended);
+    // Over, it holds no offer, and its save none.
+    expect(asked.world.toJSON().pressOn).toBeNull();
     expect(asked.world.currentTick).toBe(at);
     expect(at).toBe(never.world.currentTick);
   });

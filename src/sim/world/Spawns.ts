@@ -231,7 +231,7 @@ export class Spawns {
    * A camp member's summon joins the camp: it takes the summoner's team and
    * `campId`, and the camp's movement (`CampWanderBehavior`) in place of the
    * catalog's. As a member it counts toward clearing the camp
-   * (`World.campCleared`). A team's summon has no `campId` and the catalog's
+   * (`Camps.campCleared`). A team's summon has no `campId` and the catalog's
    * movement.
    */
   spawnSummon(

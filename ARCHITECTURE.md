@@ -146,11 +146,9 @@ src/
                              #     dealMiss/evade and returns null, and any other strike returns the HP it removed
                              # K1: applyDamage reads effectiveStats (def) + fires dealHit/takeHit/kill triggers (post-resolution)
                              # 47f: installBattleRules (once per battle; data serialized, handlers re-registered on fromJSON)
-                             # 75b: the CAMP REGISTRY (v34→v35) — camps Map<id, CampInstance {defId, anchor, hostileTo per-faction, pending drip queue, killedBy}> + the presence-gated campRng (null on camp-free worlds — byte-identity is the exit gate; cloneForRollout carries it conditionally); installCamps (once per battle) / campById / campsList / markCampHostile / campHostileTo
                              # `battle:ended` carries a `reason` beside the winner: 'decisive' | 'mutualWipe' | 'cap' (`resolveAtCap` is the only 'cap')
                              # v36→v37→v38: the damage trial's `strike` arm, added and removed again with the trial; a v37 snapshot is rejected
                              # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
-                             # 75e: aggro + kill credit ride dealDamage (damage is hostility's SINGLE source — the whole camp marks hostile to the striking faction; the drip-aware killedBy stamp waits for pending+living empty); hasUnclearedHostileCamp holds an ENEMY's decisive end; the player's is holdsForCamps (press on: `offersPressOn` is the driver's setting, off for every bot and restored copy, not serialized; `pressOn`, where the offer or the press stands, is; tick() stands still while an offer does); runCampDripScan (75c: per-tick portal drip onto the anchor) + primeCampSpawns (75h2: the setup-time first-member prime)
                              # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, or on all of them where the radius is 'board', via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
     world/                   # The World's parts, each with its own state; `World` makes them and
                              #      keeps their public names as one-line calls
@@ -170,6 +168,15 @@ src/
       Spawns.ts              # How a unit joins: placed at setup, summoned, seated from its team's
                              #      queue as a spawn tile empties, or put down as scenery. `addUnit`
                              #      builds and numbers every one
+      Camps.ts               # The camps on the board, on a stream of their own (null on a camp-free
+                             #      board): the first member seated at setup and the rest dripping onto
+                             #      the anchor, whom a camp has turned on (damage alone turns one), who
+                             #      cleared it (`battle:ended.campKills`). An enemy's win waits while a
+                             #      camp hostile to it stands
+      PressOn.ts             # The offer to press on when the last enemy falls with a camp standing:
+                             #      it stops the clock. `offersPressOn` is the driver's setting, off for
+                             #      every bot and restored copy, and not saved; where the offer or the
+                             #      press stands is
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

@@ -2,7 +2,6 @@ import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/events';
 import { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
-import { distanceBetween } from '../core/grid';
 import { GRID_SIZE, secondsToTicks } from '../config';
 import {
   type Unit,
@@ -13,9 +12,8 @@ import {
   type UnitTemplate,
 } from './Unit';
 import { phasesBeginningAt, type Action, type ActionPhase, type ActiveAction } from './Action';
-import { rangeForArchetype, glyphForArchetype, scaledUnit } from './archetypes';
 import type { WorldCommand } from './Command';
-import { OBJECTIVE_TEAMS, type ObjectiveTeam, type TeamObjective } from './objective';
+import type { ObjectiveTeam, TeamObjective } from './objective';
 import { periodicTickAmount } from './statusEffects';
 import { STATUS_DEFS, statusDef } from '../config/statuses';
 import type { StatusDef } from './effects/statusSchema';
@@ -28,7 +26,6 @@ import { processChainHops, type PendingChainHop } from './effects/interpreter';
 import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
 import {
   GROUND,
-  anchorFootprint,
   claimantOf,
   isFree,
   unitAt,
@@ -39,7 +36,6 @@ import {
 import { affectsMatch } from './effects/targeting';
 import { SIM } from '../config/sim';
 import { TILE_DEFS, TileGrid } from './TileGrid';
-import { CampWanderBehavior } from './behaviors/CampWanderBehavior';
 import { SPAWN_ACTION_ID } from './actions/SpawnAction';
 import { SWAP_ACTION_ID, isReservedSwapPartner, preFlipSwap } from './actions/SwapAction';
 import { MOVE_ACTION_ID } from './actions/MoveAction';
@@ -54,26 +50,24 @@ import { FORCED_MOVE_ACTION_ID, ForcedMoveAction, forcedMovePhases } from './act
 const FIRE_STATUS = statusDef('burn');
 const HEALING_STATUS = statusDef('rejuvenate');
 import type { SpawnRegion } from './layouts';
-import { deriveStats } from './stats';
 import { Ledger, type LedgerHost } from './world/Ledger';
 import { Objectives, type ObjectivesHost } from './world/Objectives';
 import { Claims, type ClaimsHost } from './world/Claims';
 import { ActionRunner, type ActionsHost } from './world/ActionRunner';
 import { Spawns, type SpawnsHost } from './world/Spawns';
+import { Camps, type CampsHost, type CampInstance } from './world/Camps';
+import { PressOn, type PressOnHost } from './world/PressOn';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
   snapshotUnit,
-  type CampInstance,
-  type CampPendingUnit,
-  type PressOn,
   type WorldSnapshot,
 } from './world/WorldSnapshot';
 import { STATS } from '../config/stats';
 import { ALL_UNIT_DEFS } from '../config/units';
-import { getCamp } from '../config/camps';
 
-export type { CampInstance, CampPendingUnit, WorldSnapshot } from './world/WorldSnapshot';
+export type { WorldSnapshot } from './world/WorldSnapshot';
+export type { CampInstance, CampPendingUnit } from './world/Camps';
 
 /**
  * A battle: the grid, the units, the tick. Its RNG is the caller's, seeded
@@ -128,22 +122,6 @@ export class World {
    */
   private battleRules: readonly BattleRule[] = [];
 
-  /**
-   * The camps, instance id → camp. A camp's facts live here, not on its
-   * units: behaviours hold no state (`behaviors/registry.ts`), and a camp's
-   * hostility outlives the member that was struck. Empty on a camp-free
-   * layout.
-   */
-  private readonly camps: Map<number, CampInstance> = new Map();
-  /**
-   * The camps' own stream (a wander's rolls, a drip's placement), never
-   * `rng` or `combatRng`. Null until `installCamps` stores one, which it
-   * does only when the layout rolled camps, so a camp-free world draws what
-   * it would with no camp code at all. The bot's rollout clone re-seeds it
-   * (`cloneForRollout`), so a camp's dice are sampled, not foreseen.
-   */
-  private _campRng: RNG | null = null;
-
   /** What the battle has earned and cost so far (`Ledger.ts`). */
   private readonly ledger: Ledger;
   /** What each team is ordered to do (`Objectives.ts`). */
@@ -157,6 +135,10 @@ export class World {
   private readonly actions: ActionRunner;
   /** How units join the battle (`Spawns.ts`). */
   private readonly spawns: Spawns;
+  /** The camps on the board (`Camps.ts`). */
+  private readonly camps: Camps;
+  /** The choice to press on against a camp (`PressOn.ts`). */
+  private readonly press: PressOn;
 
   private readonly bus: EventBus<GameEvents>;
   private tickCount = 0;
@@ -176,15 +158,6 @@ export class World {
    * before per-unit step so the apply-point is deterministic for replay.
    */
   private readonly commands: WorldCommand[] = [];
-  /**
-   * Whether this World's driver is asked to press on (`press:offered`) when
-   * the last enemy falls with a camp standing. Off, the squad withdraws at
-   * once, which is every bot's answer. The driver's setting, not the
-   * battle's state, so it isn't in the snapshot: a restored copy withdraws
-   * unless its driver asks.
-   */
-  offersPressOn = false;
-  private pressOn: PressOn | null = null;
   /** Set by a `withdraw`, for the drain to end the battle on: after its
    *  `command:applied`, which a journal must record before the end. */
   private withdrawing = false;
@@ -217,6 +190,8 @@ export class World {
     this.claims = this.cellClaims.byCell;
     this.actions = new ActionRunner(World.actionsHost(this));
     this.spawns = new Spawns(World.spawnsHost(this));
+    this.camps = new Camps(World.campsHost(this));
+    this.press = new PressOn(World.pressHost(this));
   }
 
   get currentTick(): number {
@@ -227,31 +202,13 @@ export class World {
     return this._ended;
   }
 
-  /** Whether the press-on offer stands, unanswered: the clock doesn't move. */
-  get pressOffered(): boolean {
-    return this.pressOn?.state === 'offered';
-  }
-
   /**
    * Behaviors and actions call this to publish sim events (unit:moved,
    * unit:attacked, etc.) without holding a reference to the bus.
    */
   emit<K extends keyof GameEvents>(event: K, payload: GameEvents[K]): void {
-    if (this.pressOn?.state === 'pressed') this.notePressAct(event, payload);
+    this.press.notePressAct(event, payload);
     this.bus.emit(event, payload);
-  }
-
-  /** Books a step or a strike by the squad while it presses on
-   *  (`PressOn.actedTick`). Every one comes through `emit`; a unit pushed
-   *  along didn't step, and its slide doesn't. */
-  private notePressAct(event: keyof GameEvents, payload: GameEvents[keyof GameEvents]): void {
-    let actor: number;
-    if (event === 'unit:moved') actor = (payload as GameEvents['unit:moved']).unitId;
-    else if (event === 'unit:swapped') actor = (payload as GameEvents['unit:swapped']).unitA;
-    else if (event === 'unit:attacked' || event === 'unit:missed') actor = (payload as GameEvents['unit:missed']).attackerId;
-    else return;
-    if (this.pressOn?.state !== 'pressed' || this.findUnit(actor)?.team !== 'player') return;
-    this.pressOn = { ...this.pressOn, actedTick: this.tickCount };
   }
 
   /**
@@ -278,67 +235,6 @@ export class World {
     assertBattleRules(rules);
     this.battleRules = rules;
     registerBattleRules(this, rules);
-  }
-
-  /**
-   * Installs the battle's camps and their stream (`battleSetup`, or
-   * `fromJSON`). Camps are rolled once a battle, so a call after camps are
-   * installed throws. An empty list stores nothing, the stream included, so
-   * a camp-free world keeps `campRng` null.
-   */
-  installCamps(camps: readonly CampInstance[], campRng: RNG): void {
-    if (this.camps.size > 0 || this._campRng !== null) {
-      throw new Error('World.installCamps: camps already installed');
-    }
-    if (camps.length === 0) return;
-    for (const camp of camps) {
-      if (this.camps.has(camp.id)) {
-        throw new Error(`World.installCamps: duplicate camp instance id ${camp.id}`);
-      }
-      this.camps.set(camp.id, camp);
-      // A probe's dial (`SIM.campsStartHostile`, shipped 0): every camp starts
-      // hostile to the player. Adding to a set is idempotent, so the
-      // `fromJSON` and rollout-clone installs leave a restored set as it was.
-      if (SIM.campsStartHostile > 0) camp.hostileTo.add('player');
-    }
-    this._campRng = campRng;
-  }
-
-  /** The camps' stream, null on a camp-free layout: the camp wander and the
-   *  drip draw on it. */
-  get campRng(): RNG | null {
-    return this._campRng;
-  }
-
-  /** The camp with this instance id, or undefined: for a null id (a unit
-   *  that is not a camp member's) as for an unknown one. */
-  campById(id: number | null): CampInstance | undefined {
-    return id === null ? undefined : this.camps.get(id);
-  }
-
-  /** Every camp in ascending id, the order the drip and the snapshot walk. */
-  campsList(): readonly CampInstance[] {
-    return Array.from(this.camps.values()).sort((a, b) => a.id - b.id);
-  }
-
-  /**
-   * Makes the whole camp hostile to `team` for the rest of the battle;
-   * `dealDamage` calls it when a team's unit damages a member. An unknown id
-   * throws, since a hostility write without its camp is a wiring bug.
-   */
-  markCampHostile(campId: number, team: ObjectiveTeam): void {
-    const camp = this.camps.get(campId);
-    if (camp === undefined) {
-      throw new Error(`World.markCampHostile: unknown camp instance id ${campId}`);
-    }
-    camp.hostileTo.add(team);
-  }
-
-  /** Whether the camp is hostile to `team`. False for a null or unknown id,
-   *  so a reader falls back to the passive default rather than throwing
-   *  mid-tick. */
-  campHostileTo(campId: number | null, team: ObjectiveTeam): boolean {
-    return this.campById(campId)?.hostileTo.has(team) ?? false;
   }
 
   /**
@@ -422,51 +318,15 @@ export class World {
     // the blow that clears the camp stamps `killedBy`. An attacker that is
     // not a combatant (a confused camp member) marks nothing.
     if (attacker && target.campId !== null && isCombatant(attacker.team)) {
-      this.markCampHostile(target.campId, attacker.team);
-      if (target.currentHp <= 0) this.recordCampKill(target.campId, attacker.team);
+      this.camps.markCampHostile(target.campId, attacker.team);
+      if (target.currentHp <= 0) this.camps.recordCampKill(target.campId, attacker.team);
     }
     // A squad pressing on is the one side left, so the camp is its kill even
     // when the last blow's striker is gone (a burn, an arrow in flight).
-    if (!attacker && target.campId !== null && target.currentHp <= 0 && this.pressOn !== null) {
-      this.recordCampKill(target.campId, 'player');
+    if (!attacker && target.campId !== null && target.currentHp <= 0 && this.press.state !== null) {
+      this.camps.recordCampKill(target.campId, 'player');
     }
     return final;
-  }
-
-  /**
-   * Stamps `killedBy` when a lethal blow leaves the camp cleared
-   * (`campCleared`), for `battle:ended.campKills`. The team is `dealDamage`'s
-   * resolved attacker's, so a strike and a tick with a living source both
-   * stamp; a tick whose source is dead has no team, and the stamp stays null
-   * unless the squad is pressing on.
-   */
-  private recordCampKill(campId: number, team: ObjectiveTeam): void {
-    const camp = this.camps.get(campId);
-    if (camp === undefined || !this.campCleared(camp)) return;
-    camp.killedBy = team;
-  }
-
-  /**
-   * A camp is cleared when nothing is pending and no member lives, so there
-   * is no credit while members are still dripping in. Read by the kill stamp
-   * and the turn-end gate (`hasUnclearedHostileCamp`).
-   */
-  private campCleared(camp: CampInstance): boolean {
-    if (camp.pending.length > 0) return false;
-    for (const u of this.units) {
-      if (u.campId === camp.id && u.currentHp > 0) return false;
-    }
-    return true;
-  }
-
-  /** Whether a camp hostile to `team` is still uncleared, which holds back an
-   *  enemy's decisive win (`checkBattleEnd`). An OR over the camps, so their
-   *  order doesn't matter. */
-  private hasUnclearedHostileCamp(team: ObjectiveTeam): boolean {
-    for (const camp of this.camps.values()) {
-      if (camp.hostileTo.has(team) && !this.campCleared(camp)) return true;
-    }
-    return false;
   }
 
   /**
@@ -598,13 +458,13 @@ export class World {
     // An offer to press on stands: the clock doesn't move until it is
     // answered, and a driver that doesn't ask withdraws. A `pressOn` queued
     // for this tick answers it, and the tick runs.
-    if (this.pressOffered) {
-      if (!this.offersPressOn) {
+    if (this.press.pressOffered) {
+      if (!this.press.asks) {
         this.emitBattleEnded('player', 'decisive');
         return;
       }
       this.drainCommands();
-      if (this._ended || this.pressOffered) return;
+      if (this._ended || this.press.pressOffered) return;
     }
     this.tickCount++;
     this.bus.emit('tick', { tick: this.tickCount });
@@ -658,7 +518,7 @@ export class World {
     this.spawns.runOverflowScan();
 
     // Each camp tries to seat its next pending member on its anchor.
-    this.runCampDripScan();
+    this.camps.runCampDripScan();
 
     // The chain hops due this tick. A unit a hop kills is reaped by the
     // `reapDead()` below, on this tick, as a strike's victim would be.
@@ -1031,96 +891,6 @@ export class World {
   }
 
   /**
-   * The camps' drip: each camp with members pending tries to seat the next
-   * one on its anchor this tick (`dripCampMember`), in ascending camp id.
-   */
-  private runCampDripScan(): void {
-    if (this.camps.size === 0 || this._campRng === null) return;
-    for (const camp of this.campsList()) {
-      this.dripCampMember(camp, false);
-    }
-  }
-
-  /**
-   * Seats each camp's first member at once, at battle setup, so it is
-   * present and targetable during the countdown as the two teams are; the
-   * rest drip in, since they share the anchor. `spawnCamps` calls it after
-   * `installCamps`.
-   */
-  primeCampSpawns(): void {
-    if (this.camps.size === 0 || this._campRng === null) return;
-    for (const camp of this.campsList()) {
-      this.dripCampMember(camp, true);
-    }
-  }
-
-  /**
-   * Seats one camp's next pending member on a footprint that covers its
-   * anchor, for the drip and the setup prime. The candidates are scanned in
-   * a fixed order (`random-intersect`), drawing on `campRng` only when more
-   * than one placement fits (gotcha #111). A blocked anchor waits: a member
-   * on the anchor always steps off (`CampWanderBehavior`), which is what
-   * keeps the queue moving. `instant` (the prime) skips the `SpawnAction`
-   * lockout and the fade; a drip keeps both.
-   */
-  private dripCampMember(camp: CampInstance, instant: boolean): void {
-    const next = camp.pending[0];
-    if (next === undefined) return;
-    const size = ALL_UNIT_DEFS[next.archetype]?.footprint ?? 1;
-    const cells = anchorFootprint(
-      camp.anchor,
-      size,
-      this,
-      (c) =>
-        isFinite(this.tileGrid.costAt(c)) &&
-        isFree(this, c) &&
-        claimantOf(this, c) === undefined,
-      'random-intersect',
-      this._campRng!,
-    );
-    if (cells === null) return;
-    camp.pending.shift();
-    // The minimum corner comes first, and it is the unit's `position`.
-    this.spawnCampUnit(camp, next, cells[0]!, instant);
-  }
-
-  /**
-   * Spawns one camp member, its stats from the catalog through `scaledUnit`
-   * (no draw), wired by `wireSpawned`. Unlike `Spawns.spawnFromQueue`, it is
-   * `neutral` with a `campId`, and its movement is `CampWanderBehavior`: a
-   * wander inside the leash while the camp is passive, `MovementBehavior`'s
-   * engagement once the camp's hostility admits a target. It is built here,
-   * not by `createMovementBehavior`, because a camp bandit shares the enemy
-   * bandit's catalog def, so the catalog's `movementBehavior` can't say it is
-   * a camp's. `instant` as in `dripCampMember`.
-   */
-  private spawnCampUnit(
-    camp: CampInstance,
-    spec: CampPendingUnit,
-    position: GridCoord,
-    instant: boolean,
-  ): Unit {
-    const template = scaledUnit(spec.archetype, spec.level);
-    const attackRange = rangeForArchetype(spec.archetype);
-    const derived = deriveStats(template.stats, attackRange);
-    const unit = this.spawns.addUnit(
-      {
-        team: 'camp',
-        archetype: spec.archetype,
-        glyph: glyphForArchetype(spec.archetype),
-        stats: template.stats,
-        derived,
-        position,
-        level: spec.level,
-        xp: template.xp,
-        campId: camp.id,
-      },
-      instant,
-    );
-    return this.spawns.wireSpawned(unit, new CampWanderBehavior(), instant);
-  }
-
-  /**
    * Applies a drained command, one case per kind. `setObjective` and
    * `clearObjective` change a team's objective; `noop` exercises the channel
    * in the snapshot tests. `setObjective` doesn't check its target: one
@@ -1138,71 +908,12 @@ export class World {
         this.objectives.setObjectiveAtWill(command.team);
         return;
       case 'pressOn':
-        if (this.pressOffered) this.beginPress();
+        if (this.press.pressOffered) this.press.beginPress();
         return;
       case 'withdraw':
-        if (this.pressOffered) this.withdrawing = true;
+        if (this.press.pressOffered) this.withdrawing = true;
         return;
     }
-  }
-
-  /**
-   * The squad presses on: the clock runs again, and it is sent at the camp
-   * member nearest its centre, unless the player's order is already on a
-   * standing camp. An order given later holds as any does.
-   */
-  private beginPress(): void {
-    this.pressOn = { state: 'pressed', uncleared: this.unclearedCamps().length, actedTick: this.tickCount };
-    const order = this.objectives.byTeam.player;
-    if ((order.mode === 'engage' || order.mode === 'focus') && order.target.kind === 'neutral') {
-      const mark = this.findUnit(order.target.unitId);
-      if (mark !== undefined && mark.campId !== null && mark.currentHp > 0) return;
-    }
-    const squad = this.units.filter((u) => u.team === 'player' && u.currentHp > 0);
-    const centre = {
-      x: squad.reduce((sum, u) => sum + u.position.x, 0) / squad.length,
-      y: squad.reduce((sum, u) => sum + u.position.y, 0) / squad.length,
-    };
-    let nearest: Unit | null = null;
-    for (const u of this.units) {
-      if (u.campId === null || u.currentHp <= 0) continue;
-      if (nearest === null || distanceBetween(u.position, centre) < distanceBetween(nearest.position, centre)) nearest = u;
-    }
-    // None on the board: the camp's last members are still to drip in.
-    if (nearest === null) return;
-    this.objectives.setObjective('player', {
-      mode: 'engage',
-      target: { kind: 'neutral', unitId: nearest.id },
-    });
-  }
-
-  /** The camps not cleared, in id order. */
-  private unclearedCamps(): CampInstance[] {
-    return this.campsList().filter((c) => !this.campCleared(c));
-  }
-
-  /**
-   * Whether the player's won turn runs on for the camps still standing: an
-   * offer is put to the driver, or the squad is pressing on. False ends the
-   * turn: no camp stands, the driver isn't asking, nobody is left who can
-   * strike (a lone healer), or a press has gone `SIM.pressStallTicks` with
-   * nobody in the squad stepping or striking.
-   */
-  private holdsForCamps(): boolean {
-    const camps = this.unclearedCamps();
-    if (camps.length === 0) return false;
-    const press = this.pressOn;
-    if (press?.state === 'pressed' && camps.length === press.uncleared) {
-      return this.tickCount - press.actedTick < SIM.pressStallTicks;
-    }
-    if (!this.offersPressOn) return false;
-    const strikers = this.units.some(
-      (u) => u.team === 'player' && u.currentHp > 0 && !u.behaviors.some((b) => b.kind === 'support_movement'),
-    );
-    if (!strikers) return false;
-    this.pressOn = { state: 'offered' };
-    this.bus.emit('press:offered', { camps: camps.map((c) => ({ campId: c.id, defId: c.defId })) });
-    return true;
   }
 
   private checkBattleEnd(): void {
@@ -1240,7 +951,7 @@ export class World {
     // ends it. Checked here, not in the loop above, whose early return would
     // cut the scan short, and only on the decisive path: after a mutual wipe
     // nobody is left to fight the camp.
-    if (playerAlive ? this.holdsForCamps() : this.hasUnclearedHostileCamp('enemy')) return;
+    if (playerAlive ? this.press.holdsForCamps() : this.camps.hasUnclearedHostileCamp('enemy')) return;
     this.emitBattleEnded(playerAlive ? 'player' : 'enemy', 'decisive');
   }
 
@@ -1253,7 +964,7 @@ export class World {
    * ended.
    */
   resolveAtCap(): void {
-    if (this.pressOn !== null) this.emitBattleEnded('player', 'decisive');
+    if (this.press.state !== null) this.emitBattleEnded('player', 'decisive');
     else this.emitBattleEnded('draw', 'cap');
   }
 
@@ -1268,14 +979,8 @@ export class World {
   ): void {
     if (this._ended) return;
     this._ended = true;
-    this.pressOn = null;
-    // The camps cleared, in id order; omitted when there are none.
-    const campKills: { campId: number; defId: string; killedBy: 'player' | 'enemy' }[] = [];
-    for (const camp of this.campsList()) {
-      if (camp.killedBy === 'player' || camp.killedBy === 'enemy') {
-        campKills.push({ campId: camp.id, defId: camp.defId, killedBy: camp.killedBy });
-      }
-    }
+    this.press.state = null;
+    const campKills = this.camps.campKills();
     this.bus.emit('battle:ended', {
       winner,
       // Why it ended, beside who won: a draw is a mutual wipe
@@ -1288,6 +993,7 @@ export class World {
       // Copies, so the payload shares nothing with the live accumulators.
       fallenPower: { ...this.ledger.fallenPower },
       tallies: { ...this.ledger.tallies },
+      // Left out when no camp was cleared.
       ...(campKills.length > 0 ? { campKills } : {}),
     });
   }
@@ -1389,19 +1095,8 @@ export class World {
       battleRules: this.battleRules.slice(),
       tallies: { ...this.ledger.tallies },
       fallenPower: { ...this.ledger.fallenPower },
-      // `hostileTo` in a fixed order, so the image doesn't depend on the
-      // order the hostility came in. The mutable parts are copied, so a later
-      // drip doesn't reach the snapshot.
-      camps: this.campsList().map((c) => ({
-        id: c.id,
-        defId: c.defId,
-        anchor: { ...c.anchor },
-        hostileTo: OBJECTIVE_TEAMS.filter((t) => c.hostileTo.has(t)),
-        pending: c.pending.map((p) => ({ ...p })),
-        killedBy: c.killedBy,
-      })),
-      campRng: this._campRng === null ? null : this._campRng.toJSON(),
-      pressOn: this.pressOn,
+      ...this.camps.save(),
+      pressOn: this.press.state,
     };
   }
 
@@ -1464,35 +1159,8 @@ export class World {
     // Installing the rules registers their handlers again.
     world.installBattleRules(snap.battleRules);
 
-    // Every `defId` must be in the catalog: the leash and the rewards are read
-    // from the def when needed, so a missing one would fail far from here,
-    // mid-tick. The mutable parts are copied.
-    for (const c of snap.camps) {
-      if (getCamp(c.defId) === undefined) {
-        throw new Error(`World.fromJSON: unknown camp def "${c.defId}"`);
-      }
-      world.camps.set(c.id, {
-        id: c.id,
-        defId: c.defId,
-        anchor: { ...c.anchor },
-        hostileTo: new Set(c.hostileTo),
-        pending: c.pending.map((p) => ({ ...p })),
-        killedBy: c.killedBy,
-      });
-    }
-    world._campRng = snap.campRng === null ? null : RNG.fromJSON(snap.campRng);
-    world.pressOn = snap.pressOn;
-    // A camp member whose instance isn't in the registry is a corrupt save —
-    // hostility reads would fall back to passive (`campHostileTo` answers
-    // false for an unknown id), the quiet mis-decode the version check
-    // exists to prevent.
-    for (const u of world.units) {
-      if (u.campId !== null && !world.camps.has(u.campId)) {
-        throw new Error(
-          `World.fromJSON: unit ${u.id} references unknown camp instance ${u.campId}`,
-        );
-      }
-    }
+    world.camps.restore(snap);
+    world.press.state = snap.pressOn;
 
     return world;
   }
@@ -1670,6 +1338,77 @@ export class World {
 
   liveSummonCount(summonerId: number): number {
     return this.spawns.liveSummonCount(summonerId);
+  }
+
+  // ── the camps (`Camps.ts`) ─────────────────────────────────────────────────
+
+  /** What the camps may use of the battle. */
+  private static campsHost(world: World): CampsHost {
+    return {
+      gridW: world.gridW,
+      gridH: world.gridH,
+      tileGrid: world.tileGrid,
+      units: world.units,
+      isFree: (cell) => isFree(world, cell),
+      claimantOf: (cell) => claimantOf(world, cell),
+      spawns: world.spawns,
+    };
+  }
+
+  installCamps(camps: readonly CampInstance[], campRng: RNG): void {
+    this.camps.installCamps(camps, campRng);
+  }
+
+  get campRng(): RNG | null {
+    return this.camps.rng;
+  }
+
+  campById(id: number | null): CampInstance | undefined {
+    return this.camps.campById(id);
+  }
+
+  campsList(): readonly CampInstance[] {
+    return this.camps.campsList();
+  }
+
+  markCampHostile(campId: number, team: ObjectiveTeam): void {
+    this.camps.markCampHostile(campId, team);
+  }
+
+  campHostileTo(campId: number | null, team: ObjectiveTeam): boolean {
+    return this.camps.campHostileTo(campId, team);
+  }
+
+  primeCampSpawns(): void {
+    this.camps.primeCampSpawns();
+  }
+
+  // ── pressing on (`PressOn.ts`) ─────────────────────────────────────────────
+
+  /** What pressing on may use of the battle. */
+  private static pressHost(world: World): PressOnHost {
+    return {
+      bus: world.bus,
+      get tickCount() {
+        return world.tickCount;
+      },
+      units: world.units,
+      findUnit: (id) => world.findUnit(id),
+      camps: world.camps,
+      objectives: world.objectives,
+    };
+  }
+
+  get offersPressOn(): boolean {
+    return this.press.asks;
+  }
+
+  set offersPressOn(asks: boolean) {
+    this.press.asks = asks;
+  }
+
+  get pressOffered(): boolean {
+    return this.press.pressOffered;
   }
 }
 

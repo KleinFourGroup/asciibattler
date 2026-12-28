@@ -12,7 +12,7 @@ import { getCamp } from '../../config/camps';
 import { SIM } from '../../config/sim';
 
 /**
- * A camp member's movement, the behaviour `World.spawnCampUnit` wires. Being
+ * A camp member's movement, the behaviour `Camps.spawnCampUnit` wires. Being
  * a camp member can't ride the catalog's `movementBehavior`, since a camp
  * bandit shares the enemy bandit's def. Two modes:
  *

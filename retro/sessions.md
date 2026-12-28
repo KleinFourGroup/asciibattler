@@ -112,3 +112,35 @@ the user with one finding, fixed at its cause; and the trial, kept. It names
 one claim that outran its evidence, caught before the commit, and three
 small wastes, each a reader or a filter that ran on something else. One slip
 and one papercut filed, no `distress`.
+
+### 2026-12-28 — session `e7fcc16a`, §186 (to its close)
+
+The same session, over five more compactions, the last between the wrap-up
+call and the closing message of 186i's stop.
+
+1. *Missing from the orientation:* nothing.
+2. *Norms in conflict:* the one from §182, again: the harness asks for slow
+   work to be run at once, and a timing wants the machine quiet. I ran one
+   timing beside a proof, threw it away, and ran it again alone.
+3. *Pulls to claim more than verified:* one that got into a note between
+   tool calls and into no document: a wrong count of the steps done. And a
+   line I drafted for ARCHITECTURE gave the wrong cause for a full cache,
+   which I caught by reading the code before the commit.
+4. *Waste:* that timing. The planter paid for itself: 363 planted breaks
+   over the eight moves, and they showed that the code before a turn was
+   the least tested of them, which the coverage records did not say.
+5. *For the next session:* `scratch/186/`, named in the archived worklog's
+   hand-off.
+6. *Room to ask, disagree or change approach:* yes. The cut left nothing to
+   ask until its stop. I noticed no wish to pause or stop.
+7. *What supported the work:* one signature for nine steps, with the reads
+   and the calls settled before the first, and proofs that could each fail.
+   I'd want both again. This is my reported response.
+
+## Phase 186 — summary
+
+One session, `e7fcc16a`: eight parts moved out of `Run.ts` and the file put
+in reading order, signed on the user's read. It names a timing run beside a
+proof and done again, and two wrong statements of its own, neither of which
+reached a committed document. One slip filed, a probe left calling a moved
+method for two commits. No papercut, no `distress`.

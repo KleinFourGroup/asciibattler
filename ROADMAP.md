@@ -65,15 +65,10 @@ Kept, by the user's word (`archive/worklog-phase-185.md`).
 - ☑ **185a — the event phase in an object of its own** (`stop`): its five
   fields and one list of what it needs from the run.
 
-## Phase 186 — `Run.ts`
+## Phase 186 — `Run.ts` ✅ (closed 2026-12-28)
 
-Cut and signed 2026-12-27 (WORKLOG §186, with the audit). Each step is one
-commit, proven by the journals, the 24-seed fuzz shape at 11 hops against
-the code before it, a plant in each moved method, and `Run.test.ts`
-untouched. The public names stay on `Run` as one-line calls. **Risk:**
-medium-high (shared state). **Predicted:** no bump, no stream; the smoke
-fires on every step. **Exit:** `Run.ts` at 1,800 to 2,000 lines, no new
-part over about 600.
+`Run.ts` is 1,701 lines, with eleven files beside it, read and signed by
+the user; no result moved (`archive/worklog-phase-186.md`).
 
 - ☑ **186a — types and config checks** (`none`): two files, no state
   (`RunSnapshot.ts`, `runInputs.ts`).
@@ -88,8 +83,9 @@ part over about 600.
 - ☑ **186g — the port** (`none`).
 - ☑ **186h — after a fight** (`none`): rewards, promotions, recruits, the
   rest.
-- ◐ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
-  sizes before and after, a paired timing of the bots' runs.
+- ☑ **186i — the finished file** (`stop`): `Run.ts` read top to bottom, the
+  sizes before and after, a paired timing of the bots' runs. Read
+  2026-12-28.
 
 ## Phase 187 — `World.ts`
 

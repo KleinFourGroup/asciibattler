@@ -6,13 +6,13 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §186, `Run.ts` taken apart** — built, 186a to 186i, and waiting for the user's read of the finished file ([WORKLOG.md](WORKLOG.md) §186, "The hand-off after 186i"); then §186's close and §187's kickoff, `World.ts`. The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** 186i.
+- **NEXT — ROUND 15 (The split): §187's kickoff, `World.ts`** — the paired bench and its bar, then the cut, put to the user ([ROADMAP.md](ROADMAP.md) §187; `scratch/186/` holds the readers and the proof scripts). The balance half is Round 15.5, the fight lab, after this round. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
 - **Tests:** **4576 main** in 323 files at 186h (its hook), **592 fuzz:smoke** in 61 and **1 fuzz:jobs-parity**; typecheck clean; the journal corpus, 35 journals, 0 differing at 186i.
 - **Model id: `claude-opus-5-6`** since 2026-12-23. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/worklog-phase-183.md`, "The Opus 5.6 review", its three proposals signed and done).
-- **Last phases: §184 and §185**, the layout editor's symmetry and brushes and the trial of the split, both closed 2026-12-27: the event phase is in `EventPhase.ts`, and the user kept it ([archive/worklog-phase-185.md](archive/worklog-phase-185.md)). §183, before the split, is in [archive/worklog-phase-183.md](archive/worklog-phase-183.md).
+- **Last phase: §186**, `Run.ts` taken apart, closed 2026-12-28: 1,701 lines, its state in eight parts ([archive/worklog-phase-186.md](archive/worklog-phase-186.md)). §184 and §185, the layout editor and the trial, are in [archive/worklog-phase-185.md](archive/worklog-phase-185.md).
 
 ## Current state
 

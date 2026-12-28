@@ -412,16 +412,10 @@ the still squads to Round 19 and the camp's return to Watches
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
 
-- [ ] **Split `Run.ts` and `World.ts`.** The two longest files in `src`
-  (4,025 and 2,423 lines at `943c7cff`) are too long for a person to walk
-  through in reasonable time (the user, closing B-15 for Round 8.5). Not as
-  moves under widened access: 123n's count found every group of `Run.ts`'s
-  methods reaching private state another group owns, so a split that
-  helps a reader moves a phase's state and its share of the save with it,
-  a second object, which needs a round whose charter allows one. Its
-  candidates: the event phase, whose six fields are its own, and the deck.
-  `World.ts` was not counted (`archive/post-118-worklog.md` §123, "123n"; the script is under
-  `scratch/123n/`, on that machine only).
+- [ ] **Split `World.ts`**, 2,675 lines, too long for a person to walk
+  through in reasonable time (the user, closing B-15 for Round 8.5, of it
+  and `Run.ts`). `Run.ts` was done at §186
+  (`archive/worklog-phase-186.md`); this is §187.
 
 - [ ] **§123's comment-pass leads, placed at its close.** The "Leads,
   not built" under `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d (a field

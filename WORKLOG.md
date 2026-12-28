@@ -112,3 +112,16 @@ names: `Ledger`, `Objectives`, `Claims`, `ActionRunner`, `Spawns`, `Camps`,
 **Signed** 2026-12-28, the cut, its reads and the four calls as leaned, and
 with them the two left from §186: `RunMap.ts` stays whole at 633 lines, and
 `World.ts` takes `Run.ts`'s shape.
+
+### 187a — the distance field in numbers (2026-12-28)
+
+`distanceField` (`blockedAlly.ts`) returns an `Int32Array` over
+`cellIndex`, with the scenery as a mask beside it. New tests: 60 random
+boards, none square, each against a second flood of the test's own, and the
+unit behind a boxed ally, which boxes nobody in.
+
+Proofs: 0 of 35 journals differ, the two fuzz shapes give the same six
+files. Of 14 plants 11 are caught, and the other three change nothing: a
+cell no route reaches reads -1, and the lines they touch only say so
+sooner. The bench, 8 processes: 0.862 (0.858 to 0.875) of the time before.
+From here the split's bar is measured against this commit.

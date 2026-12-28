@@ -93,7 +93,7 @@ Signed 2026-12-28, with its reads and four calls (WORKLOG §187). The split
 at most 1 % slower than the code after 187a. No bump, no stream; the parts
 in `src/sim/world/`.
 
-- ☐ **187a — the distance field in numbers** (`none`): `blockedAlly.ts`.
+- ☑ **187a — the distance field in numbers** (`none`): `blockedAlly.ts`.
 - ☐ **187b — the save's types, and the tick in named steps** (`none`).
 - ☐ **187c — the ledger and the objectives** (`none`).
 - ☐ **187d — the claims and the actions** (`none`).

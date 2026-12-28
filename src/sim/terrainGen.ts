@@ -73,7 +73,7 @@ type TotemCoord = GridCoord & { readonly archetype: string };
 export interface GeneratedTerrain {
   /** Every tile's kind, chasm, fire and healing tiles among them: a layout
    *  declares them, and a procedural board scatters fire when its theme
-   *  has it. Standing on fire sustains burn (`World.applyTileStatuses`). */
+   *  has it. Standing on fire sustains burn (`Statuses.applyTileStatuses`). */
   readonly tileGrid: TileGrid;
   readonly walls: readonly WallCoord[];
   /** Neutral obstacles that block movement and not sight (the def's

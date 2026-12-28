@@ -1,5 +1,5 @@
 /**
- * The aura engine core: the `aura` def field + `World.applyAuraStatuses`
+ * The aura engine core: the `aura` def field + `Statuses.applyAuraStatuses`
  * (the second sustain source beside the status tiles).
  *
  * Headless-first: every behavior here is pinned without the

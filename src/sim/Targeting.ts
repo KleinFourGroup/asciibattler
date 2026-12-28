@@ -43,7 +43,7 @@ export function findTarget(unit: Unit, world: World): Unit | null {
  * - A combatant and a combatant: on opposing teams.
  * - A combatant and a camp member: only once the candidate's camp is
  *   hostile to the seeker's team. A passive camp is scenery to targeting;
- *   a blow on a member (`World.dealDamage`) makes it hostile to the
+ *   a blow on a member (`Strikes.dealDamage`) makes it hostile to the
  *   striker's team. An ordered target on a passive camp is honoured by
  *   `currentTarget`, not admitted here.
  * - A camp member as the seeker: only the teams its camp is hostile to.
@@ -666,7 +666,7 @@ function updateConfusedTarget(unit: Unit, world: World, radius: number | null): 
     if (candidate.id === unit.id) continue;
     // A camp member is in the pool whatever its camp's hostility: a confused
     // unit may strike a passive camp member, and the blow makes the camp
-    // hostile (`World.dealDamage`). Scenery stays out.
+    // hostile (`Strikes.dealDamage`). Scenery stays out.
     if (candidate.team === 'scenery') continue;
     if (candidate.currentHp <= 0) continue;
     if (chebyshev(unit.position, candidate.position) > r) continue;

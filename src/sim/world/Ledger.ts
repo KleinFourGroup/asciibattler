@@ -110,7 +110,7 @@ export class Ledger {
   }
 
   /**
-   * Books damage to the XP ledger; `World.dealDamage` calls it after the HP
+   * Books damage to the XP ledger; `Strikes.dealDamage` calls it after the HP
    * change. It filters here, so `damageDealt.get(id)` at the battle's end is
    * already the damage that earns XP:
    *

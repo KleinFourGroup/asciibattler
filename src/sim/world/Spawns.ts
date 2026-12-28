@@ -289,7 +289,7 @@ export class Spawns {
    * selector never runs for it. `archetype` names a neutral def
    * (`NEUTRAL_DEFS`), which gives the glyph, the HP, whether it blocks line of
    * sight and a totem's auras, which the aura pass runs
-   * (`World.applyAuraStatuses`); `maxHp` overrides the def's HP, as a layout
+   * (`Statuses.applyAuraStatuses`); `maxHp` overrides the def's HP, as a layout
    * coord's `hp` does (`environment.ts`). Whether it can be hit is the def's
    * (`isCombatTargetable`).
    */

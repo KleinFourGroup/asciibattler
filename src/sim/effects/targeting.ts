@@ -110,7 +110,7 @@ export function affectsMatch(affects: readonly AffectsName[], unit: Unit, caster
 export function isCombatTargetable(u: Unit): boolean {
   if (u.currentHp <= 0) return false;
   // A camp member is a body in the blast: splash and chain arcs hit it, and a
-  // landed hit turns its camp hostile (`World.dealDamage`).
+  // landed hit turns its camp hostile (`Strikes.dealDamage`).
   return isCombatant(u.team) || u.team === 'camp' || isDestructibleNeutral(u.archetype);
 }
 

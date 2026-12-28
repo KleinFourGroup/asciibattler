@@ -29,7 +29,7 @@ export interface Ability {
    */
   readonly ignoresLineOfSight?: boolean;
   /**
-   * The def's aura, surfaced so `World.applyAuraStatuses` can find aura
+   * The def's aura, surfaced so `Statuses.applyAuraStatuses` can find aura
    * carriers through `unit.abilities` without reaching into `EffectAbility`'s
    * private def. Absent on every non-aura ability.
    */

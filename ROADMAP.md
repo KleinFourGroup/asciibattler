@@ -99,7 +99,7 @@ in `src/sim/world/`.
 - ☑ **187d — the claims and the actions** (`none`).
 - ☑ **187e — spawning** (`none`).
 - ☑ **187f — the camps and pressing on** (`none`).
-- ☐ **187g — strikes and statuses** (`none`).
+- ☑ **187g — strikes and statuses** (`none`).
 - ☐ **187h — forced moves** (`none`).
 - ☐ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
   the sizes, the bench over 16 processes.

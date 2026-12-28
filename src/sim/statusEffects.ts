@@ -143,7 +143,7 @@ export function foldEffects(base: UnitStats, effects: readonly StatusEffect[]): 
  * the source's stat when the op scales on one, times the effect's magnitude,
  * rounded. With no source stats (an environmental source, or a source no
  * longer in the world) a scaled op adds nothing to its `might`. The periodic
- * pass (`World.applyPeriodicEffects`) and the status readout both call this,
+ * pass (`Statuses.applyPeriodicEffects`) and the status readout both call this,
  * so the number a card shows is the tick's.
  */
 export function periodicTickAmount(

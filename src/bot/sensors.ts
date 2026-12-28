@@ -150,7 +150,7 @@ function statusHarms(def: StatusDef): boolean {
 /**
  * Whether standing on or stepping onto `kind` afflicts a unit. It mirrors
  * the sim's two apply sites; keep it in lockstep if they change:
- * - `World.applyTileStatuses` — `fire` sustains `burn` every tick, set by
+ * - `Statuses.applyTileStatuses` — `fire` sustains `burn` every tick, set by
  *   kind in code, not by the config (`healing` sustains rejuvenate, which
  *   helps and is no hazard).
  * - `World.applyTileEnterEffects` — `TileDef.statusOnEnter` (mud, poison).
@@ -175,7 +175,7 @@ export function isHazardKind(kind: TileKind): boolean {
  * application of poison) is a toll booth, not a wall: treated as a barrier,
  * it made terrain-edge hold rally armies at puddle edges while the passive
  * bot walked through and won. The split is the sim's, not a tuned number:
- * `World.applyTileStatuses` sustains a status every tick (fire's burn, set
+ * `Statuses.applyTileStatuses` sustains a status every tick (fire's burn, set
  * by kind in code) and `World.applyTileEnterEffects` applies one once on
  * entry. Keep it in lockstep if a new sustained kind lands there.
  */

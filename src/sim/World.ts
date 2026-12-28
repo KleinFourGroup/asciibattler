@@ -3,36 +3,18 @@ import type { GameEvents } from '../core/events';
 import { RNG } from '../core/RNG';
 import type { GridCoord } from '../core/types';
 import { GRID_SIZE, secondsToTicks } from '../config';
-import {
-  type Unit,
-  isCombatant,
-  type Archetype,
-  type Behavior,
-  type Team,
-  type UnitTemplate,
-} from './Unit';
+import type { Unit, Archetype, Behavior, Team, UnitTemplate } from './Unit';
 import { phasesBeginningAt, type Action, type ActionPhase, type ActiveAction } from './Action';
 import type { WorldCommand } from './Command';
 import type { ObjectiveTeam, TeamObjective } from './objective';
-import { periodicTickAmount } from './statusEffects';
-import { STATUS_DEFS, statusDef } from '../config/statuses';
 import type { StatusDef } from './effects/statusSchema';
-import { buildStatusEffect } from './effects/statusRuntime';
 import { TriggerDispatcher } from './triggers';
 import type { TriggerContextMap, TriggerHandler, TriggerName } from './triggers';
 import { assertBattleRules, registerBattleRules, type BattleRule } from './battleRules';
 import { createAction } from './actions/registry';
 import { processChainHops, type PendingChainHop } from './effects/interpreter';
 import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
-import {
-  GROUND,
-  claimantOf,
-  isFree,
-  unitAt,
-  unitDistance,
-  type Claim,
-  type OccupancyPlane,
-} from './occupancy';
+import { GROUND, claimantOf, isFree, unitAt, type Claim, type OccupancyPlane } from './occupancy';
 import { affectsMatch } from './effects/targeting';
 import { SIM } from '../config/sim';
 import { TILE_DEFS, TileGrid } from './TileGrid';
@@ -40,15 +22,6 @@ import { SPAWN_ACTION_ID } from './actions/SpawnAction';
 import { SWAP_ACTION_ID, isReservedSwapPartner, preFlipSwap } from './actions/SwapAction';
 import { MOVE_ACTION_ID } from './actions/MoveAction';
 import { FORCED_MOVE_ACTION_ID, ForcedMoveAction, forcedMovePhases } from './actions/ForcedMoveAction';
-/**
- * The statuses a tile sustains on the unit standing on it: `fire` sustains
- * `burn`, `healing` sustains `rejuvenate`. Resolved at module load, so a
- * catalog that lacks either fails at boot. The HP change is the status's
- * periodic tick (`applyPeriodicEffects`), so a tile's damage goes through
- * `dealDamage` like any other.
- */
-const FIRE_STATUS = statusDef('burn');
-const HEALING_STATUS = statusDef('rejuvenate');
 import type { SpawnRegion } from './layouts';
 import { Ledger, type LedgerHost } from './world/Ledger';
 import { Objectives, type ObjectivesHost } from './world/Objectives';
@@ -57,14 +30,14 @@ import { ActionRunner, type ActionsHost } from './world/ActionRunner';
 import { Spawns, type SpawnsHost } from './world/Spawns';
 import { Camps, type CampsHost, type CampInstance } from './world/Camps';
 import { PressOn, type PressOnHost } from './world/PressOn';
+import { Strikes, type StrikesHost } from './world/Strikes';
+import { Statuses, type StatusesHost } from './world/Statuses';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
   snapshotUnit,
   type WorldSnapshot,
 } from './world/WorldSnapshot';
-import { STATS } from '../config/stats';
-import { ALL_UNIT_DEFS } from '../config/units';
 
 export type { WorldSnapshot } from './world/WorldSnapshot';
 export type { CampInstance, CampPendingUnit } from './world/Camps';
@@ -139,6 +112,10 @@ export class World {
   private readonly camps: Camps;
   /** The choice to press on against a camp (`PressOn.ts`). */
   private readonly press: PressOn;
+  /** What a blow does (`Strikes.ts`). */
+  private readonly strikes: Strikes;
+  /** How a status comes and goes (`Statuses.ts`). */
+  private readonly statuses: Statuses;
 
   private readonly bus: EventBus<GameEvents>;
   private tickCount = 0;
@@ -192,6 +169,8 @@ export class World {
     this.spawns = new Spawns(World.spawnsHost(this));
     this.camps = new Camps(World.campsHost(this));
     this.press = new PressOn(World.pressHost(this));
+    this.strikes = new Strikes(World.strikesHost(this));
+    this.statuses = new Statuses(World.statusesHost(this));
   }
 
   get currentTick(): number {
@@ -288,144 +267,6 @@ export class World {
   }
 
   /**
-   * The one place HP falls: `defense` mitigation, the HP change, the XP
-   * ledger, and the camp's hostility and kill credit. Every source of damage
-   * comes here, a strike through `applyDamage` and a damage-over-time tick
-   * from `applyPeriodicEffects`. The events and the combat triggers stay
-   * with the callers, since each source has its own (a strike
-   * emits `unit:attacked` and fires `dealHit`, `takeHit` and `kill`; a tick
-   * emits `status:ticked`).
-   *
-   * A hit deals `max(STATS.minDamage, rawDamage − defense)`, so a
-   * high-defense target can't cancel a hit outright; `bypassDefense` skips
-   * the mitigation. Both operands are integers, so the result is too.
-   * `attacker` is undefined for a hit whose attacker is gone or a tick with
-   * no source, and then nothing is booked. Returns the damage dealt.
-   */
-  private dealDamage(
-    attacker: Unit | undefined,
-    target: Unit,
-    rawDamage: number,
-    opts: { bypassDefense: boolean },
-  ): number {
-    const final = opts.bypassDefense
-      ? rawDamage
-      : Math.max(STATS.minDamage, rawDamage - target.effectiveStats.defense);
-    target.currentHp -= final;
-    if (attacker) this.ledger.recordDamage(attacker.id, target, final);
-    // Here, so a blast's splash and a tick with a living source count too: a
-    // team that damages a camp member makes the whole camp hostile to it, and
-    // the blow that clears the camp stamps `killedBy`. An attacker that is
-    // not a combatant (a confused camp member) marks nothing.
-    if (attacker && target.campId !== null && isCombatant(attacker.team)) {
-      this.camps.markCampHostile(target.campId, attacker.team);
-      if (target.currentHp <= 0) this.camps.recordCampKill(target.campId, attacker.team);
-    }
-    // A squad pressing on is the one side left, so the camp is its kill even
-    // when the last blow's striker is gone (a burn, an arrow in flight).
-    if (!attacker && target.campId !== null && target.currentHp <= 0 && this.press.state !== null) {
-      this.camps.recordCampKill(target.campId, 'player');
-    }
-    return final;
-  }
-
-  /**
-   * Moves a struck unit's dodge meter by one evadable strike (`Dodge`), and
-   * says whether the strike is dodged. A unit with no dodge never dodges. Being
-   * held (stunned, frozen, panicked) changes nothing: the meter counts every
-   * evadable strike.
-   */
-  private takeDodge(target: Unit): boolean {
-    for (const { dodge } of target.abilities) {
-      if (dodge === undefined) continue;
-      target.dodgeMeter += dodge.dodges;
-      if (target.dodgeMeter < dodge.strikes) return false;
-      target.dodgeMeter -= dodge.strikes;
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Applies a strike: the target's dodge, or else `dealDamage`, the event and
-   * the combat triggers. Nothing is drawn here. The damage op calls it with
-   * `rawDamage` already scaled by the crit and a blast's ring, and decides
-   * whether a unit is struck at all.
-   *
-   * - `crit` — the flag the op rolled, carried to `unit:attacked`.
-   * - `evadable` — whether a dodge may stop it, the op's flag; false by
-   *   default, and then no meter moves.
-   * - `bypassDefense` — passed to `dealDamage`.
-   *
-   * A dodged strike emits `unit:missed`, fires `dealMiss` (the attacker's
-   * side) then `evade` (the dodger's), and does nothing else: no HP, no
-   * ledger, no camp angered, no `dealHit`.
-   *
-   * Returns the HP the strike removed, at most the HP its target had, or null
-   * for a dodged strike. The damage op notes both on its boundary's scratch:
-   * the null, so a status or a push rides only a strike that lands, and the HP,
-   * which a `lifesteal` after it heals by.
-   */
-  applyDamage(
-    attackerId: number,
-    target: Unit,
-    rawDamage: number,
-    opts: { crit: boolean; evadable?: boolean; bypassDefense?: boolean },
-  ): number | null {
-    // Looked up once, for the triggers; the lookup draws nothing.
-    const attacker = this.findUnit(attackerId);
-    if (opts.evadable === true && this.takeDodge(target)) {
-      this.emit('unit:missed', { attackerId, targetId: target.id });
-      if (attacker) {
-        this.fireTrigger('dealMiss', { attacker, target });
-        this.fireTrigger('evade', { target, attacker });
-      }
-      return null;
-    }
-    const hpBefore = Math.max(0, target.currentHp);
-    const final = this.dealDamage(attacker, target, rawDamage, {
-      bypassDefense: opts.bypassDefense ?? false,
-    });
-    const removed = hpBefore - Math.max(0, target.currentHp);
-    this.emit('unit:attacked', {
-      attackerId,
-      targetId: target.id,
-      damage: final,
-      crit: opts.crit,
-    });
-    // After the hit resolves, so a handler's change affects the next action,
-    // not this one. `kill` fires on a lethal blow, here where the attacker is
-    // known, before the reap. None fire with the attacker gone.
-    if (attacker) {
-      this.fireTrigger('dealHit', { attacker, target, damage: final, removed, crit: opts.crit });
-      this.fireTrigger('takeHit', { target, attacker, damage: final, crit: opts.crit });
-      if (target.currentHp <= 0) this.fireTrigger('kill', { attacker, victim: target });
-    }
-    return removed;
-  }
-
-  /**
-   * A steal: heals `striker` by `fraction` of the HP its blows removed, rounded,
-   * and clamped at its max HP. A striker at 0 takes nothing, since a body about
-   * to be reaped is not brought back (a confused caster's blast can take its
-   * own last HP). Emits `unit:healed` only when HP moved, with `bled`, the units
-   * it came from, as its `stolenFrom`. It books nothing to the healing ledger:
-   * the damage it rides on is already the XP.
-   */
-  stealHp(striker: Unit, fraction: number, removed: number, bled: readonly number[]): void {
-    if (striker.currentHp <= 0) return;
-    const healed = Math.min(Math.round(fraction * removed), striker.derived.maxHp - striker.currentHp);
-    if (healed <= 0) return;
-    striker.currentHp += healed;
-    this.emit('unit:healed', {
-      unitId: striker.id,
-      amount: healed,
-      healerId: striker.id,
-      stolenFrom: [...bled],
-    });
-  }
-
-  /**
    * Advances the battle one tick:
    *
    * 1. Drain the commands, so every unit sees them this tick, then revert
@@ -488,7 +329,7 @@ export class World {
         if (cd > 0) unit.actionCooldowns.set(actionId, cd - 1);
       }
 
-      this.expireStatuses(unit);
+      this.statuses.expireStatuses(unit);
 
       if (unit.activeAction !== null && this.actions.walkAction(unit, unit.activeAction)) continue;
 
@@ -527,90 +368,19 @@ export class World {
     // The periodic statuses, the one pass for HP over time; the tiles feed it
     // through the statuses they sustain (`applyTileStatuses`). A unit a tick
     // kills is reaped below, on this tick.
-    this.applyPeriodicEffects();
+    this.statuses.applyPeriodicEffects();
 
     // The auras, after the drip, so a member just dripped into an aura is
     // affected this tick, as a unit spawned onto a tile is below.
-    this.applyAuraStatuses();
+    this.statuses.applyAuraStatuses();
 
     // The tiles' statuses, after the queue is seated, so a unit spawned onto
     // fire or a healing tile is affected this tick. Then the reap, so a unit
     // killed this tick dies this tick.
-    this.applyTileStatuses();
+    this.statuses.applyTileStatuses();
     this.reapDead();
 
     this.checkBattleEnd();
-  }
-
-  /**
-   * Takes the statuses whose time is up off `unit`, before it acts, so a
-   * status just run out can't shape this tick's proposal. An `endOfTurn`
-   * effect lasts the battle and is never expired here. A status with a def
-   * emits `status:expired`; a plain stat effect expires silently.
-   */
-  private expireStatuses(unit: Unit): void {
-    for (const e of unit.expireEffects(this.tickCount)) {
-      if (e.key in STATUS_DEFS) {
-        this.bus.emit('status:expired', {
-          unitId: unit.id,
-          statusId: e.key,
-          sourceUnitId: e.sourceUnitId ?? null,
-        });
-      }
-    }
-  }
-
-  /**
-   * Applies a status from its def, the one way a status with a def reaches a
-   * unit: builds the `StatusEffect` (`buildStatusEffect`), merges it onto the
-   * unit under the def's merge policy, and emits `status:applied`. Callers:
-   * the `applyStatus` op, a battle rule, the tiles and the auras (through
-   * `sustainStatus` and `applyTileEnterEffects`).
-   *
-   * - `sourceUnitId` — the applier, or null for a tile.
-   * - `magnitude` — scales a periodic status's output, and stacks under the
-   *   `add` policy.
-   * - `durationSecondsOverride` — the op's own duration, in place of the def's.
-   *
-   * Two gates in the unit's def, read here so they hold for every source.
-   * `statusSusceptibility` lists the only statuses the unit can receive (a
-   * wall takes burn and frozen alone); absent, it takes all.
-   * `statusImmunities` lists those it never receives (the healer's panic), on
-   * either team. A gated status is dropped silently: nothing added, no event.
-   * The defs are read at call time (gotcha #114).
-   */
-  applyStatusEffect(
-    target: Unit,
-    def: StatusDef,
-    sourceUnitId: number | null,
-    magnitude = 1,
-    durationSecondsOverride?: number,
-  ): void {
-    const allow = ALL_UNIT_DEFS[target.archetype]?.statusSusceptibility;
-    if (allow && !allow.includes(def.id)) return;
-    const deny = ALL_UNIT_DEFS[target.archetype]?.statusImmunities;
-    if (deny?.includes(def.id)) return;
-    target.addEffect(
-      buildStatusEffect(def, this.tickCount, magnitude, sourceUnitId, durationSecondsOverride),
-    );
-    this.bus.emit('status:applied', { unitId: target.id, statusId: def.id, sourceUnitId });
-  }
-
-  /**
-   * Strips a status from a unit, if it carries it: water putting out a burn
-   * (`applyTileEnterEffects`). A status with a def emits `status:expired`, as
-   * one that runs out does, so the renderer clears its tint; a plain stat
-   * effect is stripped silently.
-   */
-  removeStatusEffect(target: Unit, statusId: string): void {
-    const removed = target.removeEffect(statusId);
-    if (removed && statusId in STATUS_DEFS) {
-      this.bus.emit('status:expired', {
-        unitId: target.id,
-        statusId,
-        sourceUnitId: removed.sourceUnitId ?? null,
-      });
-    }
   }
 
   /**
@@ -629,36 +399,14 @@ export class World {
   landForcedMove(unit: Unit, pusherId: number | null): void {
     const into = this.tileGrid.kindAt(unit.position);
     if (TILE_DEFS[into].drops !== true) {
-      this.applyTileEnterEffects(unit);
+      this.statuses.applyTileEnterEffects(unit);
       return;
     }
     if (unit.currentHp <= 0) return;
     const pusher = pusherId === null ? undefined : this.findUnit(pusherId);
     this.emit('unit:fell', { unitId: unit.id, into, pusherId: pusher?.id ?? null });
-    this.dealDamage(pusher, unit, unit.currentHp, { bypassDefense: true });
+    this.strikes.dealDamage(pusher, unit, unit.currentHp, { bypassDefense: true });
     if (pusher) this.fireTrigger('kill', { attacker: pusher, victim: unit });
-  }
-
-  /**
-   * A unit's entering a tile, called at a move's or a swap's flip, when the
-   * unit is on its new cell: strips the tile's `statusRemovedOnEnter` (water
-   * puts out a burn) and applies its `statusOnEnter` (mud poisons, with no
-   * source).
-   *
-   * Once per entry, unlike `applyTileStatuses`, which sustains a status every
-   * tick a unit stands on a tile: a step onto mud poisons once, and the
-   * cleanse comes only with the move that lands in water. A forced move's
-   * entry runs as its slide ends (`ForcedMoveAction`); a spawn or a summon's
-   * placement is not an entry.
-   */
-  applyTileEnterEffects(unit: Unit): void {
-    const def = this.tileGrid.defAt(unit.position);
-    if (def.statusRemovedOnEnter) {
-      this.removeStatusEffect(unit, def.statusRemovedOnEnter);
-    }
-    if (def.statusOnEnter) {
-      this.applyStatusEffect(unit, statusDef(def.statusOnEnter), null);
-    }
   }
 
   /**
@@ -668,154 +416,6 @@ export class World {
    */
   scheduleChainHop(hop: PendingChainHop): void {
     this.pendingChainHops.push(hop);
-  }
-
-  /**
-   * The periodic statuses. For each live unit's effect whose def has a
-   * `periodic` block, fire its op when the effect's `nextTickAt` comes due,
-   * then move the cursor on by one interval. The cadence is anchored at the
-   * first apply, so a top-up extends the duration without shifting the
-   * ticks. Damage goes through `dealDamage` under the op's `bypassDefense`;
-   * a heal clamps at maxHp. Both emit `status:ticked` with the HP change, not
-   * `unit:attacked` or `unit:healed`, so nothing is cued twice. A unit a tick
-   * kills ticks none of its other effects, and `reapDead` takes it.
-   *
-   * In `units` order, then each unit's effect order.
-   */
-  private applyPeriodicEffects(): void {
-    for (const unit of this.units) {
-      if (unit.currentHp <= 0) continue;
-      for (const effect of unit.effects) {
-        const def = STATUS_DEFS[effect.key];
-        if (!def?.periodic) continue;
-        if (effect.nextTickAt === undefined || this.tickCount < effect.nextTickAt) continue;
-
-        const op = def.periodic.op;
-        // A scaled op reads its applier's stat live, while the applier is
-        // still in `units`.
-        const applier =
-          op.scaling !== 'none' && effect.sourceUnitId != null
-            ? this.findUnit(effect.sourceUnitId)
-            : undefined;
-        const magnitude = periodicTickAmount(op, effect.magnitude, applier?.effectiveStats);
-        let amount = 0;
-        if (op.kind === 'damage') {
-          if (magnitude > 0) {
-            const source =
-              effect.sourceUnitId != null ? this.findUnit(effect.sourceUnitId) : undefined;
-            amount = this.dealDamage(source, unit, magnitude, { bypassDefense: op.bypassDefense });
-          }
-        } else {
-          // HoT — clamp at maxHp; credit the ledger only for a real source.
-          const before = unit.currentHp;
-          unit.currentHp = Math.min(unit.derived.maxHp, before + magnitude);
-          amount = unit.currentHp - before;
-          if (amount > 0 && effect.sourceUnitId != null) {
-            this.ledger.recordHealing(effect.sourceUnitId, amount);
-          }
-        }
-        this.bus.emit('status:ticked', {
-          unitId: unit.id,
-          statusId: def.id,
-          sourceUnitId: effect.sourceUnitId ?? null,
-          amount,
-        });
-        effect.nextTickAt += Math.max(1, secondsToTicks(def.periodic.everySeconds));
-        if (unit.currentHp <= 0) break; // dead — don't tick its remaining effects
-      }
-    }
-  }
-
-  /**
-   * The tiles' statuses: every live unit on a `fire` tile sustains `burn`,
-   * on a `healing` tile `rejuvenate`, with no source. The HP change is the
-   * status's periodic tick (`applyPeriodicEffects`).
-   *
-   * Every tick, so a unit catches fire the tick it steps in; the status's
-   * own `everySeconds` paces the damage. In `units` order.
-   */
-  private applyTileStatuses(): void {
-    for (const unit of this.units) {
-      // Scenery stands on no tile (a wall burns only from an `applyStatus`);
-      // a camp member is a body on a tile like any combatant.
-      if (unit.team === 'scenery') continue;
-      if (unit.currentHp <= 0) continue;
-      const kind = this.tileGrid.kindAt(unit.position);
-      if (kind === 'fire') this.sustainStatus(unit, FIRE_STATUS);
-      else if (kind === 'healing') this.sustainStatus(unit, HEALING_STATUS);
-    }
-  }
-
-  /**
-   * The auras: every live carrier (`Ability.aura`) sustains its aura's status
-   * on every live unit within `aura.radius` by `unitDistance`, or on every
-   * live one where the radius is `'board'`, that its `affects` admits
-   * (`affectsMatch`, by how the unit stands to the carrier); scenery is
-   * skipped. The carrier itself is in range, and covered when `affects` holds
-   * `self`. A unit that leaves keeps the status until its
-   * own `durationSeconds` runs out, and two auras of one status don't stack,
-   * since a sustain only tops up (`sustainStatus`; `aura.test.ts` pins it).
-   *
-   * In `units` order for both loops. Overlapping auras of one status top up
-   * to the same `expiresAtTick`, so the carriers' order changes nothing.
-   *
-   * A camp member's allies are every camp member on the board, whichever its
-   * camp, since the camps stand on one side (`sameSide`). No camp unit
-   * carries an aura. A totem is a scenery carrier, and it reads `affects`
-   * from the player's side (`relationToCaster`).
-   */
-  private applyAuraStatuses(): void {
-    for (const carrier of this.units) {
-      if (carrier.currentHp <= 0) continue;
-      for (const ability of carrier.abilities) {
-        const aura = ability.aura;
-        if (!aura) continue;
-        const def = statusDef(aura.statusId);
-        for (const unit of this.units) {
-          if (unit.currentHp <= 0) continue;
-          if (unit.team === 'scenery') continue;
-          if (!affectsMatch(aura.affects, unit, carrier, this)) continue;
-          if (aura.radius !== 'board' && unitDistance(carrier, unit) > aura.radius) continue;
-          this.sustainStatus(unit, def, carrier.id);
-        }
-      }
-    }
-  }
-
-  /**
-   * Sustains a status from a standing source, a tile underfoot or an aura in
-   * range. While the unit lacks the status it is applied through
-   * `applyStatusEffect`, which emits `status:applied` once (the renderer's
-   * flash) and records the source (an aura's carrier, or null for a tile).
-   * After that each tick tops up the duration directly, with no event, so a
-   * sustained unit never flashes again and the status never lapses, and the
-   * periodic cursor `nextTickAt` is left as it was, so a damage tick keeps its
-   * cadence. When the source goes the top-up stops, and the status runs out
-   * its `durationSeconds`.
-   *
-   * The top-up ignores the merge policy and the def's gates: only the first
-   * apply is gated, and a unit gated out never carries the status to top up.
-   * So a sustained status never stacks, whatever its `merge`.
-   *
-   * A periodic status keeps its first applier, whose stat a scaled op reads
-   * and who takes the credit. When that applier has died or left the world
-   * and a live carrier still sustains the status, the carrier takes it over,
-   * so a second carrier's aura keeps healing after the first carrier falls.
-   */
-  private sustainStatus(unit: Unit, def: StatusDef, sourceUnitId: number | null = null): void {
-    const existing = unit.effects.find((e) => e.key === def.id);
-    if (existing) {
-      existing.lifetime = {
-        kind: 'ticks',
-        expiresAtTick: this.tickCount + Math.max(1, secondsToTicks(def.durationSeconds)),
-      };
-      if (def.periodic && sourceUnitId !== null && existing.sourceUnitId != null && existing.sourceUnitId !== sourceUnitId) {
-        const applier = this.findUnit(existing.sourceUnitId);
-        if (!applier || applier.currentHp <= 0) existing.sourceUnitId = sourceUnitId;
-      }
-    } else {
-      this.applyStatusEffect(unit, def, sourceUnitId);
-    }
   }
 
   /**
@@ -1409,6 +1009,58 @@ export class World {
 
   get pressOffered(): boolean {
     return this.press.pressOffered;
+  }
+
+  // ── the strikes (`Strikes.ts`) ─────────────────────────────────────────────
+
+  /** What a strike may use of the battle. */
+  private static strikesHost(world: World): StrikesHost {
+    return {
+      emit: (event, payload) => world.emit(event, payload),
+      fireTrigger: (name, ctx) => world.fireTrigger(name, ctx),
+      findUnit: (id) => world.findUnit(id),
+      ledger: world.ledger,
+      camps: world.camps,
+      press: world.press,
+    };
+  }
+
+  applyDamage(attackerId: number, target: Unit, rawDamage: number, opts: { crit: boolean; evadable?: boolean; bypassDefense?: boolean }): number | null {
+    return this.strikes.applyDamage(attackerId, target, rawDamage, opts);
+  }
+
+  stealHp(striker: Unit, fraction: number, removed: number, bled: readonly number[]): void {
+    this.strikes.stealHp(striker, fraction, removed, bled);
+  }
+
+  // ── the statuses (`Statuses.ts`) ───────────────────────────────────────────
+
+  /** What the statuses may use of the battle. */
+  private static statusesHost(world: World): StatusesHost {
+    return {
+      bus: world.bus,
+      get tickCount() {
+        return world.tickCount;
+      },
+      units: world.units,
+      tileGrid: world.tileGrid,
+      findUnit: (id) => world.findUnit(id),
+      admits: (affects, unit, carrier) => affectsMatch(affects, unit, carrier, world),
+      strikes: world.strikes,
+      ledger: world.ledger,
+    };
+  }
+
+  applyStatusEffect(target: Unit, def: StatusDef, sourceUnitId: number | null, magnitude = 1, durationSecondsOverride?: number): void {
+    this.statuses.applyStatusEffect(target, def, sourceUnitId, magnitude, durationSecondsOverride);
+  }
+
+  removeStatusEffect(target: Unit, statusId: string): void {
+    this.statuses.removeStatusEffect(target, statusId);
+  }
+
+  applyTileEnterEffects(unit: Unit): void {
+    this.statuses.applyTileEnterEffects(unit);
   }
 }
 

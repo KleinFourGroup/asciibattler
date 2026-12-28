@@ -451,7 +451,7 @@ const FxSchema = z
   .partial();
 
 /**
- * A passive aura, run by `World.applyAuraStatuses` (a tick pass, as
+ * A passive aura, run by `Statuses.applyAuraStatuses` (a tick pass, as
  * `applyTileStatuses` is), not by the ability pipeline, so the carrier radiates
  * every tick while doing whatever else it does. Each tick the pass sustains
  * `statusId` on every live unit within `radius` (Chebyshev to the footprint,

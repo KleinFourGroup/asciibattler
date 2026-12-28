@@ -171,7 +171,7 @@ export class Camps {
 
   /**
    * Makes the whole camp hostile to `team` for the rest of the battle;
-   * `World.dealDamage` calls it when a team's unit damages a member. An
+   * `Strikes.dealDamage` calls it when a team's unit damages a member. An
    * unknown id throws, since a hostility write without its camp is a wiring
    * bug.
    */
@@ -193,7 +193,7 @@ export class Camps {
   /**
    * Stamps `killedBy` when a lethal blow leaves the camp cleared
    * (`campCleared`), for `battle:ended.campKills`. The team is
-   * `World.dealDamage`'s resolved attacker's, so a strike and a tick with a
+   * `Strikes.dealDamage`'s resolved attacker's, so a strike and a tick with a
    * living source both stamp; a tick whose source is dead has no team, and the
    * stamp stays null unless the squad is pressing on.
    */

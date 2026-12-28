@@ -71,7 +71,7 @@ export interface UnitStats {
   readonly magic: number;
   readonly luck: number;
   /** Flat mitigation: a hit lands `max(STATS.minDamage, rawDamage − defense)`
-   *  after the crit (`World.dealDamage`); damage with `bypassDefense` skips
+   *  after the crit (`Strikes.dealDamage`); damage with `bypassDefense` skips
    *  it. Read raw, with no derived layer. At least 0 in a def; a debuff may
    *  take the effective value below 0, and each point below adds a point to
    *  every strike. */

@@ -139,17 +139,11 @@ src/
                              # Serializable; WorldSnapshot (live version: HANDOFF 🧭; bumped E1 → 49e: I1 = agility→speed + precision/evasion; I5 = melee→mercenary rename + subclasses; I6 = removed UnitDerived.critChance, crit is per-ability now; J1 = added the shared objective; K1 = per-unit status effects; §31 = effect-scaling op-resolution slots; §36a = the in-flight claim registry; 47f = battleRules + tallies; 49e = the applyStatus applyTo axis)
                              # K1: registerTrigger/fireTrigger — combat/lifecycle trigger dispatch (the L daemon seam; NOT bus events)
                              # E1: combatRng (forked from rng)
-                             # GP2: applyDamage() — the single combat-damage chokepoint (HP -= + ledger
-                             #      + unit:attacked emit + subtractive defense mitigation); tile damage bypasses it
                              # Round 9 (§137): no to-hit roll (precision, evasion, accuracy and the tile mods deleted)
-                             # the dodge (v42→v43): an evadable strike moves its target's dodgeMeter in applyDamage; a dodged one emits unit:missed, fires
-                             #     dealMiss/evade and returns null, and any other strike returns the HP it removed
-                             # K1: applyDamage reads effectiveStats (def) + fires dealHit/takeHit/kill triggers (post-resolution)
                              # 47f: installBattleRules (once per battle; data serialized, handlers re-registered on fromJSON)
                              # `battle:ended` carries a `reason` beside the winner: 'decisive' | 'mutualWipe' | 'cap' (`resolveAtCap` is the only 'cap')
                              # v36→v37→v38: the damage trial's `strike` arm, added and removed again with the trial; a v37 snapshot is rejected
                              # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
-                             # 76a: applyAuraStatuses — the aura pass (every live carrier with Ability.aura sustains its status on live units within Chebyshev radius, footprint-aware, or on all of them where the radius is 'board', via the 27d sustainStatus chokepoint — linger = the status's own lifetime; overlap tops up to one expiry; NO bump — aura state is refresh-lifetime statuses)
     world/                   # The World's parts, each with its own state; `World` makes them and
                              #      keeps their public names as one-line calls
       WorldSnapshot.ts       # The save's shape with WORLD_SCHEMA_VERSION, and a unit's half of it
@@ -177,6 +171,14 @@ src/
                              #      it stops the clock. `offersPressOn` is the driver's setting, off for
                              #      every bot and restored copy, and not saved; where the offer or the
                              #      press stands is
+      Strikes.ts             # What a blow does: the dodge (its meter on the unit), then
+                             #      `dealDamage`, the one place HP falls (defense, XP, the camp it
+                             #      angers), then the events and the combat triggers; a steal's heal.
+                             #      A periodic status's tick comes to `dealDamage` too. No state
+      Statuses.ts            # How a status with a def comes and goes: one way on (`applyStatusEffect`,
+                             #      behind the unit def's gates) and two off, the periodic ticks, and
+                             #      what a tile or an aura sustains every tick: put on once, then topped
+                             #      up, so two auras of one status don't stack. No state
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

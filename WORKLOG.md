@@ -223,3 +223,19 @@ Proofs: 0 of 35 journals differ, the two shapes the same six files, 59 of
 and 6 by a battle that never ends (stopped after a minute, where the
 control passes on the same files). The bench against 187a's commit, 16
 processes: 1.000 (0.994 to 1.009).
+
+### 187g — strikes and statuses (2026-12-28)
+
+`world/Strikes.ts` (182 lines): what a blow does, from the dodge to the one
+place HP falls and what it wakes. `world/Statuses.ts` (305): how a status
+comes and goes, and what a tile or an aura sustains. Neither keeps state.
+`World.ts` 1,414 → 1,066.
+
+New tests: who is credited with a camp and whom it turns on, what a unit's
+def keeps off it, the way off for a plain stat effect (187b's open plant),
+and the periodic, tile and aura passes leaving the fallen alone.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files, 55 of
+55 plants caught, 12 of them by the new tests. The bench against 187a's
+commit, 16 processes: 1.008 (1.001 to 1.018), under the bar, but copying a
+World costs 10 % more than it did. Why is the next entry's.

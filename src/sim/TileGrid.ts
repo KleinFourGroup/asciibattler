@@ -35,7 +35,7 @@ export type TileKind =
  * (pathfinding), and status hooks on entering
  * (`World.applyTileEnterEffects`). The statuses sustained while
  * standing on `fire` (burn) and `healing` (rejuvenate) are not here: they are
- * keyed by kind in `World.applyTileStatuses`.
+ * keyed by kind in `Statuses.applyTileStatuses`.
  *
  * Never serialized (a snapshot holds only the `TileKind` string, see
  * `TileGridSnapshot`), so adding a kind or tuning a cost never bumps a

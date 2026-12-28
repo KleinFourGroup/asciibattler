@@ -538,7 +538,7 @@ export class BattleRenderer {
 
   /**
    * An aura over the whole board: a mote from the carrier to each unit it
-   * reaches, by the aura pass's own rule (`World.applyAuraStatuses`: alive,
+   * reaches, by the aura pass's own rule (`Statuses.applyAuraStatuses`: alive,
    * not scenery, its `affects`), so the board's reach reads as the units it
    * touches.
    */

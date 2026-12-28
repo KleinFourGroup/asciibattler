@@ -7,7 +7,7 @@
  * might plus its scaling stat; a crit, with chance `critBase + luck ×
  * critPerLuck` capped at `critCap`, multiplies it by `critMult`; then the
  * target's defense comes off, floored at `minDamage`, unless the op
- * bypasses defense (`src/sim/effects/interpreter.ts`, `World.dealDamage`).
+ * bypasses defense (`src/sim/effects/interpreter.ts`, `Strikes.dealDamage`).
  * The cadence is `max(1, round(cooldown × max(minScale, 1 − speed × perStat)
  * × 20))` ticks when the ability is speed-scaled.
  *

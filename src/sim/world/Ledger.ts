@@ -38,7 +38,7 @@ export class Ledger {
   readonly damageDealt: Map<number, number> = new Map();
   /**
    * Every player unit spawned this battle with a roster slot, unit id →
-   * `rosterIndex`, set in `World.addUnit`. An entry outlives its unit, so a
+   * `rosterIndex`, set in `Spawns.addUnit`. An entry outlives its unit, so a
    * fallen unit is still paid at `battle:ended` (`computeXpAwards` says
    * how).
    */

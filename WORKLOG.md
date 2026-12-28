@@ -179,3 +179,28 @@ The bench against 187a's commit, 24 processes in two runs: 1.009 (0.965 to
 
 Seen and left: a boss that waits in the spawn queue joins without its flag.
 Nothing in the shipped game makes a wave long enough; in TODO.
+
+### 187e — spawning (2026-12-28)
+
+`world/Spawns.ts` (395 lines): the unit ids, the queues, the regions, and
+every way a unit joins, with their half of the save. `World.ts` 1,991 →
+1,675. The two teams in a fixed order had two lists, the World's and the
+objectives'; `objective.ts` now holds the one. The battle's end asked twice
+whether nobody is left, and asks once.
+
+New tests: the queue seated past a claimed tile, what a queued unit brings
+with it, a team with nobody on the board, scenery no def names (a throw
+nothing reached), the numbering across a load.
+
+Proofs: 0 of 35 journals differ, the two shapes the same six files, 39 of
+39 plants caught, nine of them by the new tests alone. The bench against
+187a's commit, 16 processes: 1.004 (0.999 to 1.015).
+
+**187c's commit doesn't typecheck alone.** The pre-commit hook tests a copy
+of the staged files only when the tree holds something the commit doesn't.
+At 187a, 187b and 187c the tree was clean, so it read the tree itself while
+I went on editing it, and my rename of `Uses.ts` for 187d landed in 187c's
+commit. Run again whole, each at its own commit in a worktree: 187a and
+187b pass everything; 187c fails its typecheck and one docs test, both on
+that rename, and passes its other 4,586 tests and the smoke. 187d, whose
+hook ran on a still tree, puts it right. The commits are local.

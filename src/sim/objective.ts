@@ -51,6 +51,9 @@ export type ObjectiveTarget =
  *  `World.objectiveFor` answers `atWill` for one. */
 export type ObjectiveTeam = 'player' | 'enemy';
 
+/** The two of them in a fixed order, wherever both are walked. */
+export const OBJECTIVE_TEAMS = ['player', 'enemy'] as const satisfies readonly ObjectiveTeam[];
+
 /** A team's objective, always present; the modes are described above. */
 export type TeamObjective =
   | { readonly mode: 'atWill' }

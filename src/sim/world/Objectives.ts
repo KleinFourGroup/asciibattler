@@ -7,13 +7,8 @@
 import type { EventBus } from '../../core/EventBus';
 import type { GameEvents } from '../../core/events';
 import { type Unit, isCombatant, type Team } from '../Unit';
-import { AT_WILL, type ObjectiveTeam, type TeamObjective } from '../objective';
+import { AT_WILL, OBJECTIVE_TEAMS, type ObjectiveTeam, type TeamObjective } from '../objective';
 import type { WorldSnapshot } from './WorldSnapshot';
-
-/** The teams that carry an objective (neutrals never do), for the per-team
- *  scan that reverts an objective whose target died. Typed as a tuple so it
- *  indexes the `objectives` record directly. */
-const OBJECTIVE_TEAMS = ['player', 'enemy'] as const;
 
 /** What the objectives need from the battle. `World.objectivesHost` answers it. */
 export interface ObjectivesHost {

@@ -659,7 +659,7 @@ META-ROADMAP §"Round 18 — Events and rewards" names each row's place.
 
 - [ ] **A boss that waits in the spawn queue joins without its flag.**
   `spawnFromQueue` passes no `boss`, as `spawnUnit` does, so a push or a
-  pull could drop it off the board. A wave is sized from the base hand of
+  pull could drop it into a chasm or deep water. A wave is sized from the base hand of
   6, and at 6 every boss is placed at setup; the Generalissimo, last in two
   of his waves, would queue from a base of 8, and the Luminant from 9.
   Nothing shipped raises the base: it matters the day a daemon does (found

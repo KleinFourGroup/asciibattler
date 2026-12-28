@@ -5,27 +5,17 @@ import type { GridCoord } from '../core/types';
 import { distanceBetween } from '../core/grid';
 import { GRID_SIZE, secondsToTicks } from '../config';
 import {
-  Unit,
+  type Unit,
   isCombatant,
   type Archetype,
   type Behavior,
   type Team,
-  type UnitArchetype,
-  type UnitDerived,
-  type UnitStats,
   type UnitTemplate,
 } from './Unit';
 import { phasesBeginningAt, type Action, type ActionPhase, type ActiveAction } from './Action';
-import {
-  abilityIdsForArchetype,
-  rangeForArchetype,
-  glyphForArchetype,
-  targetingForArchetype,
-  scaledUnit,
-} from './archetypes';
+import { rangeForArchetype, glyphForArchetype, scaledUnit } from './archetypes';
 import type { WorldCommand } from './Command';
-import type { ObjectiveTeam, TeamObjective } from './objective';
-import type { StatusEffect } from './statusEffects';
+import { OBJECTIVE_TEAMS, type ObjectiveTeam, type TeamObjective } from './objective';
 import { periodicTickAmount } from './statusEffects';
 import { STATUS_DEFS, statusDef } from '../config/statuses';
 import type { StatusDef } from './effects/statusSchema';
@@ -35,8 +25,6 @@ import type { TriggerContextMap, TriggerHandler, TriggerName } from './triggers'
 import { assertBattleRules, registerBattleRules, type BattleRule } from './battleRules';
 import { createAction } from './actions/registry';
 import { processChainHops, type PendingChainHop } from './effects/interpreter';
-import { createMovementBehavior } from './behaviors/registry';
-import { createAbility } from './abilities/registry';
 import { updateTarget, validNeutralObjectiveTarget } from './Targeting';
 import {
   GROUND,
@@ -51,9 +39,8 @@ import {
 import { affectsMatch } from './effects/targeting';
 import { SIM } from '../config/sim';
 import { TILE_DEFS, TileGrid } from './TileGrid';
-import { AbilityBehavior } from './behaviors/AbilityBehavior';
 import { CampWanderBehavior } from './behaviors/CampWanderBehavior';
-import { SPAWN_ACTION_ID, SpawnAction } from './actions/SpawnAction';
+import { SPAWN_ACTION_ID } from './actions/SpawnAction';
 import { SWAP_ACTION_ID, isReservedSwapPartner, preFlipSwap } from './actions/SwapAction';
 import { MOVE_ACTION_ID } from './actions/MoveAction';
 import { FORCED_MOVE_ACTION_ID, ForcedMoveAction, forcedMovePhases } from './actions/ForcedMoveAction';
@@ -67,11 +54,12 @@ import { FORCED_MOVE_ACTION_ID, ForcedMoveAction, forcedMovePhases } from './act
 const FIRE_STATUS = statusDef('burn');
 const HEALING_STATUS = statusDef('rejuvenate');
 import type { SpawnRegion } from './layouts';
-import { ZERO_STATS, deriveStats, inertDerived } from './stats';
+import { deriveStats } from './stats';
 import { Ledger, type LedgerHost } from './world/Ledger';
 import { Objectives, type ObjectivesHost } from './world/Objectives';
 import { Claims, type ClaimsHost } from './world/Claims';
 import { ActionRunner, type ActionsHost } from './world/ActionRunner';
+import { Spawns, type SpawnsHost } from './world/Spawns';
 import {
   WORLD_SCHEMA_VERSION,
   savedUnit,
@@ -79,27 +67,13 @@ import {
   type CampInstance,
   type CampPendingUnit,
   type PressOn,
-  type SpawnQueueSnapshot,
-  type SpawnRegionAssignment,
   type WorldSnapshot,
 } from './world/WorldSnapshot';
 import { STATS } from '../config/stats';
-import { NEUTRAL_DEFS, ALL_UNIT_DEFS } from '../config/units';
+import { ALL_UNIT_DEFS } from '../config/units';
 import { getCamp } from '../config/camps';
 
 export type { CampInstance, CampPendingUnit, WorldSnapshot } from './world/WorldSnapshot';
-
-/** The maxHp of a neutral whose def has no `hp` (indestructible), so its unit
- *  is alive and blocks pathing and line of sight. Never a damage target:
- *  `isCombatTargetable` asks whether the def has `hp`, not this value. */
-const NOMINAL_NEUTRAL_MAXHP = 1;
-
-/**
- * The two teams in a fixed order, for the queue scan and for `hostileTo` in
- * the snapshot. Camp members and scenery never queue (scenery has no
- * template) and never enter a camp's `hostileTo`.
- */
-const QUEUE_TEAMS: readonly ObjectiveTeam[] = ['player', 'enemy'];
 
 /**
  * A battle: the grid, the units, the tick. Its RNG is the caller's, seeded
@@ -181,10 +155,11 @@ export class World {
   readonly claims: ReadonlyMap<string, Claim>;
   /** What the units are doing (`ActionRunner.ts`). */
   private readonly actions: ActionRunner;
+  /** How units join the battle (`Spawns.ts`). */
+  private readonly spawns: Spawns;
 
   private readonly bus: EventBus<GameEvents>;
   private tickCount = 0;
-  private nextUnitId = 1;
   private _ended = false;
   /**
    * A one-way latch, set on the first tick both teams field a living
@@ -201,19 +176,6 @@ export class World {
    * before per-unit step so the apply-point is deterministic for replay.
    */
   private readonly commands: WorldCommand[] = [];
-  /**
-   * Each team's units waiting for a spawn tile: battle setup queues the
-   * ones its region has no tile for, and `runOverflowScan` seats them at the
-   * tick's end as tiles empty. First in, first out, so the roster's order
-   * holds.
-   */
-  private readonly spawnQueues: Map<Team, UnitTemplate[]> = new Map();
-  /**
-   * Each team's spawn region. `runOverflowScan` takes the first free cell
-   * in `region.tiles`' stored order, so where a queued unit lands is fixed
-   * by the queue's order and the tiles'.
-   */
-  private readonly spawnRegions: Map<Team, SpawnRegion> = new Map();
   /**
    * Whether this World's driver is asked to press on (`press:offered`) when
    * the last enemy falls with a camp standing. Off, the squad withdraws at
@@ -254,6 +216,7 @@ export class World {
     this.cellClaims = new Claims(World.claimsHost(this));
     this.claims = this.cellClaims.byCell;
     this.actions = new ActionRunner(World.actionsHost(this));
+    this.spawns = new Spawns(World.spawnsHost(this));
   }
 
   get currentTick(): number {
@@ -426,35 +389,6 @@ export class World {
       this.bus.emit('command:applied', { tick: effectiveTick, command: cmd });
     }
     if (this.withdrawing) this.emitBattleEnded('player', 'decisive');
-  }
-
-  /**
-   * Register the authoritative spawn region for a team. Battle setup
-   * calls this once per team after picking regions; the overflow scan
-   * uses the stored region to find free tiles. A second call for the same
-   * team replaces its region.
-   */
-  setTeamSpawnRegion(team: Team, region: SpawnRegion): void {
-    this.spawnRegions.set(team, region);
-  }
-
-  /**
-   * Push a template onto a team's overflow queue. Used by battleSetup
-   * when a team's roster has more units than its region has tiles —
-   * the extras spawn in as tiles vacate, in queue (FIFO) order.
-   */
-  queueUnit(team: Team, template: UnitTemplate): void {
-    let q = this.spawnQueues.get(team);
-    if (!q) {
-      q = [];
-      this.spawnQueues.set(team, q);
-    }
-    q.push(template);
-  }
-
-  /** Test/debug read of the queue depth for a team. */
-  queueLength(team: Team): number {
-    return this.spawnQueues.get(team)?.length ?? 0;
   }
 
   /**
@@ -721,7 +655,7 @@ export class World {
     // After the tick's deaths and moves, seat the queued units whose region
     // has a free tile; before `checkBattleEnd`, so a wiped team with units
     // queued reinforces before the battle ends.
-    this.runOverflowScan();
+    this.spawns.runOverflowScan();
 
     // Each camp tries to seat its next pending member on its anchor.
     this.runCampDripScan();
@@ -1039,32 +973,6 @@ export class World {
   }
 
   /**
-   * Seats queued units: for each team with a queue, walks its region's
-   * tiles in stored order and spawns the next template on each free,
-   * unclaimed one. A spawn emits `unit:spawned` with `instant: false`, so the
-   * renderer fades it in, and is seated with a `SpawnAction`, which keeps it
-   * busy for `SIM.spawnDurationTicks`. The order is `QUEUE_TEAMS`, then the
-   * queue's, then the tiles'.
-   */
-  private runOverflowScan(): void {
-    for (const team of QUEUE_TEAMS) {
-      const queue = this.spawnQueues.get(team);
-      if (!queue || queue.length === 0) continue;
-      const region = this.spawnRegions.get(team);
-      if (!region) continue;
-
-      for (const tile of region.tiles) {
-        if (queue.length === 0) break;
-        // A unit seated on a moving unit's claimed destination would collide
-        // with it at its flip.
-        if (this.cellClaims.isOccupied(tile) || claimantOf(this, tile) !== undefined) continue;
-        const template = queue.shift()!;
-        this.spawnFromQueue(template, team, tile);
-      }
-    }
-  }
-
-  /**
    * A forced move, a push or a pull: puts `unit` on `to` at once and holds it
    * there while its glyph slides `cells` cells (`ForcedMoveAction`), at
    * `SIM.pushSecondsPerCell` a cell. The cell changes now, not at a flip, so a
@@ -1178,7 +1086,7 @@ export class World {
 
   /**
    * Spawns one camp member, its stats from the catalog through `scaledUnit`
-   * (no draw), wired by `wireSpawned`. Unlike `spawnFromQueue`, it is
+   * (no draw), wired by `wireSpawned`. Unlike `Spawns.spawnFromQueue`, it is
    * `neutral` with a `campId`, and its movement is `CampWanderBehavior`: a
    * wander inside the leash while the camp is passive, `MovementBehavior`'s
    * engagement once the camp's hostility admits a target. It is built here,
@@ -1195,7 +1103,7 @@ export class World {
     const template = scaledUnit(spec.archetype, spec.level);
     const attackRange = rangeForArchetype(spec.archetype);
     const derived = deriveStats(template.stats, attackRange);
-    const unit = this.addUnit(
+    const unit = this.spawns.addUnit(
       {
         team: 'camp',
         archetype: spec.archetype,
@@ -1209,32 +1117,7 @@ export class World {
       },
       instant,
     );
-    return this.wireSpawned(unit, new CampWanderBehavior(), instant);
-  }
-
-  private spawnFromQueue(template: UnitTemplate, team: Team, position: GridCoord): Unit {
-    const attackRange = rangeForArchetype(template.archetype);
-    const derived = deriveStats(template.stats, attackRange);
-    const unit = this.addUnit(
-      {
-        team,
-        archetype: template.archetype,
-        glyph: glyphForArchetype(template.archetype),
-        stats: template.stats,
-        derived,
-        position,
-        level: template.level,
-        xp: template.xp,
-        // A player's queued template keeps its roster slot; an enemy's is
-        // null.
-        rosterIndex: template.rosterIndex ?? null,
-        // The statuses the run stamps on the template (`Run.beginTurn`), as
-        // an initial spawn carries them.
-        ...(template.effects ? { effects: template.effects } : {}),
-      },
-      false,
-    );
-    return this.wireSpawned(unit, createMovementBehavior(template.archetype), false);
+    return this.spawns.wireSpawned(unit, new CampWanderBehavior(), instant);
   }
 
   /**
@@ -1323,14 +1206,6 @@ export class World {
   }
 
   private checkBattleEnd(): void {
-    // An empty board before combat began is no battle yet (the ticks before
-    // the spawns). After it began, both teams' last units died together and
-    // nothing is left: a draw now, rather than a wait of a minute or more for
-    // the driver's tick cap.
-    if (this.units.length === 0 && this.spawnQueues.size === 0) {
-      if (this._combatBegan) this.emitBattleEnded('draw', 'mutualWipe');
-      return;
-    }
     let playerAlive = false;
     let enemyAlive = false;
     for (const u of this.units) {
@@ -1344,16 +1219,17 @@ export class World {
       }
     }
     // A team with units queued isn't wiped: they are seated as tiles empty.
-    if ((this.spawnQueues.get('player')?.length ?? 0) > 0) playerAlive = true;
-    if ((this.spawnQueues.get('enemy')?.length ?? 0) > 0) enemyAlive = true;
+    if (this.spawns.queueLength('player') > 0) playerAlive = true;
+    if (this.spawns.queueLength('enemy') > 0) enemyAlive = true;
     if (playerAlive && enemyAlive) {
       this._combatBegan = true;
       return;
     }
-    // Neither team has a combatant. After combat began it is a mutual wipe
-    // with scenery left on the board, a draw at once; a board that never had
-    // both teams (walls only, or before the spawns) has no result. The
-    // `_combatBegan` latch tells them apart.
+    // Neither team has a combatant. After combat began their last units died
+    // together: a draw now, rather than a wait of a minute or more for the
+    // driver's tick cap. A board that never had both teams (walls only, or
+    // before the spawns) has no result. The `_combatBegan` latch tells them
+    // apart.
     if (!playerAlive && !enemyAlive) {
       if (this._combatBegan) this.emitBattleEnded('draw', 'mutualWipe');
       return;
@@ -1452,213 +1328,6 @@ export class World {
   }
 
   /**
-   * Places a unit from a template, instantly, as battle setup does. The
-   * glyph comes from the archetype, the colour from the team in the
-   * renderer. The template carries base stats only; the battle's derived
-   * numbers (maxHp, the move cooldown) are computed here (`deriveStats`), so
-   * no template carries a stale one. The caller wires it (`wireSpawned`).
-   */
-  spawnUnit(
-    template: UnitTemplate,
-    team: Team,
-    position: GridCoord,
-    rosterIndex: number | null = null,
-  ): Unit {
-    const attackRange = rangeForArchetype(template.archetype);
-    const derived = deriveStats(template.stats, attackRange);
-    return this.addUnit(
-      {
-        team,
-        archetype: template.archetype,
-        glyph: glyphForArchetype(template.archetype),
-        stats: template.stats,
-        derived,
-        position,
-        level: template.level,
-        xp: template.xp,
-        rosterIndex,
-        // The statuses the run stamps on the template (`Run.beginTurn`).
-        ...(template.effects ? { effects: template.effects } : {}),
-        ...(template.boss === true ? { boss: true } : {}),
-      },
-      true,
-    );
-  }
-
-  /**
-   * Spawns a summon for the `summon` op: one `archetype` unit at `level`, on
-   * `team`, at `position`, stamped with `summonerId` so `liveSummonCount`
-   * holds the caster to its `maxLive`. Its stats are `scaledUnit`'s, which
-   * draw nothing, so a summon moves no stream; `wireSpawned` gives it the
-   * lockout and the fade, so it joins as a queued spawn does.
-   *
-   * A camp member's summon joins the camp: it takes the summoner's team and
-   * `campId`, and the camp's movement (`CampWanderBehavior`) in place of the
-   * catalog's. As a member it counts toward clearing the camp
-   * (`campCleared`). A team's summon has no `campId` and the catalog's
-   * movement.
-   */
-  spawnSummon(
-    archetype: Archetype,
-    level: number,
-    team: Team,
-    position: GridCoord,
-    summonerId: number,
-  ): Unit {
-    const template = scaledUnit(archetype, level);
-    const attackRange = rangeForArchetype(archetype);
-    const derived = deriveStats(template.stats, attackRange);
-    const campId = this.findUnit(summonerId)?.campId ?? null;
-    const unit = this.addUnit(
-      {
-        team,
-        archetype,
-        glyph: glyphForArchetype(archetype),
-        stats: template.stats,
-        derived,
-        position,
-        level: template.level,
-        xp: 0,
-        rosterIndex: null,
-        summonedBy: summonerId,
-        campId,
-      },
-      false,
-    );
-    return this.wireSpawned(
-      unit,
-      team === 'camp' ? new CampWanderBehavior() : createMovementBehavior(archetype),
-      false,
-    );
-  }
-
-  /**
-   * How many of `summonerId`'s summons are alive. The `summon` op's
-   * `maxLive` reads it, at propose to abstain at the ceiling and at fire to
-   * clamp, so a summoner holds at most `maxLive` and summons again only as
-   * they die. Counted from `units`, so there is no ledger to keep.
-   */
-  liveSummonCount(summonerId: number): number {
-    let n = 0;
-    for (const u of this.units) {
-      if (u.summonedBy === summonerId && u.currentHp > 0) n++;
-    }
-    return n;
-  }
-
-  /**
-   * Spawns scenery: a wall, half-cover, rubble, a totem, anything on the grid
-   * as a unit that is not a combatant. Its team is `scenery`, which
-   * `checkBattleEnd` doesn't count, and it has no behaviours, so the selector
-   * never runs for it. `archetype` names a neutral def (`NEUTRAL_DEFS`), which
-   * gives the glyph, the HP, whether it blocks line of sight and a totem's
-   * auras, which the aura pass runs (`applyAuraStatuses`); `maxHp` overrides
-   * the def's HP, as a layout coord's `hp` does (`environment.ts`). Whether it
-   * can be hit is the def's (`isCombatTargetable`).
-   */
-  spawnEnvironment(opts: {
-    archetype: string;
-    position: GridCoord;
-    maxHp?: number;
-  }): Unit {
-    const def = NEUTRAL_DEFS[opts.archetype];
-    if (!def) {
-      throw new Error(
-        `spawnEnvironment: '${opts.archetype}' is not a neutral UnitDef (config/units.json)`,
-      );
-    }
-    const unit = this.addUnit(
-      {
-        team: 'scenery',
-        archetype: opts.archetype,
-        glyph: def.glyph,
-        stats: ZERO_STATS,
-        derived: inertDerived(opts.maxHp ?? def.hp ?? NOMINAL_NEUTRAL_MAXHP),
-        position: opts.position,
-        blocksLineOfSight: def.blocksLineOfSight,
-      },
-      true,
-    );
-    for (const id of def.abilities ?? []) unit.abilities.push(createAbility(id));
-    return unit;
-  }
-
-  /**
-   * Wires a unit that has just taken the field: its movement behaviour, then
-   * `AbilityBehavior`, then its archetype's abilities, and, unless the spawn
-   * is instant, the spawn lockout, a `SpawnAction` whose one `impact` phase
-   * only times the busy window. The first deployment, an overflow spawn, a
-   * camp member and a summon all come through here. The movement behaviour's
-   * `kind` is snapshotted and rehydrated by `createBehavior`, so it
-   * round-trips.
-   */
-  wireSpawned(unit: Unit, movement: Behavior, instant: boolean): Unit {
-    unit.behaviors.push(movement, new AbilityBehavior());
-    for (const id of abilityIdsForArchetype(unit.archetype)) {
-      unit.abilities.push(createAbility(id));
-    }
-    if (!instant) {
-      this.actions.seatAction(unit, new SpawnAction(), [{ phase: 'impact', ticks: SIM.spawnDurationTicks }]);
-    }
-    return unit;
-  }
-
-  /**
-   * Adds a unit to `units` and the index, books a player unit's roster
-   * slot, emits `unit:spawned` and fires `spawn`. `instant` tells a setup
-   * spawn (the layout, a camp's first member), which the renderer shows at
-   * once, from a unit joining a battle under way (a queued spawn, a drip, a
-   * summon), which it fades in over the `SpawnAction` lockout. It rides
-   * `unit:spawned`, so a subscriber need not ask the world.
-   */
-  private addUnit(
-    init: {
-      team: Team;
-      archetype: UnitArchetype;
-      glyph: string;
-      stats: UnitStats;
-      derived: UnitDerived;
-      position: GridCoord;
-      blocksLineOfSight?: boolean;
-      level?: number;
-      xp?: number;
-      rosterIndex?: number | null;
-      summonedBy?: number | null;
-      campId?: number | null;
-      effects?: readonly StatusEffect[];
-      boss?: boolean;
-    },
-    instant: boolean,
-  ): Unit {
-    const unit = new Unit({
-      id: this.nextUnitId++,
-      team: init.team,
-      archetype: init.archetype,
-      glyph: init.glyph,
-      stats: init.stats,
-      derived: init.derived,
-      position: init.position,
-      blocksLineOfSight: init.blocksLineOfSight ?? true,
-      targeting: targetingForArchetype(init.archetype),
-      level: init.level ?? 1,
-      xp: init.xp ?? 0,
-      rosterIndex: init.rosterIndex ?? null,
-      summonedBy: init.summonedBy ?? null,
-      campId: init.campId ?? null,
-      boss: init.boss ?? false,
-      ...(init.effects && init.effects.length > 0 ? { effects: init.effects } : {}),
-    });
-    this.placeUnits(unit);
-    // Booked before any death can reap it.
-    this.ledger.enrol(unit);
-    this.bus.emit('unit:spawned', { unitId: unit.id, instant });
-    // For every unit entering the grid, scenery included; a handler filters
-    // by team.
-    this.fireTrigger('spawn', { unit });
-    return unit;
-  }
-
-  /**
    * Puts built units in `units` and the index as they are, with no event or
    * trigger. A repeated id throws, since the index would keep only the last.
    */
@@ -1682,50 +1351,19 @@ export class World {
    * commands. The bus is left out; a rehydrate takes a fresh one.
    */
   toJSON(): WorldSnapshot {
-    const spawnQueues: SpawnQueueSnapshot[] = [];
-    for (const [team, templates] of this.spawnQueues) {
-      // Copies, so a push after the snapshot doesn't change it.
-      spawnQueues.push({
-        team,
-        templates: templates.map((t) => {
-          // `rosterIndex` only when set, for `exactOptionalPropertyTypes`.
-          const tpl: UnitTemplate = {
-            archetype: t.archetype,
-            level: t.level,
-            stats: { ...t.stats },
-            xp: t.xp,
-            ...(t.rosterIndex !== undefined && t.rosterIndex !== null
-              ? { rosterIndex: t.rosterIndex }
-              : {}),
-            ...(t.boss === true ? { boss: true } : {}),
-          };
-          return tpl;
-        }),
-      });
-    }
-    const spawnRegions: SpawnRegionAssignment[] = [];
-    for (const [team, region] of this.spawnRegions) {
-      // SpawnRegion tile arrays are immutable in practice but a defensive
-      // slice keeps the snapshot independent of the live region reference.
-      spawnRegions.push({
-        team,
-        region: { tiles: region.tiles.map((t) => ({ ...t })), availability: region.availability },
-      });
-    }
     return {
       schemaVersion: WORLD_SCHEMA_VERSION,
       gridW: this.gridW,
       gridH: this.gridH,
       tickCount: this.tickCount,
       ended: this._ended,
-      nextUnitId: this.nextUnitId,
+      nextUnitId: this.spawns.nextUnitId,
       rng: this.rng.toJSON(),
       combatRng: this.combatRng.toJSON(),
       units: this.units.map(snapshotUnit),
       pendingCommands: this.commands.slice(),
       tileGrid: this.tileGrid.toJSON(),
-      spawnQueues,
-      spawnRegions,
+      ...this.spawns.save(),
       damageDealt: Array.from(this.ledger.damageDealt.entries()),
       playerRosterIds: Array.from(this.ledger.playerRosterIds.entries()),
       utilityDone: Array.from(this.ledger.utilityDone.entries()),
@@ -1751,14 +1389,14 @@ export class World {
       battleRules: this.battleRules.slice(),
       tallies: { ...this.ledger.tallies },
       fallenPower: { ...this.ledger.fallenPower },
-      // `hostileTo` in `QUEUE_TEAMS`' order, so the image doesn't depend on
-      // the order the hostility came in. The mutable parts are copied, so a
-      // later drip doesn't reach the snapshot.
+      // `hostileTo` in a fixed order, so the image doesn't depend on the
+      // order the hostility came in. The mutable parts are copied, so a later
+      // drip doesn't reach the snapshot.
       camps: this.campsList().map((c) => ({
         id: c.id,
         defId: c.defId,
         anchor: { ...c.anchor },
-        hostileTo: QUEUE_TEAMS.filter((t) => c.hostileTo.has(t)),
+        hostileTo: OBJECTIVE_TEAMS.filter((t) => c.hostileTo.has(t)),
         pending: c.pending.map((p) => ({ ...p })),
         killedBy: c.killedBy,
       })),
@@ -1790,7 +1428,6 @@ export class World {
     );
     world.tickCount = snap.tickCount;
     world._ended = snap.ended;
-    world.nextUnitId = snap.nextUnitId;
 
     // Phase 1: bare units.
     for (const us of snap.units) world.placeUnits(savedUnit(us));
@@ -1813,13 +1450,7 @@ export class World {
 
     for (const cmd of snap.pendingCommands) world.commands.push(cmd);
 
-    for (const entry of snap.spawnQueues) {
-      world.spawnQueues.set(entry.team, entry.templates.slice());
-    }
-    for (const entry of snap.spawnRegions) {
-      world.spawnRegions.set(entry.team, entry.region);
-    }
-
+    world.spawns.restore(snap);
     world.ledger.restore(snap);
     world.objectives.restore(snap);
 
@@ -1986,6 +1617,59 @@ export class World {
 
   get swapReservedPartnerIndex(): ReadonlyMap<number, number> {
     return this.actions.swapReservedPartnerIndex;
+  }
+
+  // ── spawning (`Spawns.ts`) ─────────────────────────────────────────────────
+
+  /** What spawning may use of the battle. */
+  private static spawnsHost(world: World): SpawnsHost {
+    return {
+      bus: world.bus,
+      units: world.units,
+      findUnit: (id) => world.findUnit(id),
+      placeUnits: (...units) => world.placeUnits(...units),
+      fireTrigger: (name, ctx) => world.fireTrigger(name, ctx),
+      claimantOf: (cell) => claimantOf(world, cell),
+      claims: world.cellClaims,
+      actions: world.actions,
+      ledger: world.ledger,
+    };
+  }
+
+  setTeamSpawnRegion(team: Team, region: SpawnRegion): void {
+    this.spawns.setTeamSpawnRegion(team, region);
+  }
+
+  queueUnit(team: Team, template: UnitTemplate): void {
+    this.spawns.queueUnit(team, template);
+  }
+
+  queueLength(team: Team): number {
+    return this.spawns.queueLength(team);
+  }
+
+  spawnUnit(template: UnitTemplate, team: Team, position: GridCoord, rosterIndex: number | null = null): Unit {
+    return this.spawns.spawnUnit(template, team, position, rosterIndex);
+  }
+
+  spawnSummon(archetype: Archetype, level: number, team: Team, position: GridCoord, summonerId: number): Unit {
+    return this.spawns.spawnSummon(archetype, level, team, position, summonerId);
+  }
+
+  spawnEnvironment(opts: {
+    archetype: string;
+    position: GridCoord;
+    maxHp?: number;
+  }): Unit {
+    return this.spawns.spawnEnvironment(opts);
+  }
+
+  wireSpawned(unit: Unit, movement: Behavior, instant: boolean): Unit {
+    return this.spawns.wireSpawned(unit, movement, instant);
+  }
+
+  liveSummonCount(summonerId: number): number {
+    return this.spawns.liveSummonCount(summonerId);
   }
 }
 

@@ -167,6 +167,9 @@ src/
       ActionRunner.ts        # What the units are doing: a free unit starts its best proposal, a busy
                              #      one walks its phases; which units a swap has reserved. The one part
                              #      that holds the World whole, since behaviours and effects take it
+      Spawns.ts              # How a unit joins: placed at setup, summoned, seated from its team's
+                             #      queue as a spawn tile empties, or put down as scenery. `addUnit`
+                             #      builds and numbers every one
     battleRules.ts           # 47f: the battle-domain daemon/packet seam — BattleRule (plain compiled data) + registerBattleRules
                              # (evaluation at the K1 triggers: player-team acting only; filter-before-chance; chance off
                              # combatRng; gainBits → tallies, healActor → the striker, by the HP its blow removed

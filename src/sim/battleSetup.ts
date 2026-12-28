@@ -82,7 +82,7 @@ export function pickSpawnRegions(
  * Places a team, each unit on one of the region's tiles shuffled by `rng`,
  * and wires it (`World.wireSpawned`: its catalog movement, then its
  * abilities). The templates beyond the region's tiles are queued, and
- * `World.runOverflowScan` seats them as tiles empty. The region is
+ * `Spawns.runOverflowScan` seats them as tiles empty. The region is
  * registered as the team's (`setTeamSpawnRegion`) in its stored order, not
  * the shuffled copy, since that order is the scan's, so a rerun of the seed
  * scans the same way.

@@ -36,7 +36,7 @@ export function createBehavior(kind: string): Behavior {
  * (`SupportMovementBehavior`: keep allies in heal range, retreat when
  * threatened); absent or `standard` charges the nearest enemy
  * (`MovementBehavior`). Shared by the spawn paths so they can't drift:
- * `battleSetup`'s team spawn, `World.spawnFromQueue`'s overflow spawn and
+ * `battleSetup`'s team spawn, `Spawns.spawnFromQueue`'s overflow spawn and
  * `World.spawnSummon` for a summon outside a camp. Camp members take
  * `CampWanderBehavior` instead, since a camp unit shares its catalog def with
  * the non-camp one.

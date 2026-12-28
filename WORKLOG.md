@@ -271,3 +271,37 @@ Proofs: 0 of 35 journals differ, the two shapes the same six files, 25 of
 last drops a clear before a seat that clears by itself, so it changes
 nothing. The bench against 187a's commit, 16 processes: 1.004 with a wide
 spread (0.983 to 1.028); 187i runs it again.
+
+### 187i — the finished file (2026-12-28)
+
+**The sizes.** `World.ts` 2,675 → 1,019 lines, under the 1,300 to 1,400 the
+split was guided by and the 1,050 I expected at least. The battle itself is
+the first 702; the last 317 are each part's list and its one-line names. Beside it in `world/`, by size: `Spawns` 395,
+`Camps` 323, `ActionRunner` 309, `Statuses` 305, `Ledger` 243,
+`WorldSnapshot` 213, `Strikes` 182, `ForcedMoves` 149, `PressOn` 139,
+`Objectives` 121, `Claims` 85. None is near 600.
+
+**The order.** What a battle is made of and its constructor, then the clock
+and the bus, the tick, the commands, the units and their deaths, the
+triggers and the daemons' rules, the end, the save, and the parts. Comments
+that the moves or older changes had left false are put right, here and in
+ARCHITECTURE, whose entry for the file kept a history of save versions
+instead of what the file does.
+
+**The proofs over the finished file.** 0 of 35 journals differ, the two
+shapes the same six files. The bench, 16 processes a run: against 187a's
+commit 0.995 (0.989 to 1.002) and 0.999 (0.991 to 1.004), so the split costs
+nothing that can be read; against `e596475e`, where the phase began, 0.864
+(0.855 to 0.873). `World.test.ts` is untouched, and names nothing that
+moved. Over the eight moves and 187a, 316 breaks planted: every one was
+caught or shown to change nothing.
+
+**Seen and left:** a boss that waits in the spawn queue joins without its
+flag (187d, in TODO).
+
+**The hand-off after 187i.** Open: the read of `World.ts`, and one call,
+187c's commit, which doesn't typecheck alone (187e). `scratch/187/` holds
+the proofs: `prove.sh`, `bench.sh`, `plants.mjs` with a list per step. The
+worktrees they use, `../asciibattler-wt/` (`base`, `cand`, `p0` to `p3`,
+`v`), stay until the read is signed; their `node_modules` are junctions, to
+be unlinked with `rmdir` before a worktree is removed.

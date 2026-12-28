@@ -101,8 +101,8 @@ in `src/sim/world/`.
 - ☑ **187f — the camps and pressing on** (`none`).
 - ☑ **187g — strikes and statuses** (`none`).
 - ☑ **187h — forced moves** (`none`).
-- ☐ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
-  the sizes, the bench over 16 processes.
+- ◐ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
+  the sizes, the bench over 16 processes. Built 2026-12-28, unread.
 
 ## Phase 188 — the close
 

@@ -134,20 +134,23 @@ src/
     credits.ts               #   95e: localeCredits() — creditsOf over the REGISTERED sidecars + UI tables (en skipped), browser-safe for the Round 8 credits screen
 
   sim/
-    World.ts                 # Battle state: grid + units + tick. tick() runs the selector,
-                             # phase timeline (F2), overflow scan, tile-effect pass, reapDead, checkBattleEnd.
-                             # Serializable; WorldSnapshot (live version: HANDOFF 🧭; bumped E1 → 49e: I1 = agility→speed + precision/evasion; I5 = melee→mercenary rename + subclasses; I6 = removed UnitDerived.critChance, crit is per-ability now; J1 = added the shared objective; K1 = per-unit status effects; §31 = effect-scaling op-resolution slots; §36a = the in-flight claim registry; 47f = battleRules + tallies; 49e = the applyStatus applyTo axis)
-                             # K1: registerTrigger/fireTrigger — combat/lifecycle trigger dispatch (the L daemon seam; NOT bus events)
-                             # E1: combatRng (forked from rng)
-                             # Round 9 (§137): no to-hit roll (precision, evasion, accuracy and the tile mods deleted)
-                             # 47f: installBattleRules (once per battle; data serialized, handlers re-registered on fromJSON)
-                             # `battle:ended` carries a `reason` beside the winner: 'decisive' | 'mutualWipe' | 'cap' (`resolveAtCap` is the only 'cap')
-                             # v36→v37→v38: the damage trial's `strike` arm, added and removed again with the trial; a v37 snapshot is rejected
-                             # v38→v39: UnitStats without precision and evasion (Round 9); a v38 snapshot is rejected
-    world/                   # The World's parts, each with its own state; `World` makes them and
-                             #      keeps their public names as one-line calls
-      WorldSnapshot.ts       # The save's shape with WORLD_SCHEMA_VERSION, and a unit's half of it
-                             #      whole but for its action; World.ts names the types again
+    World.ts                 # A battle: what its parts share (the grid, the units and their index,
+                             #      the clock, the bus), the tick, the commands, the deaths, the end
+                             #      and the save. `tick()`'s comment lists its steps in order; a
+                             #      subject with a state or a rule of its own is a part under `world/`
+                             #   combatRng, forked from `rng`: every roll but a camp's
+                             #   registerTrigger / fireTrigger: the combat triggers (`triggers.ts`), which
+                             #      are not bus events; installBattleRules puts the daemons' on them once
+                             #      a battle, saved as data and registered again by a load
+                             #   `battle:ended` carries a `reason` beside the winner: 'decisive' |
+                             #      'mutualWipe' | 'cap' (`resolveAtCap` is the only 'cap')
+    world/                   # The World's parts, a subject each; `World` makes them, keeps their
+                             #      public names as one-line calls, and answers each the list of what
+                             #      it may use of the battle (`LedgerHost` and the like). The lists
+                             #      hold plain fields and no getters, which the tick would pay for
+      WorldSnapshot.ts       # The save's shape with WORLD_SCHEMA_VERSION (live version: HANDOFF 🧭),
+                             #      and a unit's half of it whole but for its action; World.ts names the
+                             #      types again
       Ledger.ts              # What the battle has earned and cost: damage and healing by unit (a
                              #      summon's to its summoner), the bits, each side's fallen power. It
                              #      outlives the units, whose dead leave the grid; `battle:ended` pays

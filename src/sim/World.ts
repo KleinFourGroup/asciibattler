@@ -43,6 +43,14 @@ export type { CampInstance, CampPendingUnit } from './world/Camps';
  * A battle: the grid, the units, the tick. Its RNG is the caller's, seeded
  * from the encounter, so the battle's rolls don't move the run's stream.
  *
+ * The World holds what every part of a battle shares, runs the tick, ends the
+ * battle and saves it. Each subject with a state or a rule of its own is a
+ * part, in its file under `world/`; a part reaches the battle only through the
+ * list the World answers for it (`ledgerHost` and the like, at the class's
+ * end). One list holds the World whole, `ActionRunner`'s, since a behaviour
+ * and an action are handed one. What the behaviours, the actions and the
+ * screens call stays a name of the World's, one line that asks its part.
+ *
  * Serializable whole through `toJSON()` and `World.fromJSON()`. The bus is
  * not in the snapshot: the caller passes one when it rehydrates, so a
  * replay or a headless harness can attach its own recorder.
@@ -131,11 +139,8 @@ export class World {
    * come before any mutual wipe.
    */
   private _combatBegan = false;
-  /**
-   * Commands waiting to be applied at the next tick boundary. UI and the
-   * headless harness push via `enqueueCommand`; `tick()` drains the queue
-   * before per-unit step so the apply-point is deterministic for replay.
-   */
+  /** The commands waiting for the next tick, from the screens or a harness
+   *  (`enqueueCommand`); one apply point, so a replay gives the same battle. */
   private readonly commands: WorldCommand[] = [];
   /** Set by a `withdraw`, for the drain to end the battle on: after its
    *  `command:applied`, which a journal must record before the end. */
@@ -176,6 +181,8 @@ export class World {
     this.forced = new ForcedMoves(World.forcedHost(this));
   }
 
+  // ── the clock and the bus ─────────────────────────────────────────────────────
+
   get currentTick(): number {
     return this.clock.tick;
   }
@@ -185,89 +192,15 @@ export class World {
   }
 
   /**
-   * Behaviors and actions call this to publish sim events (unit:moved,
-   * unit:attacked, etc.) without holding a reference to the bus.
+   * Publishes a sim event for the behaviours, the actions and the strikes, so
+   * pressing on hears of every step and blow (`PressOn.notePressAct`).
    */
   emit<K extends keyof GameEvents>(event: K, payload: GameEvents[K]): void {
     this.press.notePressAct(event, payload);
     this.bus.emit(event, payload);
   }
 
-  /**
-   * Registers a handler for a trigger; handlers fire in registration order.
-   * They are not serialized, so their owner registers them again on a
-   * rehydrated World, as `installBattleRules` does.
-   */
-  registerTrigger<K extends TriggerName>(name: K, handler: TriggerHandler<K>): void {
-    this.triggers.register(name, handler);
-  }
-
-  /**
-   * Installs the battle's daemon rules: stores the data for the snapshot and
-   * registers their trigger handlers. The rules are fixed for the battle, so
-   * a call after rules are installed throws. Their status ids are checked
-   * here, so a bad one fails at setup, not mid-tick. An empty list stores
-   * nothing.
-   */
-  installBattleRules(rules: readonly BattleRule[]): void {
-    if (this.battleRules.length > 0) {
-      throw new Error('World.installBattleRules: rules already installed');
-    }
-    if (rules.length === 0) return;
-    assertBattleRules(rules);
-    this.battleRules = rules;
-    registerBattleRules(this, rules);
-  }
-
-  /**
-   * Fires a trigger to its handlers, in registration order. They run inside
-   * the step that fired them and change state directly, so what they change
-   * is seen from that point on.
-   */
-  private fireTrigger<K extends TriggerName>(name: K, ctx: TriggerContextMap[K]): void {
-    this.triggers.fire(name, ctx, this);
-  }
-
-  /**
-   * Queue a command for the next tick. Commands drain at the top of
-   * `tick()`, before any per-unit step, so order is `tick N enqueued
-   * commands → tick N per-unit step`. Calling this on an ended world is a
-   * no-op (matches `tick()`'s short-circuit).
-   */
-  enqueueCommand(command: WorldCommand): void {
-    if (this._ended) return;
-    this.commands.push(command);
-  }
-
-  /**
-   * Applies every queued command now, without advancing the sim. BattleScene
-   * calls it while the sim is parked (the countdown before a battle, a pause),
-   * so a player's order and its `objective:set` marker take effect at once
-   * rather than after the resume. No unit acts while parked, so applying it
-   * now or at the next tick's drain is the same to the sim.
-   *
-   * Each drained command emits `command:applied` stamped with its effective
-   * tick, the first tick whose actions can see it: the current tick for the
-   * drain inside `tick()`, which runs before the units step, and
-   * the next one here, where the current one has already run. So a replay
-   * injects every command stamped E before tick E runs, parked or not
-   * (`replayTrace.ts`). The emit follows `applyCommand`, so a subscriber sees
-   * the state after it, and any `objective:set` it produced comes first. A
-   * `withdraw` ends the battle once the whole queue is applied.
-   */
-  drainCommands(): void {
-    this.drain(this.clock.tick + 1);
-  }
-
-  private drain(effectiveTick: number): void {
-    if (this._ended || this.commands.length === 0) return;
-    const drained = this.commands.splice(0, this.commands.length);
-    for (const cmd of drained) {
-      this.applyCommand(cmd);
-      this.bus.emit('command:applied', { tick: effectiveTick, command: cmd });
-    }
-    if (this.withdrawing) this.emitBattleEnded('player', 'decisive');
-  }
+  // ── the tick ──────────────────────────────────────────────────────────────────
 
   /**
    * Advances the battle one tick:
@@ -395,18 +328,45 @@ export class World {
     this.pendingChainHops.push(hop);
   }
 
+  // ── commands ──────────────────────────────────────────────────────────────────
+
   /**
-   * Reaps every unit at 0 HP or below at the tick's end: a periodic status's
-   * or a chain hop's kill, and a strike's victim that stepped before its
-   * killer in the order. A sweep over every unit, which is simpler than a
-   * reap at every source of damage.
+   * Queues a command for the next tick, which drains the queue before any
+   * unit steps. Nothing once the battle has ended, as for `tick()`.
    */
-  private reapDead(): void {
-    for (const unit of this.units.slice()) {
-      if (unit.currentHp <= 0) {
-        this.reapUnit(unit);
-      }
+  enqueueCommand(command: WorldCommand): void {
+    if (this._ended) return;
+    this.commands.push(command);
+  }
+
+  /**
+   * Applies every queued command now, without advancing the sim. BattleScene
+   * calls it while the sim is parked (the countdown before a battle, a pause),
+   * so a player's order and its `objective:set` marker take effect at once
+   * rather than after the resume. No unit acts while parked, so applying it
+   * now or at the next tick's drain is the same to the sim.
+   *
+   * Each drained command emits `command:applied` stamped with its effective
+   * tick, the first tick whose actions can see it: the current tick for the
+   * drain inside `tick()`, which runs before the units step, and
+   * the next one here, where the current one has already run. So a replay
+   * injects every command stamped E before tick E runs, parked or not
+   * (`replayTrace.ts`). The emit follows `applyCommand`, so a subscriber sees
+   * the state after it, and any `objective:set` it produced comes first. A
+   * `withdraw` ends the battle once the whole queue is applied.
+   */
+  drainCommands(): void {
+    this.drain(this.clock.tick + 1);
+  }
+
+  private drain(effectiveTick: number): void {
+    if (this._ended || this.commands.length === 0) return;
+    const drained = this.commands.splice(0, this.commands.length);
+    for (const cmd of drained) {
+      this.applyCommand(cmd);
+      this.bus.emit('command:applied', { tick: effectiveTick, command: cmd });
     }
+    if (this.withdrawing) this.emitBattleEnded('player', 'decisive');
   }
 
   /**
@@ -435,14 +395,121 @@ export class World {
     }
   }
 
+  // ── the units ─────────────────────────────────────────────────────────────────
+
+  findUnit(id: number): Unit | undefined {
+    return this.unitsById.get(id);
+  }
+
+  /**
+   * Puts built units in `units` and the index as they are, with no event or
+   * trigger. A repeated id throws, since the index would keep only the last.
+   */
+  placeUnits(...units: Unit[]): void {
+    for (const u of units) {
+      if (this.unitsById.has(u.id)) {
+        throw new Error(`World.placeUnits: unit id ${u.id} is already placed`);
+      }
+      this.unitsById.set(u.id, u);
+    }
+    this.unitList.push(...units);
+  }
+
+  removeUnit(id: number): void {
+    const i = this.units.findIndex((u) => u.id === id);
+    if (i >= 0) {
+      this.actions.unitLeaves(this.units[i]!);
+      this.unitList.splice(i, 1);
+    }
+    this.unitsById.delete(id);
+    // A unit that dies mid-move leaves no block on the destination it never
+    // reached.
+    this.cellClaims.releaseClaimsBy(id);
+  }
+
+  /**
+   * Reaps every unit at 0 HP or below at the tick's end: a periodic status's
+   * or a chain hop's kill, and a strike's victim that stepped before its
+   * killer in the order. A sweep over every unit, which is simpler than a
+   * reap at every source of damage.
+   */
+  private reapDead(): void {
+    for (const unit of this.units.slice()) {
+      if (unit.currentHp <= 0) {
+        this.reapUnit(unit);
+      }
+    }
+  }
+
+  /**
+   * The one death path, for the step's check and `reapDead`: fires `death`
+   * while the unit is still on the grid, so a handler can read its position
+   * and team; books its fallen power (`recordFallen`); removes it; and puts
+   * its identity and the power booked on `unit:died`, since nothing
+   * downstream can look the unit up once it is spliced out.
+   */
+  private reapUnit(unit: Unit): void {
+    this.fireTrigger('death', { unit, team: unit.team });
+    const power = this.ledger.recordFallen(unit);
+    this.removeUnit(unit.id);
+    this.bus.emit('unit:died', {
+      unitId: unit.id,
+      team: unit.team,
+      campId: unit.campId,
+      archetype: unit.archetype,
+      level: unit.level,
+      power,
+      summoned: unit.summonedBy != null,
+      tick: this.clock.tick,
+    });
+  }
+
+  // ── the triggers and the battle's rules ───────────────────────────────────────
+
+  /**
+   * Registers a handler for a trigger; handlers fire in registration order.
+   * They are not serialized, so their owner registers them again on a
+   * rehydrated World, as `installBattleRules` does.
+   */
+  registerTrigger<K extends TriggerName>(name: K, handler: TriggerHandler<K>): void {
+    this.triggers.register(name, handler);
+  }
+
+  /**
+   * Fires a trigger to its handlers, in registration order. They run inside
+   * the step that fired them and change state directly, so what they change
+   * is seen from that point on.
+   */
+  private fireTrigger<K extends TriggerName>(name: K, ctx: TriggerContextMap[K]): void {
+    this.triggers.fire(name, ctx, this);
+  }
+
+  /**
+   * Installs the battle's daemon rules: stores the data for the snapshot and
+   * registers their trigger handlers. The rules are fixed for the battle, so
+   * a call after rules are installed throws. Their status ids are checked
+   * here, so a bad one fails at setup, not mid-tick. An empty list stores
+   * nothing.
+   */
+  installBattleRules(rules: readonly BattleRule[]): void {
+    if (this.battleRules.length > 0) {
+      throw new Error('World.installBattleRules: rules already installed');
+    }
+    if (rules.length === 0) return;
+    assertBattleRules(rules);
+    this.battleRules = rules;
+    registerBattleRules(this, rules);
+  }
+
+  // ── the end of the battle ─────────────────────────────────────────────────────
+
   private checkBattleEnd(): void {
     let playerAlive = false;
     let enemyAlive = false;
     for (const u of this.units) {
       if (u.team === 'player') playerAlive = true;
       else if (u.team === 'enemy') enemyAlive = true;
-      // Neutrals (walls, environment entities) don't count toward either
-      // side — a battlefield of just walls + corpses isn't a victory.
+      // Scenery and camp members count for neither side.
       if (playerAlive && enemyAlive) {
         this._combatBegan = true;
         return;
@@ -517,58 +584,7 @@ export class World {
     });
   }
 
-  /**
-   * The one death path, for the step's check and `reapDead`: fires `death`
-   * while the unit is still on the grid, so a handler can read its position
-   * and team; books its fallen power (`recordFallen`); removes it; and puts
-   * its identity and the power booked on `unit:died`, since nothing
-   * downstream can look the unit up once it is spliced out.
-   */
-  private reapUnit(unit: Unit): void {
-    this.fireTrigger('death', { unit, team: unit.team });
-    const power = this.ledger.recordFallen(unit);
-    this.removeUnit(unit.id);
-    this.bus.emit('unit:died', {
-      unitId: unit.id,
-      team: unit.team,
-      campId: unit.campId,
-      archetype: unit.archetype,
-      level: unit.level,
-      power,
-      summoned: unit.summonedBy != null,
-      tick: this.clock.tick,
-    });
-  }
-
-  removeUnit(id: number): void {
-    const i = this.units.findIndex((u) => u.id === id);
-    if (i >= 0) {
-      this.actions.unitLeaves(this.units[i]!);
-      this.unitList.splice(i, 1);
-    }
-    this.unitsById.delete(id);
-    // A unit that dies mid-move leaves no block on the destination it never
-    // reached.
-    this.cellClaims.releaseClaimsBy(id);
-  }
-
-  /**
-   * Puts built units in `units` and the index as they are, with no event or
-   * trigger. A repeated id throws, since the index would keep only the last.
-   */
-  placeUnits(...units: Unit[]): void {
-    for (const u of units) {
-      if (this.unitsById.has(u.id)) {
-        throw new Error(`World.placeUnits: unit id ${u.id} is already placed`);
-      }
-      this.unitsById.set(u.id, u);
-    }
-    this.unitList.push(...units);
-  }
-
-  findUnit(id: number): Unit | undefined {
-    return this.unitsById.get(id);
-  }
+  // ── the save ──────────────────────────────────────────────────────────────────
 
   /**
    * The whole state as plain JSON: everything that affects determinism, the
@@ -684,7 +700,7 @@ export class World {
     return world;
   }
 
-  // ── the ledger (`Ledger.ts`) ───────────────────────────────────────────────
+  // ── the ledger (`Ledger.ts`) ──────────────────────────────────────────────────
 
   /** What the ledger may read of the battle. */
   private static ledgerHost(world: World): LedgerHost {
@@ -727,7 +743,7 @@ export class World {
     return this.ledger.powerAtStake(team);
   }
 
-  // ── the objectives (`Objectives.ts`) ───────────────────────────────────────
+  // ── the objectives (`Objectives.ts`) ──────────────────────────────────────────
 
   /** What the objectives may read of the battle. */
   private static objectivesHost(world: World): ObjectivesHost {
@@ -747,7 +763,7 @@ export class World {
     this.objectives.setInitialObjective(team, objective);
   }
 
-  // ── the claims on cells (`Claims.ts`) ──────────────────────────────────────
+  // ── the claims on cells (`Claims.ts`) ─────────────────────────────────────────
 
   /** What the claims may read of the battle. */
   private static claimsHost(world: World): ClaimsHost {
@@ -770,7 +786,7 @@ export class World {
     this.cellClaims.releaseClaimsBy(unitId);
   }
 
-  // ── the actions (`ActionRunner.ts`) ────────────────────────────────────────
+  // ── the actions (`ActionRunner.ts`) ───────────────────────────────────────────
 
   /** What the actions may use of the battle. */
   private static actionsHost(world: World): ActionsHost {
@@ -802,7 +818,7 @@ export class World {
     return this.actions.swapReservedPartnerIndex;
   }
 
-  // ── spawning (`Spawns.ts`) ─────────────────────────────────────────────────
+  // ── spawning (`Spawns.ts`) ────────────────────────────────────────────────────
 
   /** What spawning may use of the battle. */
   private static spawnsHost(world: World): SpawnsHost {
@@ -855,7 +871,7 @@ export class World {
     return this.spawns.liveSummonCount(summonerId);
   }
 
-  // ── the camps (`Camps.ts`) ─────────────────────────────────────────────────
+  // ── the camps (`Camps.ts`) ────────────────────────────────────────────────────
 
   /** What the camps may use of the battle. */
   private static campsHost(world: World): CampsHost {
@@ -898,7 +914,7 @@ export class World {
     this.camps.primeCampSpawns();
   }
 
-  // ── pressing on (`PressOn.ts`) ─────────────────────────────────────────────
+  // ── pressing on (`PressOn.ts`) ────────────────────────────────────────────────
 
   /** What pressing on may use of the battle. */
   private static pressHost(world: World): PressOnHost {
@@ -924,7 +940,7 @@ export class World {
     return this.press.pressOffered;
   }
 
-  // ── the strikes (`Strikes.ts`) ─────────────────────────────────────────────
+  // ── the strikes (`Strikes.ts`) ────────────────────────────────────────────────
 
   /** What a strike may use of the battle. */
   private static strikesHost(world: World): StrikesHost {
@@ -946,7 +962,7 @@ export class World {
     this.strikes.stealHp(striker, fraction, removed, bled);
   }
 
-  // ── the statuses (`Statuses.ts`) ───────────────────────────────────────────
+  // ── the statuses (`Statuses.ts`) ──────────────────────────────────────────────
 
   /** What the statuses may use of the battle. */
   private static statusesHost(world: World): StatusesHost {
@@ -974,7 +990,7 @@ export class World {
     this.statuses.applyTileEnterEffects(unit);
   }
 
-  // ── the forced moves (`ForcedMoves.ts`) ────────────────────────────────────
+  // ── the forced moves (`ForcedMoves.ts`) ───────────────────────────────────────
 
   /** What a forced move may use of the battle. */
   private static forcedHost(world: World): ForcedMovesHost {

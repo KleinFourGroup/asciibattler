@@ -266,7 +266,7 @@ describe('schema + boot guards', () => {
 describe('the mobility fold on the shipped path', () => {
   // The first shipped-path consumer of a mobility statMod: the fold + the
   // refreshDerived recompute + the snapshot-restore idempotence claim
-  // (World.ts fromJSON re-folds and re-derives) all get exercised here.
+  // (a load re-folds and re-derives, `savedUnit`) all get exercised here.
   const SWIFT = StatusDefSchema.parse({
     id: 'test_swift',
     name: 'Swift',

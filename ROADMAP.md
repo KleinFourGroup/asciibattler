@@ -89,8 +89,8 @@ the user; no result moved (`archive/worklog-phase-186.md`).
 
 ## Phase 187 — `World.ts`
 
-The paired bench and its bar first, since every rollout runs through it;
-then the snapshot's types, the ledgers, the camps with the press on,
+The cut is proposed, 187a to 187i (WORKLOG §187, with the bench and the
+audit). The snapshot's types, the ledgers, the camps with the press on,
 spawning, statuses, damage, claims and forced moves, action seating, and
 `tick` in named steps. **Risk:** medium-high (speed, and a battle cloned
 for every rollout). **Predicted:** no bump, no stream. **Reads,

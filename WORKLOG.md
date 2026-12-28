@@ -14,3 +14,97 @@ layout editor, and §185, the trial) and
 `Run.ts` taken apart).
 
 ## Phase 187 — `World.ts`
+
+### The kickoff: the bench (2026-12-28)
+
+`scratch/187/bench.mjs` loads two trees in one process and plays the same
+rollouts in both, turn about: copy a battle, roll it 160 ticks, the
+searcher's own horizon. The battles are 116 snapshots kept from twelve
+searching runs over the three acts (52 with camps, 75 with scenery, 102
+with statuses, 23 with daemon rules, 7 with units queued). It throws if the
+two trees end in different states.
+
+- *Nothing changed:* six processes read 0.990 to 1.006, a median of 1.001.
+- *Its control:* extra work of 1.9 % planted in the tick reads 1.018 to
+  1.032, a median of 1.026.
+- A rollout tick is about 215 µs and a copy about 290, so copying is under
+  1 % of a rollout and the parts' own copies don't matter.
+
+**What the split costs.** Tried in a worktree since removed, on the four
+parts the hot code reaches most (claims, the actions, camps, statuses), by
+the shape of §186: 1.005 ± 0.003 over 32 processes, against 0.999 ± 0.005
+with nothing changed. So about half a percent of a rollout, spent on calls
+between the parts and on the functions in their lists. The file's own code
+is only 4 to 8 % of a bot's run; path-finding and the movement code beside
+it are the most of the rest.
+
+**What pays for it.** "No slower" was signed, so I looked for the half
+percent. Skipping scenery in the tick, 35 of a battle's 47 units, saved
+nothing I could read, and is dropped. `distanceField` (`blockedAlly.ts`)
+did: it floods the board through maps keyed by text, `"x,y"`, where
+`findPath` uses arrays of numbers. Rewritten the same way it takes 13.6 %
+off the bench's rollouts, 7 % off whole searching runs (nine, over the
+three acts) and 2 % off the arbitrated run timed at 186i, which seldom
+calls it. 0 of 35 journals differ, and each run's files are the same.
+
+### The audit (2026-12-28)
+
+At `e596475e`, 2,675 lines, by §186's readers pointed at this file
+(`scratch/187/`: `map.mjs`, `parts2.mjs`, `outside.mjs`, `cover.mjs`).
+Lines are what would move, before each part's list and half of the save.
+
+| part | lines | names it needs | from |
+|---|---|---|---|
+| the save's types, and a unit's half of it | about 230 | none, no state | |
+| the ledger: damage, healing, the fallen, the bits | 182 | 2 | the world |
+| the objectives | 83 | 3 | the world |
+| the claims on cells | 55 | 1 | the world |
+| the actions: seated, walked through their phases, chosen | 233 | 4, and the world itself | the world, claims |
+| spawning, with the queues | 307 | 8 | the world, claims, actions, ledger |
+| the camps | 209 | 4 | the world, spawning |
+| pressing on | 82 | 6 | the world, objectives, camps |
+| strikes: damage, the dodge, the steal | 138 | 7 | the world, ledger, camps, pressing on |
+| statuses, auras and tiles | 223 | 7 | the world, strikes, ledger |
+| forced moves | 84 | 12 | the world and four parts |
+
+- *No cycle:* each part needs only parts above it, if the commands stay on
+  `World` as they did on `Run`.
+- *What stays:* the constructor, the units and how one leaves, the
+  commands, the tick, the battle's end, the save. With the names others
+  call as one-line calls, I expect 1,050 to 1,250 lines.
+- *What the proofs run:* of 608 statement lines, 566 by the journals or
+  the fuzz diff, 93 % (88 % for what left `Run.ts`), 37 by the tests alone
+  and 5 by nothing. Four of the five are throws, which get tests before
+  their step; the last is a phase cue for an action of no length, which no
+  shipped action has.
+- *Who else touches it:* one test reads a private field, the bus, which
+  stays, so no test file should change.
+- *Names:* `Camps.test.ts` and `PressOn.test.ts` would be the same files as
+  `camps.test.ts` and `pressOn.test.ts` on Windows, so the parts go in a
+  folder, `src/sim/world/`.
+
+### The cut, put to the user (2026-12-28)
+
+Each step is one commit, proven as §186's were: the 35 journals, the two
+fuzz shapes, a plant in each moved method, `World.test.ts` untouched, and
+the bench. No bump, no stream; the smoke fires on every step.
+
+- **187a — the distance field in numbers** (`none`): the rewrite above,
+  with a test that floods random boards a second way.
+- **187b — the save's types, and the tick in named steps** (`none`).
+- **187c — the ledger and the objectives** (`none`).
+- **187d — the claims and the actions** (`none`).
+- **187e — spawning** (`none`).
+- **187f — the camps and pressing on** (`none`).
+- **187g — strikes and statuses** (`none`).
+- **187h — forced moves** (`none`).
+- **187i — the finished file** (`stop`): `World.ts` read top to bottom, the
+  sizes before and after, the bench over 16 processes.
+
+**Leans put with it.** (1) The bar: 187a first, then the split at most 1 %
+slower than the code after 187a, so the gain can't hide the cost; the phase
+as a whole ends faster than it began. (2) The actions' part holds the World
+whole, the one part that does, because a behaviour and an action each take
+a World by their own interface. (3) The parts in `src/sim/world/`. (4) The
+names: `Ledger`, `Objectives`, `Claims`, `ActionRunner`, `Spawns`, `Camps`,
+`PressOn`, `Strikes`, `Statuses`, `ForcedMoves`.

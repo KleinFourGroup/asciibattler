@@ -10,11 +10,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
+import { RAVINE, SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 import type { TrafficScript } from '../../src/bot/TrafficScriptDriver';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 
 /** Always-nominating hold — with a forced-negative ε every search commits,
  *  so liveness is guaranteed rather than luck-dependent. */
@@ -37,7 +37,7 @@ describe('harness rollout-searcher arm (57f)', () => {
   });
 
   it('is deterministic for the same seed under the default dials', () => {
-    const opts = { ...SHORT, rolloutSearch: true } as const;
+    const opts = { ...RAVINE, rolloutSearch: true } as const;
     const a = runOne(3, strat(), opts);
     const b = runOne(3, strat(), opts);
     expect(b).toEqual(a);

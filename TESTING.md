@@ -73,9 +73,11 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   `npm run fuzz:jobs-parity` runs: the hook when `tests/fuzz/` is staged,
   and before a `--jobs` batch (`process/measurement.md`).
 - **The pre-commit hook's time,** through its copy of the commit: about 25 s
-  for docs alone, about 1 min 55 s for UI, about 4 min 20 s when the smoke
-  runs (the parts timed 2026-12-29: typecheck 18 s, suite 92, smoke 144, the
-  copy 4.5). A unit test has
+  for docs alone, about 1 min 55 s for UI, about 3 min 50 s when the smoke
+  runs (the parts timed 2026-12-29: typecheck 18 s, suite 92, smoke 116, the
+  copy 4.5; the PC's pace that day moved them by a fifth). A smoke test of the
+  harness's own wiring plays a run from `tests/fuzz/shortRun.ts`, whose boards
+  are chosen, so a new layout doesn't move its time. A unit test has
   30 s (`testTimeout` in `vite.config.ts`), since beside the suite tests ran
   past Vitest's 5 s with nothing wrong; a chaos seed has 15 s, to trip on a
   long walk.

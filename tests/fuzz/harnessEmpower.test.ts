@@ -11,11 +11,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
+import { SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 import type { EmpowerPolicy } from './empowerPolicy';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 const CARRY: EmpowerPolicy = { kind: 'level', dir: 'hi' };
 
 describe('harness empower injection (K4c3)', () => {

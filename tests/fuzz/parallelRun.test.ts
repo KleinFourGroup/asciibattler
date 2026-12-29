@@ -38,8 +38,11 @@ describe('run-mode --jobs parity', () => {
     try {
       const serialDir = join(scratch, 'serial');
       const parallelDir = join(scratch, 'parallel');
-      runCli([], serialDir);
-      runCli(['--jobs=2'], parallelDir);
+      // One kind of board, for time (shortRun.ts says why); the aggregates
+      // below group by layout, so they keep the open pools.
+      const flags = ['--layout=procedural'];
+      runCli(flags, serialDir);
+      runCli([...flags, '--jobs=2'], parallelDir);
 
       const serialCsv = readFileSync(join(serialDir, 'summary.csv'), 'utf8');
       const parallelCsv = readFileSync(join(parallelDir, 'summary.csv'), 'utf8');

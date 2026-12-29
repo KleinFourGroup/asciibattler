@@ -80,4 +80,15 @@ seconds:
   the ravine: 116 s (`scratch/hook/pin.patch`, 15 lines). One run each, all
   592 passing. What it gives up: the rest no longer play the authored
   boards, which they do now by luck. `layout-deadlock.test.ts` plays every
-  layout to its end on every code commit. Put to the user with §188's cut.
+  layout to its end on every code commit.
+
+**Built, at the user's word** ("Absolutely!"). The runs are in one file,
+`tests/fuzz/shortRun.ts`, with the reason for them: `SHORT` on procedural
+boards and `RAVINE` for the searcher and the traffic scripts. One test the
+trial had pinned is left on the open pools: `parallelRun.test.ts`'s
+aggregates group by layout, and with one kind of board they would merge a
+single row and still pass. The smoke run back to back on the tree before and
+after: 115 s and 93 s, the PC quicker than in the table above, and a fifth
+off as there. Checked for hollow passes (`scratch/hook/acts.ts`): both bots
+change seed 3's run on the ravine, seed 3 still buys at a port, and twelve
+seeds leave 20 failure traces to compare, where they left 10.

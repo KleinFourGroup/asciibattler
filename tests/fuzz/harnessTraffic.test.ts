@@ -10,11 +10,11 @@
 
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
+import { RAVINE, SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 import type { TrafficScript } from '../../src/bot/TrafficScriptDriver';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 
 /** Always-triggered hold — the crudest possible steer; liveness only. */
 const HOLD_EVERYTHING: TrafficScript = {
@@ -38,15 +38,14 @@ describe('harness traffic-scripts arm (54a; parity re-pinned at 54d)', () => {
   // totems an empty arm still changes nothing. While it was wired, this
   // board's two runs differed.
   it('an explicit empty registry is byte-identical to no arm on a board with totems too', () => {
-    const opts = { runConfig: { hopCount: 2, forcedLayoutId: 'ravine' } } as const;
-    const a = runOne(7, strat(), opts);
-    const b = runOne(7, strat(), { ...opts, trafficScripts: [] });
+    const a = runOne(7, strat(), RAVINE);
+    const b = runOne(7, strat(), { ...RAVINE, trafficScripts: [] });
     expect(b).toEqual(a);
   });
 
   it('the standard registry (live since 54d) is deterministic for the same seed', () => {
-    const a = runOne(3, strat(), { ...SHORT, trafficScripts: true });
-    const b = runOne(3, strat(), { ...SHORT, trafficScripts: true });
+    const a = runOne(3, strat(), { ...RAVINE, trafficScripts: true });
+    const b = runOne(3, strat(), { ...RAVINE, trafficScripts: true });
     expect(b).toEqual(a);
   });
 

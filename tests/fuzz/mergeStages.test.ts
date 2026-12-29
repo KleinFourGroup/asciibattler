@@ -43,7 +43,7 @@ describe('--merge-stages: the serial-equivalence oracle', () => {
         [stageA, ['--count=4']],
         [stageB, ['--count=8', '--seed-offset=4']],
       ] as const) {
-        const r = runCli(['--hops=3', `--out=${dir}`, ...extra]);
+        const r = runCli(['--hops=3', '--layout=procedural', `--out=${dir}`, ...extra]);
         expect(r.status, `run failed:\n${r.stderr}`).toBe(0);
       }
 

@@ -19,12 +19,12 @@
 
 import { describe, it, expect } from 'vitest';
 import { runOne } from './harness';
+import { SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 import type { FuzzStrategy, PortBuy } from './Strategy';
 import { packetById } from '../../src/config/packets';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 const SEED_BAND = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /** The 50g buy-all-affordable policy re-expressed through the 59a seam:

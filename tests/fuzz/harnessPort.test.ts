@@ -12,10 +12,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { runOne } from './harness';
+import { SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 
 describe('harness port purchase policy (50g)', () => {
   it('is non-vacuous: the pinned seed docks and buys', () => {

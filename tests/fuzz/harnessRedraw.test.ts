@@ -12,11 +12,11 @@
 import { describe, it, expect } from 'vitest';
 import { daemonById } from '../../src/config/daemons';
 import { runOne } from './harness';
+import { SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 import type { RedrawPolicy } from './redrawPolicy';
 
 const strat = () => makeStrategy('greedy')!;
-const SHORT = { runConfig: { hopCount: 4 } } as const;
 
 describe('harness redraw injection (K3c3)', () => {
   it('a none policy is byte-identical to no policy at all (gates stay off)', () => {

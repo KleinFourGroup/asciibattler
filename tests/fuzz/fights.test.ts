@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { renderFightsCsv } from './fights';
 import { runOne, type RunResult } from './harness';
 import { pacingStats } from './reporters';
+import { SHORT } from './shortRun';
 import { makeStrategy } from './strategies/registry';
 
 type Row = Record<string, string>;
@@ -49,7 +50,7 @@ function pacingByEncounter(results: readonly RunResult[]): Record<string, [numbe
 
 const play = (telemetry: boolean): RunResult[] =>
   [1, 2, 3].map((seed) =>
-    runOne(seed, makeStrategy('greedy')!, { telemetry, runConfig: { hopCount: 4 } }),
+    runOne(seed, makeStrategy('greedy')!, { ...SHORT, telemetry }),
   );
 
 describe('fights.csv', () => {

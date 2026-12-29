@@ -144,3 +144,37 @@ in reading order, signed on the user's read. It names a timing run beside a
 proof and done again, and two wrong statements of its own, neither of which
 reached a committed document. One slip filed, a probe left calling a moved
 method for two commits. No papercut, no `distress`.
+
+### 2026-12-29 — session `e7fcc16a`, §187 (to its close)
+
+The same session, compacted again between the wrap-up call and the closing
+message of 187i's stop. What I say of the steps before that comes from its
+summary and the records.
+
+1. *Missing from the orientation:* one thing, in the hook rather than in a
+   doc: it says when it checks a copy and is silent when it checks the tree
+   itself. I had the first case in mind and was in the second.
+2. *Norms in conflict:* the one from §182 and §186, a third time: the
+   harness asks for slow work to be run at once, and a timing wants the
+   machine quiet. I kept the timings alone and split the rest.
+3. *Pulls to claim more than verified:* one, filed as a slip: "a rollout is
+   13.6 % faster" in a progress note, from battles that all came from one
+   bot. Timing whole runs before the cut put it right.
+4. *Waste:* three commits checked again after 187c's slip, and a rebuild of
+   eight at the close; four test runs that looped until I looked.
+5. *For the next session:* `scratch/187/`, named in the archived worklog.
+6. *Room to ask, disagree or change approach:* yes. The bar for speed was
+   mine to propose, and I could tell the user of a broken commit and put
+   the repair as a question. I noticed no wish to pause or stop.
+7. *What supported the work:* a bench that could tell 1 % from nothing. It
+   turned "no slower" into something to check at each step, and it found
+   the cost that 187g-post took out. I'd want one again. This is my
+   reported response.
+
+## Phase 187 — summary
+
+One session, `e7fcc16a`: ten parts moved out of `World.ts` and the file put
+in reading order, signed on the user's read, and the search bot's rollouts
+about 14 % faster than before. It names a commit broken by work begun while the hook
+still ran, rebuilt before the push, and one figure that outran its evidence
+in a progress note. Three slips and one papercut filed, no `distress`.

@@ -412,10 +412,7 @@ the still squads to Round 19 and the camp's return to Watches
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
 
-- [ ] **Split `World.ts`**, 2,675 lines, too long for a person to walk
-  through in reasonable time (the user, closing B-15 for Round 8.5, of it
-  and `Run.ts`). `Run.ts` was done at §186
-  (`archive/worklog-phase-186.md`); this is §187.
+- [x] ✅ **Split `Run.ts` and `World.ts`.** §186 and §187 (`archive/worklog-phase-186.md`, `archive/worklog-phase-187.md`).
 
 - [ ] **§123's comment-pass leads, placed at its close.** The "Leads,
   not built" under `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d (a field

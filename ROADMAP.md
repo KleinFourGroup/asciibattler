@@ -87,11 +87,11 @@ the user; no result moved (`archive/worklog-phase-186.md`).
   sizes before and after, a paired timing of the bots' runs. Read
   2026-12-28.
 
-## Phase 187 — `World.ts`
+## Phase 187 — `World.ts` ✅ (closed 2026-12-29)
 
-Signed 2026-12-28, with its reads and four calls (WORKLOG §187). The split
-at most 1 % slower than the code after 187a. No bump, no stream; the parts
-in `src/sim/world/`.
+`World.ts` is 1,019 lines, with eleven files in `src/sim/world/`, read and
+signed by the user; no result moved, and the search bot's rollouts are about
+14 % faster (`archive/worklog-phase-187.md`).
 
 - ☑ **187a — the distance field in numbers** (`none`): `blockedAlly.ts`.
 - ☑ **187b — the save's types, and the tick in named steps** (`none`).
@@ -101,8 +101,8 @@ in `src/sim/world/`.
 - ☑ **187f — the camps and pressing on** (`none`).
 - ☑ **187g — strikes and statuses** (`none`).
 - ☑ **187h — forced moves** (`none`).
-- ◐ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
-  the sizes, the bench over 16 processes. Built 2026-12-28, unread.
+- ☑ **187i — the finished file** (`stop`): `World.ts` read top to bottom,
+  the sizes, the bench over 16 processes. Read 2026-12-29.
 
 ## Phase 188 — the close
 

@@ -58,15 +58,26 @@ seconds:
   178k (`8bf2870e`, 11 December), which put the tavern, the fountain, the
   ravine and the forest shrine in every pool: `harnessSearcher.test.ts` goes
   from 10.6 to 53.6 s there, and from 69 back to 10.7 with the four taken out
-  of today's code. Each of the four carries a part of it. BALANCE's entry of
-  2026-12-24 has their cost a tick.
-- *What the four explain:* about 37 of the 55 seconds since October, nearly
-  all of the smoke's 30 among them. The rest is mostly the suite's own
+  of today's code.
+- *Why,* counted by board (`scratch/hook/count.mjs`, a logger in the
+  harness) over the twelve files below, the commit before 178k against today:
+  147 s of battle became 404. The ravine is 115 s of it and the tavern 59;
+  the fountain and the shrine are 6 together. The labyrinth, in the pool all
+  along, went from 9 s to 116, 18 turns of battle to 299: a longer pool deals
+  the same seeds other boards, and these tests play a few seeds many times
+  (seed 2 once for each of 14 daemons). So it is partly the big boards and
+  partly the luck of the deal, which the next layout will turn again.
+- *What the commit explains:* about 37 of the 55 seconds since October,
+  nearly all of the smoke's 30 among them. The rest is mostly the suite's own
   growth, 3,766 tests to 4,635. (The last row's suite failed 13 tests that
   name those boards, so its 86 is near, not exact.)
-- *What would take it back:* the smoke's harness tests check the bots'
-  plumbing, not boards. With a procedural board forced in ten test files the
-  smoke took 138 s, since it then waits on `mergeStages.test.ts`; with that
-  and `parallelRun.test.ts` too, 115 s, one run each, all 592 passing
-  (`scratch/hook/pin.patch`, 12 lines). What it gives up: those tests no
-  longer play the authored boards. Put to the user with §188's cut.
+- *What would take it back:* those files check the bots' plumbing, not
+  boards. With a procedural board forced in ten test files the smoke took
+  138 s, since it then waits on `mergeStages.test.ts`; with that and
+  `parallelRun.test.ts` too, 115 s. Two of the tests are the only ones that
+  hold the searcher and the standard traffic scripts to one result a seed,
+  and those bots read terrain, so they stay on an authored board by choice,
+  the ravine: 116 s (`scratch/hook/pin.patch`, 15 lines). One run each, all
+  592 passing. What it gives up: the rest no longer play the authored
+  boards, which they do now by luck. `layout-deadlock.test.ts` plays every
+  layout to its end on every code commit. Put to the user with §188's cut.

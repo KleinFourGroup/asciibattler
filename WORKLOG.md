@@ -92,3 +92,79 @@ after: 115 s and 93 s, the PC quicker than in the table above, and a fifth
 off as there. Checked for hollow passes (`scratch/hook/acts.ts`): both bots
 change seed 3's run on the ravine, seed 3 still buys at a port, and twelve
 seeds leave 20 failure traces to compare, where they left 10.
+
+### The kickoff's audit, and the cut put to the user (2026-12-29)
+
+Read at `cf5c9a8e`. Nothing under `src`, `config`, `public` or `tools` has
+changed since 187i, so its proofs stand for this tree.
+
+**The exit, by clause** (META-ROADMAP §"Round 15 — The split"), for 188a to
+put with its records:
+
+- *Both files divided, by the guide.* `Run.ts` 4,317 → 1,701 lines (about
+  2,000), `World.ts` 2,675 → 1,019 (about 1,300). Of the 22 files taken out
+  of them one is over about 600, `RunMap.ts` at 633, left whole with the
+  read of 186i. Whether a person can walk through any one part was the
+  user's read, at 186i and 187i.
+- *The proofs byte-identical with their controls*, and *`World` no slower*:
+  186i, 187i and the closes of both.
+- *The scope guards.* `git diff 816ff865..HEAD`: `config/` untouched,
+  `Run.test.ts` and `World.test.ts` untouched, both save versions as they
+  were (53 and 46). Of the harness and the bots outside their tests, three
+  files changed in comments only, and the corpus has 183a's journal.
+- *§123's leads* in the files the split opened: 185a's lookup, two headers
+  put right at 186i, three that change behaviour in TODO's Watches. The rest
+  were made a watch at §182, so the row can close.
+
+**Round 15.5's charter against the code.**
+
+- *The pilot still runs, and its fights are the same after the split*
+  (`scratch/182/`): 40 of 40 lab fights match the 23 December file in every
+  column but the milliseconds, and 11 of 11 replayed walk fights match, with
+  one planted difference caught. Its recorder of real decks has lost one
+  field, the act, which moved off `Run` in the split; a day's tool, and the
+  lab's own will read the parts.
+- *Two dials the lab needs don't exist,* a starting morale and a way to
+  carry on past a defeat. The spec names the second. The pilot did without
+  the first by replaying whole decks at full morale.
+- *The user's own runs are easier to get than the charter assumes.* It asks
+  whether the bot plays like a person, from exported runs, and none is in
+  the repo. The game keeps the newest finished runs, up to about 1 MB of
+  them (26 of 40 battles), and the backup in the settings carries them all
+  in one file, in `0.7.0` as here. A run replays only on the commit that
+  recorded it, so each upload's need a checkout of its tag; the tags are all
+  here.
+- *Order:* its first step changes play (the panicking camp member), so what
+  the lab compares with an old run has to be read off that run at its tag.
+
+**The process read's inputs.** Three lines added to the rule docs since the
+last close, the rest being corrections and the backslash rule's removal: the
+hook's staging line (AGENTS), the slow-command reminder (CLAUDE.md), and the
+pane's stale scratch script (`browser-pane.md`). No round rule was signed.
+Thirteen friction lines, ten `slip` and three `papercut`, no `distress`; no
+scratchpad entry. The Opus 5.6 review left a list of five habits for this
+close to look for (`archive/worklog-phase-183.md`).
+
+**HANDOFF.** Closed rounds stands at 7,669 characters of 8,000, so Round
+15's line needs the oldest, Round 6's, folded into the last (predicted).
+
+**The cut, put to the user.**
+
+- **188a — the round read** (`stop`), in one message: the exit by clause,
+  each with its record; Round 15.5's charter with what the audit found
+  written in; the keep test over the three lines; the friction lines by
+  trap, with the five habits, and any candidate; TODO's open rows, each
+  closed or given a place.
+- **188b — the list built as signed** (`none`): the rule docs, TODO and
+  META-ROADMAP; a guard, if one is signed, with its planted failure.
+- **188c — the archive and the close** (`stop`): the roadmap, spec, session
+  reports, rules, scratchpad and this file archived, fresh ones opened at
+  §189 with Round 15.5's charter; HANDOFF's line and Cursor; pushed.
+
+No bump, no stream, no number moved, no box, no upload. The smoke fires on
+none, unless 188b builds a guard under a path it watches.
+
+The leans put with it: no playtest of the round, since nothing in play
+changed and an eye is no test of that, and the user's backup file asked for
+in its place, for the lab; the units' lines, carried from four closes, to
+Round 24 (onboarding), sooner if they are written.

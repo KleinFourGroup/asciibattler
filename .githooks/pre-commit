@@ -52,28 +52,53 @@ failing() {
 # A failure says what to do with it at the moment it happens, rather than in a
 # doc read beforehand (AGENTS "Pre-commit"). A copy made below is removed on
 # the way out, pass or fail.
-trap 'rc=$?; if [ -n "$COPY" ]; then cd "$REPO"; node "$REPO/scripts/commit-copy.mjs" remove "$COPY" || echo "[pre-commit] the copy at $COPY was left in place"; fi; if [ "$rc" -ne 0 ]; then failing; echo "[pre-commit] FAILED at $STEP (exit $rc); the whole output is in $LOG. If the failure is in a file you did not touch: a small fix goes in a commit of its own and is presented to the user; a large one is talked through first."; fi' EXIT
+trap 'rc=$?; rm -f "$LOG.staged" "$LOG.staged.now"; if [ -n "$COPY" ]; then cd "$REPO"; node "$REPO/scripts/commit-copy.mjs" remove "$COPY" || echo "[pre-commit] the copy at $COPY was left in place"; fi; if [ "$rc" -ne 0 ]; then failing; echo "[pre-commit] FAILED at $STEP (exit $rc); the whole output is in $LOG. If the failure is in a file you did not touch: a small fix goes in a commit of its own and is presented to the user; a large one is talked through first."; fi' EXIT
 
-# The checks read the commit, not the working tree. Git runs this hook in the
-# working tree, which also holds whatever is unstaged or untracked; when it
-# holds anything the commit does not, every check below runs in a copy of the
-# staged files instead (scripts/commit-copy.mjs), with git pointed at this
-# checkout, so an unstaged fix cannot pass a broken commit and unstaged work
-# cannot fail a sound one. With nothing outside the commit, the working tree
-# is the commit and the checks run here.
+# What is staged, as the checks begin. Git reads the index again after this
+# hook, so a file staged while the checks run would go into the commit
+# unchecked; `finish` compares it with this list and refuses the commit.
+# GIT_INDEX_FILE is the index git commits from, a temporary one for `git
+# commit -am` and `-- <path>`, and a relative path is from this folder.
+INDEX=${GIT_INDEX_FILE:-}
+BEGAN=$LOG.staged
+staged() {
+  (cd "$REPO" && if [ -n "$INDEX" ]; then export GIT_INDEX_FILE="$INDEX"; fi && git ls-files --stage)
+}
+staged > "$BEGAN"
+
+# The last step on every path that lets a commit through.
+finish() {
+  STEP="the staged files, which changed while the checks ran"
+  staged > "$BEGAN.now"
+  if ! cmp -s "$BEGAN" "$BEGAN.now"; then
+    say "[pre-commit] staged or unstaged while the checks ran, so nothing checked it:"
+    say "$(diff "$BEGAN" "$BEGAN.now" | grep '^[<>]' | cut -f2- | sort -u | head -10 | sed 's/^/  /')"
+    say "[pre-commit] nothing is committed. Look at \`git status\`, stage what this commit should hold, and commit again."
+    exit 1
+  fi
+  say "[pre-commit] green — proceeding with commit."
+  exit 0
+}
+
+# The checks read the commit, not the working tree: every one below runs in a
+# copy of the staged files (scripts/commit-copy.mjs), so an unstaged fix
+# cannot pass a broken commit, unstaged work cannot fail a sound one, and the
+# tree is free to edit while they run. The copy costs about 4.5 seconds. What
+# the tree holds beside the commit is listed, since a file left out of it by
+# mistake shows there.
 OUTSIDE=$({ git diff --name-only; git ls-files --others --exclude-standard; } | sort -u)
 if [ -n "$OUTSIDE" ]; then
   say "[pre-commit] the working tree holds $(printf '%s\n' "$OUTSIDE" | wc -l | tr -d ' ') file(s) the commit does not:"
   say "$(printf '%s\n' "$OUTSIDE" | head -10 | sed 's/^/  /')"
-  say "[pre-commit] -> checking the commit itself, in a copy of the staged files"
-  STEP="making the copy of the staged files"
-  COPY=$(node scripts/commit-copy.mjs make)
-  # The copy is a checkout of its own, which git finds from there. A GIT_DIR
-  # or GIT_INDEX_FILE left in the environment would send every git command a
-  # check runs, a test's own `git init` included, to this checkout instead.
-  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-  cd "$COPY"
 fi
+say "[pre-commit] -> checking the commit itself, in a copy of the staged files"
+STEP="making the copy of the staged files"
+COPY=$(node scripts/commit-copy.mjs make)
+# The copy is a checkout of its own, which git finds from there. A GIT_DIR or
+# GIT_INDEX_FILE left in the environment would send every git command a check
+# runs, a test's own `git init` included, to this checkout instead.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+cd "$COPY"
 
 # A commit of docs alone (every staged path a .md file, or the friction log)
 # runs only the tests that read docs: the test files whose code names a .md
@@ -85,20 +110,10 @@ fi
 STAGED=$(git diff --cached --name-only)
 DOC_TESTS=$(git grep -lE "\.md['\"\`]" -- 'src/*.test.ts' 'tests/*.test.ts' ':!tests/fuzz/' || true)
 
-# What the commit holds is read above, through the commit's own index; the
-# checks below must not use it. A commit through a temporary index (`git
-# commit -am`, `git commit -- <path>`) runs this hook with GIT_INDEX_FILE
-# set, and with nothing outside the commit the copy's branch, which drops it,
-# is not taken: every git command a check runs would read that index, and
-# the build ID's tests read `+nogit`. So the checks run without the three
-# here as in the copy, and the later path tests read $STAGED.
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-
 if [ -n "$STAGED" ] && ! printf '%s\n' "$STAGED" | grep -qvE '\.md$|^retro/papercuts\.jsonl$'; then
   say "[pre-commit] docs only -> the tests that read docs:" $DOC_TESTS
   run "the tests that read docs" npx vitest run $DOC_TESTS
-  say "[pre-commit] green — proceeding with commit."
-  exit 0
+  finish
 fi
 
 say "[pre-commit] npm run typecheck ..."
@@ -134,4 +149,4 @@ if printf '%s\n' "$STAGED" | grep -qE '^tests/fuzz/'; then
   run "npm run fuzz:jobs-parity" npm run fuzz:jobs-parity
 fi
 
-say "[pre-commit] green — proceeding with commit."
+finish

@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §188, the round's close** — its kickoff first: the cut and its reads, put to the user ([ROADMAP.md](ROADMAP.md) §188). One candidate waits for the user: the pre-commit hook always checking a copy ([archive/worklog-phase-187.md](archive/worklog-phase-187.md), "The close of §187"). Then Round 15.5, the fight lab. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 15 (The split): §188, the round's close** — its kickoff first: the cut and its reads, put to the user ([ROADMAP.md](ROADMAP.md) §188). Then Round 15.5, the fight lab. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
@@ -95,8 +95,8 @@ npm run typecheck
 The gate itself is in **[AGENTS.md](AGENTS.md)** "Pre-commit"; the
 toolchain's versions are in `package.json`. The versioned pre-commit hook runs `npm run typecheck` and
 `npm test`, plus `npm run fuzz:smoke` when sim/run/core/config paths are staged,
-and only the tests that read docs when docs alone are staged, each on a copy of the staged files when the
-working tree holds anything the commit does not (`scripts/commit-copy.mjs`).
+and only the tests that read docs when docs alone are staged, each on a copy of the staged files
+(`scripts/commit-copy.mjs`); it refuses a commit whose staged files changed while it ran.
 
 ## Existing memories
 

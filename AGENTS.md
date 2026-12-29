@@ -237,10 +237,10 @@ however full its context.
 
 The versioned hook [.githooks/pre-commit](.githooks/pre-commit) runs
 `npm run typecheck` and `npm test` before every commit, and the fuzz smoke
-when sim paths are staged, on the commit itself: when the tree holds
-anything unstaged or untracked, on a copy of the staged files. A failing
-hook means the commit needs fixing.
-It doesn't run lint or
+when sim paths are staged, on a copy of the staged files, so the tree can
+be edited while it runs. Don't stage anything until it ends: it refuses a
+commit whose staged files changed under it. A failing hook means the commit
+needs fixing. It doesn't run lint or
 prettier; leave formatting drift in files you didn't touch. When it
 fails, its last lines name the failing tests and type errors, then the
 step, the log of its whole output (`.git/pre-commit.log`) and what to do

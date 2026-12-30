@@ -259,3 +259,27 @@ stream; the smoke fires on 190b and 190c.
 Two leans put with it. *Who plants the blind changes:* a separate session,
 not the user, whose calls are a test of their own. *When the user's calls
 are shown:* at 193c, not at 191e, so nothing between can lean on them.
+
+### The cut signed (2026-12-30)
+
+Signed in three turns. "Signing everything conditionally", with two
+questions; "signing the change to 1"; then "So that plan works, Claude! 😁
+Signed!". What the questions changed:
+
+- *The box launcher* sets the `asciibattler` context itself, whichever is
+  active, in place of a refusal, and moves from §194 to 190a.
+- *The user's own runs.* They asked whether the new bot would play old
+  versions, and said most of their play has been testing. It won't, and I
+  had passed over that. Read at the tags: `0.7.0`'s `src` and `config` are
+  those of Round 14's last commit, and `config` is unchanged since, so the
+  bot can fight a `0.7.0` run's fights on that code; `0.6.0` differs in 12
+  config files and both save formats. The game also keeps no run that was
+  quit or restarted (`Game.ts`), so most testing isn't in the file. So old
+  history is dropped for about five full runs played normally on `0.7.0`
+  before §194, losses counted. 5 × 17 fights at an SD of 7 a pair is ± 0.8
+  morale a fight (an estimate: the SD is between two bots, not a bot and a
+  person).
+- Both leans signed: another session plants the blind changes, and the
+  user's calls are shown at 193c.
+
+## Phase 190 — the bench

@@ -1404,12 +1404,13 @@ cheap whole runs that supply decks, levels, items and morale, as saves a
 fight is opened from (2026-12-30: so a run needs neither a chosen starting
 morale nor a way past a defeat). The measured worth of units and items, in place of
 the two weight vectors and the prior table; ladders of doses on the same
-fights; the list. The user's own finished runs, from a backup file of the
-itch build kept out of the repo, each replayed at the tag that recorded it,
-to say whether the bot plays like a person. Beside every number the lab
+fights; the list. A few full runs the user plays on `0.7.0`, from a backup
+file kept out of the repo, replayed and fought again by the bot on that
+version's code, to say whether it plays like a person (2026-12-30: older
+runs can't serve, since the bot plays no older version). Beside every number the lab
 reports: which fights it counts and by which bot, how many were paired, and
-what differed between the two sides besides the change. Then a research phase for the player of the final whole runs, on
-its orders and on its choices between fights, lookahead or not, its scope
+what differed between the two sides besides the change. Then a research
+phase for the player of the final whole runs, on its orders and on its choices between fights, lookahead or not, its scope
 and numbers set once the lab works.
 
 **Why here:** after the split, whose proof runs through today's harness;

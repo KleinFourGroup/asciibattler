@@ -12,18 +12,90 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-183.md` to
 `-188.md`) and its session reports beside it; before it
 [archive/post-172-roadmap.md](archive/post-172-roadmap.md) (Round 14).
 
-**Status: Round 15.5's kickoff, §189, under way; the spec
-([round-15.5-spec.md](round-15.5-spec.md)) signed 2026-12-30, the cut of
-the phases put to the user the same day (WORKLOG §189).** The
-kickoff writes the spec, checks its premises against the code and cuts the
-phases with their reads for the user to sign
-(`process/planning.md`). The design is signed already: Round 15's spec,
-Open, B (`archive/round-15-spec.md`), with its measurements in
-`archive/worklog-phase-183.md` §182. The charter, the decision points and
-the exit are in META-ROADMAP §"Round 15.5 — The fight lab", amended and
-signed at 188a; its riders are TODO's "Round 15.5".
+**Status: Round 15.5 cut and signed 2026-12-30, §190 under way.** The
+spec is [round-15.5-spec.md](round-15.5-spec.md). The charter, the decision
+points and the exit are in META-ROADMAP §"Round 15.5 — The fight lab"; its
+riders are TODO's "Round 15.5".
 
-## Phase 189 — the kickoff
+## Phase 189 — the kickoff ✅ (closed 2026-12-30)
 
-The spec, the audit and the cut. The phases and their order are the
-kickoff's to cut and the user's to sign.
+The spec, the audit and the phases, signed by the user (WORKLOG §189).
+
+- ☑ **The spec and the phases** — signed 2026-12-30: act 2 a tenth harder
+  than act 1 and act 3 a fifth, the other five calls as leaned, and §190 to
+  §195 below with their reads.
+
+## Phase 190 — the bench
+
+One fight from one save, repeated exactly, with any number of the game's
+data changed on one side; then every encounter read against the signed
+curve. No save bump and no new stream predicted.
+
+- ☐ **190a — two scripts** (`none`): the box launcher always uses the
+  `asciibattler` context; one command rescans the tests' hand-picked seeds.
+- ☐ **190b — the camp member and the wall** (`none`): a panicking camp
+  member no longer trades places with scenery, its failing test first; only
+  runs with one move, and the corpus row of 183a is taken again.
+- ☐ **190c — a run opened from a save** (`none`): three options on the
+  harness, the fuzz diff identical with its failing control.
+- ☐ **190d — the supply** (`none`): one command that plays plain runs and
+  keeps their saves, an event's fight saved as it opens.
+- ☐ **190e — a fight with one side changed** (`none`): the config file
+  patched as it loads, the deck rebuilt from types and levels on both sides,
+  a deep pool, the unchanged side kept. The failing control: a unit's
+  changed stat that an unrebuilt deck hides.
+- ☐ **190f — the first page** (`stop`): every encounter against the curve,
+  the searching bot for the level, and beside each number which fights,
+  which bot, how many paired and what differed. If act 1 read from saves
+  isn't near 3.5, 11.3 and 12.3, the difference goes to the user here.
+
+## Phase 191 — what everything is worth
+
+- ☐ **191a — units** (`none`): by act, against the average draftable in the
+  same place and against drafting nothing.
+- ☐ **191b — items** (`none`): the daemons and packets that act in a fight.
+- ☐ **191c — the bot chooses by it** (`none`): it drafts and buys by those
+  numbers in place of the weight files, and spends its bits; held against
+  both files on the same seeds.
+- ☐ **191d — events and bits** (`none`): each choice forced from the same
+  save, and what pays in bits, on whole runs with that bot.
+- ☐ **191e — the first full reading** (`stop`): the user sets how far from
+  its rarity or its price is too far, and when an event is one-sided.
+
+## Phase 192 — changes
+
+- ☐ **192a — doses** (`none`): for each flag, a ladder on each of its
+  numbers, on the same fights.
+- ☐ **192b — the check** (`none`): the best together on fights held back,
+  then on whole runs before and after.
+- ☐ **192c — a practice list** (`batch`): Ronin vs Mages, no row of it to
+  sign. Script: does each row say what changes, what that does, what else
+  it moves and how sure it is; wrong is a row that can't be signed without
+  asking.
+
+## Phase 193 — the proof
+
+- ☐ **193a — the cases from play** (`none`): the spec's five, with what
+  counts as agreeing committed before any is run.
+- ☐ **193b — blind changes** (`none`): another session changes numbers in a
+  copy of the game and seals what it did; the lab's flags and ways back are
+  committed before the seal is opened.
+- ☐ **193c — the verdict** (`stop`): both, beside the user's own calls,
+  shown then; whether the lab passes, and which parts of the old system go,
+  by name.
+- ☐ **193d — the retirement** (`none`): as signed. If the lab fails, nothing
+  is retired and the round goes back to what failed.
+
+## Phase 194 — the player of the final runs
+
+The research phase, on the terms of `archive/round-15-spec.md`, B7. Cut at
+its kickoff, which sets its scope, its clock and its aim; the aim is read
+off about five full runs the user plays on `0.7.0` before then, replayed
+and fought by the bot on that version's code. Before its first box: a
+box's pace.
+
+## Phase 195 — the first list
+
+A full reading, the list signed row by row, whole runs before and after,
+the win-rate bands signed again, an upload, the round's close. Cut at its
+kickoff.

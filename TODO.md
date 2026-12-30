@@ -472,9 +472,8 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   180b's first launch ran in another project's context, which held no ssh
   key, so it stopped before creating anything; had that project held a
   key, the box would have been made and billed there (friction log,
-  180b). The scripts could refuse unless `HCLOUD_CONTEXT` names the
-  context, whose name stays machine-local as the key's does. Before the
-  next box launch (Round 15 makes none).
+  180b). The launcher sets the `asciibattler` context itself (the user,
+  2026-12-30). At 190a.
 
 - [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
   that turn's winner; a Rats' Nest fight ends when the enemy's pool is

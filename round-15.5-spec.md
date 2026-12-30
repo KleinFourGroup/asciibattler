@@ -175,8 +175,7 @@ and its sheet) with what replaces it.
 
 ### Tranche 2: the phases and their reads
 
-§190 to §195, put to the user 2026-12-30 (WORKLOG §189, "The cut, put to
-the user"). The research phase for a stronger player is among them, with
+§190 to §195, signed 2026-12-30 ([ROADMAP.md](ROADMAP.md)). The research phase for a stronger player is among them, with
 its terms left to its own kickoff, as signed.
 
 ## Not in this round

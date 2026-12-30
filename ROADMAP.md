@@ -107,4 +107,13 @@ signed by the user; no result moved, and the search bot's rollouts are about
 ## Phase 188 — the close
 
 The exit by clause, Round 15.5's charter against the code, the process
-read, the archive. No upload. **Reads, foreseen:** a `stop`.
+read, the archive. No upload, and no playtest of the round, since nothing
+in play changed. The cut was signed 2026-12-29 ([WORKLOG.md](WORKLOG.md)
+§188).
+
+- ☐ **188a — the round read** (`stop`): the exit by clause, Round 15.5's
+  charter with the audit's findings, the keep test, the friction lines by
+  trap, TODO's open rows placed.
+- ☐ **188b — the list built as signed** (`none`).
+- ☐ **188c — the archive and the close** (`stop`): the round's documents
+  archived, fresh ones opened at §189, pushed.

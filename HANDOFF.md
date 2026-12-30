@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15 (The split): §188, the round's close** — its cut is put to the user, 188a to 188c ([WORKLOG.md](WORKLOG.md) §188, "The kickoff's audit"); on their sign, into [ROADMAP.md](ROADMAP.md) §188 and build 188a. Then Round 15.5, the fight lab. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
+- **NEXT — ROUND 15 (The split): §188, the round's close** — its cut is signed, 188a to 188c ([ROADMAP.md](ROADMAP.md) §188); 188a, the round read, is next, a `stop`. Then Round 15.5, the fight lab. 151f, the units' lines, lands when the user writes them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

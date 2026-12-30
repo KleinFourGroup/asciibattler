@@ -137,7 +137,8 @@ is no longer taken at each close.
   shows a dependency, and the user can upgrade one with a word; a downgrade
   needs the user.
 - The stop report lists, per step, what was verified by which instrument
-  and what was not. It tells each call by what a player would see, and
+  and what was not. It tells each call by what a player would see, or, for
+  the tools, by what the thing does and what goes wrong without it, and
   brings a taste call with both arms drawn. When a reply covers the reads
   and not the calls, say once which calls it did not cover.
 - A stop that hands over more than one list to sign says in a few lines

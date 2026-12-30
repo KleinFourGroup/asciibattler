@@ -414,29 +414,11 @@ META-ROADMAP §"Round 15 — The split" names each row's place.
 
 - [x] ✅ **Split `Run.ts` and `World.ts`.** §186 and §187 (`archive/worklog-phase-186.md`, `archive/worklog-phase-187.md`).
 
-- [ ] **§123's comment-pass leads, placed at its close.** The "Leads,
-  not built" under `archive/post-118-worklog.md` §123's batches 1, 3, 4a, 4c and 4d (a field
-  only its test reads, checks a loader or `fromJSON` could make, a stale line
-  in gotcha #111, the event dial reaching later sectors' roots), and
-  123n's three lookups of the active event (one method since 185a). The ones a later phase owns
-  are in "The close of §123". Taken in Round 15 only in the files the
-  split opens; the rest is a watch (§182).
+- [x] ✅ **§123's comment-pass leads, in the files the split opened.** 185a and 186i; the rest is under Watches (`archive/worklog-phase-188.md`, 188a).
 
 - [x] ✅ **The bots' rollouts got slower between §171 and §180; find why.** 183e: the content, not the code (BALANCE, 2026-12-24; `archive/worklog-phase-183.md`, 183e).
 
 - [x] ✅ **The layout editor's symmetry and multi-tile brushes.** §184, with the grid fitted to its space (`archive/worklog-phase-185.md`).
-
-- [ ] **A line for every unit, the user's to write.** A unit's
-  `description` (145c) is optional, and only the six beasts have one;
-  none of them is draftable, so in play the full card shows no line and
-  an enemy card's tooltip is the only place one appears. The user writes
-  a one-line summary for each unit in the archetype editor's Description
-  field, as a set, since a line on some player cards and not others reads
-  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
-  carried from Round 11 at its close as 151f, from Round 12 at its close
-  (163d), from Round 13 at its close (172d) and from Round 14 at its
-  close (181d), with 6 of 53 units carrying a line; it lands when the
-  user writes them.
 
 ### Before the split
 
@@ -1032,6 +1014,19 @@ META-ROADMAP §"Round 24 — Onboarding & Feel" names each group (the old Round 
   it at the round's playtest (was any text too small; did anyone change
   Text size).
 
+- [ ] **A line for every unit, the user's to write.** A unit's
+  `description` (145c) is optional, and only the six beasts have one;
+  none of them is draftable, so in play the full card shows no line and
+  an enemy card's tooltip is the only place one appears. The user writes
+  a one-line summary for each unit in the archetype editor's Description
+  field, as a set, since a line on some player cards and not others reads
+  as uneven. Asked 2026-11-02 (WORKLOG §145, "145c's tooltip in tiers");
+  carried from Round 11 at its close as 151f, from Round 12 at its close
+  (163d), from Round 13 at its close (172d), from Round 14 at its close
+  (181d) and from Round 15 at its close to here (signed 2026-12-29,
+  `archive/worklog-phase-188.md`), with 6 of 53 units carrying a line; it
+  lands sooner if the user writes them sooner.
+
 ## Round 25 — Ship
 
 META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
@@ -1200,11 +1195,10 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
   (`scratch/claude-code-feedback-1-reminder.txt`, `-2-pauses.txt`); on
   2026-09-27 the settings override never reaching the app's sessions
   (`-3-env.txt`); on 2026-10-23 the Bash tool halving backslashes
-  (`-4-backslashes.txt`). If a release documents
-  `CLAUDE_CODE_SILENT_TURN_REMINDER*` or changes either behaviour, correct
-  CLAUDE.md's "The silent-turn reminder", `process/shell-and-windows.md`'s
-  "Editing", and the backslash
-  note's `MEASURED_ON` in the mod. The retired reword's evidence is in
+  (`-4-backslashes.txt`), which it no longer does (measured on 2.1.355,
+  2026-12-23; the guard is retired). If a release documents
+  `CLAUDE_CODE_SILENT_TURN_REMINDER*` or changes the reminder, correct
+  CLAUDE.md's "The harness's reminders". The retired reword's evidence is in
   `archive/post-104-worklog.md` §"The Round 7.5 close".
 
 - [ ] **A home for a performance number** (the probe's scenario 15, WORKLOG
@@ -1285,14 +1279,6 @@ Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
   written field by field, and §142 added `script` and `act` in the same
   shape (`parseRunConfig`, `runConfigToQueryString`).
 
-## Not yet placed
-
-The inbox for a new row until the next pass places it.
-
-- [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
-
-- [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
-
 - [ ] **The specials' self arm, carried to its first consumer** (signed
   at 165a, 2026-11-28). A `self` ability with no move and no summon goes
   to the leap's proposer, so it proposes only when a leap could, and its
@@ -1303,6 +1289,15 @@ The inbox for a new row until the next pass places it.
   on any `self` one (a leap's heal mends its foe too), until the arm is
   built: its own route, proposing on its cooldown while its unit has a
   target, a self-heal abstaining at full health, a `self` heal healing its
-  caster. Placed with the first unit or event that wants a self-buff.
+  caster. Reopens with the first unit or event that wants a self-buff
+  (made a watch at Round 15's close, 188a).
+
+## Not yet placed
+
+The inbox for a new row until the next pass places it.
+
+- [x] ✅ **A commit by `git commit -am` or `-- <path>` fails the hook** on build-id's `+nogit`: the hook kept `GIT_INDEX_FILE` outside its copy. Fixed at 172e (`eac3b4ef`), the same `-am` change red before and green after (WORKLOG 172e, in `archive/worklog-phase-172.md`).
+
+- [x] ✅ **The hidden pane's slow first load.** `scratch/` is skipped by the dev server's watcher: a cold first stylesheet's wait went from 3.6 to 11.1 s over three starts to 0.7 to 1.5 s. The two 90 s loads stay unexplained (WORKLOG §162, "Between §161.5 and §162: the watcher skips scratch/").
 
 - ✅ **`tests/build-id.test.ts` times out beside the whole suite** — 181e: every unit test has 30 s (`testTimeout` in `vite.config.ts`).

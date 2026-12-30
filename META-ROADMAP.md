@@ -1366,7 +1366,8 @@ shape doesn't move.
 _(Inserted 2026-12-24 at §182, the user's sign; the design, its
 measurements and the user's words are in
 [round-15-spec.md](round-15-spec.md), Open, B, and
-`archive/worklog-phase-183.md` §182.)_
+`archive/worklog-phase-183.md` §182. Read against the code and amended at
+Round 15's close, signed 2026-12-29: `archive/worklog-phase-188.md`, 188a.)_
 
 **Charter:** a balance system that runs almost by itself: it finds the
 encounters too hard or easy and the items and events too strong or weak,
@@ -1374,10 +1375,17 @@ tests many changes, and brings a list for the user to sign row by row. The
 unit of measurement is one encounter against one squad, taken from every
 stage of a run, not one whole run.
 
-**In scope:** cheap whole runs that supply decks, levels, items and
-morale; the measured worth of units and items, in place of the two weight
-vectors and the prior table; ladders of doses on the same fights; the
-list. Then a research phase for the player of the final whole runs, on
+**In scope:** first, before anything is measured, the fix for a panicking
+camp member that trades places with a wall, since it changes play. Then
+cheap whole runs that supply decks, levels, items and morale, and the two
+things a run can't do today that they need: start at a chosen morale, and
+carry on past a defeat. The measured worth of units and items, in place of
+the two weight vectors and the prior table; ladders of doses on the same
+fights; the list. The user's own finished runs, from a backup file of the
+itch build kept out of the repo, each replayed at the tag that recorded it,
+to say whether the bot plays like a person. Beside every number the lab
+reports: which fights it counts and by which bot, how many were paired, and
+what differed between the two sides besides the change. Then a research phase for the player of the final whole runs, on
 its orders and on its choices between fights, lookahead or not, its scope
 and numbers set once the lab works.
 

@@ -308,3 +308,13 @@ verified, as the table has it.
 **The calls, with the leans.** (1) The exit is met. (2) The charter's four
 changes. (3) The three lines kept. (4) `planning.md`'s line widened. (5)
 TODO's rows as above. No other rule or guard.
+
+### 188a signed, and 188b — the list built (2026-12-29)
+
+Signed: "Signing all five as leaned, Claude! 😁" Built as listed: the
+charter's four changes in META-ROADMAP; `planning.md`'s line on a stop's
+report widened; in TODO, §123's leads closed, the units' lines moved to
+Round 24, the self arm to Watches and the feedback watch put right. The
+three rule lines stay, so no line of a rule doc is deleted. No guard was
+signed for this round's tools, so no planted failure is due here; the lab's
+report carries its own when it is built.

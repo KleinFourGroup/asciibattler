@@ -353,3 +353,8 @@ By `process/planning.md` "Round close" and "Phase close":
   Export everything), kept out of the repo.
 - *Not yet:* the push, at the user's read of this step.
 
+### 188c signed (2026-12-29)
+
+Signed: "Signed, Claude! 😁", over the close as built at `14178bfb`, with the
+two small fixes put beside it (`1c8ee8dc`, `c9d54db5`). §188 and Round 15
+close with it, and `main` is pushed.

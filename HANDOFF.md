@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — 188c's read (the user's), then ROUND 15.5 (The fight lab): §189, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §189, which names the signed design; [WORKLOG.md](WORKLOG.md) §189, the inputs). On 188c's sign: record it in `archive/worklog-phase-188.md` and `archive/post-181-roadmap.md`, and push. **Open ◐:** 188c.
+- **NEXT — ROUND 15.5 (The fight lab): §189, the kickoff** — the spec first, then the audit and the cut ([ROADMAP.md](ROADMAP.md) §189, which names the signed design; [WORKLOG.md](WORKLOG.md) §189, the inputs). **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

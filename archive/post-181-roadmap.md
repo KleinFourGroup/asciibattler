@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-174.md` to
 `-181.md`) and its session reports beside it; before it
 [archive/post-163-roadmap.md](archive/post-163-roadmap.md) (Round 13).
 
-**Status: Round 15 closed 2026-12-29; its last step, 188c, waits for the user's read.**
+**Status: Round 15 closed 2026-12-29, its last step, 188c, signed the same day.**
 The spec is [round-15-spec.md](round-15-spec.md). The charter, the
 decision points, the exit and the scope guards are in META-ROADMAP
 §"Round 15 — The split", amended at the spec's sign; its riders are
@@ -112,4 +112,4 @@ playtest, since nothing in play changed (`archive/worklog-phase-188.md`).
 - ☑ **188a — the round read** (`stop`): signed 2026-12-29, all five calls as
   leaned.
 - ☑ **188b — the list built as signed** (`none`).
-- ◐ **188c — the archive and the close** (`stop`).
+- ☑ **188c — the archive and the close** (`stop`): signed 2026-12-29, pushed.

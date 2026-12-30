@@ -1,6 +1,7 @@
 # Round 15.5 Spec — The fight lab
 
-**Status: PUT TO THE USER 2026-12-29, not signed.** The design was signed
+**Status: put to the user 2026-12-29; calls 2 to 6 SIGNED 2026-12-30 as
+leaned, call 1 open.** The design was signed
 on 2026-12-24 as Round 15's spec, Open, B
 ([archive/round-15-spec.md](archive/round-15-spec.md)); this document is
 what the round builds from it. The intent is the user's, verbatim where it
@@ -90,24 +91,40 @@ Read at `66786178`; the scripts are in `scratch/189/`, off git.
 
 ### Tranche 1: the spec's calls
 
-**1. Too hard or too easy, in acts 2 and 3.** The arms: (a) act 1's bands
-in every act; (b) bands that rise by act. Lean: **(a)**. Morale is refilled
-between acts, so each act starts from the same 40. On §180's last walks,
-by today's strongest bot, (a) would flag these today:
+**1. Too hard or too easy, act by act.** Open. The first lean, act 1's bands
+in every act, was turned down (the user, 2026-12-30): "we want the acts to
+get harder, at least a little." The lean now: **act 2 costs a tenth more
+than act 1, and act 3 a fifth more**, in two parts.
 
-| fight | costs | its band |
-|---|---|---|
-| Ronin vs Mages, act 2 | 11.9 | 2 to 6 |
-| Infernal Column, act 3 | 7.0 | 2 to 6 |
-| Plague Victims, act 3 | 0.4 | 2 to 6 |
-| Highwaymen, act 2 | 1.1 | 2 to 6 |
-| Deserters, act 2 | 1.2 | 2 to 6 |
-| Vermin Lords, act 1 | 5.3 | 6 to 18 |
+- *Each act's average*, which is what makes an act hard. The aim is act 1's
+  average of today, then × 1.1 and × 1.2:
 
-The Bandit Queen, at 9.5 ± 0.5, is just under the bosses' 10. Under (b)
-act 3 as a whole would read as too easy: its elites and its boss cost
-less than acts 1 and 2's (9.0 and 9.5, against 11.3 to 12.0 and 12.3 to
-13.1).
+  | morale a fight | act 1, as today | act 2, now → aim | act 3, now → aim |
+  |---|---|---|---|
+  | normal | 3.5 | 4.6 → 3.9 | 3.7 → 4.2 |
+  | elite | 11.3 | 12.0 → 12.4 | 9.0 → 13.6 |
+  | boss | 12.3 | 13.1 → 13.5 | 9.5 → 14.8 |
+
+- *Each fight's band*, which flags the odd one out: act 1's signed bands,
+  raised by the same tenth and fifth.
+
+  | | act 1 | act 2 | act 3 |
+  |---|---|---|---|
+  | normal | 2 to 6 | 2.2 to 6.6 | 2.4 to 7.2 |
+  | elite | 6 to 18 | 6.6 to 19.8 | 7.2 to 21.6 |
+  | boss | 10 to 30 | 11 to 33 | 12 to 36 |
+
+On §180's last walks the bands would flag Ronin vs Mages (11.9) as too
+hard, and the Bandit Queen (9.5), the Deserters (1.2), the Highwaymen
+(1.1), the Plague Victims (0.4) and, by less, the Vermin Lords (5.3) as too
+easy. The Wolfpack, at 1.9 ± 0.2, is on the line.
+
+The averages don't aim at the bands' middles (4, 12 and 20): act 1's bosses
+cost 12.3, and moving every fight to its middle would take today's bots
+from winning 71 % and 29 % of runs to about 50 % and 12 %. On paper this
+curve keeps the whole run as hard as it is now (71 % and 33 %) and moves
+the hardest act from the second to the third. Rounds 21 and 22, which
+rebuild acts 2 and 3, sign their bands again.
 
 **2. Too strong or too weak, for a unit.** Its worth is the morale one
 copy saves a fight. The arms: (a) every unit alike, whatever its rarity;

@@ -88,3 +88,36 @@ None of the five has been run in the lab.
 **Not measured:** the searching bot from saves; an item's or an event's
 worth from saves; and the bot against the user, which waits for their backup
 file.
+
+### Calls 2 to 6 signed, and a curve for the acts (2026-12-30)
+
+The user: "2-6 are signed as leaned! As for 1... Actually, we want the acts
+to get harder, at least a little. What do you think would be a reasonable
+difficulty curve?"
+
+Measured on 180i's two arbitrated walk rows, 120 runs each
+(`scratch/189/curve.py`): every act a run entered is replayed on paper, its
+fights' costs scaled by act and kind, the healing between fights kept. A run
+spared the death it met goes on with another run's tail from the same act
+and row. The deploy vector first, the regen vector second:
+
+| each fight's cost | act 1 cleared | act 2 | act 3 | the whole run |
+|---|---|---|---|---|
+| today (the control) | 96 / 79 % | 80 / 49 | 92 / 76 | 71 / 29 |
+| act 1's average in every act | 96 / 79 | 97 / 78 | 90 / 72 | 84 / 45 |
+| × 1.1, × 1.2 | 96 / 79 | 91 / 71 | 81 / 59 | 71 / 33 |
+| × 1.15, × 1.3 | 96 / 79 | 85 / 58 | 76 / 48 | 62 / 22 |
+| × 1.25, × 1.5 | 96 / 79 | 79 / 42 | 69 / 28 | 52 / 9 |
+| every fight at the bands' middles, 4, 12, 20 | 87 / 62 | 76 / 40 | 77 / 50 | 50 / 12 |
+
+- *The control.* The runs themselves won 84 and 35 of 120, 70 % and 29 %,
+  and entered acts 2 and 3 at the shares above.
+- *Today has no curve.* Act 2 is the hardest for both, and act 3 costs less
+  than act 2 in all three kinds. Act 2's excess is in its normal fights, and
+  Ronin vs Mages carries it: without it they average 3.2.
+- *The limits.* The whole-run figure multiplies the acts, as if the decks
+  that reach act 3 stayed the same, though an easier act 2 would send weaker
+  ones. The bots' choices don't answer the change either. The lab's whole
+  runs, before and after, are the test.
+- *The lean,* × 1.1 and × 1.2, is the rise that leaves the whole run where
+  it is. Escalation is where the game gets harder as a whole.

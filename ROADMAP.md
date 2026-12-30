@@ -44,7 +44,7 @@ curve. No save bump and no new stream predicted.
   patched as it loads, the deck rebuilt from types and levels on both sides,
   a deep pool, the unchanged side kept. The failing control: a unit's
   changed stat that an unrebuilt deck hides.
-- ☐ **190f — the first page** (`stop`): every encounter against the curve,
+- ◐ **190f — the first page** (`stop`): every encounter against the curve,
   the searching bot for the level, and beside each number which fights,
   which bot, how many paired and what differed. If act 1 read from saves
   isn't near 3.5, 11.3 and 12.3, the difference goes to the user here.

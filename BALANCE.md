@@ -8795,3 +8795,69 @@ deltas. The pre-X H7c→O log lives at
   boards and camps included, and not slower code. Not run: the prior table's line. For a budget, a rollout
   tick costs about half as much again as at §171, and new large boards will
   add to it (`scratch/183/pace/`).
+
+- **2026-12-30, the fight lab's first reading (190f): every encounter
+  against the signed curve.** *The user writes their own calls on `0.7.0`
+  before reading this.* `9ee9c3f5`; fights opened from the saves of 660 runs
+  of the plain bot (seeds 1 to 660), up to 125 an encounter, by the
+  searching bot on the shipped scripts and by the plain one; decks rebuilt,
+  a deep pool; nothing paired. Morale a fight, ± 1 SE. "Paid" stops where
+  the run's morale would have run out, as the curve's own numbers do.
+
+  | act, kind | paid | aim | whole fight | whole, plain bot |
+  |---|---|---|---|---|
+  | 1, normal | 3.5 ± 0.1 | 3.5 | 3.5 ± 0.1 | 4.7 ± 0.1 |
+  | 1, elite | 10.5 ± 0.4 | 11.3 | 10.8 ± 0.5 | 16.4 ± 0.6 |
+  | 1, boss | 12.7 ± 0.4 | 12.3 | 13.5 ± 0.5 | 22.9 ± 0.7 |
+  | 2, normal | 4.5 ± 0.1 | 3.9 | 4.6 ± 0.2 | 6.0 ± 0.2 |
+  | 2, elite | 11.7 ± 0.5 | 12.4 | 12.6 ± 0.5 | 17.9 ± 0.6 |
+  | 2, boss | 13.9 ± 0.5 | 13.5 | 15.0 ± 0.6 | 24.1 ± 0.8 |
+  | 3, normal | 3.7 ± 0.1 | 4.2 | 3.7 ± 0.1 | 5.3 ± 0.2 |
+  | 3, elite | 8.2 ± 0.4 | 13.6 | 8.2 ± 0.4 | 12.0 ± 0.7 |
+  | 3, boss | 10.8 ± 0.4 | 14.8 | 10.9 ± 0.4 | 14.0 ± 0.5 |
+
+  Every encounter, by the whole fight; † from an event only.
+
+  | act, kind | encounter | whole fight | band | reads as | plain bot | fights (events', borrowed) |
+  |---|---|---|---|---|---|---|
+  | 1, normal | brigands | 4.9 ± 0.3 | 2 to 6 | in its band | 6.4 ± 0.4 | 125 (35, 0) |
+  | 1, normal | deserters† | 1.3 ± 0.7 | 2 to 6 | too few to tell | 1.7 ± 0.8 | 6 (6, 0) |
+  | 1, boss | bandit-king | 14.3 ± 0.7 | 10 to 30 | in its band | 22.9 ± 0.9 | 125 (0, 0) |
+  | 1, normal | elementalTrio† | 4.1 ± 0.3 | 2 to 6 | in its band | 6.3 ± 0.4 | 82 (82, 0) |
+  | 1, normal | plagueVictims† | 1.0 ± 1.0 | 2 to 6 | too few to tell | 2.3 ± 1.3 | 4 (4, 0) |
+  | 1, normal | wolfpack | 1.6 ± 0.2 | 2 to 6 | too easy | 2.8 ± 0.3 | 125 (43, 0) |
+  | 1, normal | rats-nest | 4.3 ± 0.3 | 2 to 6 | in its band | 5.7 ± 0.4 | 125 (48, 0) |
+  | 1, normal | rat-hunt | 2.5 ± 0.2 | 2 to 6 | in its band | 3.0 ± 0.2 | 125 (32, 0) |
+  | 1, normal | poachers | 4.9 ± 0.2 | 2 to 6 | in its band | 6.1 ± 0.2 | 125 (55, 0) |
+  | 1, normal | canids | 2.5 ± 0.2 | 2 to 6 | in its band | 3.2 ± 0.3 | 125 (41, 0) |
+  | 1, elite | vermin-lords | 5.6 ± 0.6 | 6 to 18 | on the line | 7.6 ± 0.7 | 125 (0, 0) |
+  | 1, elite | cats | 15.2 ± 0.7 | 6 to 18 | in its band | 24.1 ± 1.0 | 125 (0, 0) |
+  | 1, boss | bear | 12.7 ± 0.7 | 10 to 30 | in its band | 22.9 ± 1.0 | 125 (0, 0) |
+  | 2, normal | brigands | 4.8 ± 0.3 | 2.2 to 6.6 | in its band | 5.8 ± 0.4 | 125 (25, 0) |
+  | 2, normal | highwaymen | 0.8 ± 0.1 | 2.2 to 6.6 | too easy | 1.0 ± 0.1 | 125 (27, 0) |
+  | 2, normal | deserters | 1.5 ± 0.2 | 2.2 to 6.6 | too easy | 1.9 ± 0.3 | 125 (29, 0) |
+  | 2, normal | artillery | 5.5 ± 0.4 | 2.2 to 6.6 | in its band | 7.6 ± 0.4 | 125 (30, 0) |
+  | 2, normal | ronin-vs-mages | 12.9 ± 0.9 | 2.2 to 6.6 | too hard | 16.1 ± 1.2 | 125 (21, 0) |
+  | 2, normal | adventurer-with-guards | 3.9 ± 0.3 | 2.2 to 6.6 | in its band | 5.7 ± 0.3 | 125 (28, 0) |
+  | 2, elite | brigand-champions | 13.7 ± 0.8 | 6.6 to 19.8 | in its band | 18.5 ± 0.9 | 125 (0, 14) |
+  | 2, elite | warband-vanguard | 11.3 ± 0.7 | 6.6 to 19.8 | in its band | 17.3 ± 0.7 | 125 (0, 17) |
+  | 2, normal | elementalTrio† | 3.4 ± 0.4 | 2.2 to 6.6 | in its band | 5.5 ± 0.6 | 46 (46, 0) |
+  | 2, normal | infernalColumn† | 6.5 ± 3.5 | 2.2 to 6.6 | too few to tell | 16.0 ± 13.0 | 2 (2, 0) |
+  | 2, normal | plagueVictims† | 0.6 ± 0.3 | 2.2 to 6.6 | too few to tell | 1.1 ± 0.7 | 11 (11, 0) |
+  | 2, boss | generalissimo | 14.6 ± 0.7 | 11 to 33 | in its band | 24.4 ± 1.0 | 125 (0, 0) |
+  | 2, boss | witch-hunt | 15.3 ± 0.9 | 11 to 33 | in its band | 23.8 ± 1.1 | 125 (0, 0) |
+  | 3, normal | deserters† | 12.0 ± – | 2.4 to 7.2 | too few to tell | 12.0 ± – | 1 (1, 0) |
+  | 3, normal | artillery | 5.1 ± 0.3 | 2.4 to 7.2 | in its band | 6.7 ± 0.4 | 125 (29, 0) |
+  | 3, normal | adventurer-with-guards | 3.6 ± 0.3 | 2.4 to 7.2 | in its band | 5.3 ± 0.3 | 125 (25, 0) |
+  | 3, elite | darkMagicPosse | 6.7 ± 0.6 | 7.2 to 21.6 | on the line | 9.7 ± 0.8 | 110 (0, 57) |
+  | 3, normal | elementalTrio | 3.0 ± 0.2 | 2.4 to 7.2 | in its band | 5.2 ± 0.4 | 125 (42, 0) |
+  | 3, boss | banditQueen | 10.9 ± 0.4 | 12 to 36 | too easy | 14.0 ± 0.5 | 125 (0, 0) |
+  | 3, normal | plagueDoctors | 4.5 ± 0.4 | 2.4 to 7.2 | in its band | 5.8 ± 0.5 | 125 (28, 0) |
+  | 3, normal | infernalColumn | 6.9 ± 0.5 | 2.4 to 7.2 | on the line | 9.2 ± 0.5 | 125 (13, 99) |
+  | 3, normal | plagueVictims | 0.3 ± 0.1 | 2.4 to 7.2 | too easy | 0.4 ± 0.1 | 125 (35, 4) |
+  | 3, normal | miscreants | 6.1 ± 0.5 | 2.4 to 7.2 | in its band | 8.5 ± 0.5 | 125 (21, 63) |
+  | 3, elite | plagueSpreaders | 9.7 ± 0.6 | 7.2 to 21.6 | in its band | 14.2 ± 1.0 | 110 (0, 53) |
+
+  Against December's two arbitrated walks (180i), counted the same way: 32
+  encounters, chi-squared 29.4, −0.01 ± 0.13 on average; the one past 2 SE is
+  act 3's Artillery Company, 5.1 against 4.3.

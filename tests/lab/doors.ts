@@ -9,6 +9,7 @@
  * run gives and how a supply is stored, under output/lab/supply/<name>/.
  */
 
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -120,6 +121,9 @@ export interface Supply {
   readonly info: SupplyInfo;
   readonly doors: readonly Door[];
 }
+
+/** The commit checked out; the tree may hold more. */
+export const headCommit = (): string => execSync('git rev-parse --short=8 HEAD').toString().trim();
 
 export const SUPPLY_ROOT = join('output', 'lab', 'supply');
 

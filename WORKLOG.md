@@ -375,3 +375,28 @@ morale the run has.
   starts again.
 - *Refused rather than read as "no effect"*: a patch whose path leads
   nowhere, one to a file no fight loads, and a pool that wasn't made deep.
+
+### 190f — the first page (2026-12-30, unread)
+
+`npm run lab -- levels` fights every encounter from up to 125 doors of its
+act with each bot and writes `output/lab/pages/levels.html`: each act's
+average fight against the signed curve, every encounter on its band, and at
+the foot which fights, which bot, how many paired and what differed. 6,050
+fights, about 35 minutes on 11 processes, and 7 seconds once they are kept.
+The numbers are in BALANCE (2026-12-30).
+
+- *Act 1 read from saves is where it was signed.* 3.5 ± 0.1, 10.5 ± 0.4 and
+  12.7 ± 0.4 against 3.5, 11.3 and 12.3. Over all acts, the 32 encounters
+  that December's two arbitrated walks also have differ by no more than
+  chance (chi-squared 29.4), −0.01 ± 0.13 on average, though the lab's decks
+  are the plain bot's.
+- *Two ways to count.* The signed numbers stop where a run's morale ran out;
+  the lab's fights go on. The averages are held against the curve the first
+  way. An encounter is judged by the whole fight, which doesn't depend on
+  the morale it is entered with; the other way changes none of the 37
+  verdicts.
+- *A flag needs two standard errors* past the band, and 20 fights. Fewer
+  says "too few to tell", nearer says "on the line".
+- *The user's own calls come first.* The page folds the encounters away and
+  asks for the calls above the fold. They aren't quite blind: the signed
+  spec's call 1 already names six fights and how the old walks read them.

@@ -6,17 +6,28 @@
  *       of their fights, under output/lab/supply/<name>/
  *   check [--name=now] [--n=60]
  *       what every reading rests on, each with its failing control
+ *   levels [--name=now] [--n=125]
+ *       how hard every encounter is against the signed curve: the searching
+ *       bot for the level, up to n fights an encounter
  *
  * `--jobs=N` everywhere; 11 processes by default on the PC.
  */
 
-import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotName } from './bots';
 import { runChecks } from './check';
-import { loadSupply, SUPPLY_ROOT, type Door, type SupplyInfo, type SupplyRun } from './doors';
+import {
+  headCommit,
+  loadSupply,
+  SUPPLY_ROOT,
+  type Door,
+  type SupplyInfo,
+  type SupplyRun,
+} from './doors';
+import { levelsText, readLevels } from './levels';
+import { levelsPage } from './levelsPage';
 import { DEFAULT_JOBS, doAll } from './pool';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -33,6 +44,14 @@ const name = arg('name') ?? 'now';
 const jobs = number('jobs', DEFAULT_JOBS);
 
 const sha1 = (text: string): string => createHash('sha1').update(text).digest('hex');
+
+/** A line now and then, for a reading of many minutes. */
+let said = performance.now();
+const onProgress = (done: number, of: number): void => {
+  if (performance.now() - said < 60_000 && done < of) return;
+  said = performance.now();
+  console.log(`${done} of ${of} fights`);
+};
 
 async function supply(): Promise<void> {
   const [from, count, bot] = [number('from', 1), number('count', 440), 'plain' as BotName];
@@ -69,7 +88,7 @@ async function supply(): Promise<void> {
     name,
     id: sha1(digests.join()).slice(0, 12),
     made: new Date().toISOString(),
-    commit: execSync('git rev-parse --short=8 HEAD').toString().trim(),
+    commit: headCommit(),
     bot,
     from,
     count,
@@ -86,7 +105,13 @@ async function supply(): Promise<void> {
 if (command === 'supply') await supply();
 else if (command === 'check')
   process.exitCode = (await runChecks(loadSupply(name), number('n', 60), jobs)) ? 0 : 1;
-else {
-  console.log("npm run lab -- supply | check   (tests/lab/cli.ts's header has the flags)");
+else if (command === 'levels') {
+  const supplied = loadSupply(name);
+  const n = number('n', 125);
+  const reading = await readLevels(supplied, n, { jobs, onProgress });
+  console.log(levelsText(reading));
+  console.log(`page: ${levelsPage(supplied, reading, n)}`);
+} else {
+  console.log("npm run lab -- supply | check | levels   (tests/lab/cli.ts's header has the flags)");
   process.exitCode = 1;
 }

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { RunSnapshot } from '../../src/run/Run';
 import { collect, unpack, type Door } from './doors';
 import { fight, rebuildDeck } from './fight';
+import { charged, paid, verdictOf } from './levels';
 import { applyPatch } from './patch';
 import { doAll } from './pool';
 
@@ -32,7 +33,9 @@ describe('the lab', () => {
     const other = door.encounter === 'wolfpack' ? 'brigands' : 'wolfpack';
     // `fight` throws when another opens than the one asked for.
     expect(fight(door, { bot: 'plain', encounter: other }).charges.length).toBeGreaterThan(0);
-    expect(() => fight(door, { bot: 'plain', encounter: 'bear' })).toThrow('a boss encounter goes only on');
+    expect(() => fight(door, { bot: 'plain', encounter: 'bear' })).toThrow(
+      'a boss encounter goes only on',
+    );
   });
 
   it('rebuilds a deck from types and levels, whatever stats the save kept', () => {
@@ -75,4 +78,26 @@ describe('the lab', () => {
     } as const;
     await expect(doAll([{ task, patch: [] }], 1, () => {})).rejects.toThrow('not made deep');
   }, 30_000);
+});
+
+describe('an encounter against the curve', () => {
+  const at = (mean: number, se: number) => verdictOf({ n: 100, mean, se, sd: NaN }, [2, 6]);
+
+  it('is flagged only when two standard errors clear its band', () => {
+    expect(at(7.1, 0.5)).toBe('too hard');
+    expect(at(6.9, 0.5)).toBe('on the line');
+    expect(at(5.1, 0.5)).toBe('on the line');
+    expect(at(4, 0.5)).toBe('in its band');
+    expect(at(1.1, 0.5)).toBe('on the line');
+    expect(at(0.9, 0.5)).toBe('too easy');
+    expect(verdictOf({ n: 19, mean: 0.9, se: 0.1, sd: NaN }, [2, 6])).toBe('too few to tell');
+  });
+
+  it('costs a run no more than the turn that ended it', () => {
+    const fight = { charges: [6, 0, 6, 6] };
+    expect(charged(fight)).toBe(18);
+    expect(paid(fight, 40)).toBe(18);
+    expect(paid(fight, 12)).toBe(12);
+    expect(paid(fight, 7)).toBe(12);
+  });
 });

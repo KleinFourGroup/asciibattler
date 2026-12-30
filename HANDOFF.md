@@ -6,11 +6,11 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15.5 (The fight lab): §190, the bench** — 190a, then on to the stop at 190f ([ROADMAP.md](ROADMAP.md), signed 2026-12-30; the spec is [round-15.5-spec.md](round-15.5-spec.md)). Before 190f's page the user writes their five to ten calls on `0.7.0`, shown only at 193c; before §194 they play about five full runs on it and export them. Measurements: [WORKLOG.md](WORKLOG.md) §189. **Open ◐:** none.
+- **NEXT — ROUND 15.5 (The fight lab): the stop at 190f, the lab's first page** ([ROADMAP.md](ROADMAP.md); the spec is [round-15.5-spec.md](round-15.5-spec.md)). The user first writes their five to ten calls on `0.7.0`, shown only at 193c, then reads `output/lab/pages/levels.html` (off git; `npm run lab -- supply`, then `levels`, makes it again); the numbers are in BALANCE, 2026-12-30. Then §191, units first. Before §194 they play about five full runs on `0.7.0` and export them. [WORKLOG.md](WORKLOG.md) §190. **Open ◐:** 190f.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).
-- **Tests:** **4635 main** in 334 files at `c9d54db5` (its hook), **592 fuzz:smoke** in 61, and **1 fuzz:jobs-parity** at `cf5c9a8e`; typecheck clean; the journal corpus, 35 journals, 0 differing at 188a.
+- **Tests:** **4643 main** in 335 files at `9ee9c3f5` (its hook), **597 fuzz:smoke** and **1 fuzz:jobs-parity** at `c74d5561`; typecheck clean; the journal corpus, 35 journals, 0 differing at `ffd7e16c`, one row recorded again there.
 - **Model id: `claude-opus-5-6`** since 2026-12-23. When yours differs, say so at the next stop; at the user's word, review AGENTS.md against the vendor's current prompting guidance and record the new id (the last review: `archive/worklog-phase-183.md`, "The Opus 5.6 review", its three proposals signed and done).
 - **Last phase: §188**, the close, 2026-12-29: Round 15's exit met, Round 15.5's charter amended, the pre-commit hook held to the staged files ([archive/worklog-phase-188.md](archive/worklog-phase-188.md)).
 

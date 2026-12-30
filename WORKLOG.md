@@ -376,7 +376,7 @@ morale the run has.
 - *Refused rather than read as "no effect"*: a patch whose path leads
   nowhere, one to a file no fight loads, and a pool that wasn't made deep.
 
-### 190f — the first page (2026-12-30, unread)
+### 190f — the first page (2026-12-30)
 
 `npm run lab -- levels` fights every encounter from up to 125 doors of its
 act with each bot and writes `output/lab/pages/levels.html`: each act's
@@ -400,3 +400,41 @@ The numbers are in BALANCE (2026-12-30).
 - *The user's own calls come first.* The page folds the encounters away and
   asks for the calls above the fold. They aren't quite blind: the signed
   spec's call 1 already names six fights and how the old walks read them.
+
+**Signed** (2026-12-30): "My calls are written; the form works, Claude!"
+
+### The shape by kind, asked by the user (2026-12-30, open)
+
+With 190f's sign the user asked why elites are "extra bosses", when they
+remembered normal, elite and boss nearer 1 : 2 : 3. They remembered right.
+
+- *2026-06-21 (X3):* 3 / 6 / 10 of a pool of 20, set with them: 1 : 2 : 3.3.
+- *2026-11-05 (§148):* 4 / 12 / 20 of 40, 1 : 3 : 5, on the session's lean
+  ("C sounds good to me, Claude! Signing your lean!"). It kept each kind
+  where act 1 had it; the arm that kept X3's ratios was 5 / 10 / 16.5.
+- *Today's curve:* 3.5 / 11.3 / 12.3, act 1's averages as they stand. By
+  December's walks bosses had come down from about 19 to 12 and elites only
+  from about 13 to 11. The question I put was about the rise from act to
+  act; the shape was in the spec's table, and my message didn't point at it.
+
+*Proposed:* **4 / 8 / 12 in act 1, × 1.1 and × 1.2 as signed**, so 4.4 / 8.8 /
+13.2 and 4.8 / 9.6 / 14.4, each fight still within half to one and a half
+times. On the paper replay of §189 (`scratch/190/shape.py`), deploy vector /
+regen vector:
+
+| act 1's shape | act 1 cleared | act 2 | act 3 | the whole run |
+|---|---|---|---|---|
+| today | 96 / 79 % | 80 / 49 | 92 / 76 | 71 / 29 |
+| the signed curve | 96 / 79 | 91 / 71 | 81 / 59 | 71 / 33 |
+| 4 / 8 / 12 | 99 / 84 | 91 / 70 | 81 / 54 | 73 / 32 |
+| 3.5 / 7 / 10.5 | 100 / 95 | 98 / 82 | 87 / 74 | 85 / 58 |
+| 4 / 9 / 14 | 98 / 75 | 83 / 56 | 79 / 43 | 65 / 18 |
+
+- *Why those numbers:* an act costs what the signed curve had it cost (act 1
+  30.6 against 30.8 for the one vector, 39.4 against 39.6 for the other).
+  The elites' relief pays for normal fights half a morale dearer.
+- *What it moves on 190f's page:* the Cats read too hard and the Brigand
+  Champions on the line; the Bandit Queen, the Vermin Lords and the Dark
+  Magic Posse come into their bands.
+- *Not in the test:* the routes. An elite pays a sure daemon, and at 8 a
+  detour is a better deal than at 11, so more runs would take it.

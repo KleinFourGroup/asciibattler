@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15.5 (The fight lab): the stop at 190f, the lab's first page** ([ROADMAP.md](ROADMAP.md); the spec is [round-15.5-spec.md](round-15.5-spec.md)). The user first writes their five to ten calls on `0.7.0`, shown only at 193c, then reads `output/lab/pages/levels.html` (off git; `npm run lab -- supply`, then `levels`, makes it again); the numbers are in BALANCE, 2026-12-30. Then §191, units first. Before §194 they play about five full runs on `0.7.0` and export them. [WORKLOG.md](WORKLOG.md) §190. **Open ◐:** 190f.
+- **NEXT — ROUND 15.5 (The fight lab): §191, units first** ([ROADMAP.md](ROADMAP.md); the spec is [round-15.5-spec.md](round-15.5-spec.md)), once the user answers one open call: the curve's shape by kind, 4 / 8 / 12 in place of 3.5 / 11.3 / 12.3 ([WORKLOG.md](WORKLOG.md) §190, "The shape by kind"). 190f's page is signed (`output/lab/pages/levels.html`, off git; `npm run lab -- supply`, then `levels`, makes it again); its numbers are in BALANCE, 2026-12-30. The user's own calls on `0.7.0` are written, and shown only at 193c. Before §194 they play about five full runs on it and export them. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

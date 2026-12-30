@@ -81,13 +81,20 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   30 s (`testTimeout` in `vite.config.ts`), since beside the suite tests ran
   past Vitest's 5 s with nothing wrong; a chaos seed has 15 s, to trip on a
   long walk.
+- **The hand-picked seeds:** some tests need a run that does something most
+  don't (completes the walk, meets a port, discards in mid-battle), so their
+  seeds are picked, and a change to play makes each seed another run. They
+  live in [tests/seeds/picks.json](tests/seeds/picks.json) with what each
+  must do in [slots.ts](tests/seeds/slots.ts). `npm run reseed` replays them
+  all, tries seeds 1 to 120 for the ones that no longer serve, and writes
+  the shortest; `--dry` only says.
 - **Chaos sweep:** `npm run chaos -- --seeds=N [--dials=<query>]` plays the
   chaos driver (`tests/chaos/chaos.ts`, 115c) over seeds 1..N: random commands
   of every kind at every gate, legal and illegal, and random battle orders,
   checking that an illegal command is a no-op, the round trip at every phase
   change, occupancy after every tick, and that the run's journal replays to the
   same bytes. A failure names its seed and writes its journal under
-  `output/chaos/`. Four seeds run on every `npm test` (`chaos.test.ts`). It is
+  `output/chaos/`. Five seeds run on every `npm test` (`chaos.test.ts`). It is
   a crash and invariant instrument, never a balance input.
 - **The journal corpus:** `npm run corpus` replays 35 stored run journals
   (`tests/fuzz/corpus/`) and holds each against what it reached when it was

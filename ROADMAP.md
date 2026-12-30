@@ -31,7 +31,7 @@ One fight from one save, repeated exactly, with any number of the game's
 data changed on one side; then every encounter read against the signed
 curve. No save bump and no new stream predicted.
 
-- ☐ **190a — two scripts** (`none`): the box launcher always uses the
+- ☑ **190a — two scripts** (`none`): the box launcher always uses the
   `asciibattler` context; one command rescans the tests' hand-picked seeds.
 - ☐ **190b — the camp member and the wall** (`none`): a panicking camp
   member no longer trades places with scenery, its failing test first; only

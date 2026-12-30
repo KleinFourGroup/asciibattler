@@ -3,74 +3,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { JournalEntry, RunJournal } from '../../src/journal/journal';
+import { CHAOS_CHANGES, CHAOS_ORDERS, CHAOS_SLOTS, picked } from '../seeds/slots';
 import { ChaosFailure, KINDS, chaosRun, type ChaosOptions, type ChaosResult } from './chaos';
 
 // 115c — the chaos driver's every-commit seeds (chaos.ts says what it sends
-// and checks). `npm run chaos -- --seeds=N` sweeps more. The seeds were
-// picked from a sweep for being short (WORKLOG §115c); the Gambler's daemon
-// grants a redraw every turn, and her bits buy at ports. A change that moves
-// a run's streams makes each seed another walk, and a long one times out
-// under the whole suite: the slot with no dials was seed 2 until three events
-// gained pages and its walk went from 0.7 s to 4 s, then seed 31 (the
-// shortest of 40 that kept the census below whole) until act 1's fights were
-// retuned and its walk took 5 s; seed 18 is the shortest of 40 that leaves
-// both census lists as they are. The
-// procedural slot was seed 3 until every strike landed and its walk stopped
-// declining a reward and empowering a unit, then seed 5 until act 1 went in
-// front and it stopped again, then seed 32 until act 1's waves shrank, then
-// seed 3 again until the bow slowed and the rioter took a point of defense
-// and it stopped empowering, then seed 9 until power's growth draw came out
-// and it stopped doing both; seed 32 is the shortest of 40 that does both. The
-// Gambler's slot was seed 4 until act 1 went in front and its walk grew to 34
-// battles, 8.7 s alone, then seed 3 until act 1's waves shrank and it stopped
-// redrawing and docking, then seed 12 until the bow slowed and it stopped
-// redrawing and recruiting, then seed 31 until power's growth draw came out and
-// it stopped redrawing, then seed 32 (the shortest of 40 that redraws, docks
-// at a port, recruits and rests, the rest added then since no other slot
-// rests) until the ronin took its whirlwind and the walk stopped buying a
-// packet; seed 11, the one of 80 that did all of that and bought a packet
-// while leaving both census lists as they are (2.1 s alone), did all but
-// the redraw since the puma's pounce moved the walks. No seed of 120 then
-// redrew, bought a packet and rested inside a slot's time (two did, in 6 s
-// and 12 s alone), so the redraw went to a second Gambler slot: seed 69, the
-// shortest of 120 that redraws and leaves both lists as they are (0.2 s
-// alone). The first Gambler slot was seed 11 until the bow and five other
-// weapons freed their wielders between shots and its walk stopped buying a
-// unit at a port and resting; seed 2 is the shorter of the two of 80 that do
-// both and leave both lists as they are (1.3 s alone, the other 6.8 s).
-// Once four authored layouts joined the pools, seed 2 stopped buying a unit
-// and resting and seed 69 bought a daemon, so the two Gambler slots were
-// re-picked together from 160 seeds, the pair whose longer walk is
-// shortest of the 244 that leave both lists as they are: seed 150, which
-// buys a unit at a port (2.0 s alone), and seed 116, which redraws, rests
-// and declines (1.2 s alone). The
-// two-hop slot was seed 6 until that draw came out and its walk
-// stopped clearing a sector, then seed 32 until the grenade's stun moved the
-// walks and none of the four declined a reward, then seed 1 until the
-// puma's pounce moved them and it stopped clearing one; seed 8 is the
-// shortest of 40 that clears one (0.6 s alone), the decline left then to
-// seed 11.
-// Once a won battle could offer to press on and a half-fought camp stopped
-// holding it open, seed 8 stopped clearing a sector and seed 150 buying a
-// unit. Seeds 41 and 164 took their slots: of 622 sets that keep the other
-// three and leave both lists as they are, the one with the least time.
-// Once the camps grew, seed 18 stopped empowering a unit and seed 164 buying
-// one and paying to remove one. Seeds 55 and 40 took their slots: of 301
-// pairs (120 seeds with no dials, 300 Gamblers) that keep the other three
-// and leave both lists as they are, the one with the least time.
+// and checks). `npm run chaos -- --seeds=N` sweeps more. The five are picked
+// together, the shortest set that changes the run by every kind in
+// `CHAOS_CHANGES` and by no other; a change to play moves them, and
+// `npm run reseed` picks them again (tests/seeds/slots.ts). The Gambler's
+// daemon grants a redraw every turn, and her bits buy at ports.
 //
 // A seed takes under 1 s alone and up to about 3 s beside the whole suite.
 // Its limit is half the suite's 30 s, to trip on a long walk: the seeds run
 // 3 to 7 times slower beside the suite, so a walk of 4 s alone takes 13 s or
 // more there.
 const SEED_TIMEOUT_MS = 15_000;
-const EVERY_COMMIT: ReadonlyArray<readonly [number, string]> = [
-  [32, 'hops=3&layout=procedural'],
-  [55, ''],
-  [41, 'sectorHops=2'],
-  [40, 'character=gambler&bits=300'],
-  [116, 'character=gambler&bits=300'],
-];
+const EVERY_COMMIT = CHAOS_SLOTS.map((slot) => {
+  const { seed, dials } = picked(slot);
+  return [seed, dials] as const;
+});
 
 const dir = mkdtempSync(join(tmpdir(), 'chaos-test-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -105,19 +56,7 @@ describe('115c — the chaos driver', () => {
     const sent = new Set(results.flatMap((r) => Object.keys(r.census)));
     expect(KINDS.filter((k) => !sent.has(k))).toEqual([]);
     const orders = new Set(results.flatMap((r) => Object.keys(r.orders)));
-    expect([...orders].sort()).toEqual([
-      'atWill',
-      'clearObjective',
-      'engage enemy',
-      'engage neutral',
-      'engage tile',
-      'focus enemy',
-      'focus neutral',
-      'focus tile',
-      'hold',
-      'pressOn',
-      'withdraw',
-    ]);
+    expect([...orders].sort()).toEqual(CHAOS_ORDERS);
   });
 
   it('the census: which kinds change the run on those seeds, and which are only ever sent', () => {
@@ -129,26 +68,7 @@ describe('115c — the chaos driver', () => {
     // and when one starts to: either way the driver's reach has moved and
     // whoever moved it should know.
     const changesTheRun = (kind: string): boolean => results.some((r) => (r.census[kind]?.applied ?? 0) > 0);
-    expect(KINDS.filter(changesTheRun).sort()).toEqual([
-      'acceptReward',
-      'advanceTurn',
-      'buyPortUnit',
-      'chooseEventOption',
-      'chooseRecruit',
-      'chooseRestOption',
-      'declineReward',
-      'discardPacket',
-      'dismissPromotion',
-      'dismissSectorCleared',
-      'empowerUnit',
-      'enterNode',
-      'leavePort',
-      'passGrant',
-      'passRecruit',
-      'payToRemoveUnit',
-      'redrawCards',
-      'usePacket',
-    ]);
+    expect(KINDS.filter(changesTheRun).sort()).toEqual(CHAOS_CHANGES);
     // The driver's blind side on these five seeds. The journal corpus
     // (tests/fuzz/corpus) reaches all of them.
     expect(KINDS.filter((kind) => !changesTheRun(kind)).sort()).toEqual([

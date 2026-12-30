@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { JournalEntry, JournalSegment, RunJournal } from '../../src/journal/journal';
 import { JournalDivergence, JournalRefused, replayJournal } from '../../src/journal/replayJournal';
 import { asFile, bytes, driveRun, expectSameReplay, replayPlants as plants, type Plants } from '../journalDrive';
+import { picked, pressing } from '../seeds/slots';
 
 // Record a whole gated run, replay its journal, and compare the two Runs'
 // saved state byte for byte (the phase's exit). The journal goes through JSON
@@ -18,14 +19,14 @@ const withSegment = (journal: RunJournal, patch: Partial<JournalSegment>): RunJo
   segments: [{ ...journal.segments[0]!, ...patch }],
 });
 
-const SHORT = { kind: 'seed', seed: 7, dials: 'hops=3&character=soldier' } as const;
+const SHORT = picked('replayShort');
 
 describe('record, replay, compare', () => {
   const cases = [
     SHORT,
-    { kind: 'seed', seed: 11, dials: 'hops=4&character=priest' },
-    { kind: 'seed', seed: 23, dials: 'sectorHops=3&character=gambler' },
-  ] as const;
+    picked('replayPriest'),
+    picked('replayGambler'),
+  ];
 
   let discarded = 0;
   for (const start of cases) {
@@ -78,12 +79,8 @@ describe('record, replay, compare', () => {
   describe('the press-on offer', () => {
     // Every other offer is taken. The premise below holds the seed to
     // reaching both answers, and to a battle that gives both.
-    const start = { kind: 'seed', seed: 35, dials: 'hops=4&character=soldier' } as const;
-    const pressing = (): Plants => {
-      let offers = 0;
-      return { ...plants(), press: () => (offers++ % 2 === 0 ? 'pressOn' : 'withdraw') };
-    };
-    const recorded = driveRun({ start, choiceSeed: 35, plants: pressing() });
+    const start = picked('replayPress');
+    const recorded = driveRun({ start, choiceSeed: start.seed, plants: pressing() });
     const journal = asFile(recorded.journal);
     const answers = journal.segments[0]!.entries.flatMap((e) =>
       e.t === 'order' && (e.command.kind === 'pressOn' || e.command.kind === 'withdraw') ? [e.command.kind] : [],
@@ -122,7 +119,7 @@ describe('record, replay, compare', () => {
       const entry = journal.segments[0]!.entries[first]!;
       const tick = entry.t === 'order' ? entry.tick - 1 : -1;
       const battle = journal.segments[0]!.entries.slice(0, first).filter((e) => e.t === 'battle').length;
-      const left = driveRun({ start, choiceSeed: 35, plants: { ...pressing(), abandonAt: { battle, tick } } });
+      const left = driveRun({ start, choiceSeed: start.seed, plants: { ...pressing(), abandonAt: { battle, tick } } });
       expect(left.abandoned).toBe(true);
       const replay = replayJournal(asFile(left.journal)).segments[0]!;
       expect(bytes(replay.run)).toBe(bytes(left.run));

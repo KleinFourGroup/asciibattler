@@ -10,6 +10,7 @@ import { Run, type RunPhase, type RunSnapshot } from '../../src/run/Run';
 import { parseRunConfig, type RunConfig } from '../../src/run/RunConfig';
 import type { World } from '../../src/sim/World';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../../src/sim/battleSetup';
+import { picked } from '../seeds/slots';
 
 // 115a — `Run.resume()`: a run loaded from a save re-emits the gate event of
 // the phase it was saved in, with the payload the live run emitted on
@@ -112,22 +113,13 @@ function resumed(save: string, config: RunConfig): Emitted[] {
   return emitted;
 }
 
-// Step zero (WORKLOG §115a): a `sectorHops=2` run clears its first sector in
-// about fifteen battles; no short run met a port, so one full-length run is
-// here for that gate, and for the rest, which neither two-hop run meets:
-// seed 9, whose run meets both. The first run must reach the end of the
-// walk for the `complete` gate: since act 1 went in front that is three
-// bosses. At the camps' present sizes seed 30 is the quickest of the four of
-// 84 that clear them (11, 12, 24 and 30). Any change to play can move it:
-// scan again and take the quickest.
-const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [30, 'sectorHops=2&character=soldier'],
-  [1, 'sectorHops=2&character=soldier'],
-  [9, 'character=soldier'],
-];
+// Between them these meet every gate kind: a two-hop run that completes the
+// walk, one that ends in defeat, and a full-length one for the port and the
+// rest, which no short run meets (tests/seeds/slots.ts).
+const RUNS = [picked('twoHopWon'), picked('twoHopLost'), picked('fullRun')];
 
 describe('115a — Run.resume(): a loaded run re-emits its gate', () => {
-  const played = RUNS.map(([seed, dials]) => ({ seed, dials, arrivals: arrivals(seed, dials) }));
+  const played = RUNS.map(({ seed, dials }) => ({ seed, dials, arrivals: arrivals(seed, dials) }));
 
   it('emits, for every arrival at every gate kind, the payload the live run emitted there', () => {
     const met = new Map<GatePhase, number>();
@@ -223,9 +215,10 @@ describe("115e — the strip's input is the turn:resolved before it", () => {
       expect(p.lastTurn).toEqual({ winner: before.winner, reason: before.reason, fallen: before.fallen.thisTurn });
       compared++;
     });
-    const run = new Run(40, bus, parseRunConfig(new URLSearchParams('sectorHops=2&character=soldier')));
+    const { seed, dials } = picked('twoHopWon');
+    const run = new Run(seed, bus, parseRunConfig(new URLSearchParams(dials)));
     run.pauseAtTurnGates = true;
-    const pick = pickerFor('seeded', 40);
+    const pick = pickerFor('seeded', seed);
     for (let sent = 0; sent < 5000; sent++) {
       const step = PHASE_ROWS[run.phase](run, pick);
       if (step === 'end') break;

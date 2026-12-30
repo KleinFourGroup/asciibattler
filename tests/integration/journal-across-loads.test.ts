@@ -7,6 +7,7 @@ import { snapshotHash, type JournalSegment, type RunJournal } from '../../src/jo
 import { JournalRefused, replayJournal } from '../../src/journal/replayJournal';
 import { Run } from '../../src/run/Run';
 import { TEST_BUILD, asFile, bytes, driveRun } from '../journalDrive';
+import { picked } from '../seeds/slots';
 
 // 115d — THE JOURNAL ACROSS A LOAD. A run whose tab is closed and opened
 // again at several gates is recorded as one journal of several segments:
@@ -16,9 +17,8 @@ import { TEST_BUILD, asFile, bytes, driveRun } from '../journalDrive';
 // their segments start from the whole snapshot; the others resume from the
 // saved hash and replay on from the segment before.
 
-// Seed 30's run completes the walk: the quickest of the six of seeds 1 to 40
-// whose run does, so it reaches every gate below.
-const START = { kind: 'seed', seed: 30, dials: 'sectorHops=2&character=soldier' } as const;
+// A run that completes the walk, so it reaches every gate below.
+const START = picked('acrossLoads');
 const OTHER_BUILD = '0.0.0+other';
 /** The gates the tab is closed at, and the build the next page is on. */
 const RELOADS = new Map<number, string>([

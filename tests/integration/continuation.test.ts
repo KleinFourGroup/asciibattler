@@ -7,6 +7,7 @@ import type { RunCommand } from '../../src/run/Command';
 import { parseRunConfig, type RunConfig } from '../../src/run/RunConfig';
 import type { World } from '../../src/sim/World';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../../src/sim/battleSetup';
+import { picked } from '../seeds/slots';
 
 // 115b — THE CONTINUATION CHECK (Round 8 spec D3; WORKLOG §115, call 5). A
 // run is saved at every gate, so a player who closes the tab anywhere comes
@@ -113,25 +114,15 @@ function continued(
   return { divergence: gate === path.gates.length ? null : { gate, phase: run.phase, expected: run.phase }, reloads: gate, end: text(run) };
 }
 
-// Between them these cross every gate kind (WORKLOG §115a's step zero: a
-// `sectorHops=2` run clears a sector in about fifteen battles; the port
-// needs a full-length run), with dials and without.
-const RUNS: ReadonlyArray<readonly [number, string]> = [
-  [30, 'sectorHops=2&character=soldier'], // the quickest of the four of 84 whose two-hop run completes
-  [1, 'sectorHops=2&character=soldier'],
-  [1, 'character=soldier'],
-  [7, 'hops=3&layout=procedural&character=priest'],
-  // 117b — a run on the ladder. Its only dials are the level and the
-  // character, and both are in the snapshot, so it also reloads with no
-  // config at all (below). Seed 6 meets seed 5's gates in 0.9 s alone;
-  // seed 5's walk took 4.6 s once four layouts joined the pools, past the
-  // 5 s timeout beside the suite.
-  [6, 'escalation=3&character=gambler'],
-];
+// Between them these cross every gate kind, with dials and without
+// (tests/seeds/slots.ts says what each is picked for). The last is a run on
+// the ladder: its only dials are the level and the character, and both are
+// in the snapshot, so it also reloads with no config at all (below).
+const RUNS = [picked('twoHopWon'), picked('twoHopLost'), picked('fullRun'), picked('procedural'), picked('ladder')];
 const ESCALATED = RUNS.length - 1;
 
 describe('115b — the continuation check: a run saved and loaded at every gate plays as the run played straight through', () => {
-  const played = RUNS.map(([seed, dials]) => {
+  const played = RUNS.map(({ seed, dials }) => {
     const config = parseRunConfig(new URLSearchParams(dials));
     return { seed, dials, config, path: straight(seed, config) };
   });

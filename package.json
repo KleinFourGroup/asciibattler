@@ -35,6 +35,7 @@
     "save:fingerprint": "tsx scripts/save-fingerprint.ts",
     "replay": "tsx scripts/replay.ts",
     "chaos": "tsx tests/chaos/cli.ts",
+    "reseed": "tsx tests/seeds/cli.ts",
     "corpus": "tsx tests/fuzz/corpus/cli.ts",
     "oracle": "tsx tests/oracle/cli.ts",
     "dist:hash": "node scripts/dist-hash.mjs",

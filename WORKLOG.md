@@ -283,3 +283,23 @@ Signed!". What the questions changed:
   user's calls are shown at 193c.
 
 ## Phase 190 — the bench
+
+### 190a — two scripts (2026-12-30)
+
+- *The launcher.* `box-launch.sh`, the one script that calls `hcloud`, sets
+  the `asciibattler` context itself. This PC's active context was another
+  project's when I looked. Control: a stub `hcloud` on the path sees the name
+  from the new script and nothing from the old; a context the machine lacks
+  fails before anything is created.
+- *The seeds.* The 16 hand-picked seeds and what each must do are in
+  `tests/seeds/`; `npm run reseed` replays them, tries more seeds for the
+  ones that no longer serve, and writes the shortest by ticks, which are the
+  same on every machine. The five chaos seeds are chosen together. The six
+  test files read them there, so 45 lines of old picks went out of
+  `chaos.test.ts`.
+- *Proof.* Five bad seeds planted: the tests failed in three places, the
+  script named four of the five as broken (the fifth served after all), and
+  replaced them. Every slot picked again from 60 seeds: the six files pass,
+  and the runs they play total 65,000 ticks, from 107,000 (18 s for the six files, from 54). A repair took 100 s
+  for four slots, the full pick 5 min 20 s.
+

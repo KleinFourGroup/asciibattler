@@ -461,13 +461,6 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   for 5.9 of the board's 37.8 CPU-hours
   (`archive/worklog-phase-180.md`, the kickoff).
 
-- [ ] **One script that rescans the tests' hand-picked seeds.** A change
-  meant to move play breaks the seeds in `chaos`, `resume-gates`,
-  `continuation`, `journal-across-loads` and `journal-replay`; §179 rescanned
-  them twice, about 15 minutes and four one-off scanners a time. Before the
-  lab's first signed list, which will move them all (`archive/worklog-phase-179.md`,
-  the close).
-
 - [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
   that turn's winner; a Rats' Nest fight ends when the enemy's pool is
   gone, so 180h's reader counted fights lost by their last turn that had

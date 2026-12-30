@@ -1,0 +1,18 @@
+{
+  "chaosProcedural": 31,
+  "chaosPlain": 38,
+  "chaosTwoHop": 45,
+  "chaosGamblerA": 40,
+  "chaosGamblerB": 2,
+  "twoHopWon": 30,
+  "twoHopLost": 39,
+  "fullRun": 26,
+  "procedural": 23,
+  "ladder": 56,
+  "acrossLoads": 39,
+  "replayShort": 59,
+  "replayPriest": 59,
+  "replayGambler": 52,
+  "replayPress": 52,
+  "replayFull": 38
+}

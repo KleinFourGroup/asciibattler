@@ -15,7 +15,7 @@
  * A run walks a sequence of sectors (`sectorWalk.ts`), each a node map with
  * its own pools and theme. Clearing a sector's terminal moves the run to a
  * successor sector, or wins it at a sink of the sector map; the shipped map
- * is two sectors (`config/sectorMap.ts`).
+ * is the three acts in a line (`config/sectorMap.ts`).
  *
  * `Run` does not build the World. It builds the turn's `BattleEncounter`
  * (the seeds, the board, both teams, the battle rules) and emits

@@ -403,7 +403,7 @@ The numbers are in BALANCE (2026-12-30).
 
 **Signed** (2026-12-30): "My calls are written; the form works, Claude!"
 
-### The shape by kind, asked by the user (2026-12-30, open)
+### The shape by kind, asked by the user (2026-12-30)
 
 With 190f's sign the user asked why elites are "extra bosses", when they
 remembered normal, elite and boss nearer 1 : 2 : 3. They remembered right.
@@ -438,3 +438,10 @@ regen vector:
   Magic Posse come into their bands.
 - *Not in the test:* the routes. An elite pays a sure daemon, and at 8 a
   detour is a better deal than at 11, so more runs would take it.
+
+**Signed** (2026-12-30): "Signing 4/8/12, and if the overall win rates look
+too soft there, we'll scale it up." Of the first sign: "I signed something I
+didn't fully understand 😂 I take this as more proof of the necessity of the
+balancing overhaul!" The win rates are read on §195's whole runs, and the
+whole curve scales together (`RISE` and `ACT_ONE` in `tests/lab/curve.ts`).
+190f's kept fights read against it: 5 of 37 verdicts move, those named above.

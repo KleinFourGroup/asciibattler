@@ -451,17 +451,16 @@ keys (`budgetFactor`, `swarmMaxMultiplier`, `enemyArcherRatio`, …) went with
 per-encounter multipliers are the **finer, primary** instrument; fold the global
 multipliers in only if the pool-ratio confound (below) demands it.
 
-## Per-kind target bands — signed 2026-11-05, Round 11's kickoff
+## Per-kind target bands — signed 2026-12-30, Round 15.5
 
-Pool damage taken per instance, as a share of the player's pool: **normal
-10 % · elite 30 % · boss 50 %** (4 · 12 · 20 at 40), each encounter within
-½× to 1½× its kind's target. Set from act 1's kinds on 146f's walk rows,
-keeping act 1's total, seam and wall (WORKLOG §148); it replaces X3's
-normal ≈ 3 · elite ≈ 6 · boss ≈ 10 at a pool of 20. Act 1 is read against
-it from §153; acts 2 and 3 wait for their rounds. An elite is an optional
-detour, so legitimately harder; a boss is judged across its whole fight
-(`stages`). The RUN-shape bands are the signed sheet's, machine-checked;
-these are prose-checked only (into the sheet: an 83f candidate).
+Morale a fight costs, for act 1's average fight of each kind: **normal
+4 · elite 8 · boss 12**, at a pool of 40; act 2 a tenth more, act 3 a
+fifth more, each encounter within ½× to 1½× its kind's aim in its act.
+The tables are [round-15.5-spec.md](round-15.5-spec.md)'s, Open, call 1,
+and `tests/lab/curve.ts` holds them for `npm run lab -- levels`, which
+reads every encounter against them. It replaces 4 · 12 · 20 (2026-11-05)
+and X3's 3 · 6 · 10 at a pool of 20. A boss is judged across its whole
+fight (`stages`). The RUN-shape bands are the signed sheet's.
 
 
 ## The rarity verification protocol (standing since §88c, 2026-08-31)

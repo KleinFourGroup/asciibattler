@@ -77,20 +77,16 @@ export function levelsPage(
   n: number,
 ): string {
   const other = levels.filter((l) => l.verdict !== verdictOf(l.asPaid, l.band)).length;
-  const lead =
-    `<p class="sub">The game as it is at ${headCommit()}, read on ${new Date().toISOString().slice(0, 10)}.</p>` +
-    `<div class="note"><p><strong>Write your own calls first.</strong> The five to ten you make on 0.7.0 (the hardest and the easiest fights, the units and items you always or never take) are the lab's test, and they only test it if they are written before you see its answers. So every encounter's result is folded below; the averages above the fold name none.</p></div>`;
+  const lead = `<p class="sub">The game as it is at ${headCommit()}, read on ${new Date().toISOString().slice(0, 10)}.</p>`;
   const body =
     `<h2>Each act's average fight</h2>` +
-    `<p>What the searching bot's fights cost in morale, against the curve you signed. <em>A run pays</em> stops counting where the run's morale would have run out, which is how the curve's own numbers were counted; <em>the whole fight</em> goes on to the end. ± is one standard error. Act 1's aims are its averages in December's walks, so act 1 is also the test of the lab: it should read the same here.</p>` +
+    `<p>What the searching bot's fights cost in morale, against the curve you signed. <em>A run pays</em> stops counting where the run's morale would have run out, which is how the curve was counted; <em>the whole fight</em> goes on to the end. ± is one standard error.</p>` +
     averagesTable(averages) +
     `<h2>Every encounter</h2>` +
-    `<details><summary>Open this once your own calls are written</summary>` +
     `<p>The dot is the whole fight's average cost, its line two standard errors each way, and the bar behind it the band you signed for that act and kind. A fight is flagged only when the line clears the band; <em>on the line</em> means it can't be told yet. Counting only what a run pays, ${other === 0 ? 'no verdict' : `${other} verdicts`} would change.</p>` +
     [1, 2, 3]
       .map((act) => `<h2>Act ${act}</h2>${actTable(levels.filter((l) => l.act === act))}`)
-      .join('') +
-    `</details>`;
+      .join('');
   return writePage('levels.html', 'How hard every encounter is', lead, body, {
     fights:
       `Fights from ${info.count} whole runs of the plain bot (seeds ${info.from} to ${info.from + info.count - 1}, played at ${info.commit}), ${doors.length.toLocaleString('en-US')} in all, each opened again from the run's save. ` +

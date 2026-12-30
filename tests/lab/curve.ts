@@ -1,20 +1,20 @@
 /** The signed difficulty curve, in morale a fight (round-15.5-spec.md, Open,
- *  call 1): act 2 costs a tenth more than act 1, act 3 a fifth. */
+ *  call 1): act 1's by kind, and how much more each later act costs. */
 
 import type { EncounterKind } from '../../src/config/encounters';
 
-type ByKind<T> = Readonly<Record<EncounterKind, T>>;
+const ACT_ONE: Readonly<Record<EncounterKind, number>> = { normal: 4, elite: 8, boss: 12 };
+const RISE: readonly number[] = [1, 1.1, 1.2];
 
-/** What an act's average fight aims at. Act 1's are §180's, before the curve. */
-export const AIMS: ReadonlyArray<ByKind<number>> = [
-  { normal: 3.5, elite: 11.3, boss: 12.3 },
-  { normal: 3.9, elite: 12.4, boss: 13.5 },
-  { normal: 4.2, elite: 13.6, boss: 14.8 },
-];
+const tenths = (value: number): number => Math.round(value * 10) / 10;
 
-/** Where a single encounter may lie before it is flagged. */
-export const BANDS: ReadonlyArray<ByKind<readonly [number, number]>> = [
-  { normal: [2, 6], elite: [6, 18], boss: [10, 30] },
-  { normal: [2.2, 6.6], elite: [6.6, 19.8], boss: [11, 33] },
-  { normal: [2.4, 7.2], elite: [7.2, 21.6], boss: [12, 36] },
-];
+/** What an act's average fight of a kind aims at, the act from 1. */
+export const aimOf = (act: number, kind: EncounterKind): number =>
+  tenths(ACT_ONE[kind] * RISE[act - 1]!);
+
+/** Where a single encounter may lie before it is flagged: half its aim to
+ *  one and a half times it. */
+export const bandOf = (act: number, kind: EncounterKind): readonly [number, number] => {
+  const aim = ACT_ONE[kind] * RISE[act - 1]!;
+  return [tenths(aim * 0.5), tenths(aim * 1.5)];
+};

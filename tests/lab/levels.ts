@@ -7,7 +7,7 @@
  * its act and kind (`FightOptions.encounter`); a boss never does.
  */
 
-import { BANDS, AIMS } from './curve';
+import { aimOf, bandOf } from './curve';
 import type { EncounterKind } from '../../src/config/encounters';
 import { ENCOUNTERS } from '../../src/config/encounters';
 import { SECTORS } from '../../src/config/sectors';
@@ -142,7 +142,7 @@ export async function readLevels(
       })),
     ];
     const search = meanOf(fights.map((f) => charged(f.search)));
-    const band = BANDS[p.act - 1]![p.encounter.kind];
+    const band = bandOf(p.act, p.encounter.kind);
     return {
       act: p.act,
       encounter: p.encounter.id,
@@ -170,7 +170,7 @@ export async function readLevels(
         full: mixed(these, (l) => l.search),
         asPaid: mixed(these, (l) => l.asPaid),
         plain: mixed(these, (l) => l.plain),
-        aim: AIMS[act - 1]![kind],
+        aim: aimOf(act, kind),
       };
     }),
   );

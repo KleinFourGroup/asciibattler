@@ -96,35 +96,34 @@ act 1's bands in every act, was turned down: "we want the acts to get
 harder, at least a little." So **act 2 costs a tenth more than act 1, and
 act 3 a fifth more**, in two parts.
 
-- *Each act's average*, which is what makes an act hard. The aim is act 1's
-  average of today, then × 1.1 and × 1.2:
+- *Each act's average*, which is what makes an act hard: normal, elite and
+  boss at 1 : 2 : 3, then × 1.1 and × 1.2. "Now" is what the lab read at
+  190f, as a run pays it:
 
-  | morale a fight | act 1, as today | act 2, now → aim | act 3, now → aim |
+  | morale a fight | act 1, now → aim | act 2, now → aim | act 3, now → aim |
   |---|---|---|---|
-  | normal | 3.5 | 4.6 → 3.9 | 3.7 → 4.2 |
-  | elite | 11.3 | 12.0 → 12.4 | 9.0 → 13.6 |
-  | boss | 12.3 | 13.1 → 13.5 | 9.5 → 14.8 |
+  | normal | 3.5 → 4 | 4.5 → 4.4 | 3.7 → 4.8 |
+  | elite | 10.5 → 8 | 11.7 → 8.8 | 8.2 → 9.6 |
+  | boss | 12.7 → 12 | 13.9 → 13.2 | 10.8 → 14.4 |
 
-- *Each fight's band*, which flags the odd one out: act 1's signed bands,
-  raised by the same tenth and fifth.
+- *Each fight's band*, which flags the odd one out: half to one and a half
+  times its aim.
 
   | | act 1 | act 2 | act 3 |
   |---|---|---|---|
   | normal | 2 to 6 | 2.2 to 6.6 | 2.4 to 7.2 |
-  | elite | 6 to 18 | 6.6 to 19.8 | 7.2 to 21.6 |
-  | boss | 10 to 30 | 11 to 33 | 12 to 36 |
+  | elite | 4 to 12 | 4.4 to 13.2 | 4.8 to 14.4 |
+  | boss | 6 to 18 | 6.6 to 19.8 | 7.2 to 21.6 |
 
-On §180's last walks the bands would flag Ronin vs Mages (11.9) as too
-hard, and the Bandit Queen (9.5), the Deserters (1.2), the Highwaymen
-(1.1), the Plague Victims (0.4) and, by less, the Vermin Lords (5.3) as too
-easy. The Wolfpack, at 1.9 ± 0.2, is on the line.
-
-The averages don't aim at the bands' middles (4, 12 and 20): act 1's bosses
-cost 12.3, and moving every fight to its middle would take today's bots
-from winning 71 % and 29 % of runs to about 50 % and 12 %. On paper this
-curve keeps the whole run as hard as it is now (71 % and 33 %) and moves
-the hardest act from the second to the third. Rounds 21 and 22, which
-rebuild acts 2 and 3, sign their bands again.
+*The shape by kind was amended the same day*, at the user's question: the
+curve first took act 1's averages as they stood, 3.5, 11.3 and 12.3, which
+made elites "extra bosses" (WORKLOG §190). An act costs in total what it
+did under that curve. On paper it moves the hardest act from the second to
+the third and keeps the whole run as hard as it is now (73 % and 32 % of
+runs won, from 71 % and 29 %). "If the overall win rates look too soft
+there, we'll scale it up": §195's whole runs are where that is read, and
+the whole curve goes up together. Rounds 21 and 22, which rebuild acts 2
+and 3, sign their aims again.
 
 **2. Too strong or too weak, for a unit.** Its worth is the morale one
 copy saves a fight. The arms: (a) every unit alike, whatever its rarity;

@@ -12,9 +12,10 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-183.md` to
 `-188.md`) and its session reports beside it; before it
 [archive/post-172-roadmap.md](archive/post-172-roadmap.md) (Round 14).
 
-**Status: Round 15 closed 2026-12-29; Round 15.5's kickoff, at §189, is
-next.** The kickoff writes the spec, checks its premises against the code
-and cuts the phases with their reads for the user to sign
+**Status: Round 15.5's kickoff, §189, under way; the spec
+([round-15.5-spec.md](round-15.5-spec.md)) put to the user 2026-12-29.** The
+kickoff writes the spec, checks its premises against the code and cuts the
+phases with their reads for the user to sign
 (`process/planning.md`). The design is signed already: Round 15's spec,
 Open, B (`archive/round-15-spec.md`), with its measurements in
 `archive/worklog-phase-183.md` §182. The charter, the decision points and

@@ -1,0 +1,169 @@
+# Round 15.5 Spec — The fight lab
+
+**Status: PUT TO THE USER 2026-12-29, not signed.** The design was signed
+on 2026-12-24 as Round 15's spec, Open, B
+([archive/round-15-spec.md](archive/round-15-spec.md)); this document is
+what the round builds from it. The intent is the user's, verbatim where it
+is theirs. The Open section is what the round still has to settle, with
+the session's leans marked as leans. The charter is
+[META-ROADMAP.md](META-ROADMAP.md) §"Round 15.5 — The fight lab"; the
+measurements are in [WORKLOG.md](WORKLOG.md) §189; the plan is
+[ROADMAP.md](ROADMAP.md).
+
+## Intent (the user's words)
+
+What it is for (2026-12-23):
+
+> The original idea was that I could almost completely automate balance:
+> you run it, find out which encounters look too hard or easy, what events
+> and items look to OP or underwhelming, test a bunch of hypotheses with
+> subsequent runs, and ultimately bring me a list of possible changes to
+> sign off on.
+>
+> That would take days now.  Possibly over a week depending on how many
+> possibilities you wanted to test.
+
+And how free the design is: "Parity with the current scheme is not a
+requirement." The proposal that followed, one fight against one squad as
+the unit of measurement, "is roughly what I was thinking" (2026-12-24).
+
+On a better player for the final whole runs, a phase of its own once the
+lab works (2026-12-24): "experimenting on the run-level strategy too",
+"we might also investigate non-portfolio/lookahead mechanisms", and "we
+can refine the scope and details after the battle lab is operational."
+
+## Signed before the kickoff
+
+- **The design** (Round 15's spec, B1 to B8): cheap whole runs supply the
+  squads; every candidate change replays the same fights with and without
+  it; the best changes go on to fights not used to find them, then to
+  whole runs; the output is a list, signed row by row.
+- **The proof**: changes planted by a session that doesn't tell the one
+  running the lab, and the cases the user has called from play.
+- **The first fix** (185a's stop): a panicking camp member no longer
+  trades places with a wall, before anything is measured.
+- **The report** (188a): beside every number, which fights it counts, by
+  which bot, how many were paired, and what differed besides the change.
+- **What it can't say**: whether a fight is fun, or what a camp costs in
+  attention.
+- **Until the lab retires them by name**, the signed sheet, its bands and
+  the board's protocols stand.
+
+## The code under the round
+
+Read at `66786178`; the scripts are in `scratch/189/`, off git.
+
+- **A fight can be opened from a run's own save.** The pilot rebuilt each
+  fight from a list of units and items. A save already holds the whole run
+  at the door of a fight, and 667 of 667 fights reopened that way cost
+  exactly what they cost in the run. The control, the same fights on fresh
+  dice, changed 156 of 168.
+- **So the two missing dials aren't needed.** The charter asks for a
+  starting morale and a way to carry on past a defeat. Morale is one number
+  in the save. And 440 of the plain bot's runs, 3.3 minutes on the PC, gave
+  4,329 saved fights, 718 of them in act 3, though it won only 97. Nothing
+  in the game's code has to change for either, so the charter's line on them
+  goes at the sign.
+- **The same dice make the lab about three times cheaper.** Fought twice on
+  the same dice, a change of levels is read to within half a morale by
+  about 125 pairs of fights, against about 350 on fresh dice. A fight takes
+  0.28 s, so ten versions of every encounter are about half an hour on the
+  PC. No box is needed for that part.
+- **Any encounter can be fought from another fight's save** of the same act
+  and kind. Three tried that way cost 22.8, 7.5 and 4.4 morale, against
+  23.2, 6.4 and 4.9 in the runs.
+- **One trap.** A save keeps each unit's stats, so raising a unit's stats in
+  the game's data changed 0 of 40 reopened fights. The lab has to rebuild
+  the deck from each unit's type and level, on both sides of a comparison,
+  or it would call every such change harmless.
+- **One gap.** 996 of the 4,329 fights start from an event. Their save has
+  to be taken as the fight opens, not on the map.
+- **What "too hard" means is signed for act 1 alone.** The cost bands
+  (BALANCE, "Per-kind target bands", 2026-11-05) are 4 morale for a normal
+  fight, 12 for an elite and 20 for a boss, each fight within half to one
+  and a half times that. Acts 2 and 3 were left to their rounds.
+- **What "too strong" means is signed for no unit and no item.** The
+  nearest rule says a unit that lowers a run's result when taken free is a
+  question about its kit.
+
+## Open
+
+### Tranche 1: the spec's calls
+
+**1. Too hard or too easy, in acts 2 and 3.** The arms: (a) act 1's bands
+in every act; (b) bands that rise by act. Lean: **(a)**. Morale is refilled
+between acts, so each act starts from the same 40. On §180's last walks,
+by today's strongest bot, (a) would flag these today:
+
+| fight | costs | its band |
+|---|---|---|
+| Ronin vs Mages, act 2 | 11.9 | 2 to 6 |
+| Infernal Column, act 3 | 7.0 | 2 to 6 |
+| Plague Victims, act 3 | 0.4 | 2 to 6 |
+| Highwaymen, act 2 | 1.1 | 2 to 6 |
+| Deserters, act 2 | 1.2 | 2 to 6 |
+| Vermin Lords, act 1 | 5.3 | 6 to 18 |
+
+The Bandit Queen, at 9.5 ± 0.5, is just under the bosses' 10. Under (b)
+act 3 as a whole would read as too easy: its elites and its boss cost
+less than acts 1 and 2's (9.0 and 9.5, against 11.3 to 12.0 and 12.3 to
+13.1).
+
+**2. Too strong or too weak, for a unit.** Its worth is the morale one
+copy saves a fight. The arms: (a) every unit alike, whatever its rarity;
+(b) worth rises with rarity; (c) no rule, the lab only ranks them. Lean:
+**(b)**, in two parts: the middle of each rarity is above the one below,
+and a unit is flagged when it stands far from its own rarity's middle. How
+far is "far" waits for the first full reading, a stop, since the pilot's
+squads were random. In the pilot the nine rares averaged −0.27, under the
+commons' −0.04 and the uncommons' +0.19, and three of them were the
+bottom three (the cavalier, the catapult and the telekinetic).
+
+**3. Too strong or too weak, for an item or an event.** The same worth,
+against its price where it has one: a daemon or packet is flagged when it
+is worth much more or much less than others at its price, and an event when
+one of its choices is right for nearly every run. Lean: **as written**, with
+the same stop for the numbers. What pays in bits or units is read on whole
+runs, since no single fight shows it.
+
+**4. The cases the lab must agree with.** Four old settings the user called
+from play, each put back into today's game, and the lab has to call it the
+same way. None has been run, so the list isn't chosen by what passes.
+
+| the old setting | the user's call | the lab must |
+|---|---|---|
+| Mars at +4 strength, +4 range, +8 magic | "feels too strong" (2026-10-26) | flag it as too strong for its price |
+| Cats with a third more cats at higher levels | harder than the boss (2026-11-02, paraphrased) | read it above act 1's bosses |
+| Rats' Nest with its first rats, more of them and far lower in level | hardly did damage (2026-11-02, paraphrased) | flag it as too easy |
+| Infernal Column with a quarter more units, at higher levels, from the act's first hop | the user's run died there; "way too hard" is the session's wording (2026-07-26) | flag it as too hard, and harder than today's |
+
+And one about bits, which the user called without wanting it changed: Dis
+Pater, "either I get Dis Pater, and I can afford literally anything, or I
+don't" (2026-10-10, on Escalation 3, where bits are scarcer). The whole-run
+part has to read it there as worth far more than its price of 40. Old calls
+are known to the session that builds the lab, so the lean adds a fresh set:
+**the user writes down five to ten calls on `0.7.0`** (the hardest and
+easiest fights, the units and items always or never taken), and shows
+them only after the lab's first full reading.
+
+**5. Where the first signed list lands.** The arms: (a) in this round, as
+its last phase, with an upload; (b) in a later round. Lean: **(a)**. The
+user playing the changes is the only test of whether the lab improves the
+game, and the list goes stale once Round 16 changes the turn.
+
+**6. The old system's retirement.** Lean: the old board isn't run again,
+and nothing of it is deleted until the lab has passed its proof. Then one
+stop names each part (the two weight vectors, the prior table, the board
+and its sheet) with what replaces it.
+
+### Tranche 2: the phases and their reads
+
+After tranche 1's sign: the rest of the audit, then the phases. The
+research phase for a stronger player is among them, with its terms left to
+its own kickoff, as signed.
+
+## Not in this round
+
+A new unit, item, event or encounter; a change to how a turn plays (Round
+16); a balance change the user hasn't signed as a row of the list; a
+judgement of fun.

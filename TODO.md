@@ -468,13 +468,6 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   lab's first signed list, which will move them all (`archive/worklog-phase-179.md`,
   the close).
 
-- [ ] **The box scripts run in whatever `hcloud` context is active.**
-  180b's first launch ran in another project's context, which held no ssh
-  key, so it stopped before creating anything; had that project held a
-  key, the box would have been made and billed there (friction log,
-  180b). The launcher sets the `asciibattler` context itself (the user,
-  2026-12-30). At 190a.
-
 - [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
   that turn's winner; a Rats' Nest fight ends when the enemy's pool is
   gone, so 180h's reader counted fights lost by their last turn that had

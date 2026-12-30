@@ -2,9 +2,10 @@
 # 62b — the measurement-box lifecycle launcher (create → provision → destroy).
 #
 # Wraps the hcloud CLI so a box spins up on demand and dies when the batch is
-# fetched. Auth is the active `hcloud context` — the API token lives in the
-# user's hcloud config, never this repo (standing rule; same for addresses:
-# the box IP is printed, not stored). Provisioning stays ssh-piped
+# fetched. Auth is the user's hcloud context named `asciibattler`, set below
+# whichever context is active, since another project's may be. The API token
+# lives in the user's hcloud config, never this repo (standing rule; same for
+# addresses: the box IP is printed, not stored). Provisioning stays ssh-piped
 # box-setup.sh — the one versioned provisioning truth — so a box remains a
 # pure function of commit hash.
 #
@@ -25,6 +26,11 @@
 #   scripts/box-batch.sh root@<ip> run -- --count=20 --scripts --jobs=8
 #   scripts/box-launch.sh destroy
 set -euo pipefail
+
+# Every hcloud call in this file, the only script that makes one, reads this. A
+# machine without the context fails with "active context not found", before
+# anything is created.
+export HCLOUD_CONTEXT=asciibattler
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 

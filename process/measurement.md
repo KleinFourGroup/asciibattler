@@ -58,7 +58,8 @@ Boxes are created on demand and destroyed after use.
   take as it stands (another HEAD or carry, a failure, a batch dead on the
   box). `scripts/box-launch.sh list` names the box.
 - Box addresses and the API token stay out of this public repo. The token
-  lives in the user's `hcloud` context; agents never handle it.
+  lives in the user's `hcloud` context `asciibattler`, which
+  `box-launch.sh` sets whichever is active; agents never handle it.
 - On Windows the scripts run under Git Bash (`bash` isn't on the PowerShell
   PATH).
 

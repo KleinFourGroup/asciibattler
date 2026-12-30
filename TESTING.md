@@ -234,6 +234,14 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   key, a spread, or anything outside the type check (the `.mjs` scripts,
   the shell), and it reports a schema typed by a hand-written interface as
   wholly unread: no reference is a candidate, and the site is still read.
+- **The fight lab:** `npm run lab -- <command>` (`tests/lab/`; the header of
+  [cli.ts](tests/lab/cli.ts) has the commands). It measures the morale one
+  fight costs, fought from the save that opened it in a real run, with the
+  game's data as it is or with something changed. `supply` plays plain runs
+  and keeps their fights under `output/lab/`. `check` holds what every
+  reading rests on, each beside a control that must fail; run it after a
+  change to how a run or a fight is saved, or to the bot. `lab.test.ts` has
+  the same in small on `npm test`.
 - **Fuzz CLI:** `npm run fuzz -- --count=N` runs N seeds × all strategies,
   emits CSV + per-failure markdown traces under `tests/fuzz/output/`.
 

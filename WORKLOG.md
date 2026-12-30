@@ -337,3 +337,41 @@ to be sent, to take the save; it may stop the run there).
   fight repeats turn for turn, an event's included, and one save played on
   reaches the run's own end.
 
+### 190d — the supply (2026-12-30)
+
+`npm run lab -- supply` plays whole runs with the plain bot and keeps, for
+every fight, the save as the move that opened it was about to be sent, and
+that move. The lab is `tests/lab/`, its files go under `output/lab/`.
+
+- *The first one:* seeds 1 to 660, 287 s on 11 processes, 135 won, 382 and
+  175 of them reached acts 2 and 3; 6,448 fights.
+- *It repeats* (`npm run lab -- check`): 72 of 72 fights opened as saved
+  charge what they charged in the run, turn by turn, 15 of them an event's.
+  Control, on other dice: 6 of 72.
+- *An act's own encounters are met unevenly*, the Infernal Column 13 times
+  from a node in act 3. So a fight can take another's door, of its act and
+  kind: 25 encounters read from up to 60 of their own doors and 60 borrowed
+  differ by no more than chance (chi-squared 27.2 on 24). A boss is drawn as
+  its act opens, so a boss borrows none.
+
+### 190e — a fight with one side changed (2026-12-30)
+
+A process plays one version of the game: its config files are patched as
+Node loads them, so everything derived from them follows. Both sides of a
+comparison rebuild the deck from types and levels, on dice of the save's
+own, and get 960 more morale and as much more of its maximum, given as the
+fight opens and not in the save, since an event's option can ask how much
+morale the run has.
+
+- *A changed stat shows.* The druid, which nothing but a deck fields, given
+  20 more constitution: 17 of 60 fights with one in the deck move. Control,
+  the saved stats kept: 0 of 60.
+- *Rebuilding* moves a fight's cost by 0.00 ± 0.83 on average. A measured
+  fight repeats in another process, 60 of 60 with the plain bot and 20 of 20
+  with the searching one.
+- *Every fight is kept*, by supply, patch, options and a digest of the code
+  and data it was fought on, so the unchanged side is fought once and a
+  longer reading adds to a shorter one. A change to a comment under `src`
+  starts again.
+- *Refused rather than read as "no effect"*: a patch whose path leads
+  nowhere, one to a file no fight loads, and a pool that wasn't made deep.

@@ -38,9 +38,9 @@ curve. No save bump and no new stream predicted.
   runs with one move, and the corpus row of 183a is taken again.
 - ☑ **190c — a run opened from a save** (`none`): three options on the
   harness, the fuzz diff identical with its failing control.
-- ☐ **190d — the supply** (`none`): one command that plays plain runs and
+- ☑ **190d — the supply** (`none`): one command that plays plain runs and
   keeps their saves, an event's fight saved as it opens.
-- ☐ **190e — a fight with one side changed** (`none`): the config file
+- ☑ **190e — a fight with one side changed** (`none`): the config file
   patched as it loads, the deck rebuilt from types and levels on both sides,
   a deep pool, the unchanged side kept. The failing control: a unit's
   changed stat that an unrebuilt deck hides.

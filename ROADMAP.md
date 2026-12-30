@@ -13,7 +13,8 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-183.md` to
 [archive/post-172-roadmap.md](archive/post-172-roadmap.md) (Round 14).
 
 **Status: Round 15.5's kickoff, §189, under way; the spec
-([round-15.5-spec.md](round-15.5-spec.md)) put to the user 2026-12-29.** The
+([round-15.5-spec.md](round-15.5-spec.md)) signed 2026-12-30, the cut of
+the phases put to the user the same day (WORKLOG §189).** The
 kickoff writes the spec, checks its premises against the code and cuts the
 phases with their reads for the user to sign
 (`process/planning.md`). The design is signed already: Round 15's spec,

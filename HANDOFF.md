@@ -6,7 +6,7 @@ A fresh-session orientation for ASCIIbattler. Read this first; then dive into th
 
 **The ONE home for live status.** Other docs (and the agent memory) point here instead of restating it; when state changes, this section is the single place that updates.
 
-- **NEXT — ROUND 15.5 (The fight lab): §189, the kickoff** — the spec, [round-15.5-spec.md](round-15.5-spec.md), has its calls 2 to 6 signed (2026-12-30) and waits on call 1, how the acts get harder; then the audit and the cut of the phases (tranche 2). Its measurements: [WORKLOG.md](WORKLOG.md) §189. **Open ◐:** none.
+- **NEXT — ROUND 15.5 (The fight lab): §189, the kickoff** — the spec, [round-15.5-spec.md](round-15.5-spec.md), is signed (2026-12-30); the audit is done and the cut of the phases, §190 to §195 (WORKLOG §189, "The cut, put to the user"), waits for the user's sign, then goes into ROADMAP. Its measurements: [WORKLOG.md](WORKLOG.md) §189. **Open ◐:** none.
 - **In flight:** nothing (no box rented).
 - **The public build:** `0.7.0` (`fff5ce3f`, tag `v0.7.0`), uploaded to itch.io on 2026-12-23; the uploads before it are in Closed rounds below.
 - **Snapshots:** WorldSnapshot **v46** (no player keeps one; 179f, where a press on stands) · RunSnapshot **v53** (179d, a fight's cleared camps; a v52 save, `0.6.0`'s, rejects).

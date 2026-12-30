@@ -1400,9 +1400,9 @@ stage of a run, not one whole run.
 
 **In scope:** first, before anything is measured, the fix for a panicking
 camp member that trades places with a wall, since it changes play. Then
-cheap whole runs that supply decks, levels, items and morale, and the two
-things a run can't do today that they need: start at a chosen morale, and
-carry on past a defeat. The measured worth of units and items, in place of
+cheap whole runs that supply decks, levels, items and morale, as saves a
+fight is opened from (2026-12-30: so a run needs neither a chosen starting
+morale nor a way past a defeat). The measured worth of units and items, in place of
 the two weight vectors and the prior table; ladders of doses on the same
 fights; the list. The user's own finished runs, from a backup file of the
 itch build kept out of the repo, each replayed at the tag that recorded it,
@@ -1418,14 +1418,14 @@ before Rounds 16 to 23, which each add content to balance.
 **Risk:** medium: the lab's numbers must agree with whole runs. **Decision
 points:** what each old instrument's retirement rests on, since the sheet,
 its bands and the board's protocols stay signed until the new system
-retires each by name; where the first signed list lands (a step here with
-an upload, or a later round); the research phase's terms; the win-rate
-bands, signed again once under the new player. **Exit:** changes planted
+retires each by name (one stop, after the lab's proof); the research
+phase's terms; the win-rate bands, signed again once under the new player. **Exit:** changes planted
 by a session that doesn't tell the one running the lab are found, with
 the way back proposed; the cases the user has called from play agree; a
-first list signed row by row. **Scope guards:** it can't say whether a
-fight is fun, or what a camp costs in attention. **Release:** open, with
-the first list's landing.
+first list signed row by row. The spec, signed 2026-12-30:
+[round-15.5-spec.md](round-15.5-spec.md). **Scope guards:** it can't say whether a
+fight is fun, or what a camp costs in attention. **Release:** the first
+list, in the round's last phase.
 
 ---
 

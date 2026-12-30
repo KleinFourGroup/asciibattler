@@ -121,3 +121,141 @@ and row. The deploy vector first, the regen vector second:
   runs, before and after, are the test.
 - *The lean,* × 1.1 and × 1.2, is the rise that leaves the whole run where
   it is. Escalation is where the game gets harder as a whole.
+
+### The curve signed (2026-12-30)
+
+"Signing the gentle curve, Claude!", to the one question of the message: act
+2 a tenth harder than act 1, act 3 a fifth. The spec is signed whole. The
+charter's two missing dials went with it, since saves cover both
+(META-ROADMAP), and the question of where the first list lands left its
+decision points.
+
+### The audit finished (2026-12-30)
+
+Read at `914ef056`, no file under `src` or `config` changed since the
+spec's reads. The scripts are in `scratch/189/`; 11 processes at most.
+
+**What the lab needs from the code.** Three options on the harness's
+`runOne`: start from a save, hand one out as a node is picked, and name the
+first node. Nothing in `src`. The rest is new files beside the harness.
+
+**A changed number.** `patch-hook.mjs` patches a config file as Node loads
+it, so everything the game derives from it at load is right, in a process
+that plays one version. Known answer: the healer's magic, 4 as shipped,
+reads 99 in the catalog and in a rolled unit once patched to 99. The
+fuzz's own `--set` reaches four files' plain numbers and no unit, encounter
+or item.
+
+**An item or a unit added to a save** (`worth.ts`, 264 saves spread over the
+runs, a deep pool, the same dice, the plain bot):
+
+| added | morale saved a fight (± 1 SE) | SD of a pair | pairs for ± 0.2 |
+|---|---|---|---|
+| Minerva | 2.23 ± 0.29 | 4.4 | 480 |
+| Leech Jar | 1.74 ± 0.34 | 5.2 | 670 |
+| Diana | 1.10 ± 0.25 | 3.9 | 390 |
+| Janus | 0.38 ± 0.33 | 4.9 | 600 |
+| a healer | 0.01 ± 0.35 | 5.8 | 830 |
+| a shaman | −0.36 ± 0.43 | 7.0 | 1,230 |
+| a mercenary | −0.48 ± 0.37 | 6.1 | 930 |
+| a catapult | −1.19 ± 0.40 | 6.5 | 1,050 |
+
+- *A unit's worth needs a baseline.* None of the four, at the deck's median
+  level, reads as a gain, likely because each copy more is a draw fewer of
+  the rest. So a
+  unit is read against the average draftable in its place, as the pilot
+  did, with "against drafting nothing" beside it. Four units only.
+- *The price of a full reading:* 23 draftables at 1,000 pairs and 14
+  daemons and 9 packets at 600 are about 37,000 fights, near 25 minutes on
+  11 processes at the 0.43 s a fight read beside the searching bot (an
+  estimate).
+
+**Fights that open from an event** (330 of 330). The node made a plain
+battle and its encounter forced costs −0.22 ± 0.26 against the run over all
+of them, but +1.94 ± 0.93 on Rats' Nest (36), so an event's effect before
+the fight can matter. Their save is taken as the fight opens.
+
+**The searching bot from saves** (66 fights, the shipped script set):
+repeats itself 17 of 17, saves 3.32 ± 0.87 a fight over the plain bot (2.54
+± 0.31 in December, on other decks), 4.1 s a fight. So the level of all 30
+act and encounter pairs at 125 saves is about 4 CPU hours, 25 minutes on 11
+processes. I first ran it on the five default scripts, which read 0.30 ±
+0.20, and logged the slip.
+
+**What pays in bits** (`bits.ts`, 77 seeds of whole plain runs). Moneta from
+the start wins 18 against 12, 100 more bits 16. A pair's SD in wins is 0.31
+and 0.46, so ± 2.5 points takes 150 to 340 seeds, 2 to 4 minutes an item.
+**The plain bot leaves 155 bits unspent** and buys 4 times a run, so it
+reads anything that pays in bits too low until it spends them.
+
+**The old instruments.** The board and its sheet, the prior table, the
+roster table and five stored weight files are read by the fuzz's own files
+and, outside them, by four tests, the stat-sheet tool, `perf-oracle.sh` and
+six docs. The look-ahead bot reads the prior table (`rollout/evaluator.ts`), so the table can only go once
+something replaces it there.
+
+**TODO's Round 15.5 rows**, each with a place in the cut below: the camp
+member 190b; the seed rescan 190a; the telekinetic and the cavalier 191a;
+the fire channel 191b; `fights.csv`'s outcome and `--report`'s guard 193d,
+closed if the board goes; the `hcloud` guard and a box's pace §194, before
+its first box. No box before then.
+
+**Not measured:** the bot against the user, which waits for their backup
+file; the packets; an event's choices.
+
+### The cut, put to the user (2026-12-30)
+
+§190 to §193 in steps, since each is known; §194 and §195 as charters, cut
+at their own kickoffs. Predicted for all of it: no save bump and no new RNG
+stream; the smoke fires on 190b and 190c.
+
+- **§190 — the bench.** *190a* (`none`): one script that rescans the tests'
+  hand-picked seeds, since 190b and every signed list move them. *190b*
+  (`none`): a panicking camp member no longer trades places with a wall,
+  its failing test first; only runs with one move; the corpus row of 183a
+  is taken again. *190c* (`none`): the harness's three options, the fuzz
+  diff identical with its failing control. *190d* (`none`): the supply, one
+  command that plays plain runs and keeps their saves, an event's fight
+  saved as it opens. *190e* (`none`): a fight with one side changed: the
+  patched file, the deck rebuilt from types and levels on both sides, a
+  pool too deep to run out, the unchanged side fought once and kept. Its
+  checks: the runs repeat, and a unit's changed stat shows, the trap being
+  the failing control. *190f* (`stop`): the first page, every encounter
+  against the signed curve, with the searching bot for the level and beside
+  each number which fights, which bot, how many paired and what differed.
+  Every later page takes its form. Its risk: act 1 read from saves has to
+  come out near the signed 3.5, 11.3 and 12.3, or the difference goes to
+  the user there.
+- **§191 — what everything is worth.** *191a* (`none`): units, by act.
+  *191b* (`none`): the daemons and packets that act in a fight. *191c*
+  (`none`): the bot drafts and buys by those numbers in place of the weight
+  files, and spends its bits, held against both files on the same seeds.
+  *191d* (`none`): events, each choice forced from the same save, and what
+  pays in bits, on whole runs with that bot. *191e* (`stop`): the first full
+  reading; the user sets how far from its rarity or price is too far, and
+  when an event's choice is one-sided.
+- **§192 — changes.** *192a* (`none`): for each flag, a ladder of doses on
+  each of its numbers, on the same fights. *192b* (`none`): the best
+  together on fights held back, then on whole runs before and after. *192c*
+  (`batch`): a practice list on Ronin vs Mages, no row of it to sign.
+  Script: does each row say what changes, what that does, what else it
+  moves and how sure it is; wrong is a row you couldn't sign without asking
+  me something.
+- **§193 — the proof.** *193a* (`none`): the five cases from play, with what
+  counts as agreeing committed before any is run. *193b* (`none`): another
+  session changes numbers in a copy of the game and seals what it did; the
+  lab's flags and ways back are committed before the seal is opened. *193c*
+  (`stop`): both, beside the user's own calls, shown then; does the lab
+  pass, and which parts of the old system go, by name. *193d* (`none`): the
+  retirement as signed. If the lab fails, nothing is retired and the round
+  goes back to what failed.
+- **§194 — the player of the final runs.** The research phase, on the terms
+  of Round 15's spec, B7. Its kickoff sets its scope, its clock and its
+  aim, for which the user's own finished runs are replayed at their tag.
+- **§195 — the first list.** A full reading, the list signed row by row,
+  whole runs before and after, the win-rate bands signed again, an upload,
+  the round's close.
+
+Two leans put with it. *Who plants the blind changes:* a separate session,
+not the user, whose calls are a test of their own. *When the user's calls
+are shown:* at 193c, not at 191e, so nothing between can lean on them.

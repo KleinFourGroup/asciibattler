@@ -1,12 +1,12 @@
 # Round 15.5 Spec — The fight lab
 
-**Status: put to the user 2026-12-29; calls 2 to 6 SIGNED 2026-12-30 as
-leaned, call 1 open.** The design was signed
+**Status: SIGNED 2026-12-30**, calls 2 to 6 as leaned and call 1 on the
+curve below ("Signing the gentle curve"). The design was signed
 on 2026-12-24 as Round 15's spec, Open, B
 ([archive/round-15-spec.md](archive/round-15-spec.md)); this document is
 what the round builds from it. The intent is the user's, verbatim where it
-is theirs. The Open section is what the round still has to settle, with
-the session's leans marked as leans. The charter is
+is theirs. The Open section holds the round's calls: each lean in it is
+what was signed. The charter is
 [META-ROADMAP.md](META-ROADMAP.md) §"Round 15.5 — The fight lab"; the
 measurements are in [WORKLOG.md](WORKLOG.md) §189; the plan is
 [ROADMAP.md](ROADMAP.md).
@@ -64,7 +64,7 @@ Read at `66786178`; the scripts are in `scratch/189/`, off git.
   in the save. And 440 of the plain bot's runs, 3.3 minutes on the PC, gave
   4,329 saved fights, 718 of them in act 3, though it won only 97. Nothing
   in the game's code has to change for either, so the charter's line on them
-  goes at the sign.
+  went at the sign.
 - **The same dice make the lab about three times cheaper.** Fought twice on
   the same dice, a change of levels is read to within half a morale by
   about 125 pairs of fights, against about 350 on fresh dice. A fight takes
@@ -91,10 +91,10 @@ Read at `66786178`; the scripts are in `scratch/189/`, off git.
 
 ### Tranche 1: the spec's calls
 
-**1. Too hard or too easy, act by act.** Open. The first lean, act 1's bands
-in every act, was turned down (the user, 2026-12-30): "we want the acts to
-get harder, at least a little." The lean now: **act 2 costs a tenth more
-than act 1, and act 3 a fifth more**, in two parts.
+**1. Too hard or too easy, act by act.** Signed 2026-12-30. The first lean,
+act 1's bands in every act, was turned down: "we want the acts to get
+harder, at least a little." So **act 2 costs a tenth more than act 1, and
+act 3 a fifth more**, in two parts.
 
 - *Each act's average*, which is what makes an act hard. The aim is act 1's
   average of today, then × 1.1 and × 1.2:
@@ -175,9 +175,9 @@ and its sheet) with what replaces it.
 
 ### Tranche 2: the phases and their reads
 
-After tranche 1's sign: the rest of the audit, then the phases. The
-research phase for a stronger player is among them, with its terms left to
-its own kickoff, as signed.
+§190 to §195, put to the user 2026-12-30 (WORKLOG §189, "The cut, put to
+the user"). The research phase for a stronger player is among them, with
+its terms left to its own kickoff, as signed.
 
 ## Not in this round
 

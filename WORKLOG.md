@@ -174,3 +174,137 @@ Round 24 (onboarding), sooner if they are written.
 Signed: "That looks great!", to the one question of the message, whether the
 cut, its reads and both leans were signed. The stretch it opens runs to
 188a's stop.
+
+### 188a — the round read (2026-12-29)
+
+**The exit, by clause** (META-ROADMAP §"Round 15 — The split").
+
+| Clause | Holds? | Evidence |
+|---|---|---|
+| Both files divided until a person can walk through any one part | yes | the user's reads at 186i and 187i. `Run.ts` 4,317 → 1,701 lines (guide 2,000), `World.ts` 2,675 → 1,019 (guide 1,300) |
+| No new part over about 600 lines | one is, signed | 22 new files; `RunMap.ts` is 633, left whole at §187's cut. The next is `EventPhase.ts`, 478 |
+| The proofs byte-identical, with their controls | yes | each step's, in its entry; and the round end to end, below |
+| `World` no slower | yes | 187i: the split costs nothing that can be read, and the searching bot's rollouts end about 14 % faster (187a) |
+
+*End to end* (`scratch/188/`). Each step was proven against the one before
+it, so I ran the two ends against each other: Round 14's last commit
+(`816ff865`) and this tree, on the same seeds. 36 runs of 11 hops give the
+same six files, and a run of the searching bot with its look-ahead the same
+four. The control, a blow of exactly 9 made to land as 10 in the old tree,
+changes six of six. 0 of 35 journals differ, 34 of them recorded before the
+round.
+
+*The scope guards.* `config/` untouched; the harness and the bots changed in
+comments only, outside their tests and 183a's added journal; `Run.test.ts` and `World.test.ts`
+untouched. *The save:* Run 53 and World 46, as they were. *The decision
+points:* the trial kept (185a), the boundaries signed with each cut. *Beside
+the split:* the three checks before it (183a, 183c, 183d), the layout
+editor's symmetry and brushes, read by the user (§184), and the slowdown
+explained (183e).
+
+*What the split left as it found it:* `NodeMap.ts` (903 lines) and
+`RunConfig.ts` (666) are older than the round and over its guide.
+
+**Round 15.5's charter**, with four changes put to the user, written into
+META-ROADMAP at 188b if signed:
+
+1. *First, before anything is measured, the panicking camp member's fix.*
+   Agreed at 185a and in TODO; the charter doesn't say it.
+2. *Two things a run can't do today, in scope:* start at a chosen morale, and
+   carry on past a defeat. Without the second few of the cheap runs reach act
+   3.
+3. *The user's own finished runs, in scope,* from a backup file, each
+   replayed at the tag that recorded it. The file stays out of the repo.
+4. *A guard in the lab's own report:* beside each number, which fights it
+   counts and by which bot, how many were paired, and what differed between
+   the two sides besides the change.
+   The reason is the first friction pattern below.
+
+The rest stands: what it is for, its order before Rounds 16 to 23, its
+decision points, its exit.
+
+**The keep test**, three lines since `816ff865`:
+
+- *AGENTS, don't stage until the hook ends* (`93df4bd1`). Against 187c's
+  slip, which hasn't come back in the four commits since. It has had one real
+  chance: the 3.5 minutes of `cf5c9a8e`'s hook, which I spent on the audit
+  with nothing staged. The hook now refuses such a commit, and the line
+  says why. Lean: keep.
+- *CLAUDE.md, slow work split inside the 12-process cap* (`33589699`). The
+  reminder came more than 160 times this round. The widest batch I find ran 11
+  processes, 185a's proofs were planned "within the 12-process cap", and
+  187e's plants waited "because of the process cap". Round 14 broke the cap
+  twice; I find no batch over it here. Lean: keep.
+- *`browser-pane.md`, change a scratch script's query after an edit*
+  (`c921b02d`). No script has been loaded that way since it was written, so
+  it has done nothing yet. It is a fact about the dev server with its
+  workaround, a kind 181d's count left out, in a file read only for pane
+  work. Lean: keep.
+
+**The friction read.** 13 lines, all this session's: 10 `slip`, 3
+`papercut`, no `distress`.
+
+| Trap | Lines | Where |
+|---|---|---|
+| A reader or a probe that measured something else | 5 | 182 (a hand read as a deck), 183e (a crashed batch), 184 (a stale script), 185a (a filter that matched nothing), 188 (the hook's controls) |
+| A number said to show more than it did | 3 | 187 (one bot's battles called "a rollout"), 188 twice (the hook's growth, before its timing ended; each new layout's cost) |
+| A caller the type checker can't see | 1 | 186, with half of 185a's line |
+| Staged work swept into a commit | 1 | 187c |
+| Once each | 3 | the planter without a time limit, "V8" read as a step code, auto mode's refusal of a doc edit |
+
+- *The first* was caught each time by a known answer or a failing control,
+  at one to five minutes each, except 182's, which the user's question found
+  and which moved its number by almost nothing. `oracles.md` asks for those
+  controls. No rule.
+- *The second is Round 14's pattern back.* §179 dropped a line for it, "if
+  the pattern comes back … the next step is a guard, not a line". It came
+  back at 180h and three times here. One reached the user in a stop's message
+  and was put right in the next, one was in a progress note, one in a commit
+  not yet pushed. Two of them left out what a table can carry: whose battles
+  were counted (187), and what else changed with the thing taken out (188).
+  No test can read a message, but the lab's report is where most such
+  numbers will come from next round, so the guard goes there (the charter's
+  change 4).
+- *The third* is answered by searching every folder before a move, as §187
+  did with no miss. *The fourth* has its guard, `93df4bd1`.
+- *The three papercuts:* 184's has its line, 187's and 188's are left, one
+  hook run and one turn.
+
+**The five habits** the vendor names for this model (`archive/worklog-phase-183.md`,
+"For Round 15's close"), read off the round's one transcript:
+
+| Habit | Seen? |
+|---|---|
+| Stopping to check in over minor side effects | no. 15 stops: four on the spec, four cuts, three reads, three on the hook, and one to edit two docs after auto mode refused it |
+| Taking another agent's warning as a rule | nothing to see: no subagent ran, and the one message from a session was the task |
+| Starting before saying the plan | no. Every phase's cut was signed before its first step |
+| Reading more than the task needs | can't tell. 17 compactions in one session, over a round that took 7,000 lines apart |
+| Writing too tersely | yes, twice in the last day: the user had to ask why the hook's first change was still needed after the second, and what "the bots' plumbing" was |
+
+The last cost the user a turn each time, so it is a candidate: widen the line
+`planning.md` has for a stop's report, "It tells each call by what a player
+would see", with "or, for the tools, by what the thing does and what goes
+wrong without it". Lean: sign it.
+
+**The compactions and the reports.** 17 in this session, at 230k to 378k
+tokens, the next WORKLOG commit 1 to 50 minutes after. No friction line
+traces to one. The four session reports name room to ask and disagree and no
+wish to pause or stop, and each names a pull to claim more than was
+verified, as the table has it.
+
+**TODO's open rows.**
+
+- *§123's leads:* closed. What lay in the split's files is done (185a, 186i)
+  or a watch, and the rest was made a watch at §182.
+- *The units' lines (151f):* to Round 24, signed with the cut.
+- *The specials' self arm,* the one row not placed: to Watches, since its
+  trigger is the first unit or event that wants a self-buff.
+- *The watch on the feedback sent to the Claude Code team:* its fourth
+  message is answered (the backslash halving is gone, §182's review) and it
+  names a CLAUDE.md heading and a mod constant that no longer exist. Put
+  right.
+- *Round 15.5's nine* stay, each with its trigger.
+
+**The calls, with the leans.** (1) The exit is met. (2) The charter's four
+changes. (3) The three lines kept. (4) `planning.md`'s line widened. (5)
+TODO's rows as above. No other rule or guard.

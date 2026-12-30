@@ -24,7 +24,8 @@ import { findOverlappingCells } from '../../src/sim/occupancy';
 import type { GameEvents } from '../../src/core/events';
 import { isCombatant, type Team } from '../../src/sim/Unit';
 import type { Archetype } from '../../src/sim/archetypes';
-import { Run } from '../../src/run/Run';
+import type { RunCommand } from '../../src/run/Command';
+import { Run, type RunSnapshot } from '../../src/run/Run';
 import { PRE_ROOT_NODE_ID } from '../../src/run/NodeMap';
 import type { RunConfig } from '../../src/run/RunConfig';
 import { MAX_TURN_TICKS, battleWorld, spawnEncounter, tickTurn } from '../../src/sim/battleSetup';
@@ -362,7 +363,30 @@ export interface HarnessOptions {
    * proven by the 85g3 oracle). Absent = byte-identical to pre-85g3.
    */
   readonly wrapStrategy?: (seed: number, base: FuzzStrategy) => FuzzStrategy;
+  /**
+   * Go on from this save (`JSON.stringify(run.toJSON())`, taken at a map or
+   * an event page) instead of starting a run: the fight lab's way to one
+   * fight. The save holds the act and the character, which win over
+   * `runConfig`'s and the arms above. Text, because a run built from a
+   * snapshot goes on to change the arrays it was handed.
+   */
+  readonly start?: string;
+  /** With `start`: send this in place of the strategy's first choice of a
+   *  node or an event option. The strategy isn't asked, so it draws nothing
+   *  for that choice. */
+  readonly firstMove?: Move;
+  /**
+   * Called as each move is about to be sent, with the run as it stands: a
+   * save taken here opens whatever the move leads to. Returning `'stop'`
+   * ends the run there, unsent (outcome `aborted`). A pure observer
+   * otherwise.
+   */
+  readonly onMove?: (run: Run, move: Move) => 'stop' | void;
 }
+
+/** The commands that lead somewhere: onto a node, or on from an event page.
+ *  Every fight is opened by one. */
+export type Move = Extract<RunCommand, { kind: 'enterNode' | 'chooseEventOption' }>;
 
 const DEFAULT_MAX_HOPS = 50;
 // 74b — the event-phase loop guard: `hops` freezes while a run sits in the
@@ -485,7 +509,8 @@ function runOneInner(
   // next. A run started at act N enters the sector a full walk has there, at
   // index N − 1 (`Run`'s constructor), so its records carry that index: an
   // act-alone run's battles are keyed as the same act's in a full walk.
-  const startAct = options.runConfig?.startAct ?? 1;
+  const start = options.start === undefined ? null : (JSON.parse(options.start) as RunSnapshot);
+  const startAct = start !== null ? start.sectorIndex + 1 : (options.runConfig?.startAct ?? 1);
   const sectorBase = startAct - 1;
   let sectorsCleared = 0;
   // 72b-pre — the pool at each sector seam, in walk order. [0] is THE
@@ -746,7 +771,8 @@ function runOneInner(
     character,
     ...(daemonOverride !== undefined ? { daemon: daemonOverride } : {}),
   };
-  const run = new Run(runConfig.seed ?? seed, bus, runConfig);
+  const run =
+    start !== null ? Run.fromJSON(start, bus, runConfig) : new Run(runConfig.seed ?? seed, bus, runConfig);
   sectorBossHops.push(run.nodeMap.hops.length - 1);
   // L1c3/48f — the arm key is the STARTING daemon (rolled or forced at
   // construction). Read it NOW: reward tables grant daemons mid-run (accepted
@@ -786,6 +812,32 @@ function runOneInner(
     }
   };
 
+  // The first move given, else the strategy's pick; null when `onMove` ends
+  // the run here.
+  let moves = 0;
+  const nextMove = (pick: () => Move): Move | null => {
+    const move = moves++ === 0 && options.firstMove !== undefined ? options.firstMove : pick();
+    return options.onMove?.(run, move) === 'stop' ? null : move;
+  };
+  const stopped = (): RunResult =>
+    aborted(
+      seed,
+      strategy.name,
+      run,
+      startingDaemonId,
+      battles,
+      recruits,
+      totalTicks,
+      portPurchases,
+      packetsFired,
+      eventsVisited,
+      startAct,
+      sectorsCleared,
+      poolAtSectorClears,
+      sectorBossHops,
+      telemetry,
+    );
+
   let hops = 0;
   let eventSteps = 0; // 74b — consecutive event choices since the last map hop
   let eventsVisited = 0; // 74e — opened event pages (the non-vacuous counter)
@@ -800,23 +852,7 @@ function runOneInner(
     }
 
     if (hops > maxNodeHops) {
-      return aborted(
-        seed,
-        strategy.name,
-        run,
-        startingDaemonId,
-        battles,
-        recruits,
-        totalTicks,
-        portPurchases,
-        packetsFired,
-        eventsVisited,
-        startAct,
-        sectorsCleared,
-        poolAtSectorClears,
-        sectorBossHops,
-        telemetry,
-      );
+      return stopped();
     }
 
     switch (run.phase) {
@@ -827,26 +863,14 @@ function runOneInner(
         firePackets('outOfBattle');
         const frontier = computeFrontier(run);
         if (frontier.length === 0) {
-          return aborted(
-            seed,
-            strategy.name,
-            run,
-            startingDaemonId,
-            battles,
-            recruits,
-            totalTicks,
-            portPurchases,
-            packetsFired,
-            eventsVisited,
-            startAct,
-            sectorsCleared,
-            poolAtSectorClears,
-            sectorBossHops,
-            telemetry,
-          );
+          return stopped();
         }
-        const nodeId = strategy.pickNextNode(frontier, run, strategyRng);
-        run.dispatch({ kind: 'enterNode', nodeId });
+        const move = nextMove(() => ({
+          kind: 'enterNode',
+          nodeId: strategy.pickNextNode(frontier, run, strategyRng),
+        }));
+        if (move === null) return stopped();
+        run.dispatch(move);
         hops++;
         stepsThisHop = 0;
         eventSteps = 0; // 74b — the cap is per event visit, not per run
@@ -876,10 +900,14 @@ function runOneInner(
         }
         // 74g — an arm that defines pickEventChoice owns the pick (the
         // arbitrated arm's eventChoice site); ABSENT = the doctrine draw.
-        const pick = strategy.pickEventChoice
-          ? strategy.pickEventChoice(run, strategyRng)
-          : enabled[strategyRng.int(0, enabled.length - 1)]!;
-        run.dispatch({ kind: 'chooseEventOption', choiceIndex: pick });
+        const move = nextMove(() => ({
+          kind: 'chooseEventOption',
+          choiceIndex: strategy.pickEventChoice
+            ? strategy.pickEventChoice(run, strategyRng)
+            : enabled[strategyRng.int(0, enabled.length - 1)]!,
+        }));
+        if (move === null) return stopped();
+        run.dispatch(move);
         break;
       }
       case 'rest': {
@@ -1216,7 +1244,8 @@ function finalize(
     daemonId: startingDaemonId,
     escalation: run.escalation,
     outcome,
-    finalHopReached: run.currentHop,
+    // A run stopped at a new sector's map stands before its root, on no hop.
+    finalHopReached: run.currentNodeId === PRE_ROOT_NODE_ID ? -1 : run.currentHop,
     startAct,
     sectorsCleared,
     totalTicks,

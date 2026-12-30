@@ -36,7 +36,7 @@ curve. No save bump and no new stream predicted.
 - ☑ **190b — the camp member and the wall** (`none`): a panicking camp
   member no longer trades places with scenery, its failing test first; only
   runs with one move, and the corpus row of 183a is taken again.
-- ☐ **190c — a run opened from a save** (`none`): three options on the
+- ☑ **190c — a run opened from a save** (`none`): three options on the
   harness, the fuzz diff identical with its failing control.
 - ☐ **190d — the supply** (`none`): one command that plays plain runs and
   keeps their saves, an event's fight saved as it opens.

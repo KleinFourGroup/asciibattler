@@ -320,3 +320,20 @@ swaps back with; it stays put, and still swaps with another camp member
   whether a camp member and scenery stand on one side (`sameSide`);
   `camps.test.ts` holds the rule.
 
+### 190c — a run opened from a save (2026-12-30)
+
+Three options on `runOne`: `start` (a save's text), `firstMove` (the node or
+the event option to send first) and `onMove` (called as each move is about
+to be sent, to take the save; it may stop the run there).
+
+- *A move, where the cut said a node.* An event's fight opens on an event's
+  option, so a save taken as the option is about to be sent opens that fight
+  as it was: the same step serves both.
+- *Proof.* 70 runs on two arms (greedy and random over a short walk; the
+  plain bot at full length), byte for byte the tree before in every table but
+  the wall-clock one. Control: one extra draw at the fourth move, and every
+  one of those tables differs.
+- *The test* (`harnessStart.test.ts`) opens each move of a run again: every
+  fight repeats turn for turn, an event's included, and one save played on
+  reaches the run's own end.
+

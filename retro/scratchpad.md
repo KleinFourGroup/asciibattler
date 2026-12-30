@@ -84,8 +84,13 @@ the Round-14 (Neutrals, §173–§181) backlog was swept 2026-12-23 (the
 eighteenth run, at 181d — no entries; from the friction read: the
 12-worker cap stated in AGENTS' routing row, 30 s for every unit test) →
 [archive/retro-scratchpad-round-14.md](../archive/retro-scratchpad-round-14.md);
+the Round-15 (The split, §182–§188) backlog was swept 2026-12-29 (the
+nineteenth run, at 188a — no entries; from the friction read: a stop's
+report tells a tool's change by what it does and what goes wrong without it,
+and the fight lab's report says what each number counts) →
+[archive/retro-scratchpad-round-15.md](../archive/retro-scratchpad-round-15.md);
 the MVP-era entries had earlier fed [post-mvp-review.md](post-mvp-review.md).
 
 ---
 
-_(The post-§181 entries start here — Round 15, The split.)_
+_(The post-§188 entries start here — Round 15.5, The fight lab.)_

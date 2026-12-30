@@ -77,7 +77,7 @@ every amendment re-runs the full board; paired same-seed deltas govern.
 12. Push, pull ───┤  ✅ CLOSED 2026-11-27 — forced movement · the four newcomers · the fall · the blink, the charge and the pounce · the hex and the storm as specials · the closing board · 0.5.0 (§157–§163)
 13. The unit kit ─┤  ✅ CLOSED 2026-12-04 — `extends` and its reskins · the dodge · lifesteal · the board reach and the Mending Rite · the kits by taste · the closing board · 0.6.0 (§164–§172)
 14. Neutrals ─────┤  ✅ CLOSED 2026-12-23 — the four teams · `affects` as flags · the druid · totems on layouts · camps as a wager · the closing board · 0.7.0 (§173–§181)
-15. The split ────┤  `Run.ts` and `World.ts`, byte-identical
+15. The split ────┤  ✅ CLOSED 2026-12-29 — `Run.ts` 4,317 → 1,701 lines · `World.ts` 2,675 → 1,019 · byte-identical · the layout editor's symmetry and brushes · the fight lab designed (§182–§188)
 15.5 The fight lab ┤  balance measured a fight at a time, a list of changes to sign · the player for the final runs
 16. The turn ─────┤  fatigue · retreat · optional deploy · injuries · a won turn's reward
 17. Deck ─────────┤  deck triggers · three daemons · the port shelf · bit sinks
@@ -1326,14 +1326,14 @@ unplaced rows given to Rounds 15, 16, 18 and 19 (181d, 181e). Archives:
 
 ---
 
-## Round 15 — The split
+## Round 15 — The split ✅ CLOSED 2026-12-29
 
 **Charter:** `Run.ts` (4,317 lines at Round 14's close) and `World.ts`
 (2,675) split into parts a person can walk through, with no behaviour
 change, before rounds 16 to 18 build on `Run.ts`. A split that helps a
 reader moves a phase's state into a second object, which this round
 allows. **Amended 2026-12-24** (the user, §182, signing the spec,
-[round-15-spec.md](round-15-spec.md)): the balance rework is Round 15.5,
+[round-15-spec.md](archive/round-15-spec.md)): the balance rework is Round 15.5,
 below, designed from scratch at the kickoff, and its proof on planted
 changes and on cases the user has called from play replaces the audit
 signed at §173.
@@ -1351,7 +1351,8 @@ fuzz diff, byte-identical, and their planted controls
 `World.ts`, a paired bench too, since every rollout runs through it.
 
 **Risk:** medium (wide, but proven). **Decision points:** the trial, kept
-or reverted; where the boundaries go. **Exit:** both files divided until a
+or reverted (✅ DECIDED 185a: kept); where the boundaries go (✅ DECIDED with
+the cuts of §186 and §187). **Exit:** both files divided until a
 person can walk through any one part (the guide: `Run.ts` near 2,000
 lines, `World.ts` near 1,300, no new part over about 600), the proofs
 byte-identical with their controls, `World` no slower. **Scope guards:**
@@ -1359,13 +1360,35 @@ no change in play, no balance number, today's fuzz harness left as it is,
 `Run.test.ts` left whole. **Release:** none. **Save:** no Run bump; the
 shape doesn't move.
 
+**CLOSED 2026-12-29** — seven phases (§182–§188), each closed on the user's
+read, the close's last step at its sign. The exit met, clause by clause
+(188a): `Run.ts` 4,317 → 1,701 lines and `World.ts` 2,675 → 1,019, in 22 new
+files, both read top to bottom by the user (186i, 187i); each step
+byte-identical with its controls, and Round 14's last commit against the
+round's end the same on 37 runs and on the 34 journals older than the round;
+the split's cost to a rollout too small to read, and the searching bot's rollouts about 14 %
+faster by a rewrite of one helper (187a). One part is over the guide,
+`RunMap.ts` at 633 lines, signed. Beside the split: the scenery journal, the
+dated coverage records and the catalog check (§183); the bots' slower
+rollouts traced to the content (183e); the layout editor's symmetry and
+brushes (§184). **Against the charter**, signed at §182: the balance audit
+and its rework out of the round, designed from scratch as Round 15.5. World
+v46 and Run v53 unmoved; no config change, no gotcha added. At the close: the
+pre-commit hook checks a copy of the staged files every time and refuses a
+commit whose staged files changed under it; the smoke's own tests play boards
+chosen for them; the keep test kept its three lines; Round 15.5's charter
+amended (188a, 188b). Archives: `archive/post-181-roadmap.md` +
+`worklog-phase-183.md` to `-188.md` + `round-15-spec.md` +
+`round-15-rules.md` + `sessions-round-15.md` +
+`retro-scratchpad-round-15.md`.
+
 ---
 
 ## Round 15.5 — The fight lab
 
 _(Inserted 2026-12-24 at §182, the user's sign; the design, its
 measurements and the user's words are in
-[round-15-spec.md](round-15-spec.md), Open, B, and
+[round-15-spec.md](archive/round-15-spec.md), Open, B, and
 `archive/worklog-phase-183.md` §182. Read against the code and amended at
 Round 15's close, signed 2026-12-29: `archive/worklog-phase-188.md`, 188a.)_
 

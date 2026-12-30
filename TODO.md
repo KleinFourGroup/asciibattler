@@ -408,7 +408,7 @@ units' lines (151f), the scenery proof and the reach dates to Round 15,
 the still squads to Round 19 and the camp's return to Watches
 (`archive/worklog-phase-181.md`, 181d).
 
-## Round 15 — The split
+## Round 15 — The split (closed 2026-12-29)
 
 META-ROADMAP §"Round 15 — The split" names each row's place.
 
@@ -452,7 +452,7 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   (signed 2026-12-24, §182). The user, 2026-12-04: "Round 15 is just engine
   work, so it seems like a good place to audit / overhaul the balance
   structure"; at §182 they asked for it from scratch. The design, its
-  measurements and its open points: `round-15-spec.md`, Open, B, and
+  measurements and its open points: `archive/round-15-spec.md`, Open, B, and
   `archive/worklog-phase-183.md` §182. Its proof on planted changes and on cases the user called
   from play replaces the audit. What raised the first row still stands
   against today's bots: they say little of a raid (the ARM took 35 of

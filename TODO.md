@@ -434,20 +434,6 @@ Placed at 181d ahead of it, since the split's proof stands on them.
 
 META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
 
-- [ ] **A panicking camp member can trade places with a wall** (found at
-  183a, 2026-12-24; listed at 174a as an oddity no run had reached). With
-  no free cell farther from its foe, a panicking unit swaps with an ally
-  behind it (`fleeSwapProposal`, `MovementBehavior.ts`), and for a camp
-  member scenery counts as an ally, so the wall, half cover or rubble slides
-  a tile and stays there. Seen in 3 of 60 runs with banshees on the roster.
-  In the shipped game only a banshee panics, and the player can't draft one,
-  so it takes an enemy one (the Bandit Queen is one) near a camp. The fix is one
-  check, that the partner isn't scenery; it changes play, so it is
-  the first fix of Round 15.5, before the lab measures anything (put to the
-  user at 185a's stop, 2026-12-24). It also stops the corpus row 183a added
-  from swapping: nothing in the shipped content would then read `sameSide`'s
-  second clause.
-
 - [ ] **The fight lab, in place of the balance audit and its rework**
   (signed 2026-12-24, §182). The user, 2026-12-04: "Round 15 is just engine
   work, so it seems like a good place to audit / overhaul the balance

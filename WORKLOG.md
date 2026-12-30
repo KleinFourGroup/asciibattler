@@ -303,3 +303,20 @@ Signed!". What the questions changed:
   and the runs they play total 65,000 ticks, from 107,000 (18 s for the six files, from 54). A repair took 100 s
   for four slots, the full pick 5 min 20 s.
 
+### 190b — the camp member and the wall (2026-12-30)
+
+A boxed-in panicking camp member no longer takes scenery for the ally it
+swaps back with; it stays put, and still swaps with another camp member
+(`fleeSwapProposal`, one check, its failing test first).
+
+- *Only those runs move.* 124 runs on the old code and the new: 80 of the
+  chaos driver's with banshees on the roster over five layouts, 44 of the
+  plain bot's. Ten differ, and they are the ten where the old code swapped a
+  unit with scenery, 3 to 39 times each. No plain run is among them, so
+  July to December's boards stand. The six test files' 16 seeds all hold.
+- *The corpus.* 1 of 35 journals differs, 183a's. It is recorded again on the
+  fixed code, and with the fix taken out it differs from battle 2 on. Its
+  check counted the swaps, so it is gone. No shipped content now shows
+  whether a camp member and scenery stand on one side (`sameSide`);
+  `camps.test.ts` holds the rule.
+

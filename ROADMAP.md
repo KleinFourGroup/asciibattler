@@ -33,7 +33,7 @@ curve. No save bump and no new stream predicted.
 
 - ☑ **190a — two scripts** (`none`): the box launcher always uses the
   `asciibattler` context; one command rescans the tests' hand-picked seeds.
-- ☐ **190b — the camp member and the wall** (`none`): a panicking camp
+- ☑ **190b — the camp member and the wall** (`none`): a panicking camp
   member no longer trades places with scenery, its failing test first; only
   runs with one move, and the corpus row of 183a is taken again.
 - ☐ **190c — a run opened from a save** (`none`): three options on the

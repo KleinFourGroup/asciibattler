@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { JournalEntry, RunJournal } from '../../../src/journal/journal';
 import { JournalDivergence } from '../../../src/journal/replayJournal';
-import { SwapAction } from '../../../src/sim/actions/SwapAction';
 import {
   CORPUS,
   TRADE_KINDS,
@@ -80,30 +79,6 @@ describe('the journal corpus', () => {
   it('the trade row makes the five port trades on its own', () => {
     expect(tradeRow).toBeDefined();
     expect(tradesLost(baseline[rowId(tradeRow)]!)).toEqual([]);
-  });
-
-  /** How often a camp member swaps with scenery as `journal` replays. */
-  const scenerySwaps = (journal: RunJournal): number => {
-    let swaps = 0;
-    const start = SwapAction.prototype.start;
-    const spy = vi.spyOn(SwapAction.prototype, 'start').mockImplementation(function (this: SwapAction, unit, world) {
-      const partner = world.units.find((u) => u.id === this.partnerId);
-      if (unit.team === 'camp' && partner?.team === 'scenery') swaps++;
-      start.call(this, unit, world);
-    });
-    try {
-      replayReach(journal);
-    } finally {
-      spy.mockRestore();
-    }
-    return swaps;
-  };
-
-  it('a camp member swaps with scenery in the row chosen for it, and in no short row', () => {
-    const row = CORPUS.find((r) => r.campBesideScenery)!;
-    expect(scenerySwaps(loadJournal(rowId(row)))).toBeGreaterThan(0);
-    const plain = CORPUS.find((r) => r.quick && r.driver === 'chaos')!;
-    expect(scenerySwaps(loadJournal(rowId(plain)))).toBe(0);
   });
 
   describe('the instrument catches its plants', () => {

@@ -56,10 +56,6 @@ export interface CorpusRow {
   /** The seeded player sends the five port trades at its first port
    *  (`tradesAtFirstPort`); the row's script must put a port with stock there. */
   readonly trades?: true;
-  /** A camp member trades places with scenery in it (corpus.test.ts counts
-   *  the swaps), the one act of the shipped content that tells whether the
-   *  two stand on one side (`sameSide`). */
-  readonly campBesideScenery?: true;
 }
 
 /** The run commands that trade at a port. */
@@ -158,19 +154,11 @@ export const CORPUS: readonly CorpusRow[] = [
   // the first hop, the bits to pay for it, and the seeded player's port plant
   // (`tradesAtFirstPort`). Its own check is in corpus.test.ts.
   trades(9, 'hops=3&bits=300&script=1:port=rogue/overclock/diana'),
-  // Scenery beside a camp member. The two are compared by side at a dozen
-  // sites, but the shipped content shows the answer at one: a panicking camp
-  // member with no way out swaps with an ally behind it, and scenery counts
-  // as one. So the roster holds banshees, whose Wail panics. Chosen by seed
-  // from 60 runs over six layouts, of which 3 swapped; if a change stops it
-  // swapping, its check in corpus.test.ts fails, and another seed or layout
-  // takes its place.
-  {
-    driver: 'chaos',
-    seed: 3,
-    dials: 'hops=2&layout=rubbleQuarry&roster=banshee:5,banshee:5,banshee:5,mercenary:5,mercenary:5,archer:5',
-    campBesideScenery: true,
-  },
+  // Banshees, whose Wail panics, against a camp on a board of rubble: a
+  // panicking camp member with no way out but the rubble behind it, which
+  // it must not trade places with (`fleeSwapProposal`). Chosen by seed from
+  // 60 runs over six layouts, 3 of which put a camp member there.
+  chaos(3, 'hops=2&layout=rubbleQuarry&roster=banshee:5,banshee:5,banshee:5,mercenary:5,mercenary:5,archer:5'),
 ];
 
 const HERE = dirname(fileURLToPath(import.meta.url));

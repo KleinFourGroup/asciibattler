@@ -239,6 +239,9 @@ function proposeFlee(unit: Unit, world: World): ActionProposal | null {
  *     (`blockedAlly.ts`). Matched by kind, as `roleEligibleBlocker` matches
  *     it.
  *
+ * And not scenery, which is on a camp member's side (`sameSide`) but doesn't
+ * move: a wall would slide a tile and stay there.
+ *
  * And the swap's shared checks: the partner swappable (`isSwappablePartner`,
  * between actions and not reserved), friendly, one cell on both sides. The
  * pick is deterministic: the greatest distance from the threat, ties to the
@@ -260,7 +263,7 @@ function fleeSwapProposal(
       (u) => u.id !== unit.id && u.currentHp > 0 && u.position.x === c.x && u.position.y === c.y,
     );
     if (partner === undefined) continue;
-    if (!sameSide(partner.team, unit.team)) continue; // never swap with a foe
+    if (!sameSide(partner.team, unit.team) || partner.team === 'scenery') continue; // never with a foe or a wall
     if (!isSwappablePartner(partner, world)) continue; // between actions, unreserved
     if (footprintOf(partner) !== 1) continue;
     if (behaviorFlags(partner.effects).movement === 'flee') continue; // panicker pairs ping-pong

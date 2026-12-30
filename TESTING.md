@@ -115,10 +115,10 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   five port trades come from one row's script (a port with fixed stock on
   its first hop, and the seeded player's port plant), not from its seed,
   so a content change that moves the runs leaves them in; its test plants
-  the port's removal. One row is there for a camp member beside scenery:
-  a panicking camp member swaps with the rubble behind it, the one act of
-  the shipped content that tells whether the two stand on one side
-  (`sameSide`), and its test counts those swaps. Its reach has limits: a
+  the port's removal. One row puts a panicking camp member against rubble,
+  which it must not trade places with. No row tells whether a camp member
+  and scenery stand on one side (`sameSide`): no shipped content reads
+  it, and `camps.test.ts` holds the rule. Its reach has limits: a
   changed number shows only on the runs that meet it (a rest healing half
   instead of a quarter diverged 3 of the 30).
 - **The path-by-path proofs:** `npm run oracle -- json-diff <before>

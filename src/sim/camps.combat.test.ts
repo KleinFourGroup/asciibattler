@@ -19,6 +19,7 @@ import { findTarget, updateTarget, currentTarget } from './Targeting';
 import { engagementDirective } from './positioning';
 import { isCombatTargetable } from './effects/targeting';
 import { CampWanderBehavior } from './behaviors/CampWanderBehavior';
+import { MovementBehavior } from './behaviors/MovementBehavior';
 import { statusDef } from '../config/statuses';
 import { SIM } from '../config/sim';
 import { EventBus } from '../core/EventBus';
@@ -308,5 +309,32 @@ describe('a camp member\'s summon JOINS the camp (the frost-coven ghoul bug)', (
     expect(ghoul.team).toBe('enemy');
     expect(ghoul.campId).toBeNull();
     expect(ghoul.behaviors[0]).not.toBeInstanceOf(CampWanderBehavior);
+  });
+});
+
+describe('a panicking camp member with no way back', () => {
+  /** A hostile, panicking member at (1,5), its foe at (2,5), and scenery on
+   *  (0,4) and (0,6), so (0,5) behind it is the one cell in question. */
+  function boxedIn(): { world: World; fleer: Unit; mate: Unit } {
+    const { world } = freshWorld();
+    const [fleer, mate] = dripBoth(world, { x: 1, y: 5 }, { x: 8, y: 1 });
+    const foe = spawnAt(world, 'player', { x: 2, y: 5 });
+    world.applyDamage(foe.id, fleer, 1, { crit: false, bypassDefense: true });
+    fleer.addEffect({ key: 'panic', magnitude: 1, mods: {}, lifetime: { kind: 'endOfTurn' }, merge: 'replace' });
+    spawnWall(world, { x: 0, y: 4 });
+    spawnWall(world, { x: 0, y: 6 });
+    return { world, fleer, mate };
+  }
+
+  it('stays put before a wall: scenery is on its side, and no partner to trade places with', () => {
+    const { world, fleer } = boxedIn();
+    spawnWall(world, { x: 0, y: 5 });
+    expect(new MovementBehavior().proposeAction(fleer, world)).toBeNull();
+  });
+
+  it('swaps back with another camp member', () => {
+    const { world, fleer, mate } = boxedIn();
+    mate.position = { x: 0, y: 5 };
+    expect(new MovementBehavior().proposeAction(fleer, world)?.action.id).toBe('swap');
   });
 });

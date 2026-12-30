@@ -33,9 +33,10 @@ describe('113a — the build ID', () => {
     expect(() => commitStamp(repo, noGit)).toThrow('not a git repository');
   });
 
-  it('reads a tree whose only change is the friction log as clean, and any other change as dirty', () => {
+  it('reads a tree whose only change is the friction log as clean, and any other change as dirty', { timeout: 120_000 }, () => {
     // A planted pair in a real repository, since the pathspec is git's to
-    // apply and a fake git would only echo it.
+    // apply and a fake git would only echo it. It starts git 18
+    // times: 1 s alone, and once 34 s beside the whole suite.
     const tree = mkdtempSync(join(tmpdir(), 'build-id-'));
     const git = (...args: string[]): string => {
       const r = spawnSync('git', args, { cwd: tree, encoding: 'utf8' });

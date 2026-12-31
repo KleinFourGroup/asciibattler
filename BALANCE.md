@@ -9169,3 +9169,16 @@ deltas. The pre-X H7c→O log lives at
   | pitcher-plant | *as it is* | 2.66 ± 0.01 |
   | pitcher-plant | gainBits, page "start", "Rummage through his pockets!", 15 | 8: 3.27 ± 0.01 · 23: **1.97 ± 0.01** · 4: 3.62 ± 0.01 · 30: **1.36 ± 0.01** · 45: **0.06 ± 0.01** |
   | pitcher-plant | **way back** | gainBits, page "start", "Rummage through his pockets!", 15 → 23 |
+- **2026-12-31, the five cases from play (193a).** `npm run lab -- cases` at
+  `523d1624`, supply `now`; the bars are in `tests/lab/cases.ts`. The
+  encounters by the searching bot, 125 fights; Mars by the plain bot, 400
+  decks an act; Dis Pater over whole runs of the valued chooser from act 1's
+  start, seeds 1 to 440, morale saved a run.
+
+  | Old setting | Must read | Reads | Today's, the same way | |
+  |---|---|---|---|---|
+  | Mars at +4 strength, +4 range, +8 magic | surely over 2 times its price's worth | 4.39 ± 0.32 | 4.30 ± 0.32 | agrees |
+  | Cats at 1.4 and 1.75 | surely over act 1's bosses, 13.54 ± 0.52 | 19.50 ± 0.99 | 15.25 ± 0.73 | agrees |
+  | Rats' Nest at 1.65 and 2 | surely under 2 | 0.13 ± 0.03 | 4.32 ± 0.35 | agrees |
+  | Infernal Column at 1.25 and 1.5, a full weight of reavers, any hop of act 3 | surely over 7.2, and over today's | 10.10 ± 0.56, 1.78 ± 0.47 over | 8.33 ± 0.45 | agrees |
+  | Dis Pater on Escalation 3 | at least 2 times what 40 bits save, and surely more | 19.62 ± 1.82 against 10.85 ± 1.45: 1.8 times, 8.76 ± 1.63 more | without Escalation 10.35 ± 1.24 against 6.72 ± 1.20: 1.5 times | **misses** |

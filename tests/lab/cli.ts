@@ -37,6 +37,12 @@
  *   cases [--name=now]
  *       five old settings the user called from play, and whether the lab
  *       calls them the same way
+ *   readings --write=<file>
+ *       what every encounter, unit and item reads, kept in a file
+ *   moved --today=<file>
+ *       in a copy of the game with other numbers: its flags that the game
+ *       doesn't have, and everything whose reading has moved. `ladders` takes
+ *       the same --today, for the way back from each of those flags
  *   list --of=<file> [--held=held] [--n=125] [--seeds=5001] [--runs=440]
  *       a list of changes (tests/lab/list.ts has its form) on one page: every
  *       row on a supply that no reading has used, and whole runs before and
@@ -46,8 +52,9 @@
  */
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { keep, movedText, type Kept } from './blind';
 import type { BotName } from './bots';
 import { casesText, readCases } from './cases';
 import { runChecks } from './check';
@@ -179,11 +186,30 @@ async function readings(): Promise<Readings & { averages: ActAverage[] }> {
   const { levels, averages } = await readLevels(supplied, 125, options);
   const units = await readUnits(supplied, 400, 'plain', options);
   const items = await readItems(supplied, 400, 'plain', options);
+  // A copy with other numbers takes what only whole runs show from the game.
+  const today = arg('today');
+  if (today !== undefined) {
+    const { payoffs } = readKept(today);
+    const chooser = chooserOf('valued');
+    return {
+      supply: supplied,
+      levels,
+      averages,
+      units,
+      items,
+      payoffs,
+      events: [],
+      stems: [],
+      chooser,
+    };
+  }
   const { stems, chooser } = await stemsAsked();
   const payoffs = await readPayoffs(stems, 200, chooser, options);
   const events = await readEvents(stems, payoffs, { n: 150, runs: 150 }, chooser, options);
   return { supply: supplied, levels, averages, units, items, payoffs, events, stems, chooser };
 }
+
+const readKept = (file: string): Kept => JSON.parse(readFileSync(file, 'utf8')) as Kept;
 
 const nameOf = ({ kind, id, act }: Flag): string =>
   `${kind}:${id}${act === undefined ? '' : `@${act}`}`;
@@ -253,6 +279,14 @@ else if (command === 'worths') {
   const file = arg('list');
   if (file !== undefined)
     writeFileSync(file, `${JSON.stringify(listOf('Every way back', ladders), null, 1)}\n`);
+} else if (command === 'readings') {
+  const file = arg('write');
+  if (file === undefined) throw new Error('readings takes --write=<file>');
+  writeFileSync(file, JSON.stringify(keep(await readings())));
+} else if (command === 'moved') {
+  const file = arg('today');
+  if (file === undefined) throw new Error('moved takes --today=<file>');
+  console.log(movedText(readKept(file), keep(await readings())));
 } else if (command === 'cases') {
   const read = await readings();
   const bosses = read.averages.find((a) => a.act === 1 && a.kind === 'boss')!.full;
@@ -283,7 +317,7 @@ else if (command === 'worths') {
   );
 } else {
   console.log(
-    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases   (tests/lab/cli.ts's header has the flags)",
+    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases | readings | moved   (tests/lab/cli.ts's header has the flags)",
   );
   process.exitCode = 1;
 }

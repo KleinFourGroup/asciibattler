@@ -247,11 +247,14 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   `events` play the rest of a run again from a save, for what no single fight
   shows. `flags` lists what those readings put past the signed bars, and
   `ladders` turns each number of a flagged thing on the same fights, and names
-  the dose that brings it back by a rule (`wayBack`). `list` reads a list of changes on fights nothing else has used, and writes it as a
-  page to sign. `cases` puts five old settings the user called from play back
-  into the game and says whether the lab calls them the same way.
-  `lab.test.ts` has the readings in small on `npm test`, and `ladders.test.ts`
-  that every dose of every number is one the game accepts and is changed by.
+  the dose that brings it back by a rule (`wayBack`). `list` reads a list of
+  changes on fights nothing else has used, and writes it as a page to sign.
+  `cases` puts five old settings the user called from play back into the game
+  and says whether the lab calls them the same way. `readings` keeps today's
+  in a file, and `moved` reads a copy of the game with other numbers against
+  it (`blind.test.ts` plants a change for it to find). `lab.test.ts` has the
+  readings in small on `npm test`, and `ladders.test.ts` that every dose of
+  every number is one the game accepts and is changed by.
 - **Fuzz CLI:** `npm run fuzz -- --count=N` runs N seeds × all strategies,
   emits CSV + per-failure markdown traces under `tests/fuzz/output/`.
 

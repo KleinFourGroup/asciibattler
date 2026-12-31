@@ -765,7 +765,9 @@ begun:
 3. the seal is opened.
 
 What counts, with "moved" meaning that a thing's reading is more than three
-standard errors from today's:
+standard errors from today's (`npm run lab -- moved`: an encounter's cost, a
+unit over the average draftable, and what an item saves for ten bits of its
+price, so that a changed thing doesn't move the others of its kind):
 
 - *Found:* a changed thing's reading has moved, the way the change goes. At
   least two in three of the changes the planter meant to be noticed are found.
@@ -779,3 +781,25 @@ standard errors from today's:
   have a way back that puts them inside their band and goes the way that
   undoes the change. It needn't turn the number the planter turned: too many
   bodies can be answered with fewer levels.
+
+Beside it, as the comparison's own control, the game with nothing changed on
+the 440 runs held back for 192b: what "moves" there is how often it cries wolf.
+
+### 193a — the cases from play (2026-12-31)
+
+Run once, after the bars were committed (`ab8b30bf`). **Four of five agree; Dis
+Pater misses his bar.** BALANCE, 2026-12-31, has the readings.
+
+- *Mars, Cats, Rats' Nest and the Column* each read the way the user called
+  them, by a wide margin. Mars says least, since today's reads the same (4.3
+  times its price's worth against the old one's 4.4). The Rats' Nest says most:
+  0.13 ± 0.03 morale a fight with its first rats, 4.32 ± 0.35 today.
+- *Dis Pater on Escalation 3* is worth surely more than his price, by 8.8 ± 1.6
+  morale a run, and more there than without Escalation, as the user felt. But
+  that is 1.8 times what 40 bits save, and the bar said 2. The bar isn't moved,
+  and he isn't run again on more seeds to see which side he falls on: whether
+  1.8 is "far more than its price" goes to the user at 193c.
+- *What the miss may say.* Under Escalation 3 the 40 bits themselves save 10.9
+  ± 1.5 morale a run, against 6.7 ± 1.2 without it, so a fixed multiple of them
+  is a harder bar there. And the bot has no plan for a rich run: the user's
+  words were about being able to afford anything. Neither was tested.

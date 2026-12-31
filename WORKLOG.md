@@ -941,6 +941,18 @@ itself, and a reading beside the last one is what shows a change.
 None was to an event, to bits, to a daemon that pays over a run, or to a whole
 act at once, and the smallest that was found is a fifth.
 
+*What weakens it*, from the planter's own report after the opening:
+
+- **Venom is no evidence.** Only its price was changed, and the reading divides
+  by the price: 3.54 × 15 / 24 is 2.21, and the lab read 2.17. Without it the
+  lab found 5 of 5, and the bar is passed either way.
+- *The planter knew the lab.* It had read what "moved" means, these bars and
+  the lab's worths before choosing. A random draw gave five of the things with
+  their sizes and directions. It added three from a second draw, passing over
+  one, and set those three's sizes and directions and every exact value itself.
+- *The seal's fingerprint* was first committed in `20d37e93`, about a minute
+  before the lab's findings, not when the seal was made.
+
 ### 193c — the verdict, put to the user (2026-12-31)
 
 *The proof.* Blind changes: all three bars passed (193b). The cases from play:

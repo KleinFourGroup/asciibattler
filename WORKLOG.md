@@ -877,3 +877,27 @@ Miscreants, too hard; the reaver, 0.53 ± 0.09 over the rare middle; the Leech
 Jar, 2.7 ± 0.2 times its price's worth; the reroute packet, 0.2 ± 0.1; and
 Leech, 2.6 ± 0.1. The last two are flags whose reading hasn't moved. *Flagged
 today and not there, three:* the healer, the cavalier and Venom.
+
+*Then, the way back of each new flag*, by rule and committed before the seal is
+opened; every rung is in BALANCE, 2026-12-31. The readings are the copy's.
+
+| | in the copy | the way back | after it | band |
+|---|---|---|---|---|
+| Poachers, act 1 | 7.95 ± 0.32 | the bandit and archer wave's bodies 9 → 5, their levels held | 3.88 ± 0.23 | 2 to 6 |
+| Brigand Champions, act 2 | 17.74 ± 0.89 | the enemy's morale 29 → 12 | 9.22 ± 0.55 | 4.4 to 13.2 |
+| Miscreants, act 3 | 12.67 ± 0.86 | a wave's levels against the squad's 1.13 → 0.62 | 5.02 ± 0.40 | 2.4 to 7.2 |
+| Reaver | 0.53 ± 0.09 | constitution 36 → 27 | 0.10 ± 0.10 | −0.35 to 0.35 |
+| Leech Jar | 2.63 ± 0.15 | its fraction 0.18 → 0.09 | 1.31 ± 0.12 | 0.5 to 2 |
+| Reroute | 0.24 ± 0.11 | its price 9 → 2 | 1.06 ± 0.48 | 0.5 to 2 |
+| Leech | 2.59 ± 0.13 | its rule's fraction 0.25 → 0.125 | 1.46 ± 0.11 | 0.5 to 2 |
+
+Six are surely inside their band; the reroute packet's is inside it and not
+surely.
+
+*A gap in what counts, closed here before the seal is opened.* Twelve more
+things are flagged in the copy and are flagged today as well, so by the order
+above they have no way back from the copy: the Wolfpack, Cats, the Highwaymen,
+the Deserters, the Ronin and Mages, the Plague Victims, the catapult, the
+telekinetic, Mars, Hecate, Minerva and Patch. None of them has moved. If one
+turns out to have been changed, its ladder is climbed after the opening by the
+same code, unedited, and it counts like the rest.

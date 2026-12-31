@@ -715,3 +715,67 @@ changed prices on one list undid each other; a dose of the prodigy's sword read
 as today's; and what an event asks was read at each price on the runs that
 could pay it, so a lower price looked worse. Both prices are now read on the
 runs that could pay either.
+
+## Phase 193 — the proof
+
+### What counts as passing (2026-12-31, written before anything was run)
+
+**193a, the five cases from play** (`tests/lab/cases.ts`, `npm run lab --
+cases`). Each old setting was read from the commit it was played at and is put
+into today's game; the bar for each is in that file, and none of them has been
+fought. Today's setting is read beside it by the same reading.
+
+| the old setting | from | the lab agrees when |
+|---|---|---|
+| Mars at +4 strength, +4 range, +8 magic, price 40 | until `9bf51cd8` | it saves surely over 2 times what its kind does for the price |
+| Cats: 1.4 of the hand's levels and 1.75 of its bodies (now 1.05 and 1.3125) | `22c8b7c4` | the searching bot's cost is surely over the mean of act 1's bosses |
+| Rats' Nest: 1.65 and 2, no cap (now 9 and 1.4, capped) | `22c8b7c4` | it costs surely under act 1's normal band |
+| Infernal Column: 1.25 and 1.5, a full weight of reavers (now 1, 1.2, a half) | `5d251319` | in act 3, on fights from every hop, it costs surely over the band, and surely more than today's on the same fights |
+| Dis Pater on Escalation 3 | 2026-10-10 | from act 1's start it saves a run at least twice what its price of 40 in bits does, and surely more |
+
+"Surely" is two standard errors throughout. Three things settled here because
+the spec left them open:
+
+- *The Column keeps today's 17 morale.* The 10 it had was counted under the
+  rule before §91, where a side paid for the enemies left standing.
+- *Escalation 3* is played as the game's own difficulty multipliers, which is
+  what a level comes to (`withEscalation`; a test holds them equal). Every
+  run is played again under it from its first hop.
+- *"Far more than its price"* is held against 40 bits in the same runs. Without
+  Escalation the numbers of 191d make it about 1.6 times, so the case can fail.
+
+The first case is weak evidence by itself, since today's Mars, which gives the
+strength alone, is flagged already.
+
+**193b, the blind changes.** Another session makes five to nine changes in a
+copy of the game and seals them: each to one encounter of acts 1 to 3, one
+draftable unit or its ability, or one daemon or packet that acts in a fight, by
+one or two of its numbers, at least one of each kind, most of them ones a
+player would notice (half again as much, a third less, or more) and one or two
+subtle (a tenth to a fifth). It reports the copy's path and the seal's SHA-256
+and nothing else, not even how many. The lab makes its own supply on the copy,
+from the same seeds as today's reading, and reads every encounter, unit, daemon
+and packet there by the same bars. In order, each committed before the next is
+begun:
+
+1. the flags in the copy, and everything whose reading has moved;
+2. the way back for each flag that today's game doesn't have, the dose its
+   ladder comes down to by rule (`wayBack`), with no eye on which number looks
+   odd;
+3. the seal is opened.
+
+What counts, with "moved" meaning that a thing's reading is more than three
+standard errors from today's:
+
+- *Found:* a changed thing's reading has moved, the way the change goes. At
+  least two in three of the changes the planter meant to be noticed are found.
+  The subtle ones are reported and not counted. Whether a found thing is also
+  flagged is reported beside it: a change can leave a thing inside its band,
+  and then no flag is the right answer.
+- *False alarms:* of the things that were not changed and that no change
+  reaches (a wave that fields a changed unit is reached), at most one in
+  twenty has moved.
+- *Ways back:* of the changed things that are flagged, at least two in three
+  have a way back that puts them inside their band and goes the way that
+  undoes the change. It needn't turn the number the planter turned: too many
+  bodies can be answered with fewer levels.

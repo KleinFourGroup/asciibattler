@@ -9258,3 +9258,6 @@ deltas. The pre-X H7c→O log lives at
   *Reroute.* now 0.24 ± 0.11 · redrawsPerTurn: 1 → 2 0.75 ± 0.37 · redrawsPerTurn: 1 → 3 0.39 ± 0.11 · redrawsPerTurn: 1 → 4 0.90 ± 0.34 · maxCardsPerTurn: 4 → 5 0.24 ± 0.11 · maxCardsPerTurn: 4 → 6 0.24 ± 0.11 · maxCardsPerTurn: 4 → 7 0.24 ± 0.11 · price: 9 → 4 0.53 ± 0.24 · price: 9 → 2 1.06 ± 0.48
 
   *Leech.* now 2.59 ± 0.13 · rule fraction: 0.25 → 0.188 2.10 ± 0.13 · rule fraction: 0.25 → 0.125 1.46 ± 0.11 · rule fraction: 0.25 → 0.063 0.74 ± 0.10 · price: 15 → 20 1.94 ± 0.10 · price: 15 → 39 0.99 ± 0.05
+
+  *Highwaymen, climbed after the opening (`5033ca10`), flagged there and
+  today.* now 1.14 ± 0.16 / 0.82 ± 0.10 · the enemy's morale: 29 → 33 1.14 ± 0.16 · 29 → 39 1.50 ± 0.21 · 29 → 46 1.50 ± 0.21 · 29 → 58 1.73 ± 0.24 · bodies in a wave, their levels held: 12 → 13 1.28 ± 0.16 · 12 → 14 1.54 ± 0.18 · 12 → 15 1.12 ± 0.16 · 12 → 16 1.23 ± 0.17 · levels in a wave, against the squad's: 0.75 → 0.86 1.06 ± 0.13 · 0.75 → 1.01 1.43 ± 0.15 · 0.75 → 1.2 2.93 ± 0.25 · 0.75 → 1.5 3.98 ± 0.34 / 3.54 ± 0.33

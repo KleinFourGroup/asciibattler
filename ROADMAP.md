@@ -77,7 +77,7 @@ curve. No save bump and no new stream predicted.
 
 - ☑ **193a — the cases from play** (`none`): the spec's five, with what
   counts as agreeing committed before any is run.
-- ☐ **193b — blind changes** (`none`): another session changes numbers in a
+- ☑ **193b — blind changes** (`none`): another session changes numbers in a
   copy of the game and seals what it did; the lab's flags and ways back are
   committed before the seal is opened.
 - ☐ **193c — the verdict** (`stop`): both, beside the user's own calls,

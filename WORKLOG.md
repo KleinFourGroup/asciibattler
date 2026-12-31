@@ -901,3 +901,42 @@ the Deserters, the Ronin and Mages, the Plague Victims, the catapult, the
 telekinetic, Mars, Hecate, Minerva and Patch. None of them has moved. If one
 turns out to have been changed, its ladder is climbed after the opening by the
 same code, unedited, and it counts like the rest.
+
+*Then the seal.* Opened after `5033ca10`; its SHA-256 is the one recorded at
+the top. Eight changes, two of them meant to be subtle. **The lab passes all
+three bars.**
+
+| the change | from → to | meant | the reading's move | flagged in the copy | the way back |
+|---|---|---|---|---|---|
+| Poachers' morale | 20 → 32 | noticed | +7.9 | too hard | fewer bodies, in the band |
+| Venom's price | 15 → 24 | noticed | −7.2 | no; today's flag gone | |
+| Miscreants' levels | 1 → 1.5 | noticed | +6.7 | too hard | the same number, down |
+| Reaver's constitution | 24 → 36 | noticed | +5.5 | too strong | the same number, down |
+| Healer's cooldown, seconds | 2 → 3 | noticed | −4.2 | no; today's flag gone | |
+| Ronin's strength | 4 → 7 | noticed | +3.6 | no, by a hair | |
+| Leech Jar's fraction | 0.15 → 0.18 | subtle | +3.2 | too strong | the same number, down |
+| Highwaymen's levels | 1.78 → 1.5 | subtle | −0.1 | too easy, as today | the same number, up |
+
+- *Found:* **6 of the 6** meant to be noticed, each the way it was changed. Of
+  the subtle two, the Leech Jar was found and the Highwaymen weren't: they
+  cost 0.8 morale before the change, which leaves little to lose.
+- *False alarms:* **none of the 55** things that no change reaches; the
+  furthest, Elemental Trio, is 2.6 standard errors off. Of the nine waves that
+  field a changed unit one moved, the Brigand Champions, who field ronin.
+- *Ways back:* **5 of the 5** changed things that are flagged come surely
+  inside their band and go the way that undoes the change. The Highwaymen's is
+  the one ladder climbed after the opening (levels against the squad's
+  0.75 → 1.5: 0.82 ± 0.10 to 3.54 ± 0.33, band 2.2 to 6.6).
+
+*What the flags alone would have said.* Of the six, three are flagged. The
+healer and Venom are flagged today, and the blind change happened to cure
+both; for the healer it is the very dose 192a's ladder had come down to on the
+unchanged game. The ronin is 0.49 ± 0.08 over the uncommon middle, and "surely"
+asks 0.51. Three of the seven new flags aren't on a changed thing: the Brigand
+Champions, reached; and Reroute and Leech, which sit on their line and hadn't
+moved, as five did in the control. So a flag near its line is weak evidence by
+itself, and a reading beside the last one is what shows a change.
+
+*What this doesn't cover.* Every change was to one thing's numbers in a fight.
+None was to an event, to bits, to a daemon that pays over a run, or to a whole
+act at once, and the smallest that was found is a fifth.

@@ -856,3 +856,24 @@ today's reading: **none of 72 things moved**; the furthest, the reaver, is 2.3
 standard errors off. Five flags that sit on their line came or went (the
 Wolfpack, the healer and Minerva lost theirs, Leech and the discard packet got
 one), so a new flag alone says little, and "moved" is the measure that counts.
+
+*First, what the lab finds in the copy*, committed before any way back is
+worked out. Its own supply, seeds 1 to 660, against today's reading; BALANCE,
+2026-12-31, has all 72. **Eight things moved** by more than 3 standard errors:
+
+| | today | in the copy | standard errors |
+|---|---|---|---|
+| Poachers, act 1 | 4.91 ± 0.22 | 7.95 ± 0.32 | +7.9 |
+| Venom | 3.54 ± 0.16 | 2.17 ± 0.10 | −7.2 |
+| Miscreants, act 3 | 6.11 ± 0.46 | 12.67 ± 0.86 | +6.7 |
+| Reaver | −0.18 ± 0.07 | 0.43 ± 0.09 | +5.5 |
+| Healer | 0.49 ± 0.07 | −0.02 ± 0.10 | −4.2 |
+| Ronin | 0.30 ± 0.07 | 0.69 ± 0.08 | +3.6 |
+| Brigand Champions, act 2 | 13.74 ± 0.79 | 17.74 ± 0.89 | +3.4 |
+| Leech Jar | 4.39 ± 0.32 | 5.85 ± 0.33 | +3.2 |
+
+*Flagged there and not today, seven:* Poachers, the Brigand Champions and the
+Miscreants, too hard; the reaver, 0.53 ± 0.09 over the rare middle; the Leech
+Jar, 2.7 ± 0.2 times its price's worth; the reroute packet, 0.2 ± 0.1; and
+Leech, 2.6 ± 0.1. The last two are flags whose reading hasn't moved. *Flagged
+today and not there, three:* the healer, the cavalier and Venom.

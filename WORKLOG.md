@@ -940,3 +940,45 @@ itself, and a reading beside the last one is what shows a change.
 *What this doesn't cover.* Every change was to one thing's numbers in a fight.
 None was to an event, to bits, to a daemon that pays over a run, or to a whole
 act at once, and the smallest that was found is a fifth.
+
+### 193c — the verdict, put to the user (2026-12-31)
+
+*The proof.* Blind changes: all three bars passed (193b). The cases from play:
+four of five, Dis Pater missing (193a). The lean: the lab passes.
+
+*What counts for the user's own calls*, written before they are shown. A call
+is contradicted when the lab surely reads the other way: a fight called among
+the hardest is in the easier half of its act and kind, or the reverse; a unit
+or an item always taken reads surely under its rarity's or its kind's middle,
+or one never taken surely over it. If more than one in three of the calls the
+lab can read are contradicted, nothing is retired and it goes back to the
+user. The two readings of a call differ in one way that isn't an error: the
+lab says what a thing saves, and a player also takes things for fun.
+
+*What goes*, each with what does its work now:
+
+| part | was for | now |
+|---|---|---|
+| the board: `tests/fuzz/board/board.ts` and `cli.ts`, `npm run balance:board` | hundreds of whole runs held against a sheet | the lab's readings, and the whole runs before and after a list |
+| `signed-sheet.json` | the win rates and bands | the curve and the three bars; win rates are signed again at §195, as planned |
+| the prior table, its builder, `npm run prior:table`, `prior-table-v4` and `-v5` | what a unit or an item is worth, 31 to 40 CPU-hours a rebuild | the lab's worths |
+| the roster table, its builder, `npm run roster:table`, the fuzz tool's sampled rosters | squads to start a fight with | the saves of the lab's own runs |
+| the weight files `85g5-finalist-56.json` and `60-fire-ablated-vector.json` | the board's ceiling and one of its rows | nothing; only the board names them |
+| BALANCE.md's protocols for all of these, the rarity protocol included | how to run them | a short section on the lab; the old text goes to `archive/balance-header.md` |
+
+*What stays:* the fuzz harness, the searching bot, the lookahead between
+fights and the weight search (both for §194 to use or drop; the lookahead runs
+without the prior table), the weight files `92c2-winner` (the lab's plain bot
+chooses by it) and `59-regen` (a yardstick for the lab's chooser), the smoke,
+the corpus, and the box scripts.
+
+*Three things the old sheet holds that the lab doesn't read.*
+
+- **The user's turns a fight** (normal 2.5 to 3.25, elite 4 to 5, boss 5 to
+  6.5) are kept: they move to BALANCE beside the morale bands, and 193d puts a
+  column for them on the lab's page of encounters.
+- **The three characters.** Every save the lab uses is the Soldier's (all
+  10,810 of them), and the old board read all three. The rule that characters
+  are within five points of each other stays signed, and §195's whole runs are
+  played as all three.
+- **What a run banks and fires.** Dropped: a watch on the old bots.

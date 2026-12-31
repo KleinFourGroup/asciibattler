@@ -9182,3 +9182,48 @@ deltas. The pre-X H7c→O log lives at
   | Rats' Nest at 1.65 and 2 | surely under 2 | 0.13 ± 0.03 | 4.32 ± 0.35 | agrees |
   | Infernal Column at 1.25 and 1.5, a full weight of reavers, any hop of act 3 | surely over 7.2, and over today's | 10.10 ± 0.56, 1.78 ± 0.47 over | 8.33 ± 0.45 | agrees |
   | Dis Pater on Escalation 3 | at least 2 times what 40 bits save, and surely more | 19.62 ± 1.82 against 10.85 ± 1.45: 1.8 times, 8.76 ± 1.63 more | without Escalation 10.35 ± 1.24 against 6.72 ± 1.20: 1.5 times | **misses** |
+- **2026-12-31, every way back on fights held back (192b).** `npm run lab --
+  list` at `319d09aa`, supply `held` (seeds 661 to 1100): 125 fights for an
+  encounter, by the searching bot, and up to 375 an act for the rest, by the
+  plain one. The measures are 192a's. Bold is inside the band, surely or not.
+
+  | thing | change | now | alone | with the whole list |
+  |---|---|---|---|---|
+  | Wolfpack, act 1 | levels in a wave, against the squad's: 1.42 → 1.92 | 1.83 ± 0.19 | **4.10 ± 0.31** | **4.19 ± 0.31** |
+  | Cats!, act 1 | the enemy's morale: 30 → 12 | 16.70 ± 0.85 | **8.32 ± 0.48** | **8.30 ± 0.48** |
+  | Highwaymen, act 2 | levels in a wave, against the squad's: 0.89 → 1.78 | 0.86 ± 0.10 | **3.99 ± 0.32** | **4.00 ± 0.34** |
+  | Deserters, act 2 | levels in a wave, against the squad's: 0.86 → 1.38 | 1.37 ± 0.23 | **5.30 ± 0.53** | **4.61 ± 0.45** |
+  | The Ronin and the Mages, act 2 | bodies in the mage wave, their levels held: 8 → 4 | 14.59 ± 1.09 | **4.98 ± 0.57** | **4.94 ± 0.55** |
+  | Healer | heal_ally: cooldownSeconds: 2 → 3 | 0.60 ± 0.07 | **0.32 ± 0.10** | **0.25 ± 0.17** |
+  | Catapult | power: 2 → 1 | -0.52 ± 0.08 | **-0.19 ± 0.08** | -0.48 ± 0.18 |
+  | Telekinetic | repulse: radius: 1 → 3 | -1.50 ± 0.09 | **0.01 ± 0.15** | **0.05 ± 0.19** |
+  | Cavalier | power: 2 → 1 | -0.57 ± 0.09 | **0.17 ± 0.09** | **-0.07 ± 0.18** |
+  | Spear of Mars | price: 40 → 172 | 4.44 ± 0.36 | **1.03 ± 0.08** | **0.99 ± 0.08** |
+  | Torch of Hecate | empowersPerTurn: 1 → 4 | 0.03 ± 0.18 | **1.56 ± 0.23** | 2.04 ± 0.24 |
+  | Aegis of Minerva | buff mods defense add: 2 → 1 | 2.84 ± 0.24 | **1.54 ± 0.16** | **1.64 ± 0.17** |
+  | Venom | price: 15 → 40 | 2.52 ± 0.13 | **0.95 ± 0.05** | **1.08 ± 0.05** |
+  | Patch | amount: 6 → 2 | 4.92 ± 0.00 | **1.64 ± 0.00** | **1.64 ± 0.00** |
+  | The Silent Mage | damagePool, page "angered", "Ouch": 2 → 1 | 3.19 ± 0.09 | 2.36 ± 0.09 | 2.33 ± 0.09 |
+  | Talented Farmhand | the prodigy's power: 3 → 1 | 7.23 ± 0.02 | **0.90 ± 0.28** | **1.77 ± 0.90** |
+  | Orange Mob | healPool, page "nope", "Delicious!": 4 → 8 | 3.33 ± 0.04 | **1.40 ± 0.04** | **0.68 ± 0.26** |
+  | The Beginning | gainBits, page "start", "A pile of bits": 25 → 38 | 2.80 ± 0.00 | **0.50 ± 0.00** | 3.34 ± 0.00 |
+  | Pitcher Plant | gainBits, page "start", "Rummage through his pockets!": 15 → 23 | 2.60 ± 0.02 | **1.87 ± 0.02** | **1.87 ± 0.02** |
+
+  Other encounters that surely moved with the whole list, by the plain bot, of
+  25: act 1 Brigands 7.1, −0.25 ± 0.12; the Vermin Lords 6.9, −2.15 ± 0.35; act
+  2 Warband Vanguard 16.1, +3.18 ± 0.40; the Generalissimo 24.4, +2.36 ± 0.75;
+  the Witch Hunt 22.4, +3.01 ± 1.05; act 3 Dark Magic Posse 8.3, +4.81 ± 1.07.
+  Whole runs of the valued chooser, 440 (seeds 5001 to 5440): won 43.6 % →
+  30.5 %, 49 only after and 107 only before (p < 0.001); a run's morale paid
+  +15.92 ± 1.47.
+- **2026-12-31, Ronin vs Mages as a practice list (192c).** The same fights
+  and runs, by the searching bot, aim 4.4, band 2.2 to 6.6. Now 14.59 ± 1.09;
+  5 mages for 8 with 8 enemy morale for 13, **4.27 ± 0.49**; only the morale,
+  13 → 5, 6.47 ± 0.45; only the mages, 8 → 4, 4.98 ± 0.57; the mage at 8 magic
+  for 10 everywhere, 10.46 ± 0.82. Whole runs with the first: won 43.6 % →
+  51.4 %, 44 only after and 10 only before (p < 0.001); morale paid −7.89 ±
+  0.82.
+- **2026-12-31, the unchanged game against itself (193b's control).** `npm run
+  lab -- moved --name=held`, 72 things on seeds 661 to 1100 against today's on
+  1 to 660: none more than 3 standard errors off, the furthest 2.3 (the
+  reaver).

@@ -66,9 +66,9 @@ curve. No save bump and no new stream predicted.
 
 - ☑ **192a — doses** (`none`): for each flag, a ladder on each of its
   numbers, on the same fights.
-- ☐ **192b — the check** (`none`): the best together on fights held back,
+- ☑ **192b — the check** (`none`): the best together on fights held back,
   then on whole runs before and after.
-- ☐ **192c — a practice list** (`batch`): Ronin vs Mages, no row of it to
+- ◐ **192c — a practice list** (`batch`): Ronin vs Mages, no row of it to
   sign. Script: does each row say what changes, what that does, what else
   it moves and how sure it is; wrong is a row that can't be signed without
   asking.

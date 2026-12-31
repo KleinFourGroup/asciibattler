@@ -716,6 +716,46 @@ as today's; and what an event asks was read at each price on the runs that
 could pay it, so a lower price looked worse. Both prices are now read on the
 runs that could pay either.
 
+### 192b — the check (2026-12-31)
+
+`npm run lab -- list` on every way back 192a's rule named, 19 changes, on 440
+runs' fights that no reading and no ladder had used (seeds 661 to 1100), each
+change alone and then all of them together; and 440 whole runs before and after
+(seeds 5001 to 5440). BALANCE, 2026-12-31, has the rows.
+
+- **A dose found on one set of fights holds on another.** Alone, 18 of the 19
+  read inside their band on the new fights, 14 of them surely. The nineteenth
+  is the Silent Mage, whose ladder never got there.
+- **Together, 15 of 19.** The catapult and Hecate land just outside, too near
+  to tell. The Beginning is surely out again, at 3.3 for a band up to 2, and
+  the list did that to itself: "A few packets" holds a Patch, which another
+  row cuts from 6 healing to 2. Rows that share a thing have to be chosen
+  together, and only the column for the whole list shows it.
+- **A unit's change reaches the waves that field it.** Six of the other 25
+  encounters surely moved. The Dark Magic Posse, the only one with a
+  telekinetic, went from 8.3 morale to 13.1, and the Vermin Lords, with four
+  slower healers a wave, got easier by 2.2. The Warband Vanguard, the
+  Generalissimo and the Witch Hunt rose by 3.2, 2.4 and 3.0; they field
+  cavaliers, catapults and prodigies, whose falls the list makes cheaper, and a
+  cheaper fall for yours is a longer fight against theirs. That is the likely
+  cause and not a tested one: the changes weren't fought one by one here, and
+  the Artillery Company, with three catapults a wave, didn't move.
+- **All 19 together make the game harder:** the bot wins 30.5 % of its runs
+  for 43.6 %, and a run pays 15.9 ± 1.5 morale more. The things past the bars
+  were kinder to the player than not. So the first real list needs its whole
+  runs read before a row of it is signed.
+
+### 192c — a practice list (2026-12-31)
+
+The page is `output/lab/pages/practice.html`, off git, with one row: 5 mages a
+wave for 8 and 8 enemy morale for 13. It reads 4.3 ± 0.5 morale a fight for
+14.6 ± 1.1, on an aim of 4.4, and the bot's whole runs go from 43.6 % won to
+51.4 %. Beside it stand three changes that could take its place, one of them a
+weaker mage everywhere, which leaves the fight at 10.5 and moves five other
+encounters. Read against its own script before handing it over: one thing
+wrong, a "surely moved" that rounded to +0.1 ± 0.1, so what other encounters
+move by now has two decimals. **Its read is open (◐).**
+
 ## Phase 193 — the proof
 
 ### What counts as passing (2026-12-31, written before anything was run)
@@ -803,3 +843,16 @@ Pater misses his bar.** BALANCE, 2026-12-31, has the readings.
   ± 1.5 morale a run, against 6.7 ± 1.2 without it, so a fixed multiple of them
   is a harder bar there. And the bot has no plan for a rich run: the user's
   words were about being able to afford anything. Neither was tested.
+
+### 193b — blind changes (2026-12-31)
+
+*The seal.* The other session's changes are in a copy of the game at
+`319d09aa`, outside the repo, and written down in one sealed file whose SHA-256
+is `e5f26efba8f369ba3b08281312cfd52c88c41b2085ad26eb7e1cdcd157b3cae2`. It
+reported that and the copy's path, and nothing else.
+
+*The control.* The unchanged game on the 440 runs held back for 192b, against
+today's reading: **none of 72 things moved**; the furthest, the reaver, is 2.3
+standard errors off. Five flags that sit on their line came or went (the
+Wolfpack, the healer and Minerva lost theirs, Leech and the discard packet got
+one), so a new flag alone says little, and "moved" is the measure that counts.

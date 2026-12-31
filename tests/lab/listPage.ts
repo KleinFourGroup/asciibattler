@@ -109,7 +109,7 @@ function othersPart(others: readonly Other[] | null): string {
     these
       .map(
         (o) =>
-          `<tr><td>${o.act}</td><td class="words">${esc(o.name)}</td><td class="num">${pm(o.before)}</td><td class="num">${signed(o.moved)}</td></tr>`,
+          `<tr><td>${o.act}</td><td class="words">${esc(o.name)}</td><td class="num">${pm(o.before)}</td><td class="num">${signed(o.moved, 2)}</td></tr>`,
       )
       .join('') +
     `</tbody></table></div>`;

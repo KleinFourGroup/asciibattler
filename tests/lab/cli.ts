@@ -9,6 +9,24 @@
  *   levels [--name=now] [--n=125]
  *       how hard every encounter is against the signed curve: the searching
  *       bot for the level, up to n fights an encounter
+ *   units [--name=now] [--n=1000] [--bot=plain]
+ *       what each draftable unit saves a fight, by act, over the average
+ *       draftable and over none, from n fights an act
+ *   items [--name=now] [--n=400] [--bot=plain]
+ *       what each daemon and packet that acts in a fight saves one
+ *   worths [--name=now]
+ *       write both readings to tests/lab/worths.json, for the valued chooser
+ *   play [--choosers=plain,regen,valued] [--from=1] [--count=660]
+ *       whole runs by each chooser on the same seeds; "valued:draftBar=0.1"
+ *       sets one of its dials, and "+" sets another
+ *
+ *   payoffs [--chooser=valued] [--from=1] [--count=440]
+ *       what bits and the daemons that pay in bits or in offers do for the
+ *       rest of a run, from the start of each act
+ *   events [--chooser=valued] [--from=1] [--count=440] [--n=150]
+ *       every way through every event, n saves an event
+ *   worth [--name=now] [--chooser=valued] [--from=1] [--count=440] [--n=150]
+ *       all of the above on one page, output/lab/worth.html
  *
  * `--jobs=N` everywhere; 11 processes by default on the PC.
  */
@@ -29,6 +47,12 @@ import {
 import { levelsText, readLevels } from './levels';
 import { levelsPage } from './levelsPage';
 import { DEFAULT_JOBS, doAll } from './pool';
+import type { Stem } from './forks';
+import { collectStems, eventsText, payoffsText, readEvents, readPayoffs } from './payoffs';
+import { chooserOf, playAll, playText, type Chooser } from './play';
+import { WORTHS } from './valued';
+import { itemsText, readItems, readUnits, unitsText, worthsOf } from './worth';
+import { worthPage } from './worthPage';
 
 const [command, ...rest] = process.argv.slice(2);
 const arg = (name: string): string | undefined =>
@@ -41,6 +65,12 @@ const number = (name: string, fallback: number): number => {
   return value;
 };
 const name = arg('name') ?? 'now';
+const bot = (): BotName => {
+  const value = arg('bot') ?? 'plain';
+  if (value !== 'plain' && value !== 'search')
+    throw new Error(`--bot is plain or search, not '${value}'`);
+  return value;
+};
 const jobs = number('jobs', DEFAULT_JOBS);
 
 const sha1 = (text: string): string => createHash('sha1').update(text).digest('hex');
@@ -102,6 +132,23 @@ async function supply(): Promise<void> {
   );
 }
 
+/** The saves the run readings start from: the runs of one chooser. */
+async function stemsAsked(): Promise<{ stems: Stem[]; chooser: Chooser }> {
+  const chooser = chooserOf(arg('chooser') ?? 'valued');
+  const from = number('from', 1);
+  const seeds = Array.from({ length: number('count', 440) }, (_, i) => from + i);
+  const { runs, stems } = await collectStems(seeds, chooser, { jobs, onProgress });
+  console.log(
+    `${runs.length} runs, ${runs.filter((r) => r.won).length} won, ${stems.length} saves`,
+  );
+  return { stems, chooser };
+}
+
+const BETWEEN: Readonly<Record<string, string>> = {
+  valued: "the lab's own chooser, which drafts and buys by the units' and items' numbers here",
+  plain: 'the plain bot of the fuzz harness',
+};
+
 if (command === 'supply') await supply();
 else if (command === 'check')
   process.exitCode = (await runChecks(loadSupply(name), number('n', 60), jobs)) ? 0 : 1;
@@ -111,7 +158,47 @@ else if (command === 'levels') {
   const reading = await readLevels(supplied, n, { jobs, onProgress });
   console.log(levelsText(reading));
   console.log(`page: ${levelsPage(supplied, reading, n)}`);
+} else if (command === 'units')
+  console.log(
+    unitsText(await readUnits(loadSupply(name), number('n', 1000), bot(), { jobs, onProgress })),
+  );
+else if (command === 'items')
+  console.log(
+    itemsText(await readItems(loadSupply(name), number('n', 400), bot(), { jobs, onProgress })),
+  );
+else if (command === 'worths') {
+  const supplied = loadSupply(name);
+  const units = await readUnits(supplied, number('n', 400), 'plain', { jobs, onProgress });
+  const items = await readItems(supplied, number('n', 400), 'plain', { jobs, onProgress });
+  writeFileSync(WORTHS, `${JSON.stringify(worthsOf(supplied, units, items), null, 2)}\n`);
+  console.log(WORTHS);
+} else if (command === 'play') {
+  const names = (arg('choosers') ?? 'plain,regen,valued').split(',');
+  const [from, count] = [number('from', 1), number('count', 660)];
+  const seeds = Array.from({ length: count }, (_, i) => from + i);
+  const runs = await playAll(names.map(chooserOf), seeds, jobs);
+  console.log(playText(names.map((called, i) => ({ name: called, runs: runs[i]! }))));
+} else if (command === 'payoffs') {
+  const { stems, chooser } = await stemsAsked();
+  console.log(payoffsText(await readPayoffs(stems, chooser, { jobs, onProgress })));
+} else if (command === 'events') {
+  const { stems, chooser } = await stemsAsked();
+  console.log(eventsText(await readEvents(stems, number('n', 150), chooser, { jobs, onProgress })));
+} else if (command === 'worth') {
+  const supplied = loadSupply(name);
+  const options = { jobs, onProgress };
+  const units = await readUnits(supplied, 400, 'plain', options);
+  const items = await readItems(supplied, 400, 'plain', options);
+  const { stems, chooser } = await stemsAsked();
+  const payoffs = await readPayoffs(stems, chooser, { jobs, onProgress });
+  const events = await readEvents(stems, number('n', 150), chooser, { jobs, onProgress });
+  const { fights } = worthsOf(supplied, units, items);
+  console.log(
+    `page: ${worthPage(supplied, { units, items, payoffs, events, fights, chooser: BETWEEN[arg('chooser') ?? 'valued'] ?? arg('chooser')! })}`,
+  );
 } else {
-  console.log("npm run lab -- supply | check | levels   (tests/lab/cli.ts's header has the flags)");
+  console.log(
+    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth   (tests/lab/cli.ts's header has the flags)",
+  );
   process.exitCode = 1;
 }

@@ -8,6 +8,8 @@
  * - A unit's changed stat shows, since the deck is rebuilt. Control: with the
  *   saved stats kept, no fight moves. The unit is one no wave and no camp
  *   fields, so nothing but the player's deck can show it.
+ * - One thing more in the run's hands shows: the Leech Jar makes fights
+ *   cheaper. Control: a daemon that pays in bits moves none.
  * - Rebuilding the deck doesn't move the level: the same growth, rolled again.
  */
 
@@ -75,6 +77,8 @@ export async function runChecks(
     tougher: { options: plain, patch: tougher, doors: withUnit },
     keptUnit: { options: { ...plain, keepStats: true }, doors: withUnit },
     keptTougher: { options: { ...plain, keepStats: true }, patch: tougher, doors: withUnit },
+    jar: { options: { ...plain, change: { daemon: 'leech-jar', owned: true } }, doors: sample },
+    purse: { options: { ...plain, change: { daemon: 'dis-pater', owned: true } }, doors: sample },
     keptStats: { options: { ...plain, keepStats: true }, doors: sample },
   };
   const names = Object.keys(asks) as (keyof typeof asks)[];
@@ -98,6 +102,8 @@ export async function runChecks(
   const searchRepeats = searches.length - moved(got.searched, got.searchedAgain);
   const shown = moved(got.unit, got.tougher);
   const hidden = moved(got.keptUnit, got.keptTougher);
+  const helped = pairedDifference(got.first, got.jar);
+  const paid = moved(got.first, got.purse);
 
   const rows: [boolean, string][] = [
     [
@@ -118,6 +124,11 @@ export async function runChecks(
       `the ${unit} given 20 more constitution moves ${shown} of ${withUnit.length} fights with one in the deck`,
     ],
     [hidden === 0, `  control, the saved stats kept: ${hidden} of ${withUnit.length}`],
+    [
+      helped.mean < -3 * helped.se,
+      `the Leech Jar owned moves a fight's cost by ${plusMinus(helped)} (down, by 3 SE)`,
+    ],
+    [paid === 0, `  control, a daemon that pays in bits moves ${paid} of ${sample.length}`],
     [
       Math.abs(rebuilt.mean) < 3 * rebuilt.se,
       `rebuilding the deck moves a fight's cost by ${plusMinus(rebuilt)} on average (nothing, within 3 SE)`,

@@ -19,6 +19,14 @@ export interface Work {
   readonly patch: readonly Patch[];
 }
 
+/** The rows a task answers with. */
+const countOf = (task: Task): number =>
+  task.kind === 'fights'
+    ? task.doors.length
+    : task.kind === 'forks'
+      ? task.forks.length
+      : task.seeds.length;
+
 function one({ task, patch }: Work): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['--import', 'tsx', '--import', HOOK, WORKER], {
@@ -32,7 +40,7 @@ function one({ task, patch }: Work): Promise<unknown[]> {
     child.on('error', reject);
     child.on('close', (code) => {
       const rows = out.split('\n').filter(Boolean);
-      const want = task.kind === 'runs' ? task.seeds.length : task.doors.length;
+      const want = countOf(task);
       if (code !== 0 || rows.length !== want) {
         reject(
           new Error(

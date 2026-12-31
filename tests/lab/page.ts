@@ -41,6 +41,26 @@ export function bandPlot(
   );
 }
 
+/** A mark on a scale with zero in its middle, and a tick where the value is
+ *  read from (a rarity's middle, say). */
+export function gapPlot(
+  { mean, se }: { readonly mean: number; readonly se: number },
+  from: number,
+  reach: number,
+): string {
+  const W = 200;
+  const x = (value: number): number =>
+    +(((Math.min(Math.max(value, -reach), reach) + reach) / (2 * reach)) * (W - 12) + 6).toFixed(1);
+  const tone = mean - 2 * se > from ? 'under' : mean + 2 * se < from ? 'over' : 'within';
+  return (
+    `<svg class="plot" viewBox="0 0 ${W} 22" width="${W}" height="22" aria-hidden="true">` +
+    `<line class="axis" x1="6" x2="${W - 6}" y1="11" y2="11"/><line class="axis" x1="${x(0)}" x2="${x(0)}" y1="4" y2="18"/>` +
+    `<line class="from" x1="${x(from)}" x2="${x(from)}" y1="2" y2="20"/>` +
+    `<line class="err ${tone}" x1="${x(mean - 2 * se)}" x2="${x(mean + 2 * se)}" y1="11" y2="11"/>` +
+    `<circle class="dot ${tone}" cx="${x(mean)}" cy="11" r="4.5"/></svg>`
+  );
+}
+
 const CSS = `
 :root { color-scheme: light; --plane:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
   --band:#e3e8ee; --over:#dc3c3d; --under:#257de0; --within:#666666; }
@@ -64,7 +84,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--band) 35%, transparent)
 .pm { color: var(--ink2); }
 .plot { display: block; }
 .plot .axis { stroke: var(--grid); stroke-width: 1; }
-.plot .band { fill: var(--band); }
+.plot .band { fill: var(--band); } .plot .from { stroke: var(--axis); stroke-width: 2; stroke-dasharray: 3 2; }
 .plot .err { stroke-width: 2; stroke-linecap: round; }
 .plot .dot { stroke: var(--surface); stroke-width: 2; }
 .over { stroke: var(--over); fill: var(--over); } .under { stroke: var(--under); fill: var(--under); } .within { stroke: var(--within); fill: var(--within); }

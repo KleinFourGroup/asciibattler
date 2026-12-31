@@ -240,8 +240,12 @@ If the renderer ever grows pure-logic helpers (e.g. atlas UV computation), those
   game's data as it is or with something changed. `supply` plays plain runs
   and keeps their fights under `output/lab/`. `check` holds what every
   reading rests on, each beside a control that must fail; run it after a
-  change to how a run or a fight is saved, or to the bot. `lab.test.ts` has
-  the same in small on `npm test`.
+  change to how a run or a fight is saved, or to the bot. `units` and `items`
+  price a unit, a daemon or a packet by the morale it saves; `worths` writes
+  them to `worths.json`, which the lab's own bot drafts and buys by, and
+  `play` holds that bot against the harness's on whole runs. `payoffs` and
+  `events` play the rest of a run again from a save, for what no single fight
+  shows. `lab.test.ts` has the same in small on `npm test`.
 - **Fuzz CLI:** `npm run fuzz -- --count=N` runs N seeds × all strategies,
   emits CSV + per-failure markdown traces under `tests/fuzz/output/`.
 

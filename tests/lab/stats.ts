@@ -18,6 +18,19 @@ export function meanOf(values: readonly number[]): Mean {
   return { n, mean, sd, se: sd / Math.sqrt(n) };
 }
 
+/** The mean of values that come in groups, whose standard error allows for a
+ *  group's values going together: the fights of one run share its deck. */
+export function groupedMean(
+  values: readonly { readonly group: number; readonly value: number }[],
+): Mean {
+  const { n, mean, sd } = meanOf(values.map((v) => v.value));
+  const sums = new Map<number, number>();
+  for (const { group, value } of values) sums.set(group, (sums.get(group) ?? 0) + value - mean);
+  const g = sums.size;
+  const spread = [...sums.values()].reduce((total, s) => total + s * s, 0);
+  return { n, mean, sd, se: g > 1 ? Math.sqrt((spread * g) / (g - 1)) / n : NaN };
+}
+
 /** `changed − base` over the doors both sides fought. */
 export function pairedDifference(
   base: ReadonlyMap<string, Fight>,

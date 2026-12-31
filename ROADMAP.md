@@ -51,10 +51,10 @@ curve. No save bump and no new stream predicted.
 
 ## Phase 191 — what everything is worth
 
-- ☐ **191a — units** (`none`): by act, against the average draftable in the
+- ☑ **191a — units** (`none`): by act, against the average draftable in the
   same place and against drafting nothing.
-- ☐ **191b — items** (`none`): the daemons and packets that act in a fight.
-- ☐ **191c — the bot chooses by it** (`none`): it drafts and buys by those
+- ☑ **191b — items** (`none`): the daemons and packets that act in a fight.
+- ☑ **191c — the bot chooses by it** (`none`): it drafts and buys by those
   numbers in place of the weight files, and spends its bits; held against
   both files on the same seeds.
 - ☐ **191d — events and bits** (`none`): each choice forced from the same

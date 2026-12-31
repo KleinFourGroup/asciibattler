@@ -495,6 +495,8 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
   row as a kit question (BALANCE 2026-12-15, the prior table v12).
 
+- [ ] **Two idols on one unit overwrite each other.** Mars, Diana and Hecate share the buff key `honed`, and `mergeEffectInto` keeps only the newer one's stats and adds the count: Mars and then Hecate on one unit reads +8 magic and no strength, not +4 of each. It takes all of Hecate's worth from a bot that spreads them badly (−0.05 ± 0.12 a fight, +0.67 ± 0.08 with a key each; WORKLOG 191b). A key each, or a merge that adds stat by stat; either moves every journal in which two are owned. The packets' and Minerva's keys are their own.
+
 ## Round 16 — The turn
 
 META-ROADMAP §"Round 16 — The turn" names each row's place.

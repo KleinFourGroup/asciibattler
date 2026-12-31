@@ -445,3 +445,114 @@ didn't fully understand 😂 I take this as more proof of the necessity of the
 balancing overhaul!" The win rates are read on §195's whole runs, and the
 whole curve scales together (`RISE` and `ACT_ONE` in `tests/lab/curve.ts`).
 190f's kept fights read against it: 5 of 37 verdicts move, those named above.
+
+## Phase 191 — what everything is worth
+
+### 191a — units (2026-12-30)
+
+`npm run lab -- units`. A fight from the lab can now be fought with one
+thing changed in what the run holds: a unit more or fewer, a daemon owned or
+not, a packet more and fired. Every draftable unit was added in turn to the
+same 1,200 decks, 400 an act, at the level a recruit arrives at on average,
+and read against the deck without it and against one more card drawn at
+random from the draft. The table is in BALANCE, 2026-12-30.
+
+- **Three rares are the worst cards in the draft**, over the average
+  draftable: the telekinetic −1.67 ± 0.09 morale a fight, the cavalier
+  −0.74 ± 0.09, the catapult −0.70 ± 0.08. They were the pilot's bottom
+  three and, two of them, the old prior table's three times running.
+- **Rarity doesn't show in worth.** The middle of each tier: commons −0.11,
+  uncommons +0.23, rares −0.18, legendaries +0.03. A fall costs the pool the
+  unit's power, 1 for a common and an uncommon, 2 for a rare and 3 for a
+  legendary, so a rarer unit has to do more to break even. How much of the
+  gap that is hasn't been measured.
+- **The best is a common**, the healer: +0.49 ± 0.07.
+- **One more card is worth about nothing**: the average draftable over
+  drafting nothing reads +0.08 ± 0.15 over the three acts. What a draft gives
+  is the choice among its cards.
+- **A unit's level is worth nothing.** Every wave's level budget is the
+  roster's mean level times a factor (`resolveLevelBudget`), so one unit's
+  higher level raises every enemy. A halberdier, a mage and a mercenary nine
+  levels up save −0.30 ± 0.13 more than at a recruit's level (100 decks an
+  act). A recruit's level bonus is a gift that takes itself back.
+- **The plain bot is enough for this.** The searching one, on 150 of the same
+  decks, orders the 23 units the same way (correlation 0.91; what is left
+  over is noise, chi-squared 14.8 on 22), at a tenth of the speed.
+- *Copies:* each one the deck already holds takes 0.05 ± 0.03 off a unit's
+  worth, so no rule about copies is built.
+
+The checks that go with it: the Leech Jar owned makes a fight 2.50 ± 0.48
+cheaper, and its control, a daemon that pays in bits, moves 0 of 60. A test
+caught a hole in the packet's own guard: a packet the game had refused
+counted as fired when the bot fired another after it.
+
+### 191b — items (2026-12-30)
+
+`npm run lab -- items`. Eight daemons do something in a fight; each was
+owned and not owned in the same 1,200 fights. Eight packets do; each was
+fired once, as the fight opens, on the best unit for it. The rest pay in
+bits, change what is on offer or heal, and are 191d's. BALANCE, 2026-12-30.
+
+- **Mars is worth about twice any other daemon**: +2.75 ± 0.21 morale a
+  fight, +4.30 in act 1 and +8.80 ± 0.88 against a boss, at the same price
+  (40) as the Leech Jar's +1.43, Diana's +1.05 and Janus's +0.64.
+- **Hecate is worth nothing** (−0.05 ± 0.12) at 40 bits, and costs a run
+  morale in act 1 (−0.72 ± 0.26). That is a bug's doing (below): with it
+  out of the way Hecate reads +0.67 ± 0.08.
+- **Two packets do four times what the others do.** The Leech and Venom
+  packets save 4 to 5 morale in an elite's or a boss's fight, for 15 bits.
+  No other saves more than 1.7.
+- **A packet belongs to an elite or a boss.** In a normal fight every one of
+  them saves a quarter to a half as much.
+- **The searching bot orders the items alike and gives most of them less.**
+  On the same 60 fights as they came and 180 of the packets', it loses 8.9
+  morale where the plain bot loses 13.2, and the Leech packet saves it
+  1.76 ± 0.34 against 3.26, Venom 1.56 against 2.63, the Leech Jar 1.50
+  against 2.63. So the size of an item's worth goes with how much morale the
+  player is losing, and what compares is its share of that.
+- *The two redraw daemons and the two packets that touch the hand* are read
+  with the plain bot's simple redraw rule, so theirs are the least a player
+  gets from them.
+
+**Two idols on one unit overwrite each other.** Mars, Diana and Hecate share
+one buff key, `honed`, and a buff that meets its own key keeps the newer
+one's stats and adds up the count (`mergeEffectInto`). Mars and then Hecate
+on one unit gives +8 magic and no strength, where the card should show +4 of
+each. §151's audit read the badge as showing both; it doesn't. The bot walks
+into it whenever no card in hand uses magic, since it then puts Hecate on the
+best card, which is Mars's. Fought again with a key for each idol, which only
+the lab's copy of the data has, Hecate is worth +0.67 ± 0.08 (act 1: +0.67
+where it was −0.72) and Diana +1.16 ± 0.10 where she was +1.05. The game isn't
+changed: it is a row for the first list, or a fix the user asks for sooner
+(TODO).
+
+### 191c — the bot chooses by it (2026-12-30)
+
+`tests/lab/valued.ts`, by the numbers `npm run lab -- worths` writes to
+`worths.json`. It drafts the card that saves the most morale over the fights
+still to come and passes on one that costs; at a port it buys the most morale
+for its bits, as long as something there is worth having; it keeps a packet
+for an elite or a boss, and fires it in a normal fight only for want of room.
+Paths, events, redraws and empowers stay the plain bot's, and it gives no
+orders.
+
+On 440 seeds that neither the numbers nor the tuning had seen (3001 to 3440):
+
+| | Runs won | Act 1 cleared | Act 2 | Act 3 | Bits left | Bought | Drafted |
+|---|---|---|---|---|---|---|---|
+| The new one | **41.6 % ± 2.3** | 78 % | 63 % | 84 % | 96 | 9.0 | 9.8 |
+| The plain bot (92c2's weights) | 20.5 % ± 1.9 | 60 % | 46 % | 75 % | 129 | 4.8 | 7.2 |
+| 59-regen's weights | 1.6 % ± 0.6 | 32 % | 14 % | 35 % | 148 | 0.3 | 4.8 |
+
+It wins 113 seeds the plain bot loses and loses 20 the plain bot wins (sign
+test, p < 0.001). So it is the lab's bot between fights from here on, and the
+units' and items' numbers have passed a test they could have failed: they were
+measured one fight at a time and they win whole runs.
+
+- *The two dials stay at nothing.* A bar a card must clear to be drafted, and
+  one a bit must buy, were tried at two values each on 330 other seeds: 43.0
+  to 46.4 % against 44.2 % with neither, which is all inside the noise (± 2.7).
+- *It still ends with 96 bits.* The likely reason, not checked, is that they
+  come in after the run's last port.
+- *It wins about twice as often with the same play in a fight.* What a player
+  chooses between fights is worth as much as that, before any order is given.

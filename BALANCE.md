@@ -8860,3 +8860,65 @@ deltas. The pre-X H7c→O log lives at
   Against December's two arbitrated walks (180i), counted the same way: 32
   encounters, chi-squared 29.4, −0.01 ± 0.13 on average; the one past 2 SE is
   act 3's Artillery Company, 5.1 against 4.3.
+- **2026-12-30, what each unit is worth (191a).** `npm run lab -- units
+  --n=400`: morale a fight saved by one more of the unit over one more card
+  drawn at random from the draft, on the same 400 decks an act of the supply
+  `now` (seeds 1 to 660 at `c74d5561`), the plain bot. "Over nothing" is over
+  the deck as it was. The last column is the searching bot's, on 50 of them
+  an act. Standard errors allow for a run's fights sharing its deck; an
+  act's is about twice the whole reading's.
+
+  | rarity | unit | all acts | act 1 | act 2 | act 3 | over nothing | the searching bot |
+  |---|---|---|---|---|---|---|---|
+  | common | healer | +0.49 ± 0.07 | +0.70 | +0.44 | +0.32 | +0.56 ± 0.17 | +0.67 ± 0.17 |
+  | common | archer | −0.05 ± 0.07 | −0.14 | −0.03 | +0.03 | +0.03 ± 0.16 | −0.13 ± 0.16 |
+  | common | rogue | −0.11 ± 0.07 | −0.07 | −0.13 | −0.14 | −0.04 ± 0.15 | −0.12 ± 0.14 |
+  | common | rioter | −0.12 ± 0.07 | −0.05 | −0.25 | −0.07 | −0.05 ± 0.16 | −0.25 ± 0.15 |
+  | common | mercenary | −0.13 ± 0.06 | −0.20 | −0.03 | −0.18 | −0.06 ± 0.15 | −0.20 ± 0.13 |
+  | uncommon | ronin | +0.30 ± 0.07 | +0.45 | +0.37 | +0.08 | +0.38 ± 0.15 | +0.27 ± 0.17 |
+  | uncommon | druid | +0.28 ± 0.07 | +0.32 | +0.27 | +0.25 | +0.36 ± 0.16 | +0.35 ± 0.16 |
+  | uncommon | mage | +0.23 ± 0.07 | +0.08 | +0.45 | +0.17 | +0.31 ± 0.17 | +0.04 ± 0.14 |
+  | uncommon | gunslinger | +0.23 ± 0.06 | +0.20 | +0.18 | +0.30 | +0.30 ± 0.16 | +0.23 ± 0.14 |
+  | uncommon | ninja | +0.17 ± 0.09 | +0.21 | +0.15 | +0.15 | +0.24 ± 0.16 | +0.11 ± 0.15 |
+  | uncommon | grenadier | +0.11 ± 0.07 | −0.01 | +0.24 | +0.11 | +0.19 ± 0.16 | −0.14 ± 0.17 |
+  | uncommon | adventurer | −0.04 ± 0.07 | −0.01 | −0.08 | −0.04 | +0.03 ± 0.16 | +0.13 ± 0.17 |
+  | rare | vampire | +0.26 ± 0.08 | +0.82 | +0.04 | −0.08 | +0.34 ± 0.16 | +0.27 ± 0.19 |
+  | rare | officer | +0.22 ± 0.08 | +0.19 | +0.17 | +0.28 | +0.29 ± 0.16 | +0.01 ± 0.21 |
+  | rare | commissar | +0.20 ± 0.07 | +0.34 | +0.23 | +0.04 | +0.28 ± 0.16 | +0.23 ± 0.19 |
+  | rare | halberdier | −0.08 ± 0.08 | −0.08 | −0.04 | −0.11 | −0.00 ± 0.16 | +0.17 ± 0.18 |
+  | rare | reaver | −0.18 ± 0.07 | −0.22 | −0.02 | −0.29 | −0.10 ± 0.16 | −0.05 ± 0.21 |
+  | rare | corrupter | −0.28 ± 0.08 | −0.33 | −0.35 | −0.17 | −0.21 ± 0.16 | −0.29 ± 0.18 |
+  | rare | catapult | −0.70 ± 0.08 | −1.05 | −0.66 | −0.38 | −0.62 ± 0.17 | −0.81 ± 0.22 |
+  | rare | cavalier | −0.74 ± 0.09 | −1.01 | −0.74 | −0.48 | −0.67 ± 0.16 | −0.47 ± 0.19 |
+  | rare | telekinetic | −1.67 ± 0.09 | −2.52 | −1.64 | −0.85 | −1.60 ± 0.17 | −1.05 ± 0.22 |
+  | legendary | shaman | +0.09 ± 0.10 | +0.30 | +0.00 | −0.02 | +0.17 ± 0.17 | −0.00 ± 0.23 |
+  | legendary | stormcaller | −0.03 ± 0.08 | −0.22 | −0.02 | +0.16 | +0.05 ± 0.17 | +0.14 ± 0.19 |
+- **2026-12-30, what each item is worth in a fight (191b).** `npm run lab --
+  items --n=400`: morale a fight saved, the same supply and bot. A daemon is
+  read in 400 fights an act as they came, owned against not owned. A packet
+  is fired once as the fight opens, in up to 400 fights of each act and kind,
+  every kind counting the same, so its "All" leans to elites and bosses far
+  more than a run's fights do. The searching bot on 20 a cell: WORKLOG 191b.
+
+  | | Price | All | Act 1 | Act 2 | Act 3 | Normal | Elite | Boss |
+  |---|---|---|---|---|---|---|---|---|
+  | Spear of Mars (daemon) | 40 | +2.75 ± 0.21 | +4.30 ± 0.48 | +2.98 ± 0.36 | +0.96 ± 0.18 | +1.03 ± 0.09 | +4.05 ± 0.56 | +8.80 ± 0.88 |
+  | Leech Jar (daemon) | 40 | +1.43 ± 0.10 | +1.83 ± 0.18 | +1.49 ± 0.19 | +0.97 ± 0.15 | +1.03 ± 0.06 | +2.42 ± 0.41 | +2.32 ± 0.45 |
+  | Aegis of Minerva (daemon) | 35 | +1.35 ± 0.10 | +1.78 ± 0.20 | +1.63 ± 0.20 | +0.66 ± 0.13 | +0.59 ± 0.06 | +1.73 ± 0.37 | +4.22 ± 0.43 |
+  | Quiver of Diana (daemon) | 40 | +1.05 ± 0.10 | +1.76 ± 0.19 | +0.82 ± 0.18 | +0.57 ± 0.16 | +0.46 ± 0.06 | +1.88 ± 0.44 | +2.85 ± 0.44 |
+  | Mask of Janus (daemon) | 40 | +0.64 ± 0.16 | +0.42 ± 0.29 | +0.48 ± 0.28 | +1.00 ± 0.26 | +0.21 ± 0.13 | +1.69 ± 0.68 | +1.56 ± 0.59 |
+  | Coin of Mercury (daemon) | 30 | +0.45 ± 0.14 | +0.57 ± 0.27 | +0.70 ± 0.26 | +0.07 ± 0.19 | +0.16 ± 0.10 | +0.29 ± 0.53 | +1.64 ± 0.64 |
+  | Wheel of Fortuna (daemon) | 25 | +0.25 ± 0.05 | +0.25 ± 0.11 | +0.32 ± 0.09 | +0.18 ± 0.07 | +0.05 ± 0.03 | +0.64 ± 0.24 | +0.82 ± 0.20 |
+  | Torch of Hecate (daemon) | 40 | −0.05 ± 0.12 | −0.72 ± 0.26 | +0.30 ± 0.22 | +0.26 ± 0.14 | −0.19 ± 0.06 | −0.61 ± 0.51 | +1.00 ± 0.54 |
+  | Leech (packet) | 15 | +3.42 ± 0.13 | +3.96 ± 0.15 | +3.94 ± 0.19 | +2.35 ± 0.29 | +1.48 ± 0.07 | +4.29 ± 0.28 | +4.48 ± 0.25 |
+  | Venom (packet) | 15 | +3.16 ± 0.13 | +3.93 ± 0.15 | +3.81 ± 0.20 | +1.75 ± 0.30 | +0.87 ± 0.06 | +3.31 ± 0.30 | +5.30 ± 0.24 |
+  | Surge (packet) | 12 | +1.17 ± 0.17 | +1.06 ± 0.19 | +1.66 ± 0.27 | +0.79 ± 0.38 | +0.30 ± 0.10 | +1.63 ± 0.38 | +1.58 ± 0.32 |
+  | Hype (packet) | 9 | +0.70 ± 0.06 | +0.93 ± 0.11 | +0.67 ± 0.11 | +0.49 ± 0.11 | +0.21 ± 0.04 | +0.87 ± 0.13 | +1.00 ± 0.14 |
+  | Shield (packet) | 6 | +0.68 ± 0.06 | +0.74 ± 0.08 | +0.79 ± 0.11 | +0.51 ± 0.12 | +0.21 ± 0.03 | +0.84 ± 0.13 | +0.99 ± 0.12 |
+  | Overclock (packet) | 9 | +0.59 ± 0.06 | +0.83 ± 0.09 | +0.68 ± 0.12 | +0.27 ± 0.12 | +0.20 ± 0.04 | +0.65 ± 0.14 | +0.93 ± 0.13 |
+  | Reroute (packet) | 9 | +0.42 ± 0.17 | +0.39 ± 0.20 | +0.73 ± 0.28 | +0.15 ± 0.37 | +0.11 ± 0.11 | +0.43 ± 0.35 | +0.73 ± 0.34 |
+  | Cull (packet) | 5 | −0.05 ± 0.12 | −0.28 ± 0.16 | −0.26 ± 0.20 | +0.39 ± 0.25 | −0.14 ± 0.08 | +0.20 ± 0.24 | −0.20 ± 0.25 |
+- **2026-12-30, the chooser that goes by worth (191c).** `npm run lab -- play
+  --from=3001 --count=440`: 41.6 % ± 2.3 of runs won, the plain bot 20.5 %
+  ± 1.9, 59-regen 1.6 % ± 0.6; won only by the new one 113, only by the plain
+  one 20. The table is in WORKLOG 191c. No orders in a fight in any of them.

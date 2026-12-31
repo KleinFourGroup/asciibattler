@@ -49,7 +49,7 @@ export interface SupplyRun {
 }
 
 export const pack = (text: string): string => gzipSync(text).toString('base64');
-export const unpack = (door: Door): string =>
+export const unpack = (door: Pick<Door, 'save'>): string =>
   gunzipSync(Buffer.from(door.save, 'base64')).toString('utf8');
 
 /** Play one whole run and keep its doors. */

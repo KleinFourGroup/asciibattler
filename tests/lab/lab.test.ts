@@ -1,10 +1,22 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { RunSnapshot } from '../../src/run/Run';
-import { collect, unpack, type Door } from './doors';
-import { fight, rebuildDeck } from './fight';
+import { RNG } from '../../src/core/RNG';
+import { rollOffer } from '../../src/run/Recruitment';
+import { HEALTH } from '../../src/config/health';
+import { SECTORS } from '../../src/config/sectors';
+import { PRE_ROOT_NODE_ID } from '../../src/run/NodeMap';
+import type { Run, RunSnapshot } from '../../src/run/Run';
+import type { UnitTemplate } from '../../src/sim/Unit';
+import { DRAFTABLE_ARCHETYPES } from '../../src/sim/archetypes';
+import { PLAIN } from './bots';
+import { collect, pack, unpack, type Door } from './doors';
+import { applyChange, fight, rebuildDeck } from './fight';
+import { playFork, stemsOf, waysThrough } from './forks';
 import { charged, paid, verdictOf } from './levels';
 import { applyPatch } from './patch';
 import { doAll } from './pool';
+import { groupedMean, meanOf } from './stats';
+import { toCome, valuedStrategy, type Worths } from './valued';
+import { draftChance, steadied } from './worth';
 
 // The fight lab in small, on a run of four fights: `npm run lab -- check` has
 // the same claims, and the events, over a real supply.
@@ -49,6 +61,63 @@ describe('the lab', () => {
     rebuildDeck(spoilt);
     expect(saved.team.some((unit) => unit.level > 1)).toBe(true);
     expect(spoilt.team).toEqual(saved.team);
+  });
+
+  it('one more or one fewer in the hands of the run changes that and nothing else', () => {
+    const saved = JSON.parse(unpack(doors.at(-1)!)) as RunSnapshot;
+    const changed = (change: Parameters<typeof applyChange>[1]): RunSnapshot => {
+      const snap = structuredClone(saved);
+      applyChange(snap, change);
+      return snap;
+    };
+    const more = changed({ unit: 'druid', over: 1 });
+    expect(more.team.slice(0, -1)).toEqual(saved.team);
+    expect(more.team.at(-1)!.archetype).toBe('druid');
+    expect(more.deploymentCounts).toHaveLength(more.team.length);
+    const fewer = changed({ without: 'archer' });
+    const archers = (snap: RunSnapshot) =>
+      snap.team.filter((u) => u.archetype === 'archer').map((u) => u.level);
+    expect(fewer.team).toHaveLength(saved.team.length - 1);
+    expect(archers(fewer).sort()).toEqual(
+      archers(saved)
+        .sort((a, b) => a - b)
+        .slice(1)
+        .sort(),
+    );
+    expect(Math.max(...fewer.drawPile, ...fewer.discardPile, ...fewer.hand, 0)).toBeLessThan(
+      fewer.team.length,
+    );
+    expect(changed({ daemon: 'mars', owned: true })).toEqual(saved);
+    expect(changed({ daemon: 'mars', owned: false }).daemonIds).not.toContain('mars');
+  });
+
+  it('a daemon that pays in bits moves no fight, and one that acts in them does', () => {
+    const charges = (daemon?: string) =>
+      doors.map(
+        (door) =>
+          fight(door, {
+            bot: 'plain',
+            ...(daemon === undefined ? {} : { change: { daemon, owned: true } }),
+          }).charges,
+      );
+    const before = charges();
+    expect(charges('dis-pater')).toEqual(before);
+    expect(charges('minerva')).not.toEqual(before);
+  });
+
+  it('a packet more is fired, or the fight is refused', () => {
+    const door = doors[0]!;
+    const charges = (packet: string) => fight(door, { bot: 'plain', change: { packet } }).charges;
+    expect(charges('venom')).not.toEqual(fight(door, { bot: 'plain' }).charges);
+    // The game turns down a discard from a hand of one.
+    const alone = JSON.parse(unpack(door)) as RunSnapshot;
+    while (alone.team.length > 1) applyChange(alone, { without: alone.team.at(-1)!.archetype });
+    expect(() =>
+      fight(
+        { ...door, save: pack(JSON.stringify(alone)) },
+        { bot: 'plain', change: { packet: 'discard-one' } },
+      ),
+    ).toThrow('never fired');
   });
 
   it("a patch changes the entry it names and refuses one that isn't there", () => {
@@ -99,5 +168,131 @@ describe('an encounter against the curve', () => {
     expect(paid(fight, 40)).toBe(18);
     expect(paid(fight, 12)).toBe(12);
     expect(paid(fight, 7)).toBe(12);
+  });
+});
+
+describe('what a thing is worth', () => {
+  it("counts a run's fights together in the standard error", () => {
+    const alike = [1, 2, 3, 4].flatMap((group) =>
+      [0, 0, 0].map(() => ({ group, value: group % 2 })),
+    );
+    // Twelve values, but only four that differ: the error is four's.
+    expect(groupedMean(alike).se).toBeCloseTo(meanOf([1, 0, 1, 0]).se);
+    const apart = alike.map((v, i) => ({ ...v, group: i }));
+    expect(groupedMean(apart).se).toBeCloseTo(meanOf(alike.map((v) => v.value)).se);
+  });
+
+  it('weighs the average draftable as the draft offers it', () => {
+    const chances = DRAFTABLE_ARCHETYPES.map(draftChance);
+    expect(chances.reduce((sum, p) => sum + p, 0)).toBeCloseTo(1);
+    const rng = new RNG(5);
+    const drawn = Array.from({ length: 4000 }, () => rollOffer(rng, 1)[0]!.archetype);
+    const healers = drawn.filter((a) => a === 'healer').length / drawn.length;
+    expect(Math.abs(healers - draftChance('healer'))).toBeLessThan(0.02);
+  });
+
+  it("pulls an act's value to the unit's middle by how much of it is noise", () => {
+    const m = (mean: number, se: number) => ({ n: 100, mean, sd: NaN, se });
+    const noisy = steadied([[m(1, 1), m(0, 1), m(-1, 1)]]);
+    expect(noisy[0]).toEqual([0, 0, 0]);
+    const sure = steadied([[m(1, 0.01), m(0, 0.01), m(-1, 0.01)]]);
+    expect(sure[0]![0]).toBeCloseTo(1, 2);
+  });
+});
+
+describe('an event', () => {
+  it('has every way through it, each once', () => {
+    const ways = waysThrough('mines').map((way) => Object.values(way).join(' '));
+    expect(ways).toHaveLength(5);
+    expect(new Set(ways).size).toBe(5);
+    expect(waysThrough('fox-hunt')).toHaveLength(3);
+  });
+});
+
+describe('the rest of a run from a save', () => {
+  it('is the run itself, and is another with something more in hand', () => {
+    const { run, stems } = stemsOf(6, 'plain');
+    const start = stems.find((s) => s.event === null)!;
+    const { id: _, ...again } = playFork({ stem: start }, 'plain')!;
+    expect(again).toEqual(run);
+    const { id: _id, ...richer } = playFork({ stem: start, bits: 200 }, 'plain')!;
+    expect(richer.bits).toBeGreaterThan(run.bits);
+  });
+});
+
+describe('the chooser that goes by worth', () => {
+  const by: [number, number, number] = [1, 1, 1];
+  const none: [number, number, number] = [-1, -1, -1];
+  const worths: Worths = {
+    units: { healer: by, archer: [0.1, 0.1, 0.1], telekinetic: none },
+    daemons: { mars: by, hecate: none },
+    packets: { leech: { normal: 1, elite: 4, boss: 4 }, hype: { normal: 1, elite: 0, boss: 1 } },
+    fights: [5, 6, 6],
+  };
+  type Stock = Parameters<NonNullable<typeof PLAIN.pickPortBuy>>[0];
+  /** The run as the chooser reads it: the last act's map of four hops. */
+  const run = (over: object): Run =>
+    ({
+      currentSectorId: SECTORS[2]!.id,
+      nodeMap: { hops: [[], [], [], []], nodes: [{ id: 7, hop: 1, kind: 'port' }], edges: [] },
+      currentNodeId: 7,
+      bits: 60,
+      cache: [],
+      cacheHasRoom: true,
+      playerHealth: HEALTH.playerHealthMax,
+      ...over,
+    }) as unknown as Run;
+  const bot = valuedStrategy('test', worths, PLAIN);
+  const card = (archetype: string) => ({ archetype }) as unknown as UnitTemplate;
+  const rng = new RNG(1);
+
+  it('counts the fights still to come, not those behind it', () => {
+    expect(toCome(worths, run({}))).toEqual([0, 0, 3]);
+    expect(toCome(worths, run({ currentNodeId: PRE_ROOT_NODE_ID }))).toEqual([0, 0, 6]);
+    expect(toCome(worths, run({ currentSectorId: SECTORS[1]!.id }))).toEqual([0, 3, 6]);
+  });
+
+  it('drafts the card that saves the most, and none that costs', () => {
+    expect(bot.pickRecruit([card('archer'), card('healer')], run({}), rng)).toBe(1);
+    expect(bot.pickRecruit([card('telekinetic')], run({}), rng)).toBeNull();
+    const proud = valuedStrategy('test', worths, PLAIN, { draftBar: 0.2, bitBar: 0 });
+    expect(proud.pickRecruit([card('archer')], run({}), rng)).toBeNull();
+  });
+
+  it('buys the most worth for its bits, of what it can pay for', () => {
+    const stock = {
+      daemons: [
+        { sold: false, daemonId: 'mars', price: 40 },
+        { sold: false, daemonId: 'hecate', price: 1 },
+      ],
+      units: [{ sold: false, template: card('healer'), price: 30 }],
+      packets: [{ sold: false, packetId: 'leech', price: 15 }],
+    } as unknown as Stock;
+    const buy = (over: object) => bot.pickPortBuy!(stock, run(over), rng);
+    expect(buy({})).toEqual({ kind: 'packet', index: 0 });
+    expect(buy({ cacheHasRoom: false })).toEqual({ kind: 'unit', index: 0 });
+    expect(buy({ bits: 10 })).toBeNull();
+  });
+
+  it('keeps a packet for an elite or a boss, unless there is no room', () => {
+    const fire = (kind: string, over: object = {}) =>
+      bot.pickPacketFire!(
+        'preTurn',
+        run({
+          selectedEncounter: { kind },
+          cache: ['leech'],
+          hand: [0, 1],
+          team: [
+            { archetype: 'archer', level: 1 },
+            { archetype: 'archer', level: 2 },
+          ],
+          ...over,
+        }),
+        rng,
+      );
+    expect(fire('normal')).toBeNull();
+    expect(fire('boss')).toMatchObject({ cacheIndex: 0 });
+    expect(fire('normal', { cacheHasRoom: false })).toMatchObject({ cacheIndex: 0 });
+    expect(fire('elite', { cache: ['hype'] })).toBeNull();
   });
 });

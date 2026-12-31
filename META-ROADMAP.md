@@ -1411,7 +1411,9 @@ runs can't serve, since the bot plays no older version). Beside every number the
 reports: which fights it counts and by which bot, how many were paired, and
 what differed between the two sides besides the change. Then a research
 phase for the player of the final whole runs, on its orders and on its choices between fights, lookahead or not, its scope
-and numbers set once the lab works.
+and numbers set once the lab works. Between the two, added 2026-12-31: levels made to
+matter, since every wave follows the squad's mean level and a level buys
+nothing.
 
 **Why here:** after the split, whose proof runs through today's harness;
 before Rounds 16 to 23, which each add content to balance.

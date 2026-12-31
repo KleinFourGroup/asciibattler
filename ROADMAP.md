@@ -23,7 +23,7 @@ The spec, the audit and the phases, signed by the user (WORKLOG §189).
 
 - ☑ **The spec and the phases** — signed 2026-12-30: act 2 a tenth harder
   than act 1 and act 3 a fifth, the other five calls as leaned, and §190 to
-  §195 below with their reads.
+  §195 below with their reads; §193.5 added 2026-12-31.
 
 ## Phase 190 — the bench
 
@@ -85,6 +85,31 @@ curve. No save bump and no new stream predicted.
   by name.
 - ☐ **193d — the retirement** (`none`): as signed. If the lab fails, nothing
   is retired and the round goes back to what failed.
+
+## Phase 193.5 — what levels are for
+
+Inserted and signed 2026-12-31 (the user: levels not mattering is "very
+concerning, and indicative of us needing a deeper mechanical change";
+WORKLOG "What a level is worth"). Every wave follows the squad's mean level,
+so a level buys nothing. The phase makes levels matter: where enemies get
+their level becomes a dial from the squad to the map, the lab reads a few
+settings of it, and the user plays the best before choosing.
+
+After the proof, which rests on `0.7.0` as it plays now; before the final
+runs' player and the first list, which both rest on what is chosen here. Cut
+at its kickoff. **Risk:** medium-high: it moves every fight, and it can make
+a run that is ahead pull further ahead. **Decision points**, the first two
+the user's own questions:
+
+- How often the map's level rises: per act, per hop, or every few hops.
+- Whether the XP curve changes too, so that levels come evenly spaced.
+- Where the dial is set, and what camps and recruits follow (the squad's
+  level today).
+
+**Not in it:** abilities or choices bought with levels (Round 18's
+channels). **Exit:** a setting the user has played and signed, every reading
+of §190 and §191 taken again under it, and the signed curve still met by an
+average run.
 
 ## Phase 194 — the player of the final runs
 

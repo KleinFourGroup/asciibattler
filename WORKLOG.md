@@ -646,3 +646,13 @@ looking into it fits this round. Read before answering
 - **Runs lie close together in level**: at one place on the map the plain
   bot's decks spread by a standard deviation of about 0.65, nine in ten within
   about a level of the average. That bot doesn't try to level.
+
+**Signed** (2026-12-31), as a phase between §193 and §194: "Okay, that's
+roughly what I was thinking too." The lean it was signed on: enemies follow
+the map, each place at the level an average run has there today, behind a
+dial from the squad to the map. The user's questions for the phase: "how
+frequently in the map enemy level budget updates (per act?  Per hop?  Every n
+hops?), and if we need to change the XP curve to  get more evenly spaced
+levels". Why there: before the proof it would blur the user's calls and full
+runs, which are about `0.7.0`; after §194 the player and the first list would
+rest on a rule about to change. §192 goes on, since its list isn't signed.

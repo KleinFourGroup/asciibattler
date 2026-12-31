@@ -556,3 +556,70 @@ measured one fight at a time and they win whole runs.
   come in after the run's last port.
 - *It wins about twice as often with the same play in a fight.* What a player
   chooses between fights is worth as much as that, before any order is given.
+
+### 191d — events and bits (2026-12-30)
+
+`npm run lab -- payoffs` and `events`: the rest of a run, played again from a
+save with one thing changed, on runs of the new bot (seeds 1 to 440, 211 of
+them won, 4,334 saves).
+
+**What is counted** is the morale the rest of the run pays, in a pool too deep
+to run out, not whether it was won. Tried on 80 runs before anything was read:
+50 bits stand 3.6 standard errors clear by morale paid and 1.1 by runs won;
+Mars 7.5 and 5.8.
+
+**Bits are worth something in act 1 and nothing after it.** 50 more in hand
+save a run 9.6 ± 1.9 morale from the start of act 1, 1.5 ± 1.2 from act 2 and
+−0.8 ± 0.6 from act 3. The bot enters act 2 with 66 bits it hasn't spent and
+act 3 with 87 (medians), so more of them buy little. That is this bot's
+shopping: it buys nothing it has no number for.
+
+**What pays in bits or in offers**, from the start of act 1: Dis Pater +12.4
+± 1.8, the Patrician's Seal +5.1 ± 1.8, Portunus +4.2 ± 1.4, Moneta +4.1 ± 1.7,
+the Cornucopia +2.8 ± 1.9, Laverna +2.1 ± 1.2. Mars, read the same way, is
++32.6 ± 2.6 and the Leech Jar +18.9 ± 1.9: three quarters of what their single
+fights add up to, and daemons read in fights are scaled by that (`runScale`)
+wherever the two kinds meet.
+
+**Events, twice.** Each of the 45 ways through the 17 events is played from
+the same saves up to the next step on the map, and what the run then holds is
+priced by the other readings; and the rest of the run is played out to check
+that. Across all of them the runs give 1.02 ± 0.10 of what the prices say.
+
+- *One pair disagrees for sure*: rescuing the Hostage Trio prices as even
+  (+0.3 ± 0.3) and costs 8.2 ± 1.9 more by the runs. 2.9 of that is its own
+  fight. For the rest, the save after the rescue was played on with its parts
+  undone one at a time: without its new units −1.3 ± 1.9, with the old levels
+  −1.8 ± 1.9, and the rescued deck in the run that turned away −0.1 ± 1.5. No
+  part of it carries the cost, so a good share of it looks like chance, and
+  the page marks the event as unsettled.
+- *Levels again, for whole decks.* A deck one level up pays a run 1.2 ± 1.6
+  more than the same deck, three levels up 0.5 ± 1.6 more; in single fights,
+  eight levels up costs 0.92 ± 0.26 more a fight. Experience cancels itself.
+  A first try read −7.6 ± 1.8 and was wrong: it raised the level number and not
+  the stats.
+- *The Talented Farmhand's prodigy is a trap.* 25 bits for a unit that costs a
+  run 6.8 ± 0.5 morale, 7.1 ± 2.1 by the runs: strength 2 at level 1, and 3
+  morale each time he falls. Ten levels above the deck he breaks even.
+
+### 191e — the first full reading (2026-12-30, unread)
+
+`npm run lab -- worth` writes `output/lab/pages/worth.html`: units against
+their rarity's middle, items against their price, events by what each way
+leaves. Put to the user with a lean on each number, and what it would flag:
+
+- *A unit* is flagged when it stands surely more than 0.35 morale a fight from
+  its rarity's middle: the telekinetic (−1.50), the cavalier (−0.57), the
+  catapult (−0.52), the healer (+0.60).
+- *A daemon or a packet* is flagged when what it saves for its price is surely
+  over twice, or under half, the middle of its kind: Mars (4.3 times), Minerva
+  (2.5), Hecate (0, the bug above); Patch (4.9) and Venom (2.6). The Leech Jar
+  (2.3), Laverna (0.3), Leech (2.2) and Cull (0.3) are on the line.
+- *An event* is one-sided when one way is best on nine saves in ten and leaves
+  at least 2 morale more than the next that differs: the Talented Farmhand
+  (6.7), the Silent Mage (3.6), the Orange Mob (3.4), the act's first event
+  (2.8) and the Pitcher Plant (2.7).
+
+The rule signed for rarities, each middle above the one below, fails for rares
+(−0.18, under the commons' −0.11) and legendaries (+0.03, under the uncommons'
++0.23), whatever the bar.

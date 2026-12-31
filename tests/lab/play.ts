@@ -25,6 +25,10 @@ export interface Played {
   readonly cleared: number;
   /** Morale lost by act, for the acts it entered. */
   readonly lost: readonly number[];
+  /** The morale it paid over all of it, less what an event, a prize or a
+   *  packet healed. An act's end and a rest heal by the pool's size, so
+   *  theirs is left out. */
+  readonly paid: number;
   readonly bits: number;
   readonly bought: number;
   readonly drafted: number;
@@ -65,9 +69,15 @@ export function follow(
 ): Played {
   let bits = 0;
   let deck = 0;
+  let paid = 0;
   const result = runOne(seed, strategy, {
     ...botOptions('plain'),
     ...(start === undefined ? {} : { start }),
+    observe: (bus) => {
+      bus.on('run:poolChanged', ({ before, after, reason }) => {
+        if (reason !== 'seam' && reason !== 'rest') paid += before - after;
+      });
+    },
     onMove: (run) => {
       bits = run.bits;
       deck = run.team.length;
@@ -82,6 +92,7 @@ export function follow(
     won,
     cleared: won ? 3 : result.sectorsCleared,
     lost,
+    paid,
     bits,
     bought: result.portPurchases,
     drafted: result.recruits.length,

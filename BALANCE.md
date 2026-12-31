@@ -8922,3 +8922,73 @@ deltas. The pre-X H7c→O log lives at
   --from=3001 --count=440`: 41.6 % ± 2.3 of runs won, the plain bot 20.5 %
   ± 1.9, 59-regen 1.6 % ± 0.6; won only by the new one 113, only by the plain
   one 20. The table is in WORKLOG 191c. No orders in a fight in any of them.
+- **2026-12-30, what bits and the paying daemons are worth (191d).** `npm run
+  lab -- payoffs --count=440 --n=200`: morale the rest of the run pays less for
+  having it from the start of the act, 200 runs an act of the valued chooser,
+  in a deep pool, no orders.
+
+  | | Act 1 | Act 2 | Act 3 |
+  |---|---|---|---|
+  | 50 bits | +9.6 ± 1.9 | +1.5 ± 1.2 | −0.8 ± 0.6 |
+  | moneta | +4.1 ± 1.7 | +0.5 ± 0.9 | +0.4 ± 0.5 |
+  | laverna | +2.1 ± 1.2 | +1.6 ± 0.8 | +1.0 ± 0.3 |
+  | cornucopia | +2.8 ± 1.9 | +1.1 ± 1.5 | −0.4 ± 0.7 |
+  | patricians-seal | +5.1 ± 1.8 | +5.5 ± 1.8 | +2.2 ± 0.8 |
+  | portunus | +4.2 ± 1.4 | +1.3 ± 1.0 | +0.0 ± 0.4 |
+  | dis-pater | +12.4 ± 1.8 | +2.5 ± 1.4 | +0.0 ± 0.6 |
+  | leech-jar | +18.9 ± 1.9 | +9.6 ± 1.4 | +4.4 ± 0.6 |
+  | mars | +32.6 ± 2.6 | +19.7 ± 1.8 | +4.2 ± 0.7 |
+- **2026-12-30, every way through every event (191d).** `npm run lab -- events
+  --count=440`: up to 150 saves an event, those where every way can be taken.
+  *Leaves* prices what the run holds on its next step on the map against what
+  it held; *over* is that less the mean of the other ways; *by the runs* is the
+  same by the morale the rest of the run pays. Held together, 1.02 ± 0.10 of
+  the second in the third.
+
+  | Event (saves) | Way | Leaves | Over | By the runs |
+  |---|---|---|---|---|
+  | corrupted-shrine (127) | Take the bits. → We can take them! | +0.7 ± 0.1 | −0.3 ± 0.2 | −1.6 ± 1.0 |
+  | corrupted-shrine (127) | Take the bits. → This is bad news. | −0.5 ± 0.1 | −1.9 ± 0.2 | −2.7 ± 0.9 |
+  | corrupted-shrine (127) | Make your own offering. | +3.5 ± 0.2 | +3.5 ± 0.2 | +4.0 ± 0.9 |
+  | corrupted-shrine (127) | Keep walking. | −0.0 ± 0.0 | −1.2 ± 0.1 | +0.3 ± 0.9 |
+  | whispering-terminal (150) | Try to input your name. | +0.7 ± 0.0 | +0.7 ± 0.0 | −0.1 ± 1.2 |
+  | whispering-terminal (150) | Shut it down. | −0.1 ± 0.0 | −0.7 ± 0.0 | +0.1 ± 1.2 |
+  | whispering-terminal-collects (49) | Take the bits. | +0.0 ± 0.1 | +0.1 ± 0.1 | +0.2 ± 0.9 |
+  | whispering-terminal-collects (49) | Surely it must be a trap! | −0.1 ± 0.0 | −0.1 ± 0.1 | −0.2 ± 0.9 |
+  | silent-mage (150) | Try to recruit him | −1.8 ± 0.1 | −3.6 ± 0.1 | −1.7 ± 1.7 |
+  | silent-mage (150) | Join in meditation | +1.8 ± 0.1 | +3.6 ± 0.1 | +1.7 ± 1.7 |
+  | prodigy (94) | Hey, kid! → Perhaps some bits will cheer him up | −6.8 ± 0.5 | −6.7 ± 0.5 | −7.1 ± 2.1 |
+  | prodigy (94) | Hey, kid! → On second thought... | −0.1 ± 0.0 | +3.4 ± 0.3 | +3.3 ± 1.8 |
+  | prodigy (94) | That's interesting.  Anyway... | −0.1 ± 0.0 | +3.4 ± 0.3 | +3.8 ± 1.9 |
+  | mines (150) | We can do that! → Keep digging → Keep digging → Keep digging | −3.3 ± 0.3 | −2.3 ± 0.3 | −5.1 ± 1.2 |
+  | mines (150) | We can do that! → Keep digging → Keep digging → Quit | −3.0 ± 0.0 | −1.9 ± 0.1 | −0.9 ± 1.2 |
+  | mines (150) | We can do that! → Keep digging → Quit | −1.0 ± 0.0 | +0.6 ± 0.1 | +0.8 ± 1.4 |
+  | mines (150) | We can do that! → Quit | −0.0 ± 0.0 | +1.8 ± 0.1 | +3.3 ± 1.6 |
+  | mines (150) | How about no? | −0.0 ± 0.0 | +1.8 ± 0.1 | +1.9 ± 1.6 |
+  | cheese-tax (118) | Did that dog just talk!? | −0.0 ± 0.0 | −1.4 ± 0.1 | −1.8 ± 0.8 |
+  | cheese-tax (118) | Will bits do instead? | +1.3 ± 0.1 | +1.4 ± 0.1 | +1.8 ± 0.8 |
+  | cadre-1 (150) | Best put a stop to this now | +0.1 ± 0.0 | +0.2 ± 0.0 | +0.4 ± 1.1 |
+  | cadre-1 (150) | Take one of her flyers | −0.0 ± 0.0 | −0.2 ± 0.0 | −0.4 ± 1.1 |
+  | cadre-2 (65) | Help the guerillas | +1.8 ± 0.5 | +1.8 ± 0.4 | −3.8 ± 2.1 |
+  | cadre-2 (65) | Defend the priest | −0.0 ± 0.0 | −1.8 ± 0.4 | +3.8 ± 2.1 |
+  | cadre-3 (14) | Help with requisitioning supplies | −0.1 ± 0.1 | +5.1 ± 0.8 | +2.6 ± 3.4 |
+  | cadre-3 (14) | Evacuate the civilians → Evacuate the city center | −0.5 ± 0.1 | +4.4 ± 0.8 | +3.6 ± 3.2 |
+  | cadre-3 (14) | Evacuate the civilians → Evacuate the outskirts | −9.8 ± 1.6 | −9.5 ± 1.6 | −6.2 ± 4.6 |
+  | orange-mob (150) | Best not get involved | +2.9 ± 0.1 | −3.4 ± 0.1 | −2.8 ± 0.8 |
+  | orange-mob (150) | Save the boy | +6.2 ± 0.0 | +3.4 ± 0.1 | +2.8 ± 0.8 |
+  | sector-1-start (150) | A pile of bits | +4.4 ± 0.0 | −0.8 ± 0.1 | +0.7 ± 2.0 |
+  | sector-1-start (150) | A few packets | +7.2 ± 0.0 | +3.4 ± 0.1 | +2.9 ± 1.8 |
+  | sector-1-start (150) | A daemon | +3.2 ± 0.1 | −2.7 ± 0.1 | −3.6 ± 2.1 |
+  | hostage-trio (150) | Rescue them! | +0.3 ± 0.3 | +0.3 ± 0.3 | −8.2 ± 1.9 |
+  | hostage-trio (150) | Turn the other way | −0.1 ± 0.0 | −0.3 ± 0.3 | +8.2 ± 1.9 |
+  | burning-tree (104) | What's that glimmer inside the trunk? → Save the bits, everyone! | −5.3 ± 0.2 | −7.6 ± 0.3 | −9.6 ± 2.0 |
+  | burning-tree (104) | What's that glimmer inside the trunk? → Let's see what's left after the fire burns down. | +0.9 ± 0.0 | +1.7 ± 0.3 | +1.7 ± 2.0 |
+  | burning-tree (104) | The flames are going against the wind! | +3.8 ± 0.5 | +6.0 ± 0.5 | +7.9 ± 3.0 |
+  | quiet (77) | The Quiet Glade?  That sounds mysterious! → What? | +1.2 ± 0.1 | +0.4 ± 0.2 | +1.1 ± 2.7 |
+  | quiet (77) | The Quiet Glade?  That sounds mysterious! → Silently nod | +1.7 ± 0.1 | +1.1 ± 0.1 | +1.4 ± 2.5 |
+  | quiet (77) | No need for another detour. | −0.0 ± 0.0 | −1.5 ± 0.1 | −2.5 ± 3.4 |
+  | pitcher-plant (109) | Cut him out. | +3.9 ± 0.0 | +2.7 ± 0.0 | +2.4 ± 2.2 |
+  | pitcher-plant (109) | Rummage through his pockets! | +1.3 ± 0.1 | −2.7 ± 0.0 | −2.4 ± 2.2 |
+  | fox-hunt (77) | Take the deal. → Leave a donation. | +1.8 ± 0.2 | +2.6 ± 0.3 | +3.8 ± 3.0 |
+  | fox-hunt (77) | Take the deal. → Get back to your travels. | −0.5 ± 0.0 | −0.8 ± 0.2 | +5.5 ± 3.3 |
+  | fox-hunt (77) | March through the fight. | −1.1 ± 0.4 | −1.8 ± 0.5 | −9.3 ± 3.7 |

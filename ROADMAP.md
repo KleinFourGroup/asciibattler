@@ -57,9 +57,9 @@ curve. No save bump and no new stream predicted.
 - ☑ **191c — the bot chooses by it** (`none`): it drafts and buys by those
   numbers in place of the weight files, and spends its bits; held against
   both files on the same seeds.
-- ☐ **191d — events and bits** (`none`): each choice forced from the same
+- ☑ **191d — events and bits** (`none`): each choice forced from the same
   save, and what pays in bits, on whole runs with that bot.
-- ☐ **191e — the first full reading** (`stop`): the user sets how far from
+- ◐ **191e — the first full reading** (`stop`): the user sets how far from
   its rarity or its price is too far, and when an event is one-sided.
 
 ## Phase 192 — changes

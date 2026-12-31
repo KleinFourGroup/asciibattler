@@ -20,12 +20,13 @@
  *       whole runs by each chooser on the same seeds; "valued:draftBar=0.1"
  *       sets one of its dials, and "+" sets another
  *
- *   payoffs [--chooser=valued] [--from=1] [--count=440]
- *       what bits and the daemons that pay in bits or in offers do for the
- *       rest of a run, from the start of each act
- *   events [--chooser=valued] [--from=1] [--count=440] [--n=150]
- *       every way through every event, n saves an event
- *   worth [--name=now] [--chooser=valued] [--from=1] [--count=440] [--n=150]
+ *   payoffs [--chooser=valued] [--from=1] [--count=440] [--n=200]
+ *       what bits and the daemons that pay in bits or in offers save the
+ *       rest of a run, from the start of each act, n runs an act
+ *   events [--chooser=valued] [--from=1] [--count=440] [--n=150] [--runs=150]
+ *       every way through every event: what it leaves on n saves of the
+ *       event, and the rest of the run on so many of them
+ *   worth [--name=now] [--chooser=valued] [--from=1] [--count=440]
  *       all of the above on one page, output/lab/worth.html
  *
  * `--jobs=N` everywhere; 11 processes by default on the PC.
@@ -48,10 +49,11 @@ import { levelsText, readLevels } from './levels';
 import { levelsPage } from './levelsPage';
 import { DEFAULT_JOBS, doAll } from './pool';
 import type { Stem } from './forks';
-import { collectStems, eventsText, payoffsText, readEvents, readPayoffs } from './payoffs';
+import { collectStems, payoffsText, readPayoffs } from './payoffs';
 import { chooserOf, playAll, playText, type Chooser } from './play';
-import { WORTHS } from './valued';
-import { itemsText, readItems, readUnits, unitsText, worthsOf } from './worth';
+import { loadWorths, WORTHS } from './valued';
+import { eventsText, readEvents, runScale } from './ways';
+import { itemsText, readGranted, readItems, readUnits, unitsText, worthsOf } from './worth';
 import { worthPage } from './worthPage';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -170,7 +172,9 @@ else if (command === 'worths') {
   const supplied = loadSupply(name);
   const units = await readUnits(supplied, number('n', 400), 'plain', { jobs, onProgress });
   const items = await readItems(supplied, number('n', 400), 'plain', { jobs, onProgress });
-  writeFileSync(WORTHS, `${JSON.stringify(worthsOf(supplied, units, items), null, 2)}\n`);
+  const granted = await readGranted(supplied, number('n', 400), 'plain', { jobs, onProgress });
+  const worths = worthsOf(supplied, units, items, granted);
+  writeFileSync(WORTHS, `${JSON.stringify(worths, null, 2)}\n`);
   console.log(WORTHS);
 } else if (command === 'play') {
   const names = (arg('choosers') ?? 'plain,regen,valued').split(',');
@@ -180,21 +184,27 @@ else if (command === 'worths') {
   console.log(playText(names.map((called, i) => ({ name: called, runs: runs[i]! }))));
 } else if (command === 'payoffs') {
   const { stems, chooser } = await stemsAsked();
-  console.log(payoffsText(await readPayoffs(stems, chooser, { jobs, onProgress })));
+  console.log(
+    payoffsText(await readPayoffs(stems, number('n', 200), chooser, { jobs, onProgress })),
+  );
 } else if (command === 'events') {
   const { stems, chooser } = await stemsAsked();
-  console.log(eventsText(await readEvents(stems, number('n', 150), chooser, { jobs, onProgress })));
+  const options = { jobs, onProgress };
+  const payoffs = await readPayoffs(stems, 200, chooser, options);
+  const asked = { n: number('n', 150), runs: number('runs', 150) };
+  console.log(eventsText(await readEvents(stems, payoffs, asked, chooser, options)));
 } else if (command === 'worth') {
   const supplied = loadSupply(name);
   const options = { jobs, onProgress };
   const units = await readUnits(supplied, 400, 'plain', options);
   const items = await readItems(supplied, 400, 'plain', options);
   const { stems, chooser } = await stemsAsked();
-  const payoffs = await readPayoffs(stems, chooser, { jobs, onProgress });
-  const events = await readEvents(stems, number('n', 150), chooser, { jobs, onProgress });
-  const { fights } = worthsOf(supplied, units, items);
+  const payoffs = await readPayoffs(stems, 200, chooser, options);
+  const events = await readEvents(stems, payoffs, { n: 150, runs: 150 }, chooser, options);
+  const worths = loadWorths();
+  const between = BETWEEN[arg('chooser') ?? 'valued'] ?? arg('chooser')!;
   console.log(
-    `page: ${worthPage(supplied, { units, items, payoffs, events, fights, chooser: BETWEEN[arg('chooser') ?? 'valued'] ?? arg('chooser')! })}`,
+    `page: ${worthPage(supplied, { units, items, payoffs, events, fights: worths.fights, scale: runScale(worths, payoffs), chooser: between })}`,
   );
 } else {
   console.log(

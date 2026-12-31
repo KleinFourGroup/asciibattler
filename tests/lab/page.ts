@@ -41,21 +41,27 @@ export function bandPlot(
   );
 }
 
-/** A mark on a scale with zero in its middle, and a tick where the value is
- *  read from (a rarity's middle, say). */
+/** A mark on a scale with zero in its middle. `from` is what the value is read
+ *  against, a rarity's middle say: it gets a dashed mark, and the dot a
+ *  colour where the value is surely above or below it. */
 export function gapPlot(
   { mean, se }: { readonly mean: number; readonly se: number },
-  from: number,
+  from: number | null,
   reach: number,
 ): string {
   const W = 200;
   const x = (value: number): number =>
     +(((Math.min(Math.max(value, -reach), reach) + reach) / (2 * reach)) * (W - 12) + 6).toFixed(1);
-  const tone = mean - 2 * se > from ? 'under' : mean + 2 * se < from ? 'over' : 'within';
+  const tone =
+    from !== null && mean - 2 * se > from
+      ? 'under'
+      : from !== null && mean + 2 * se < from
+        ? 'over'
+        : 'within';
   return (
     `<svg class="plot" viewBox="0 0 ${W} 22" width="${W}" height="22" aria-hidden="true">` +
     `<line class="axis" x1="6" x2="${W - 6}" y1="11" y2="11"/><line class="axis" x1="${x(0)}" x2="${x(0)}" y1="4" y2="18"/>` +
-    `<line class="from" x1="${x(from)}" x2="${x(from)}" y1="2" y2="20"/>` +
+    (from === null ? '' : `<line class="from" x1="${x(from)}" x2="${x(from)}" y1="2" y2="20"/>`) +
     `<line class="err ${tone}" x1="${x(mean - 2 * se)}" x2="${x(mean + 2 * se)}" y1="11" y2="11"/>` +
     `<circle class="dot ${tone}" cx="${x(mean)}" cy="11" r="4.5"/></svg>`
   );

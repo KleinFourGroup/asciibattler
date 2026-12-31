@@ -23,7 +23,7 @@ export interface Work {
 const countOf = (task: Task): number =>
   task.kind === 'fights'
     ? task.doors.length
-    : task.kind === 'forks'
+    : task.kind === 'forks' || task.kind === 'ways'
       ? task.forks.length
       : task.seeds.length;
 

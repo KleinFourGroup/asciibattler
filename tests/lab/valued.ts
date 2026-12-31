@@ -24,11 +24,13 @@ import { selectEmpowerPosition } from '../fuzz/empowerPolicy';
 import type { FuzzStrategy, PortBuy } from '../fuzz/Strategy';
 import { minPowerIndex } from '../fuzz/strategies/scored';
 
-type ByAct = readonly [number, number, number];
+export type ByAct = readonly [number, number, number];
 
 export interface Worths {
   /** Over nothing: the deck with one more of them against the deck. */
   readonly units: Readonly<Record<string, ByAct>>;
+  /** The units an event gives and the draft doesn't have. */
+  readonly granted: Readonly<Record<string, ByAct>>;
   readonly daemons: Readonly<Record<string, ByAct>>;
   /** Fired once, in a fight of the kind. */
   readonly packets: Readonly<Record<string, Readonly<Record<EncounterKind, number>>>>;
@@ -60,7 +62,8 @@ export function toCome(worths: Worths, run: Run): ByAct {
   ) as unknown as ByAct;
 }
 
-const total = (perFight: ByAct | undefined, fights: ByAct): number =>
+/** Morale saved over the fights to come. */
+export const total = (perFight: ByAct | undefined, fights: ByAct): number =>
   perFight === undefined ? 0 : perFight.reduce((sum, w, a) => sum + w * fights[a]!, 0);
 
 const FIGHT_OF: Partial<Record<NodeKind, EncounterKind>> = {

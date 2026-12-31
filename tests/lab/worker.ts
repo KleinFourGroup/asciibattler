@@ -13,6 +13,7 @@ export type Task =
   | { readonly kind: 'runs'; readonly seeds: readonly number[]; readonly bot: BotName }
   | { readonly kind: 'play'; readonly seeds: readonly number[]; readonly chooser: Chooser }
   | { readonly kind: 'stems'; readonly seeds: readonly number[]; readonly chooser: Chooser }
+  | { readonly kind: 'ways'; readonly forks: readonly Fork[]; readonly chooser: Chooser }
   | { readonly kind: 'forks'; readonly forks: readonly Fork[]; readonly chooser: Chooser }
   | {
       readonly kind: 'fights';
@@ -35,6 +36,9 @@ if (task.kind === 'runs') {
 } else if (task.kind === 'stems') {
   const { stemsOf } = await import('./forks');
   for (const seed of task.seeds) row(stemsOf(seed, task.chooser));
+} else if (task.kind === 'ways') {
+  const { takeWay } = await import('./forks');
+  for (const fork of task.forks) row(takeWay(fork, task.chooser));
 } else if (task.kind === 'forks') {
   const { playFork } = await import('./forks');
   for (const fork of task.forks) row(playFork(fork, task.chooser));

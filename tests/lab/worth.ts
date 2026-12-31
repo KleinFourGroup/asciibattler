@@ -11,6 +11,7 @@
 
 import { DAEMONS } from '../../src/config/daemons';
 import type { EncounterKind } from '../../src/config/encounters';
+import { EVENTS } from '../../src/config/events';
 import { PACKETS } from '../../src/config/packets';
 import { PRICES } from '../../src/config/prices';
 import { RECRUITMENT } from '../../src/config/recruitment';
@@ -120,6 +121,51 @@ export async function readUnits(
       all: { overNothing: across(overNothing), overAverage: across(overAverage) },
     };
   });
+}
+
+/** The units an event gives and the draft doesn't have. */
+export const GRANTED = [
+  ...new Set(
+    EVENTS.flatMap((event) =>
+      Object.values(event.pages).flatMap((page) =>
+        page.choices.flatMap((choice) =>
+          choice.outcomes.flatMap((outcome) =>
+            (outcome.effects ?? []).flatMap((e) => (e.op === 'grantUnit' ? [e.archetype] : [])),
+          ),
+        ),
+      ),
+    ),
+  ),
+].filter((unit) => !DRAFTABLE_ARCHETYPES.includes(unit));
+
+/** Those units, each over the deck without it, by act. */
+export async function readGranted(
+  { info, doors }: Supply,
+  n: number,
+  bot: BotName,
+  options: MeasureOptions,
+): Promise<{ unit: Archetype; overNothing: Mean[] }[]> {
+  const sample = doorsByAct(doors, n);
+  const all = ACTS.flatMap((act) => sample[act]);
+  const [base, ...added] = await measureAll(
+    [undefined, ...GRANTED].map((unit) => ({
+      supply: info,
+      options: { bot, ...(unit === undefined ? {} : { change: { unit, over: RECRUIT_OVER } }) },
+      doors: all,
+    })),
+    options,
+  );
+  return GRANTED.map((unit, u) => ({
+    unit,
+    overNothing: ACTS.map((act) =>
+      groupedMean(
+        sample[act].map((d) => ({
+          group: d.seed,
+          value: base!.get(d.id)!.cost - added[u]!.get(d.id)!.cost,
+        })),
+      ),
+    ),
+  }));
 }
 
 /** Each rarity's middle unit: the median worth over the average. */
@@ -294,6 +340,7 @@ export function worthsOf(
   { info, doors }: Supply,
   units: readonly UnitWorth[],
   items: readonly ItemWorth[],
+  granted: Awaited<ReturnType<typeof readGranted>>,
 ): Worths {
   const round = (v: number): number => Math.round(v * 100) / 100;
   const byAct = (values: readonly number[]): [number, number, number] =>
@@ -314,6 +361,7 @@ export function worthsOf(
     units: Object.fromEntries(
       units.map((u, i) => [u.unit, byAct(over[i]!.map((v, a) => v + average[a]!))]),
     ),
+    granted: Object.fromEntries(granted.map((g) => [g.unit, byAct(steadied([g.overNothing])[0]!)])),
     daemons: Object.fromEntries(daemons.map((d, i) => [d.item, byAct(steady[i]!)])),
     packets: Object.fromEntries(
       items

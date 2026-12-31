@@ -81,7 +81,8 @@ export interface MeasureOptions {
   readonly onProgress?: (done: number, of: number) => void;
 }
 
-const SHIPPED_MAX = (
+/** The pool as the game has it. */
+export const SHIPPED_MAX = (
   JSON.parse(readFileSync('config/health.json', 'utf8')) as { playerHealthMax: number }
 ).playerHealthMax;
 

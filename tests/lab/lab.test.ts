@@ -10,12 +10,13 @@ import { DRAFTABLE_ARCHETYPES } from '../../src/sim/archetypes';
 import { PLAIN } from './bots';
 import { collect, pack, unpack, type Door } from './doors';
 import { applyChange, fight, rebuildDeck } from './fight';
-import { playFork, stemsOf, waysThrough } from './forks';
+import { playFork, stemsOf, takeWay, waysThrough, type Held } from './forks';
 import { charged, paid, verdictOf } from './levels';
 import { applyPatch } from './patch';
 import { doAll } from './pool';
 import { groupedMean, meanOf } from './stats';
 import { toCome, valuedStrategy, type Worths } from './valued';
+import { payoffAt, priceOf, runScale } from './ways';
 import { draftChance, steadied } from './worth';
 
 // The fight lab in small, on a run of four fights: `npm run lab -- check` has
@@ -209,6 +210,66 @@ describe('an event', () => {
   });
 });
 
+describe('what a way through an event leaves', () => {
+  const m = (mean: number) => ({ n: 1, mean, sd: 0, se: 0 });
+  const worths: Worths = {
+    units: { healer: [1, 1, 1] },
+    granted: { prodigy: [-1, -1, -1] },
+    daemons: { mars: [1, 1, 1] },
+    packets: { leech: { normal: 1, elite: 4, boss: 3 } },
+    fights: [5, 6, 6],
+  };
+  // Mars saves half over a whole run of what his fights add up to.
+  const payoffs = [1, 2, 3].flatMap((act) => [
+    { what: '50 bits', act, saved: m([10, 4, 1][act - 1]!) },
+    { what: 'moneta', act, saved: m([6, 3, 0][act - 1]!) },
+    { what: 'mars', act, saved: m([8.5, 6, 3][act - 1]!) },
+  ]);
+  const held = (over: Partial<Held>): Held => ({
+    bits: 0,
+    packets: [],
+    daemons: [],
+    units: [],
+    paid: 0,
+    ...over,
+  });
+
+  it('prices what pays over a run by the fights still to come', () => {
+    const bits = (...fights: [number, number, number]) =>
+      payoffAt(payoffs, '50 bits', worths, fights);
+    expect(bits(5, 6, 6)).toBe(10);
+    expect(bits(0, 6, 6)).toBe(4);
+    expect(bits(2.5, 6, 6)).toBeCloseTo(7);
+    expect(bits(0, 0, 3)).toBeCloseTo(0.5);
+    expect(bits(0, 0, 0)).toBe(0);
+  });
+
+  it('adds up what is held, each thing at its worth', () => {
+    expect(runScale(worths, payoffs)).toBeCloseTo(0.5);
+    const price = (over: Partial<Held>) => priceOf(held(over), [5, 6, 6], worths, payoffs);
+    expect(price({ paid: 3 })).toBeCloseTo(-3);
+    expect(price({ bits: 25 })).toBeCloseTo(5);
+    expect(price({ packets: ['leech', 'patch'] })).toBeCloseTo(0.5 * 4 + 6);
+    expect(price({ daemons: ['mars', 'moneta'] })).toBeCloseTo(0.5 * 17 + 6);
+    expect(price({ units: ['healer', 'prodigy', 'prodigy'] })).toBeCloseTo(-0.5 * 17);
+  });
+
+  it('plays the event by the way asked for, and no further than the map', () => {
+    const stem = stemsOf(6, 'plain').stems.find((s) => s.event === 'sector-1-start')!;
+    const gain = (start: string) => {
+      const taken = takeWay({ stem, way: { start } }, 'plain')!;
+      return [
+        taken.after.bits - taken.before.bits,
+        taken.after.packets.length - taken.before.packets.length,
+      ];
+    };
+    expect(gain('a-pile-of-bits')).toEqual([25, 0]);
+    expect(gain('a-few-packets')).toEqual([0, 2]);
+    // A choice that isn't open to the run is no answer.
+    expect(takeWay({ stem, way: { start: 'no-such-choice' } }, 'plain')).toBeNull();
+  });
+});
+
 describe('the rest of a run from a save', () => {
   it('is the run itself, and is another with something more in hand', () => {
     const { run, stems } = stemsOf(6, 'plain');
@@ -225,6 +286,7 @@ describe('the chooser that goes by worth', () => {
   const none: [number, number, number] = [-1, -1, -1];
   const worths: Worths = {
     units: { healer: by, archer: [0.1, 0.1, 0.1], telekinetic: none },
+    granted: {},
     daemons: { mars: by, hecate: none },
     packets: { leech: { normal: 1, elite: 4, boss: 4 }, hype: { normal: 1, elite: 0, boss: 1 } },
     fights: [5, 6, 6],

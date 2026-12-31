@@ -9,9 +9,12 @@ import { HEALTH } from '../../src/config/health';
 import { PRE_ROOT_NODE_ID } from '../../src/run/NodeMap';
 import type { RunSnapshot } from '../../src/run/Run';
 import type { FuzzStrategy } from '../fuzz/Strategy';
+import { runOne } from '../fuzz/harness';
+import { botOptions } from './bots';
 import { pack, unpack } from './doors';
-import { applyChange, type Change } from './fight';
+import { applyChange, DEEP, type Change } from './fight';
 import { follow, strategyOf, type Chooser, type Played } from './play';
+import { loadWorths, toCome, type ByAct } from './valued';
 
 /** A save a run can be forked from: the first map of an act, or an event as
  *  it opens. */
@@ -34,6 +37,10 @@ export interface Fork {
   /** The choice to take on each page of the stem's event, by the choice's id. */
   readonly way?: Readonly<Record<string, string>>;
 }
+
+/** The pool as the game has it, whether this process was given a deep one. */
+const SHIPPED_MAX =
+  HEALTH.playerHealthMax > DEEP ? HEALTH.playerHealthMax - DEEP : HEALTH.playerHealthMax;
 
 export interface Forked extends Played {
   readonly id: string;
@@ -65,7 +72,7 @@ export function stemsOf(seed: number, chooser: Chooser): { run: Played; stems: S
 }
 
 /** A choice the run couldn't take there, for want of bits or morale. */
-class Barred extends Error {}
+export class Barred extends Error {}
 
 /** Take the choices of `way` on the pages of `event`, and `base`'s own way
  *  through every other. */
@@ -97,26 +104,87 @@ function going(
   };
 }
 
-/** The rest of the run, or `null` where the fork's way was barred. */
-export function playFork(
-  { stem, change, bits = 0, morale = 0, way }: Fork,
-  chooser: Chooser,
-): Forked | null {
+/** The save a fork starts from. */
+export function startOf({ stem, change, bits = 0, morale = 0 }: Fork): string {
   const snap = JSON.parse(unpack(stem)) as RunSnapshot;
   if (change !== undefined) applyChange(snap, change);
   snap.bits = Math.max(0, snap.bits + bits);
-  snap.playerHealth = Math.min(HEALTH.playerHealthMax, snap.playerHealth + morale);
+  snap.playerHealth = Math.min(SHIPPED_MAX, snap.playerHealth + morale);
+  // In a pool made deep (payoffs.ts) the morale missing stays what it was.
+  snap.playerHealth += HEALTH.playerHealthMax - SHIPPED_MAX;
+  return JSON.stringify(snap);
+}
+
+/** The chooser, by the fork's way through its event where it has one. */
+export function strategyOn({ stem, way }: Fork, chooser: Chooser): FuzzStrategy {
   const base = strategyOf(chooser);
+  return way === undefined ? base : going(base, stem.event!, way);
+}
+
+/** The rest of the run, or `null` where the fork's way was barred. */
+export function playFork(fork: Fork, chooser: Chooser): Forked | null {
+  const { stem } = fork;
   try {
-    const played = follow(stem.seed, way === undefined ? base : going(base, stem.event!, way), {
-      start: JSON.stringify(snap),
-    });
+    const played = follow(stem.seed, strategyOn(fork, chooser), { start: startOf(fork) });
     // The harness counts the acts cleared from the save on.
     return { ...played, cleared: played.won ? 3 : stem.act - 1 + played.cleared, id: stem.id };
   } catch (error) {
     if (error instanceof Barred) return null;
     throw error;
   }
+}
+
+/** What a run holds, and the morale it has paid since the save. */
+export interface Held {
+  readonly bits: number;
+  readonly packets: readonly string[];
+  readonly daemons: readonly string[];
+  readonly units: readonly string[];
+  readonly paid: number;
+}
+export interface Taken {
+  readonly before: Held;
+  readonly after: Held;
+  /** Fights still to come as the event opened, by act. */
+  readonly fights: ByAct;
+}
+
+/** Play a stem's event by the fork's way and stop at the next step on the
+ *  map; `null` where the way was barred. */
+export function takeWay(fork: Fork, chooser: Chooser): Taken | null {
+  const worths = loadWorths();
+  let paid = 0;
+  let before: Held | undefined;
+  let after: Held | undefined;
+  let fights: ByAct | undefined;
+  try {
+    runOne(fork.stem.seed, strategyOn(fork, chooser), {
+      ...botOptions('plain'),
+      start: startOf(fork),
+      observe: (bus) => {
+        bus.on('run:poolChanged', (change) => (paid += change.before - change.after));
+      },
+      onMove: (run) => {
+        const held: Held = {
+          bits: run.bits,
+          packets: [...run.cache],
+          daemons: run.daemons.map((d) => d.id),
+          units: run.team.map((u) => u.archetype),
+          paid,
+        };
+        before ??= held;
+        fights ??= toCome(worths, run);
+        if (run.activeEvent !== null) return;
+        after = held;
+        return 'stop';
+      },
+    });
+  } catch (error) {
+    if (error instanceof Barred) return null;
+    throw error;
+  }
+  if (after === undefined) throw new Error(`${fork.stem.id}: the event never led back to the map`);
+  return { before: before!, after, fights: fights! };
 }
 
 /** Every way through an event: a choice for each page it can come to, the

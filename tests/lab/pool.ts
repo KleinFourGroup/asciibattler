@@ -49,6 +49,9 @@ function one({ task, patch }: Work): Promise<unknown[]> {
         );
       } else resolve(rows.map((r) => JSON.parse(r) as unknown));
     });
+    // A process that dies as it loads, on a patch the game refuses say, takes
+    // its input with it; what it said is told as it closes.
+    child.stdin.on('error', () => {});
     child.stdin.end(JSON.stringify(task));
   });
 }

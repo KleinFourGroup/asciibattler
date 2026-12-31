@@ -27,11 +27,12 @@ export function bandPlot(
   [low, high]: readonly [number, number],
   max: number,
   tone: 'over' | 'under' | 'within',
+  min = 0,
 ): string {
   const W = 200;
   const reach = Number.isNaN(se) ? 0 : 2 * se;
   const x = (value: number): number =>
-    +((Math.min(Math.max(value, 0), max) / max) * (W - 12) + 6).toFixed(1);
+    +(((Math.min(Math.max(value, min), max) - min) / (max - min)) * (W - 12) + 6).toFixed(1);
   return (
     `<svg class="plot" viewBox="0 0 ${W} 22" width="${W}" height="22" aria-hidden="true">` +
     `<line class="axis" x1="6" x2="${W - 6}" y1="11" y2="11"/>` +

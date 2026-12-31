@@ -94,6 +94,7 @@ export async function collectStems(
   seeds: readonly number[],
   chooser: Chooser,
   options: MeasureOptions,
+  patch: readonly Patch[] = [],
 ): Promise<{ runs: Played[]; stems: Stem[] }> {
   const rows = await kept<number, { run: Played; stems: Stem[] }>(
     'stems',
@@ -101,7 +102,7 @@ export async function collectStems(
     new Map(seeds.map((seed) => [String(seed), seed])),
     8,
     (some) => ({ kind: 'stems', seeds: some, chooser }),
-    [],
+    patch,
     options,
   );
   const inOrder = seeds.map((seed) => rows.get(String(seed))!);
@@ -116,6 +117,7 @@ export async function playForks(
   chooser: Chooser,
   deep: boolean,
   options: MeasureOptions,
+  patch: readonly Patch[] = [],
 ): Promise<(Forked | null)[]> {
   const nameOf = ({ stem, ...change }: Fork): string => `${stem.id} ${JSON.stringify(change)}`;
   const rows = await kept<Fork, Forked | null>(
@@ -124,7 +126,7 @@ export async function playForks(
     new Map(forks.map((fork) => [nameOf(fork), fork])),
     14,
     (some) => ({ kind: 'forks', forks: some, chooser }),
-    deep ? [deepPatch(SHIPPED_MAX)] : [],
+    [...(deep ? [deepPatch(SHIPPED_MAX)] : []), ...patch],
     options,
   );
   return forks.map((fork) => rows.get(nameOf(fork))!);
@@ -135,6 +137,7 @@ export async function playWays(
   forks: readonly Fork[],
   chooser: Chooser,
   options: MeasureOptions,
+  patch: readonly Patch[] = [],
 ): Promise<(Taken | null)[]> {
   const nameOf = ({ stem, way }: Fork): string => `${stem.id} ${JSON.stringify(way)}`;
   const rows = await kept<Fork, Taken | null>(
@@ -143,7 +146,7 @@ export async function playWays(
     new Map(forks.map((fork) => [nameOf(fork), fork])),
     60,
     (some) => ({ kind: 'ways', forks: some, chooser }),
-    [deepPatch(SHIPPED_MAX)],
+    [deepPatch(SHIPPED_MAX), ...patch],
     options,
   );
   return forks.map((fork) => rows.get(nameOf(fork))!);

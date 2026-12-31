@@ -494,8 +494,16 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   (96), over both sites −42.2 ± 16 and −46.5 ± 16 (v11 free −60.7 and
   −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
   row as a kit question (BALANCE 2026-12-15, the prior table v12).
+  The lab flags both and the catapult, and what a rare's fall costs is a
+  large part of it (WORKLOG 192a).
 
 - [ ] **Two idols on one unit overwrite each other.** Mars, Diana and Hecate share the buff key `honed`, and `mergeEffectInto` keeps only the newer one's stats and adds the count: Mars and then Hecate on one unit reads +8 magic and no strength, not +4 of each. It takes all of Hecate's worth from a bot that spreads them badly (−0.05 ± 0.12 a fight, +0.67 ± 0.08 with a key each; WORKLOG 191b). A key each, or a merge that adds stat by stat; either moves every journal in which two are owned. The packets' and Minerva's keys are their own.
+
+- [ ] **Two flags that no number puts right** (WORKLOG 192a, 2026-12-31), for
+  §195's first list or a design turn. The Silent Mage's "Try to recruit him"
+  never recruits him: four times in five it costs 2 morale and otherwise
+  nothing. The Plague Victims stay under 0.8 morale a fight, for an aim of
+  4.8, at twice the levels or twice the morale.
 
 ## Round 16 — The turn
 

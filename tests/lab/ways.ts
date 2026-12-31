@@ -11,12 +11,13 @@
  */
 
 import { EVENT_IDS, getEvent } from '../../src/config/events';
-import { packetById } from '../../src/config/packets';
 import { waysThrough, type Held, type Stem } from './forks';
 import type { MeasureOptions } from './measure';
+import type { Patch } from './patch';
 import { BITS, playForks, playWays, type Payoff } from './payoffs';
 import type { Chooser } from './play';
 import { groupedMean, meanOf, type Mean } from './stats';
+import { healsUnder } from './under';
 import { loadWorths, total, type ByAct, type Worths } from './valued';
 
 /** What bits and the paying daemons save from here to the run's end: read at
@@ -57,6 +58,7 @@ export function priceOf(
   fights: ByAct,
   worths: Worths,
   payoffs: readonly Payoff[],
+  heals: ReadonlyMap<string, number> = healsUnder([]),
 ): number {
   const scale = runScale(worths, payoffs);
   const sum = (ids: readonly string[], value: (id: string) => number): number =>
@@ -64,12 +66,10 @@ export function priceOf(
   return (
     -held.paid +
     (held.bits / BITS) * payoffAt(payoffs, `${BITS} bits`, worths, fights) +
-    sum(held.packets, (id) => {
-      const { effect } = packetById(id)!;
-      return effect.op === 'healPool'
-        ? effect.amount
-        : scale * Math.max(0, ...Object.values(worths.packets[id]!));
-    }) +
+    sum(
+      held.packets,
+      (id) => heals.get(id) ?? scale * Math.max(0, ...Object.values(worths.packets[id]!)),
+    ) +
     sum(held.daemons, (id) =>
       worths.daemons[id] !== undefined
         ? scale * total(worths.daemons[id], fights)
@@ -96,6 +96,16 @@ export interface EventWay {
   readonly open: number;
 }
 
+export interface EventsAsked {
+  readonly only?: readonly string[];
+  /** The game's data changed. */
+  readonly patch?: readonly Patch[];
+  /** What the things the ways leave are worth, if not the lab's own reading. */
+  readonly worths?: Worths;
+  /** What each healing packet heals, under a change to one. */
+  readonly heals?: ReadonlyMap<string, number>;
+}
+
 /** Every way through every event: by what it leaves on up to `n` saves of the
  *  event, and by the rest of the run on up to `runs` of them. */
 export async function readEvents(
@@ -104,9 +114,9 @@ export async function readEvents(
   { n, runs }: { n: number; runs: number },
   chooser: Chooser,
   options: MeasureOptions,
+  { only = EVENT_IDS, patch = [], worths = loadWorths(), heals = healsUnder([]) }: EventsAsked = {},
 ): Promise<EventWay[]> {
-  const worths = loadWorths();
-  const plan = EVENT_IDS.flatMap((event) => {
+  const plan = only.flatMap((event) => {
     const mine = stems.filter((s) => s.event === event).slice(0, n);
     return waysThrough(event).map((way) => ({ event, way, mine }));
   });
@@ -114,6 +124,7 @@ export async function readEvents(
     plan.flatMap(({ way, mine }) => mine.map((stem) => ({ stem, way }))),
     chooser,
     options,
+    patch,
   );
   let at = 0;
   const sides = plan.map((side) => ({
@@ -123,13 +134,13 @@ export async function readEvents(
       .map((t) =>
         t === null
           ? null
-          : priceOf(t.after, t.fights, worths, payoffs) -
-            priceOf(t.before, t.fights, worths, payoffs),
+          : priceOf(t.after, t.fights, worths, payoffs, heals) -
+            priceOf(t.before, t.fights, worths, payoffs, heals),
       ),
   }));
   // The rest of the run, only on the saves where every way can be taken.
   const open = new Map(
-    EVENT_IDS.map((event) => {
+    only.map((event) => {
       const ways = sides.filter((s) => s.event === event);
       const all = ways[0]!.mine
         .map((_, i) => i)

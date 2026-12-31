@@ -28,6 +28,7 @@ import { unpack, type Door, type Supply } from './doors';
 import type { Change, Fight } from './fight';
 import { KINDS } from './levels';
 import { measureAll, type MeasureOptions } from './measure';
+import type { Patch } from './patch';
 import type { Worths } from './valued';
 import { groupedMean, meanOf, type Mean } from './stats';
 
@@ -219,6 +220,15 @@ export const FIGHTING_DAEMONS = DAEMONS.filter((d) =>
 /** The packets whose worth a fight has to show. A heal's is its amount. */
 export const FIGHTING_PACKETS = PACKETS.filter((p) => p.effect.op !== 'healPool').map((p) => p.id);
 
+export interface ItemsAsked {
+  readonly only?: readonly string[];
+  /** The game's data changed. A change to one daemon alone can't move the
+   *  fights without it; one to a packet can, in runs that hold it, and one to
+   *  something the two sides share does (`shared`). */
+  readonly patch?: readonly Patch[];
+  readonly shared?: boolean;
+}
+
 /** What each item saves a fight: a daemon in the fights as they came, `n` an
  *  act; a packet, which is fired once, in up to `n` of each act and kind,
  *  every kind counting the same. */
@@ -227,7 +237,11 @@ export async function readItems(
   n: number,
   bot: BotName,
   options: MeasureOptions,
+  { only, patch = [], shared = false }: ItemsAsked = {},
 ): Promise<ItemWorth[]> {
+  const daemons = FIGHTING_DAEMONS.filter((id) => only?.includes(id) ?? true);
+  const packets = FIGHTING_PACKETS.filter((id) => only?.includes(id) ?? true);
+  const without = shared || packets.length > 0 ? patch : [];
   const cells = ACTS.flatMap((act) => KINDS.map((kind) => ({ act, kind })));
   const asCame = ACTS.flatMap((act) => doorsByAct(doors, n)[act]);
   const each = cells.flatMap(({ act, kind }) =>
@@ -245,16 +259,27 @@ export async function readItems(
   );
   const answers = await measureAll(
     [
-      { supply: info, options: { bot }, doors: [...new Set([...asCame, ...each])] },
-      ...FIGHTING_DAEMONS.flatMap((daemon) =>
+      {
+        supply: info,
+        patch: without,
+        options: { bot },
+        doors: [
+          ...new Set([...(daemons.length > 0 ? asCame : []), ...(packets.length > 0 ? each : [])]),
+        ],
+      },
+      ...daemons.flatMap((daemon) =>
         [true, false].map((owned) => ({
           supply: info,
+          patch: owned ? patch : without,
           options: { bot, change: { daemon, owned } },
-          doors: asCame.filter((d) => owners.get(d.id)!.includes(daemon) !== owned),
+          doors: asCame.filter(
+            (d) => owners.get(d.id)!.includes(daemon) !== owned || (owned && patch.length > 0),
+          ),
         })),
       ),
-      ...FIGHTING_PACKETS.map((packet) => ({
+      ...packets.map((packet) => ({
         supply: info,
+        patch,
         options: { bot, change: { packet } },
         doors: usable(packet),
       })),
@@ -282,15 +307,15 @@ export async function readItems(
     return { item, kind, price, byAct, byKind, all: across(byAct) };
   };
   return [
-    ...FIGHTING_DAEMONS.map((id, i) => {
+    ...daemons.map((id, i) => {
       const [on, off] = [rest[i * 2]!, rest[i * 2 + 1]!];
       const price = PRICES.daemons.byId[id] ?? PRICES.daemons.default;
       const cost = (side: Map<string, Fight>, d: string): number =>
         (side.get(d) ?? base!.get(d)!).cost;
       return reading(id, 'daemon', price, asCame, (d) => cost(off, d) - cost(on, d));
     }),
-    ...FIGHTING_PACKETS.map((id, i) => {
-      const on = rest[FIGHTING_DAEMONS.length * 2 + i]!;
+    ...packets.map((id, i) => {
+      const on = rest[daemons.length * 2 + i]!;
       const price = PRICES.packets.byId[id] ?? PRICES.packets.default;
       return reading(id, 'packet', price, usable(id), (d) => base!.get(d)!.cost - on.get(d)!.cost);
     }),

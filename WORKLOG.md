@@ -656,3 +656,62 @@ hops?), and if we need to change the XP curve to  get more evenly spaced
 levels". Why there: before the proof it would blur the user's calls and full
 runs, which are about `0.7.0`; after §194 the player and the first list would
 rest on a rule about to change. §192 goes on, since its list isn't signed.
+
+## Phase 192 — changes
+
+### 192a — doses (2026-12-31)
+
+`npm run lab -- flags` lists what §191's readings put past the signed bars, 20
+things, the ones signed at 191e and 190f. `ladders` reads the numbers of each
+off the game's own files, tries a few doses of every one on the same fights,
+and names one **way back** by rule (`wayBack`): an encounter's dose nearest its
+aim, and for the rest the smallest change that reads surely inside the bar, a
+price only where nothing else gets there. The rule is there so that §193's
+blind test has no eye in it; it isn't a proposal. BALANCE, 2026-12-31, has
+every rung.
+
+- **Enemies' levels do the work in the fights that are too easy.** Highwaymen
+  and the Deserters barely notice twice the morale or four more bodies; they
+  reach their aim at twice and 1.6 times today's levels, and the Wolfpack at a
+  third more. §193.5 changes where those levels come from.
+- **No number fixes the Plague Victims.** Twice the morale, a third more bodies
+  or twice the levels leave act 3's easiest fight between 0.5 and 0.7 morale by
+  the plain bot, for an aim of 4.8. It is ghouls and healers, and the ghoul is
+  the thing to change.
+- **Nor the Silent Mage.** "Try to recruit him" can't recruit him: four times
+  in five it costs 2 morale and otherwise nothing, while sitting down with him
+  gives morale or a level 10 mage. The least one-sided dose still leaves 2.7
+  between them. It wants other outcomes.
+- **The rares are held down by what a fall costs.** A rare's fall costs 2
+  morale and a common's 1. At 1, the telekinetic gains 0.73 a fight, the
+  cavalier 0.72 and the catapult 0.37, which puts the last two inside the bar
+  by itself. 191a had left open how much of the rares' gap that is.
+- **The telekinetic needs more than one number.** Only a Repulse three cells
+  wide gets near its rarity (+0.06 ± 0.15); every other dose leaves it at least
+  0.7 under.
+- **Mars has to lose three quarters of its strength or cost twice as much**:
+  +2 for +4 still saves 2.6 ± 0.3 times what its kind does for the price, +1
+  saves 1.6 ± 0.2, and a price of 86 for 40 puts it on the bar.
+- **The Talented Farmhand's prodigy** is a trap for the same reason:
+  each fall costs 3 morale. At 1 the event is no longer one-sided for sure
+  (0.7 ± 0.4 between its ways). His price hardly matters: 6 bits for 25 still
+  leaves 6.3.
+- **Hecate's zero is the bug in TODO** (two idols overwrite each other), and
+  her numbers are not the way to mend it, though four empowers a turn for one
+  would lift her to the middle.
+- **The rest have an easy dose:** the healer's cooldown at 3 seconds for 2,
+  Minerva at +1 defense for +2, Patch healing 2 for 6, Venom at 40 bits for
+  15, the Orange Mob's meal healing 8 for 4, the first event's bits at 38 for
+  25 and the Pitcher Plant's at 23 for 15.
+
+*Built on the way.* One reader for all four kinds under any change
+(`reads.ts`), which the ladders and the list share. A change that something
+else uses too, a spell two units cast say, is read against decks without the
+unit under the same change, or its effect on everyone else would count as the
+unit's own. Four mistakes caught before they reached a number here: a dose
+the game refuses (a level cap under zero) killed the run with no word of why,
+so a test now puts every dose of everything through the game's own checks; two
+changed prices on one list undid each other; a dose of the prodigy's sword read
+as today's; and what an event asks was read at each price on the runs that
+could pay it, so a lower price looked worse. Both prices are now read on the
+runs that could pay either.

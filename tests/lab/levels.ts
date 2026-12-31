@@ -14,6 +14,7 @@ import { SECTORS } from '../../src/config/sectors';
 import type { Door, Supply } from './doors';
 import type { Fight, FightOptions } from './fight';
 import { measureAll, type MeasureOptions } from './measure';
+import type { Patch } from './patch';
 import { meanOf, type Mean } from './stats';
 
 export const KINDS: readonly EncounterKind[] = ['normal', 'elite', 'boss'];
@@ -77,50 +78,88 @@ export function paid(fight: Pick<Fight, 'charges'>, pool: number): number {
   return sum;
 }
 
+export interface Drawn {
+  readonly own: readonly Door[];
+  readonly borrowed: readonly Door[];
+  /** All the doors its act's runs gave it, and whether the act's pool has it. */
+  readonly met: number;
+  readonly pooled: boolean;
+}
+
+/** Up to `n` doors to fight an act's encounter from: its own, then others of
+ *  its act and kind. */
+export function doorsOf(doors: readonly Door[], act: number, id: string, n: number): Drawn {
+  const { kind } = ENCOUNTERS.find((e) => e.id === id)!;
+  const entry = SECTORS[act - 1]!.encounters[kind].find((e) => e.encounterId === id);
+  const mine = doors.filter((d) => d.act === act);
+  const met = mine.filter((d) => d.encounter === id);
+  const own = met.slice(0, n);
+  const borrowed =
+    entry !== undefined && kind !== 'boss'
+      ? mine
+          .filter(
+            (d) =>
+              d.openedBy === 'node' &&
+              d.kind === kind &&
+              d.encounter !== id &&
+              d.hop >= (entry.minHop ?? 1),
+          )
+          .slice(0, n - own.length)
+      : [];
+  return { own, borrowed, met: met.length, pooled: entry !== undefined };
+}
+
+/** The measurements that fight an encounter from those doors by one bot, its
+ *  own first. */
+export const fightsOf = (
+  { own, borrowed }: Pick<Drawn, 'own' | 'borrowed'>,
+  id: string,
+  bot: FightOptions['bot'],
+  patch: readonly Patch[] = [],
+): { options: FightOptions; doors: readonly Door[]; patch: readonly Patch[] }[] => [
+  { options: { bot }, doors: own, patch },
+  { options: { bot, encounter: id }, doors: borrowed, patch },
+];
+
+/** An encounter fought from the same doors under each patch: one side a
+ *  patch, every side in the doors' order. */
+export async function fightsUnder(
+  { info }: Supply,
+  drawn: Pick<Drawn, 'own' | 'borrowed'>,
+  id: string,
+  patches: readonly (readonly Patch[])[],
+  bot: FightOptions['bot'],
+  options: MeasureOptions,
+): Promise<Fight[][]> {
+  const answers = await measureAll(
+    patches.flatMap((patch) =>
+      fightsOf(drawn, id, bot, patch).map((fights) => ({ supply: info, ...fights })),
+    ),
+    options,
+  );
+  return patches.map((_, i) =>
+    [drawn.own, drawn.borrowed].flatMap((side, k) =>
+      side.map((d) => answers[2 * i + k]!.get(d.id)!),
+    ),
+  );
+}
+
 export async function readLevels(
   { info, doors }: Supply,
   n: number,
   options: MeasureOptions,
 ): Promise<{ levels: Level[]; averages: ActAverage[] }> {
-  const plans = SECTORS.slice(0, 3).flatMap((sector, s) => {
-    const act = s + 1;
-    const mine = doors.filter((d) => d.act === act);
-    const met = new Map<string, Door[]>();
-    for (const door of mine) met.set(door.encounter, [...(met.get(door.encounter) ?? []), door]);
-    const pool = new Map(
-      KINDS.flatMap((kind) => sector.encounters[kind].map((e) => [e.encounterId, e.minHop ?? 1])),
-    );
-    return ENCOUNTERS.filter((e) => pool.has(e.id) || met.has(e.id)).map((e) => {
-      const own = (met.get(e.id) ?? []).slice(0, n);
-      const borrowed =
-        pool.has(e.id) && e.kind !== 'boss'
-          ? mine
-              .filter(
-                (d) =>
-                  d.openedBy === 'node' &&
-                  d.kind === e.kind &&
-                  d.encounter !== e.id &&
-                  d.hop >= pool.get(e.id)!,
-              )
-              .slice(0, n - own.length)
-          : [];
-      return {
-        act,
-        encounter: e,
-        pooled: pool.has(e.id),
-        met: met.get(e.id)?.length ?? 0,
-        own,
-        borrowed,
-      };
-    });
-  });
+  const plans = [1, 2, 3].flatMap((act) =>
+    ENCOUNTERS.map((e) => ({ act, encounter: e, ...doorsOf(doors, act, e.id, n) })).filter(
+      (p) => p.pooled || p.met > 0,
+    ),
+  );
   const bots: FightOptions['bot'][] = ['search', 'plain'];
   const answers = await measureAll(
     plans.flatMap((p) =>
-      bots.flatMap((bot) => [
-        { supply: info, options: { bot }, doors: p.own },
-        { supply: info, options: { bot, encounter: p.encounter.id }, doors: p.borrowed },
-      ]),
+      bots.flatMap((bot) =>
+        fightsOf(p, p.encounter.id, bot).map((fights) => ({ supply: info, ...fights })),
+      ),
     ),
     options,
   );

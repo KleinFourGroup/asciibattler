@@ -64,7 +64,7 @@ curve. No save bump and no new stream predicted.
 
 ## Phase 192 — changes
 
-- ☐ **192a — doses** (`none`): for each flag, a ladder on each of its
+- ☑ **192a — doses** (`none`): for each flag, a ladder on each of its
   numbers, on the same fights.
 - ☐ **192b — the check** (`none`): the best together on fights held back,
   then on whole runs before and after.

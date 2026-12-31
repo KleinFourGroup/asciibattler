@@ -29,13 +29,27 @@
  *   worth [--name=now] [--chooser=valued] [--from=1] [--count=440]
  *       all of the above on one page, output/lab/worth.html
  *
+ *   flags [--name=now]
+ *       what those readings flag, by the signed bars
+ *   ladders [--of=unit:telekinetic,encounter:cats@1] [--n=125] [--list=<file>]
+ *       a few doses of each number of each flagged thing, on the same fights;
+ *       --list writes the one each comes down to as a list for `list`
+ *   cases [--name=now]
+ *       five old settings the user called from play, and whether the lab
+ *       calls them the same way
+ *   list --of=<file> [--held=held] [--n=125] [--seeds=5001] [--runs=440]
+ *       a list of changes (tests/lab/list.ts has its form) on one page: every
+ *       row on a supply that no reading has used, and whole runs before and
+ *       after the list from seeds nothing has played
+ *
  * `--jobs=N` everywhere; 11 processes by default on the PC.
  */
 
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { BotName } from './bots';
+import { casesText, readCases } from './cases';
 import { runChecks } from './check';
 import {
   headCommit,
@@ -45,7 +59,19 @@ import {
   type SupplyInfo,
   type SupplyRun,
 } from './doors';
-import { levelsText, readLevels } from './levels';
+import type { Flag } from './flags';
+import {
+  flagsOf,
+  ladderText,
+  listOf,
+  readLadder,
+  wayBack,
+  type Ladder,
+  type Readings,
+} from './ladders';
+import { listText, loadList, readList } from './list';
+import { listPage } from './listPage';
+import { levelsText, readLevels, type ActAverage } from './levels';
 import { levelsPage } from './levelsPage';
 import { DEFAULT_JOBS, doAll } from './pool';
 import type { Stem } from './forks';
@@ -146,6 +172,22 @@ async function stemsAsked(): Promise<{ stems: Stem[]; chooser: Chooser }> {
   return { stems, chooser };
 }
 
+/** Everything read of the game as it is, from what is kept where it is. */
+async function readings(): Promise<Readings & { averages: ActAverage[] }> {
+  const supplied = loadSupply(name);
+  const options = { jobs, onProgress };
+  const { levels, averages } = await readLevels(supplied, 125, options);
+  const units = await readUnits(supplied, 400, 'plain', options);
+  const items = await readItems(supplied, 400, 'plain', options);
+  const { stems, chooser } = await stemsAsked();
+  const payoffs = await readPayoffs(stems, 200, chooser, options);
+  const events = await readEvents(stems, payoffs, { n: 150, runs: 150 }, chooser, options);
+  return { supply: supplied, levels, averages, units, items, payoffs, events, stems, chooser };
+}
+
+const nameOf = ({ kind, id, act }: Flag): string =>
+  `${kind}:${id}${act === undefined ? '' : `@${act}`}`;
+
 const BETWEEN: Readonly<Record<string, string>> = {
   valued: "the lab's own chooser, which drafts and buys by the units' and items' numbers here",
   plain: 'the plain bot of the fuzz harness',
@@ -193,14 +235,47 @@ else if (command === 'worths') {
   const payoffs = await readPayoffs(stems, 200, chooser, options);
   const asked = { n: number('n', 150), runs: number('runs', 150) };
   console.log(eventsText(await readEvents(stems, payoffs, asked, chooser, options)));
+} else if (command === 'flags') {
+  for (const f of flagsOf(await readings())) console.log(`${nameOf(f).padEnd(30)}${f.says}`);
+} else if (command === 'ladders') {
+  const read = await readings();
+  const asked = arg('of')?.split(',');
+  const flags = flagsOf(read).filter((f) => asked?.includes(nameOf(f)) ?? true);
+  if (asked !== undefined && flags.length !== asked.length)
+    throw new Error(`not all of ${asked.join(', ')} are flagged`);
+  const ladders: Ladder[] = [];
+  for (const flag of flags) {
+    const ladder = await readLadder(read, flag, number('n', 125), { jobs, onProgress });
+    ladders.push(ladder);
+    const best = wayBack(ladder);
+    console.log(`${ladderText(ladder)}\n  way back: ${best?.dial}, ${best?.from} → ${best?.to}\n`);
+  }
+  const file = arg('list');
+  if (file !== undefined)
+    writeFileSync(file, `${JSON.stringify(listOf('Every way back', ladders), null, 1)}\n`);
+} else if (command === 'cases') {
+  const read = await readings();
+  const bosses = read.averages.find((a) => a.act === 1 && a.kind === 'boss')!.full;
+  const known = { items: read.items, payoffs: read.payoffs, bosses };
+  console.log(casesText(await readCases(read.supply, known, read.chooser, { jobs, onProgress })));
+} else if (command === 'list') {
+  const file = arg('of');
+  if (file === undefined) throw new Error('list takes --of=<file>');
+  const known = await readings();
+  const held = loadSupply(arg('held') ?? 'held');
+  const [from, count, n] = [number('seeds', 5001), number('runs', 440), number('n', 125)];
+  const { info } = held;
+  if (from < info.from + info.count && info.from < from + count)
+    throw new Error("the whole runs' seeds are the supply's");
+  const seeds = Array.from({ length: count }, (_, i) => from + i);
+  const theirs = Array.from({ length: info.count }, (_, i) => info.from + i);
+  const { stems } = await collectStems(theirs, known.chooser, { jobs, onProgress });
+  const ground = { ...known, supply: held, stems };
+  const read = await readList(loadList(file), ground, { n, seeds }, { jobs, onProgress });
+  console.log(listText(read));
+  console.log(listPage(`${basename(file, '.json')}.html`, read, ground, { n, seeds }));
 } else if (command === 'worth') {
-  const supplied = loadSupply(name);
-  const options = { jobs, onProgress };
-  const units = await readUnits(supplied, 400, 'plain', options);
-  const items = await readItems(supplied, 400, 'plain', options);
-  const { stems, chooser } = await stemsAsked();
-  const payoffs = await readPayoffs(stems, 200, chooser, options);
-  const events = await readEvents(stems, payoffs, { n: 150, runs: 150 }, chooser, options);
+  const { supply: supplied, units, items, payoffs, events } = await readings();
   const worths = loadWorths();
   const between = BETWEEN[arg('chooser') ?? 'valued'] ?? arg('chooser')!;
   console.log(
@@ -208,7 +283,7 @@ else if (command === 'worths') {
   );
 } else {
   console.log(
-    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth   (tests/lab/cli.ts's header has the flags)",
+    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases   (tests/lab/cli.ts's header has the flags)",
   );
   process.exitCode = 1;
 }

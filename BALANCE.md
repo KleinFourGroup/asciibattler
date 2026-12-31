@@ -9009,3 +9009,163 @@ deltas. The pre-X H7c→O log lives at
   5.0 as act 1 opens and 7.7 at its boss, 8.2 to 10.2 in act 2, 10.6 to 11.8
   in act 3; standard deviation at one hop 0.55 to 0.81 past act 1's first
   few.
+- **2026-12-31, doses of every flagged thing's numbers (192a).** `npm run lab
+  -- ladders`, on the supply `now` (seeds 1 to 660 at `c74d5561`). Each cell is
+  a dose and what the thing reads under it, in its flag's own measure: morale
+  a fight for an encounter, morale a fight from its rarity's middle for a
+  unit, times what its kind saves for the price for an item, and morale
+  between the two best ways for an event. An encounter's doses are ranked by
+  the plain bot, in brackets or alone, and the best of each number is fought
+  by the searching bot, 125 fights each; the rest are the plain bot's, up to
+  375 fights an act. Bold is surely inside the bar. The way back is the dose
+  picked by rule (`wayBack`), for the check in 192b, and is no proposal.
+
+  | Flag | Number, and what it is today | Dose: what it reads |
+  |---|---|---|
+  | wolfpack | *as it is* | 1.58 ± 0.18 [2.84 ± 0.30] |
+  | wolfpack | the enemy's morale, 20 | 23: 2.84 ± 0.30 · 27: 2.96 ± 0.34 · 32: 3.76 ± 0.38 · 40: **2.61 ± 0.24 [4.75 ± 0.45]** |
+  | wolfpack | bodies in a wave, their levels held, 9 | 10: 2.40 ± 0.26 · 11: 3.02 ± 0.26 · 12: 3.64 ± 0.29 · 13: **2.85 ± 0.25 [4.07 ± 0.30]** |
+  | wolfpack | levels in a wave, against the squad's, 1.42 | 1.63: 3.66 ± 0.29 · 1.92: **4.11 ± 0.32 [6.11 ± 0.38]** · 2.27: 8.26 ± 0.48 · 2.84: 9.82 ± 0.48 |
+  | wolfpack | **way back** | levels in a wave, against the squad's, 1.42 → 1.92 |
+  | cats | *as it is* | 15.25 ± 0.73 [24.08 ± 0.97] |
+  | cats | the enemy's morale, 30 | 26: 21.68 ± 0.88 · 21: 18.18 ± 0.81 · 17: 15.81 ± 0.68 · 12: **7.50 ± 0.45 [11.45 ± 0.53]** |
+  | cats | bodies in a wave, their levels held, 8 | 7: 21.52 ± 0.90 · 6: 18.67 ± 0.89 · 5: 16.29 ± 0.78 · 4: **8.62 ± 0.40 [13.52 ± 0.65]** |
+  | cats | levels in a wave, against the squad's, 0.79 | 0.67: 22.59 ± 0.99 · 0.55: 21.57 ± 0.97 · 0.43: 17.83 ± 0.86 · 0.32: **10.05 ± 0.58 [12.34 ± 0.60]** |
+  | cats | how many of a wave's 8 are tiger, 2 | 1: 22.74 ± 1.07 · 3: 27.06 ± 1.13 · 0: 21.62 ± 1.07 · 4: 28.73 ± 1.06 |
+  | cats | **way back** | the enemy's morale, 30 → 12 |
+  | highwaymen | *as it is* | 0.83 ± 0.11 [0.97 ± 0.12] |
+  | highwaymen | the enemy's morale, 29 | 33: 0.97 ± 0.12 · 39: 1.22 ± 0.14 · 46: 1.22 ± 0.14 · 58: 1.41 ± 0.16 |
+  | highwaymen | bodies in a wave, their levels held, 12 | 13: 1.16 ± 0.14 · 14: 1.45 ± 0.16 · 15: 1.31 ± 0.16 · 16: 1.46 ± 0.16 |
+  | highwaymen | levels in a wave, against the squad's, 0.89 | 1.02: 1.33 ± 0.14 · 1.2: 2.42 ± 0.22 · 1.42: 3.54 ± 0.31 · 1.78: **3.91 ± 0.36 [4.37 ± 0.36]** |
+  | highwaymen | **way back** | levels in a wave, against the squad's, 0.89 → 1.78 |
+  | deserters | *as it is* | 1.48 ± 0.19 [1.91 ± 0.25] |
+  | deserters | the enemy's morale, 29 | 33: 1.91 ± 0.25 · 39: 2.42 ± 0.32 · 46: 2.45 ± 0.32 · 58: 2.84 ± 0.37 |
+  | deserters | bodies in a wave, their levels held, 12 | 13: 2.22 ± 0.29 · 14: 2.41 ± 0.27 · 15: 1.91 ± 0.25 · 16: 2.00 ± 0.25 |
+  | deserters | levels in a wave, against the squad's, 0.86 | 0.99: 2.17 ± 0.26 · 1.16: 3.65 ± 0.35 · 1.38: **4.24 ± 0.42 [5.28 ± 0.45]** · 1.72: 7.90 ± 0.60 |
+  | deserters | how many of a wave's 12 are healer, 1 | 0: 1.37 ± 0.18 · 2: 2.14 ± 0.31 · 3: 2.79 ± 0.40 |
+  | deserters | **way back** | levels in a wave, against the squad's, 0.86 → 1.38 |
+  | ronin-vs-mages | *as it is* | 12.86 ± 0.93 [16.12 ± 1.19] |
+  | ronin-vs-mages | the enemy's morale, 13 | 11: 13.79 ± 1.04 · 9: 11.93 ± 0.94 · 7: 9.11 ± 0.82 · 5: **5.50 ± 0.49 [6.73 ± 0.63]** |
+  | ronin-vs-mages | bodies in the mage wave, their levels held, 8 | 7: 14.55 ± 1.17 · 6: 11.66 ± 0.87 · 5: 8.75 ± 0.71 · 4: **4.52 ± 0.46 [6.39 ± 0.63]** |
+  | ronin-vs-mages | levels in the mage wave, against the squad's, 0.94 | 0.8: 14.12 ± 1.04 · 0.66: 13.30 ± 1.03 · 0.52: 10.98 ± 0.81 · 0.38: 7.58 ± 0.60 [9.77 ± 0.69] |
+  | ronin-vs-mages | levels in the ronin wave, against the squad's, 7.5 | 6.38: 16.12 ± 1.19 · 5.25: 16.12 ± 1.19 · 4.13: 16.12 ± 1.19 · 3: 16.12 ± 1.19 |
+  | ronin-vs-mages | the cap on levels in the ronin wave, over the squad's highest, 2 | 1: 15.96 ± 1.20 · 0: 15.81 ± 1.20 |
+  | ronin-vs-mages | the ronin's power, 3 | 4: 14.82 ± 1.04 · 5: 10.58 ± 0.81 [13.15 ± 1.03] |
+  | ronin-vs-mages | how often the mage wave comes, against 1 other, 2.5 | 1.25: 13.22 ± 0.87 · 5: 19.52 ± 1.54 · 0.625: 8.89 ± 0.63 [10.16 ± 0.63] · 10: 21.83 ± 1.90 |
+  | ronin-vs-mages | **way back** | bodies in the mage wave, their levels held, 8 → 4 |
+  | plagueVictims | *as it is* | 0.33 ± 0.11 [0.38 ± 0.12] |
+  | plagueVictims | the enemy's morale, 30 | 35: 0.38 ± 0.12 · 41: 0.44 ± 0.12 · 48: 0.44 ± 0.12 · 60: 0.58 ± 0.16 |
+  | plagueVictims | bodies in a wave, their levels held, 12 | 13: 0.47 ± 0.14 · 14: 0.57 ± 0.13 · 15: 0.56 ± 0.16 · 16: 0.50 ± 0.15 |
+  | plagueVictims | levels in a wave, against the squad's, 0.63 | 0.72: 0.31 ± 0.09 · 0.85: 0.40 ± 0.12 · 1.01: 0.73 ± 0.18 · 1.26: 0.65 ± 0.13 |
+  | plagueVictims | the healer's weight in the mix, 1 | 0.5: 0.33 ± 0.10 · 2: 0.54 ± 0.14 · 0.25: 0.33 ± 0.10 · 4: 0.56 ± 0.17 |
+  | plagueVictims | **way back** | none |
+  | healer | *as it is* | 0.60 ± 0.07 |
+  | healer | magic, 4 | 3: 0.42 ± 0.08 · 2: 0.24 ± 0.09 |
+  | healer | power, 1 | 2: 0.32 ± 0.08 · 3: **0.01 ± 0.09** |
+  | healer | heal_ally: cooldownSeconds, 2 | 2.5: 0.40 ± 0.08 · 3: **0.14 ± 0.10** |
+  | healer | heal_ally: rangeCells, 3 | 2: 0.23 ± 0.12 · 1: -0.15 ± 0.11 |
+  | healer | constitution, 16 | 8: 0.30 ± 0.10 |
+  | healer | luck, 3 | 1: 0.60 ± 0.07 |
+  | healer | speed, 6 | 2: 0.28 ± 0.12 |
+  | healer | mobility, 2 | 1: 0.62 ± 0.12 |
+  | healer | **way back** | heal_ally: cooldownSeconds, 2 → 3 |
+  | catapult | *as it is* | -0.52 ± 0.08 |
+  | catapult | power, 2 | 1: **-0.15 ± 0.08** |
+  | catapult | catapult_shot: cooldownSeconds, 3 | 2.25: -0.35 ± 0.10 · 1.5: **-0.00 ± 0.12** |
+  | catapult | catapult_shot: rangeCells, 6 | 8: -0.14 ± 0.11 · 10: **0.03 ± 0.12** |
+  | catapult | catapult_shot: minRangeCells, 4 | 3: -0.41 ± 0.10 · 2: -0.31 ± 0.11 |
+  | catapult | constitution, 20 | 30: -0.41 ± 0.11 |
+  | catapult | ranged, 10 | 16: -0.39 ± 0.09 |
+  | catapult | luck, 2 | 4: -0.49 ± 0.08 |
+  | catapult | defense, 2 | 4: -0.46 ± 0.10 |
+  | catapult | speed, 4 | 6: -0.41 ± 0.16 |
+  | catapult | mobility, -14 | -6: -0.22 ± 0.20 |
+  | catapult | catapult_shot: windup seconds, 2 | 1: -0.35 ± 0.14 |
+  | catapult | catapult_shot: travel seconds, 0.6 | 0.3: -0.51 ± 0.10 |
+  | catapult | **way back** | power, 2 → 1 |
+  | telekinetic | *as it is* | -1.50 ± 0.09 |
+  | telekinetic | defense, 0 | 1: -1.32 ± 0.10 · 2: -1.08 ± 0.11 |
+  | telekinetic | power, 2 | 1: -0.77 ± 0.10 |
+  | telekinetic | punch: rangeCells, 1 | 2: -1.23 ± 0.13 · 3: -0.92 ± 0.13 |
+  | telekinetic | repulse: radius, 1 | 2: -0.73 ± 0.14 · 3: 0.06 ± 0.15 |
+  | telekinetic | constitution, 20 | 30: -1.13 ± 0.17 |
+  | telekinetic | magic, 6 | 10: -1.30 ± 0.12 |
+  | telekinetic | luck, 3 | 5: -1.49 ± 0.09 |
+  | telekinetic | speed, 4 | 6: -1.36 ± 0.12 |
+  | telekinetic | mobility, 2 | 4: -1.75 ± 0.20 |
+  | telekinetic | punch: cooldownSeconds, 1.5 | 0.75: -1.32 ± 0.15 |
+  | telekinetic | punch: might, 1 | 3: -1.48 ± 0.10 |
+  | telekinetic | repulse: cooldownSeconds, 3 | 1.5: -1.39 ± 0.12 |
+  | telekinetic | repulse: windup seconds, 0.4 | 0.2: -1.34 ± 0.16 |
+  | telekinetic | repulse: recovery seconds, 0.3 | 0.15: -1.42 ± 0.14 |
+  | telekinetic | repulse: cells, 2 | 4: -1.36 ± 0.12 |
+  | telekinetic | **way back** | repulse: radius, 1 → 3 |
+  | cavalier | *as it is* | -0.57 ± 0.09 |
+  | cavalier | constitution, 22 | 28: -0.18 ± 0.11 · 34: **0.09 ± 0.11** |
+  | cavalier | power, 2 | 1: **0.15 ± 0.09** |
+  | cavalier | sabre: cooldownSeconds, 1.5 | 1.125: -0.15 ± 0.11 · 0.75: 0.39 ± 0.12 |
+  | cavalier | sabre: rangeCells, 1 | 2: 0.20 ± 0.13 · 3: 0.64 ± 0.13 |
+  | cavalier | strength, 4 | 6: -0.28 ± 0.13 |
+  | cavalier | luck, 4 | 6: -0.56 ± 0.09 |
+  | cavalier | defense, 2 | 4: 0.13 ± 0.15 |
+  | cavalier | speed, 6 | 10: 0.08 ± 0.16 |
+  | cavalier | mobility, 7 | 11: -0.60 ± 0.14 |
+  | cavalier | sabre: might, 2 | 4: -0.22 ± 0.13 |
+  | cavalier | sabre: critBase, 0.1 | 0.15: -0.57 ± 0.10 |
+  | cavalier | charge: cooldownSeconds, 10 | 5: -0.56 ± 0.09 |
+  | cavalier | charge: rangeCells, 5 | 7: -0.58 ± 0.11 |
+  | cavalier | charge: minRangeCells, 3 | 1: -0.57 ± 0.09 |
+  | cavalier | charge: recovery seconds, 0.3 | 0.15: -0.62 ± 0.13 |
+  | cavalier | charge: might, 2 | 4: -0.58 ± 0.09 |
+  | cavalier | charge: mightPerCell, 1 | 3: -0.48 ± 0.11 |
+  | cavalier | charge: critBase, 0.05 | 0.075: -0.55 ± 0.09 |
+  | cavalier | charge: cells, 1 | 3: -0.58 ± 0.10 |
+  | cavalier | **way back** | power, 2 → 1 |
+  | mars | *as it is* | 4.15 ± 0.32 |
+  | mars | buff mods strength add, 4 | 3: 3.47 ± 0.30 · 2: 2.60 ± 0.27 · 1: 1.60 ± 0.23 |
+  | mars | price, 40 | 86: 1.93 ± 0.15 · 172: **0.97 ± 0.07** |
+  | mars | **way back** | price, 40 → 172 |
+  | hecate | *as it is* | -0.00 ± 0.20 |
+  | hecate | empowersPerTurn, 1 | 2: 0.64 ± 0.20 · 3: 0.89 ± 0.22 · 4: **1.13 ± 0.23** |
+  | hecate | buff mods magic add, 4 | 5: 0.07 ± 0.19 · 6: 0.14 ± 0.19 · 7: 0.41 ± 0.20 |
+  | hecate | **way back** | empowersPerTurn, 1 → 4 |
+  | minerva | *as it is* | 2.41 ± 0.19 |
+  | minerva | buff mods defense add, 2 | 1: **1.21 ± 0.14** |
+  | minerva | price, 35 | 43: 1.97 ± 0.15 · 86: **0.98 ± 0.08** |
+  | minerva | **way back** | buff mods defense add, 2 → 1 |
+  | venom | *as it is* | 2.63 ± 0.12 |
+  | venom | poison: durationSeconds, 6 (shared with all poison) | 4.5: 2.50 ± 0.12 · 3: 2.35 ± 0.11 · 1.5: 1.85 ± 0.11 |
+  | venom | price, 15 | 20: 1.97 ± 0.09 · 40: **0.98 ± 0.05** |
+  | venom | **way back** | price, 15 → 40 |
+  | patch | *as it is* | 4.92 ± 0.00 |
+  | patch | amount, 6 | 4: 3.28 ± 0.00 · 2: **1.64 ± 0.00** |
+  | patch | price, 9 | 23: **1.92 ± 0.00** · 45: **0.98 ± 0.00** |
+  | patch | **way back** | amount, 6 → 2 |
+  | silent-mage | *as it is* | 3.56 ± 0.09 |
+  | silent-mage | damagePool, page "angered", "Ouch", 2 | 1: 2.68 ± 0.09 · 3: 4.44 ± 0.09 · 4: 5.32 ± 0.09 · 6: 7.08 ± 0.09 |
+  | silent-mage | healPool, page "quiet", "Well, that was peaceful", 1 | 2: 3.88 ± 0.08 · 3: 4.18 ± 0.09 |
+  | silent-mage | **way back** | damagePool, page "angered", "Ouch", 2 → 1 |
+  | prodigy | *as it is* | 6.71 ± 0.03 |
+  | prodigy | spendBits, page "payment", "Perhaps some bits will cheer him up", 25 | 13: 6.45 ± 0.03 · 38: 6.91 ± 0.03 · 6: 6.29 ± 0.03 · 50: 6.95 ± 0.03 · 75: 6.94 ± 0.03 |
+  | prodigy | the prodigy's constitution, 20 | 30: 3.90 ± 0.41 |
+  | prodigy | the prodigy's strength, 2 | 4: 5.09 ± 0.39 |
+  | prodigy | the prodigy's luck, 4 | 6: 6.47 ± 0.11 |
+  | prodigy | the prodigy's defense, 1 | 3: 4.09 ± 0.33 |
+  | prodigy | the prodigy's speed, 5 | 7: 6.02 ± 0.31 |
+  | prodigy | the prodigy's mobility, 4 | 6: 7.86 ± 0.47 |
+  | prodigy | the prodigy's power, 3 | 1: 0.71 ± 0.39 |
+  | prodigy | the prodigy's sword: cooldownSeconds, 1.5 (shared with mercenary, soldier, draftee) | 0.75: 4.14 ± 1.17 |
+  | prodigy | the prodigy's sword: rangeCells, 1 (shared with mercenary, soldier, draftee) | 3: 0.95 ± 0.95 |
+  | prodigy | the prodigy's sword: might, 3 (shared with mercenary, soldier, draftee) | 5: 6.80 ± 0.92 |
+  | prodigy | the prodigy's sword: critBase, 0.05 (shared with mercenary, soldier, draftee) | 0.075: 5.80 ± 0.46 |
+  | prodigy | **way back** | the prodigy's power, 3 → 1 |
+  | orange-mob | *as it is* | 3.36 ± 0.04 |
+  | orange-mob | healPool, page "nope", "Delicious!", 4 | 2: 4.67 ± 0.04 · 6: 2.25 ± 0.04 · 1: 5.43 ± 0.04 · 8: **1.29 ± 0.04** · 12: 0.37 ± 0.40 |
+  | orange-mob | gainBits, page "help", "Happy to help, lad", 7 | 4: 3.24 ± 0.03 · 11: 3.51 ± 0.05 · 2: 3.16 ± 0.02 · 14: 3.63 ± 0.07 · 21: 3.90 ± 0.10 |
+  | orange-mob | **way back** | healPool, page "nope", "Delicious!", 4 → 8 |
+  | sector-1-start | *as it is* | 2.80 ± 0.00 |
+  | sector-1-start | gainBits, page "start", "A pile of bits", 25 | 13: 4.05 ± 0.00 · 38: **0.50 ± 0.00** · 6: 4.05 ± 0.00 · 50: **1.62 ± 0.00** · 75: 6.04 ± 0.00 |
+  | sector-1-start | **way back** | gainBits, page "start", "A pile of bits", 25 → 38 |
+  | pitcher-plant | *as it is* | 2.66 ± 0.01 |
+  | pitcher-plant | gainBits, page "start", "Rummage through his pockets!", 15 | 8: 3.27 ± 0.01 · 23: **1.97 ± 0.01** · 4: 3.62 ± 0.01 · 30: **1.36 ± 0.01** · 45: **0.06 ± 0.01** |
+  | pitcher-plant | **way back** | gainBits, page "start", "Rummage through his pockets!", 15 → 23 |

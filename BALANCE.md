@@ -8992,3 +8992,20 @@ deltas. The pre-X H7c→O log lives at
   | fox-hunt (77) | Take the deal. → Leave a donation. | +1.8 ± 0.2 | +2.6 ± 0.3 | +3.8 ± 3.0 |
   | fox-hunt (77) | Take the deal. → Get back to your travels. | −0.5 ± 0.0 | −0.8 ± 0.2 | +5.5 ± 3.3 |
   | fox-hunt (77) | March through the fight. | −1.1 ± 0.4 | −1.8 ± 0.5 | −9.3 ± 3.7 |
+- **2026-12-31, what a level is worth (after 191e).**
+  `scratch/191/levelworth.ts`: every unit of the deck k levels up or down,
+  stats rebuilt, against the level budget the deck as saved would have met
+  (`levelBudgetMultiplier` at M / (M + k), M the deck's mean level to the
+  nearest half). Morale saved a fight, 200 fights an act, plain bot; today's
+  fights cost 9.31, 8.76 and 7.00 by act.
+
+  | Deck | Act 1 | Act 2 | Act 3 | All |
+  |---|---|---|---|---|
+  | −1 | −1.57 ± 0.31 | −2.23 ± 0.38 | −0.59 ± 0.31 | −1.46 ± 0.19 |
+  | +1 | +1.54 ± 0.32 | +1.37 ± 0.29 | +0.91 ± 0.27 | +1.28 ± 0.17 |
+  | +3 | +3.42 ± 0.43 | +3.27 ± 0.40 | +2.25 ± 0.27 | +2.98 ± 0.22 |
+
+  The plain supply's mean deck level (660 runs, `levelspread.ts`):
+  5.0 as act 1 opens and 7.7 at its boss, 8.2 to 10.2 in act 2, 10.6 to 11.8
+  in act 3; standard deviation at one hop 0.55 to 0.81 past act 1's first
+  few.

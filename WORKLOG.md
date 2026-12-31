@@ -602,11 +602,12 @@ that. Across all of them the runs give 1.02 ± 0.10 of what the prices say.
   run 6.8 ± 0.5 morale, 7.1 ± 2.1 by the runs: strength 2 at level 1, and 3
   morale each time he falls. Ten levels above the deck he breaks even.
 
-### 191e — the first full reading (2026-12-30, unread)
+### 191e — the first full reading (2026-12-30, signed 2026-12-31)
 
 `npm run lab -- worth` writes `output/lab/pages/worth.html`: units against
 their rarity's middle, items against their price, events by what each way
-leaves. Put to the user with a lean on each number, and what it would flag:
+leaves. The user signed all three numbers as leaned ("I agree with these
+lines"); each, and what it flags:
 
 - *A unit* is flagged when it stands surely more than 0.35 morale a fight from
   its rarity's middle: the telekinetic (−1.50), the cavalier (−0.57), the
@@ -623,3 +624,25 @@ leaves. Put to the user with a lean on each number, and what it would flag:
 The rule signed for rarities, each middle above the one below, fails for rares
 (−0.18, under the commons' −0.11) and legendaries (+0.03, under the uncommons'
 +0.23), whatever the bar.
+
+### What a level is worth (2026-12-31, after the stop)
+
+At the stop the user called levels not mattering "very concerning, and
+indicative of us needing a deeper mechanical change", and asked whether
+looking into it fits this round. Read before answering
+(`scratch/191/levelworth.ts`, `levelspread.ts`; BALANCE, 2026-12-31):
+
+- **A level is worth something; the enemies take it back.** The whole deck a
+  level up, against the wave the deck as saved would have met, saves 1.28 ±
+  0.17 morale a fight, and three levels up 2.98 ± 0.22, about what Mars does.
+  With the wave following the deck, as in the game, the same three levels read
+  −0.34 ± 0.21 (191d).
+- **All 46 waves follow the roster's mean level**, so nothing that gives levels
+  helps: a fight's XP, a rest's, a recruit's bonus level.
+- **It was chosen, and noticed.** The budget was tied to the average level as
+  "the clean curve we want" (`archive/post-f-roadmap.md`), and on 2026-06-10 a
+  level-10 roster read the same as a level-5 one, "a treadmill, the matchup is
+  RELATIVE" (`archive/balance-h7c-O-log.md`).
+- **Runs lie close together in level**: at one place on the map the plain
+  bot's decks spread by a standard deviation of about 0.65, nine in ten within
+  about a level of the average. That bot doesn't try to level.

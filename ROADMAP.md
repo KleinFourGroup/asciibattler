@@ -12,7 +12,7 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-183.md` to
 `-188.md`) and its session reports beside it; before it
 [archive/post-172-roadmap.md](archive/post-172-roadmap.md) (Round 14).
 
-**Status: Round 15.5 cut and signed 2026-12-30, §190 under way.** The
+**Status: Round 15.5 cut and signed 2026-12-30, §190 and §191 done.** The
 spec is [round-15.5-spec.md](round-15.5-spec.md). The charter, the decision
 points and the exit are in META-ROADMAP §"Round 15.5 — The fight lab"; its
 riders are TODO's "Round 15.5".
@@ -59,7 +59,7 @@ curve. No save bump and no new stream predicted.
   both files on the same seeds.
 - ☑ **191d — events and bits** (`none`): each choice forced from the same
   save, and what pays in bits, on whole runs with that bot.
-- ◐ **191e — the first full reading** (`stop`): the user sets how far from
+- ☑ **191e — the first full reading** (`stop`): the user sets how far from
   its rarity or its price is too far, and when an event is one-sided.
 
 ## Phase 192 — changes

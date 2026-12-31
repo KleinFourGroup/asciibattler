@@ -130,8 +130,9 @@ copy saves a fight. The arms: (a) every unit alike, whatever its rarity;
 (b) worth rises with rarity; (c) no rule, the lab only ranks them. Lean:
 **(b)**, in two parts: the middle of each rarity is above the one below,
 and a unit is flagged when it stands far from its own rarity's middle. How
-far is "far" waits for the first full reading, a stop, since the pilot's
-squads were random. In the pilot the nine rares averaged −0.27, under the
+far is "far" waited for the first full reading, since the pilot's squads
+were random. **Signed 2026-12-31 (191e): surely more than 0.35 morale a
+fight from its rarity's middle.** In the pilot the nine rares averaged −0.27, under the
 commons' −0.04 and the uncommons' +0.19, and three of them were the
 bottom three (the cavalier, the catapult and the telekinetic).
 
@@ -139,7 +140,10 @@ bottom three (the cavalier, the catapult and the telekinetic).
 against its price where it has one: a daemon or packet is flagged when it
 is worth much more or much less than others at its price, and an event when
 one of its choices is right for nearly every run. Lean: **as written**, with
-the same stop for the numbers. What pays in bits or units is read on whole
+the same stop for the numbers. **Signed 2026-12-31 (191e):** a daemon or a
+packet when what it saves for its price is surely over twice, or under
+half, the middle of its kind; an event when one way is best on nine saves
+in ten and leaves at least 2 morale more than the next that differs. What pays in bits or units is read on whole
 runs, since no single fight shows it.
 
 **4. The cases the lab must agree with.** Four old settings the user called

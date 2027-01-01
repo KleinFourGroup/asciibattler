@@ -22,3 +22,110 @@ worth", with the user's two questions of 2026-12-31 (how often the map's level
 rises, and whether the XP curve changes too); BALANCE.md, "Balancing with the
 lab" and the run log's "what a level is worth"; `process/planning.md`, "Phase
 kickoff".
+
+### The user's answers on §193's close (2027-01-01)
+
+- *The five full runs* are played after this phase, on the setting the user
+  picks in it, and no longer on `0.7.0` ("Yes, move the five runs to after
+  §193.5!"). A finished run replays on the commit that recorded it, so a save
+  bump can't spoil it; what decides it is that §194's player has to play the
+  game where levels matter, and that the user tries the setting here anyway.
+  ROADMAP §194 and the charter say so.
+- *The lab's readings go to the box*: "this lab was a bit too intensive to be
+  running on my local PC" (`process/measurement.md`).
+- *Stormcallers and shamans* read as average surprised the user: "Maybe they
+  just scale really well". The lab reads a unit at the squad's level or one
+  over, so it can't say; 193.5c reads each unit well over the squad's level.
+
+### The audit (2027-01-01)
+
+Read at `f76f2f49`, and on the saves of the supply `now`; no fight was fought.
+
+*Where a level comes from today.*
+
+- **Waves:** every level budget is the squad's mean level times a factor times
+  the hand (`resolveLevelBudget`), all 46 of them.
+- **The duellists follow the best unit.** Six waves have a cap of the squad's
+  highest level plus 2 (one of 24). In the two that field one unit, the ronin of
+  Ronin and Mages and the adventurer of his fight with guards, the budget is
+  several units' worth, so the cap is the level: a squad's best unit sets how
+  strong they are. The highest stands 2.8, 4.5 and 5.6 levels over the mean at
+  the three bosses, so the map needs a second line, for the highest.
+- **Camps:** the hand's mean level plus each member's own delta
+  (`squadLevelOf`, in sim). To follow the map the level has to ride the
+  encounter, which a save holds.
+- **Recruits, the port's units, a reward's units:** the squad's mean, recruits
+  with a bonus (`AfterFight.ts`, `Port.ts`).
+- **Escalation** multiplies the budget on top, and goes on doing so.
+- A wave shares out one total, so a place's level can be a fraction: 5.3
+  against five units is 33 levels where 5.0 is 31.
+
+*How fast a squad levels.* A unit banks about the same XP an act (950, 1,060,
+840 between an act's first fights and its boss), and the next level costs more each
+time, 294 at level 5 and 699 at 11. So the average squad gains 2.7, 2.0 and 1.2
+levels by act. On paper, with the XP as it is (`scratch/193/xpcurve.py`):
+
+| next level costs | act 1 | act 2 | act 3 | ends at |
+|---|---|---|---|---|
+| today, 50 × level^1.1 | 5.0 → 7.7 | 8.2 → 10.2 | 10.6 → 11.8 | 11.8 |
+| milder, 150 × level^0.4 | 5.0 → 8.1 | 8.8 → 11.6 | 12.3 → 14.3 | 14.3 |
+| flat, 294 | 5.0 → 8.2 | 9.0 → 12.6 | 13.5 → 16.4 | 16.4 |
+
+The rising cost is also a brake: a squad ahead pays more for its next level, so
+it is caught up with. Flat takes the brake off.
+
+*What moves a run's level* (BALANCE, 2027-01-01): not much. At act 1's boss a
+run with a rest behind it stands 0.2 levels over one without, and one with an
+elite 0.6 over. Nine runs in ten are within about 1.3 levels of the average. At
+1.28 morale a fight for a level, that is 1.7 either way: enough to feel against
+4, 8 and 12, and not enough to run away with a run. These are the plain bot's
+runs, which don't try to level.
+
+*How often the map's level should rise*, the user's first question, on paper.
+One level for the whole of act 1 would be about 6.4. The average squad meets it
+at 5.0, so its first fight costs about 2 more than today's, and its boss, met
+at 7.7, about 2 less: an act hardest at its start. Steps of three hops do the
+same in small. Rising every hop keeps an average run's fights as they are
+signed, and what a run has over the average is what its levels buy.
+
+### The cut, put to the user (2027-01-01)
+
+- **193.5a — the lab on a rented box** (`none`): the box scripts run a lab
+  command and bring its fights back under the same names. One reading fought in
+  both places must be equal, with a control that fails. Each new box is timed
+  first (TODO, "A box's pace").
+- **193.5b — the dial** (`none`): enemies at the squad's level, the map's, or
+  between, the map's a line over each act's hops, with one for the highest.
+  Waves, bosses, duellists and camps. Off as shipped, and then byte-identical.
+  Predicted: RunSnapshot v54, for the camps' level; no World bump, no stream;
+  the smoke fires.
+- **193.5c — the settings read** (`none`): the map's level by hop, by act, and
+  halfway between squad and map, on the same fights; what a level, a rest and
+  an elite then buy; how the weakest quarter of runs fares; each unit well over
+  the squad's level, which is the user's question about stormcallers.
+- **193.5d — the XP curve** (`none`): today's and the milder one on the best of
+  those, the map's line drawn again for each.
+- **193.5e — the page** (`stop`): the settings side by side; the user picks
+  what to play.
+- **193.5f — the map says it** (`batch`): each place's enemy level on the map,
+  with the squad's own beside it. Script: does the number match the fight you
+  walk into, and can you still read the map; wrong is either.
+- **193.5g — the user plays it** (`stop`): on a clean build, for as many runs as
+  it takes to say keep, change or drop. Runs on a setting that is kept count
+  towards the five.
+- **193.5h — it becomes the game** (`none`): the setting on, the tests' seeds
+  and the journal corpus taken again, every reading of §190 and §191 again on
+  the box, and the curve held by an average run.
+
+*The box.* About 100 CPU-hours in all, an estimate from the kept fights' clocks:
+about half before the page and half for 193.5h's full reading. On `cpx42`s (8
+cores, $0.1314 an hour, read today) that is 13 to 25 box-hours, the range being
+§180's fast and slow boxes: $2 to $4.
+
+*Calls, with leans.* (1) The map's level rises every hop. (2) The XP curve is
+read second and chosen on the page; the lean is the milder one if the map rule
+holds with it. (3) Waves, bosses, duellists and camps follow the map; recruits,
+the port's units and rewards stay with the squad, so that a lead isn't diluted
+by every recruit. If the weakest runs then fall too far behind, recruits come at
+the higher of the two. (4) The map shows enemy levels. (5) Box time up to $5
+for the phase.

@@ -125,9 +125,9 @@ average run.
 
 The research phase, on the terms of `archive/round-15-spec.md`, B7. Cut at
 its kickoff, which sets its scope, its clock and its aim; the aim is read
-off about five full runs the user plays on `0.7.0` before then, replayed
-and fought by the bot on that version's code. Before its first box: a
-box's pace.
+off about five full runs the user plays after §193.5, on the level setting
+they pick there (signed 2027-01-01; on `0.7.0` before), replayed and fought
+by the bot on that version's code. Before its first box: a box's pace.
 
 ## Phase 195 — the first list
 

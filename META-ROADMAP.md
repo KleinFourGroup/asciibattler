@@ -1404,7 +1404,8 @@ cheap whole runs that supply decks, levels, items and morale, as saves a
 fight is opened from (2026-12-30: so a run needs neither a chosen starting
 morale nor a way past a defeat). The measured worth of units and items, in place of
 the two weight vectors and the prior table; ladders of doses on the same
-fights; the list. A few full runs the user plays on `0.7.0`, from a backup
+fights; the list. A few full runs the user plays after §193.5, on the level setting they
+pick there (2027-01-01; on `0.7.0` before), from a backup
 file kept out of the repo, replayed and fought again by the bot on that
 version's code, to say whether it plays like a person (2026-12-30: older
 runs can't serve, since the bot plays no older version). Beside every number the lab

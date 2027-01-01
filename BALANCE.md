@@ -9076,3 +9076,16 @@ deltas. The pre-X H7c→O log lives at
   0.6, act 3 +1.2 ± 0.6; Adventurer with Guards act 2 −0.2 ± 0.4, act 3 −1.3 ±
   0.5; Bandit King −1.7 ± 1.0; Warband Vanguard −1.4 ± 1.2; Dark Magic Posse
   −1.4 ± 1.1; together −0.20 ± 0.23. The other 21: −0.43 ± 0.11.
+- **2027-01-01, what goes with a run's level (§193.5's audit).**
+  `scratch/193/lvdrive.ts` on the supply `now`'s saves as each act's boss
+  opens, the plain bot, no fight fought. A deck's mean level by the places
+  behind it in the act, runs in brackets; not paired, and a rest or an elite
+  stands where another node would have.
+
+  | At the boss of | no rest | one | two | no elite | one | two | fewest units (quarter) | most |
+  |---|---|---|---|---|---|---|---|---|
+  | act 1 (587) | 7.57 (199) | 7.76 (332) | 7.85 (56) | 7.41 (325) | 8.01 (246) | 8.94 (16) | 7.28 at 12.4 | 7.99 at 15.5 |
+  | act 2 (294) | 10.01 (92) | 10.25 (174) | 10.36 (27) | 10.21 (150) | 10.15 (137) | | 10.07 at 16.6 | 10.27 at 21.1 |
+  | act 3 (156) | 11.75 (53) | 11.84 (92) | 12.20 (11) | 11.71 (76) | 11.89 (73) | | 11.70 at 21.4 | 12.03 at 27.2 |
+
+  The highest unit stands 2.8, 4.5 and 5.6 levels over the mean at the three.

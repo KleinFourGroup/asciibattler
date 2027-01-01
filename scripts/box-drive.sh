@@ -29,8 +29,8 @@
 #   Queue file: one batch per line = its fuzz args; blank lines and
 #   #-comments are skipped. Each fetched batch must hold a non-empty
 #   artifact for stand-down to proceed: by default the batch's own, so a
-#   queue may mix kinds (a `--search` line writes best-strategy.json,
-#   every other line summary.csv); --artifact=<file> names one file for
+#   queue may mix kinds (a `--search` line writes best-strategy.json, a
+#   `lab …` line lab.tgz, every other line summary.csv); --artifact=<file> names one file for
 #   every batch instead. --plan prints each batch with the artifact its
 #   fetch will check, and exits before the pre-flight and the box.
 #   --carry=<file> hands one local file to every launch (box-batch.sh says
@@ -128,13 +128,15 @@ fi
 
 # The artifact a batch's fetch must find: --artifact for every batch when
 # given, else the batch's own (a search writes best-strategy.json and no
-# summary.csv, tests/fuzz/commands/search.ts).
+# summary.csv, tests/fuzz/commands/search.ts; a line that begins with `lab`
+# runs the fight lab, box-batch.sh).
 artifact_for() {
   if [ -n "$ARTIFACT" ]; then
     echo "$ARTIFACT"
     return
   fi
   case " $1 " in
+    " lab "*) echo lab.tgz ;;
     *" --search "*) echo best-strategy.json ;;
     *) echo summary.csv ;;
   esac
@@ -287,7 +289,7 @@ if [ -n "$RESUME" ]; then
     ANOMALIES+=("${BID[$RUNNING]} (line $((RUNNING + 1))) has no exit code, and the box runs no batch: it died there")
   fi
 
-  echo "[$(ts)] resuming on box $BOX ($BOXNAME), ${PROCS} fuzz CLI process(es) running there:"
+  echo "[$(ts)] resuming on box $BOX ($BOXNAME), ${PROCS} CLI process(es) running there:"
   for i in "${!QUEUE[@]}"; do
     echo "  line $((i + 1))/${#QUEUE[@]}: ${ACTION[$i]}${BID[$i]:+ ${BID[$i]}} · $(artifact_for "${QUEUE[$i]}") <- ${QUEUE[$i]}"
   done

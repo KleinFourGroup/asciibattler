@@ -460,18 +460,9 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   would stop each reader deriving "won" its own way. The lab
   kept the file (193d).
 
-- [ ] **A box's pace, revisited once the fight lab works** (signed at
-  §180's close, 2026-12-17, as a revisit). Three of the five §180 boxes
-  whose speed was read ran at about half the others' speed, which nothing
-  inside the VM shows: 180d's results came about 3.5 hours later than
-  told, and 180i used about 7 box hours past the ask. The candidate guard:
-  `box-drive.sh` times a fixed short leg on each new box before its queue
-  and prints it against a fast box's, so a slow draw can be swapped in the
-  first minutes. Held because the rework may change what a board runs
-  and how often a box is needed (`archive/worklog-phase-180.md`, "The
-  §180 close"). Until then an ask for box hours quotes the range the run
-  log records, a slow box at about twice a fast one's time. Revisit when
-  the lab works, before its first large batch.
+- [x] ✅ **A box's pace, revisited once the fight lab works.**
+  `box-launch.sh create` times every new box (`process/measurement.md`, "The
+  measurement box"; why, `archive/worklog-phase-180.md`, "The §180 close").
 
 - [ ] **The telekinetic and the cavalier, kit questions** (watches since
   §171, carried here by the user's call at 180f, 2026-12-16). The rare

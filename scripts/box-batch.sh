@@ -19,6 +19,12 @@
 #   scripts/box-batch.sh <user@host> run    [--carry=<file>] -- <fuzz args…>   # launch + poll loop + fetch (in-session batches)
 #
 #   scripts/box-batch.sh root@<ip> run -- --count=120 --scripts --jobs=8
+#   scripts/box-batch.sh root@<ip> run -- lab levels --name=now --jobs=8
+#
+# Args that begin with `lab` run the fight lab (`npm run lab`) in place of the
+# fuzz CLI. What it keeps stays on the box, where the next batch reads it, and
+# the files a batch wrote or added to come back as its lab.tgz, which `fetch`
+# joins to the kept fights here (`npm run lab -- take`).
 #
 # --carry takes one local file the commit does not hold (a strategy file an
 # old commit's loader can read, say) to /root/carry/<its name> on the box,
@@ -27,7 +33,7 @@
 # back, and a launch without --carry leaves no earlier file behind.
 #
 # `list` is what box-drive.sh --resume reads: a first line `procs<TAB><n>`
-# (the box's running fuzz CLI processes), then per batch, in launch order,
+# (the box's running fuzz and lab CLI processes), then per batch, in launch order,
 # `batch<TAB><id><TAB><done|running><TAB><exit code|-><TAB><carry sha256|->
 # <TAB><args>`, the args as the launch wrote them (each %q-quoted, from
 # this side's printf).
@@ -113,7 +119,9 @@ launch() {
   # processes. It is off the per-commit smoke, so it runs here, once per HEAD:
   # a cohort launches many times at one HEAD. The pass is recorded under
   # output/, which git ignores, so the tree stays clean for the guard above.
+  # The lab splits its work its own way.
   case " $FUZZ_ARGS " in
+    " lab "*) ;;
     *" --jobs="*)
       local pass="output/jobs-parity/$local_head"
       if [ ! -f "$pass" ]; then
@@ -172,8 +180,16 @@ if [ -n "$carry_name" ]; then
   cp "$carry_dir/$carry_name" "$bdir/carry/"
   echo "carried $carry_name (sha256 ${carry_sum:0:8}) → $carry_dir/$carry_name"
 fi
-nohup bash -c "npm run fuzz -- $fuzz_args --out=$bdir; echo \$? > $bdir/exit-code" \
-  > "$bdir/batch.log" 2>&1 < /dev/null &
+case "$fuzz_args" in
+  "lab "*)
+    cmd="npm run lab -- ${fuzz_args#lab }; code=\$?"
+    new="{ echo output/lab; find output/lab -type f -newer $bdir/args; }"
+    cmd="$cmd; mkdir -p output/lab; $new | tar czf $bdir/lab.tgz --no-recursion -T -"
+    cmd="$cmd; echo \$code > $bdir/exit-code"
+    ;;
+  *) cmd="npm run fuzz -- $fuzz_args --out=$bdir; echo \$? > $bdir/exit-code" ;;
+esac
+nohup bash -c "$cmd" > "$bdir/batch.log" 2>&1 < /dev/null &
 echo "launched $id (box pid $!) at ${head:0:7}"
 REMOTE
 }
@@ -189,7 +205,7 @@ d=output/batches/$id
 if [ -f "$d/exit-code" ]; then
   echo "batch $id: DONE (exit $(cat "$d/exit-code"))"
 else
-  echo "batch $id: RUNNING ($(pgrep -cf 'tests/fuzz/cli[.]ts' || true) cli processes)"
+  echo "batch $id: RUNNING ($(pgrep -cf 'tests/(fuzz|lab)/cli[.]ts' || true) cli processes)"
 fi
 echo "--- batch.log tail ---"
 tail -n 8 "$d/batch.log"
@@ -220,7 +236,11 @@ fetch() {
   mkdir -p "$dest"
   scp -q -r "${SSH_OPTS[@]}" "$BOX:$REPO_DIR/output/batches/$id/." "$dest/"
   echo "fetched → $dest (exit $(cat "$dest/exit-code"))"
-  if [ -f "$dest/summary.csv" ]; then
+  if [ -f "$dest/lab.tgz" ]; then
+    mkdir -p "$dest/lab"
+    tar xzf "$dest/lab.tgz" -C "$dest/lab"
+    npm run -s lab -- take "--from=$dest/lab/output/lab"
+  elif [ -f "$dest/summary.csv" ]; then
     local sum
     sum=$(sha256sum "$dest/summary.csv" | cut -d' ' -f1)
     echo "summary.csv sha256 ${sum:0:8} ($sum)"
@@ -236,7 +256,8 @@ set -euo pipefail
 # (the §57f2 self-match burn). Killing the cli.ts tree lets the nohup wrapper
 # fall through and write the exit-code sentinel, so the batch reads as DONE
 # (non-zero) rather than hanging forever as RUNNING.
-if pkill -f 'tests/fuzz/cli[.]ts'; then
+# The lab's processes are named too: they outlive their parent until they write.
+if pkill -f 'tests/((fuzz|lab)/cli|lab/worker)[.]ts'; then
   echo "killed the running cli.ts process tree"
 else
   echo "nothing running"
@@ -248,7 +269,7 @@ list_batches() {
   box "$REPO_DIR" <<'REMOTE'
 set -euo pipefail
 cd "$1"
-printf 'procs\t%s\n' "$(pgrep -cf 'tests/fuzz/cli[.]ts' || true)"
+printf 'procs\t%s\n' "$(pgrep -cf 'tests/(fuzz|lab)/cli[.]ts' || true)"
 [ -d output/batches ] || exit 0
 # The glob sorts by name, and an id starts with its launch time.
 for d in output/batches/*/; do

@@ -160,3 +160,29 @@ ran the same batches in 5 to 6 minutes against about 18
 sizes from 8 cores up cost about the same a core. `cpx42` is $0.1114 in Helsinki
 against $0.1314 in the two places `box-launch.sh` tries first, so 193.5a asks
 for Helsinki: 12 to 24 box-hours are $1.35 to $2.70.
+
+*Call 5 signed* (2027-01-01): "Ah, so actually the cheapness I was remembering
+was the Helsinki discount, which might postdate our last box run. The plan is
+signed!" So `cpx42`s, Helsinki first, up to $5 for the phase, and there it stops
+and asks. The old fallback order had the three places at one price.
+
+### 193.5a, the scripts (2027-01-01)
+
+Args that begin with `lab` run the fight lab in place of the fuzz CLI, in
+`box-batch.sh` and in a driver's queue. The box keeps what it has fought for its
+next batch. A batch brings home the files it wrote or added to, and the fetch
+joins them to the fights kept here (`tests/lab/take.ts`). A kept file is named
+by what it answers for, the code included, so a fight that both machines have
+must be the same one: the join compares every such pair and takes nothing if one
+differs. That is the check that the two machines agree, on every fetch.
+
+`box-launch.sh create` times each new box before it gets work (`npm run lab --
+pace`): every process plays the same twelve whole runs at once, so the seconds
+compare whatever the number of cores. This PC takes 45 s with eight at once.
+
+*Checked* against the fake box that §171's resume mode was built on
+(`scratch/1935/harness/`): its 11 scenarios and three for the lab (two lab lines
+beside a fuzz line; a failed lab batch; a join that refuses) pass, and six
+broken copies of the scripts each fail on the check meant for them. Eleven at
+once had failed first, on old scenarios too, from load alone. The real box, and
+one reading fought in both places, come with 193.5b pushed.

@@ -48,6 +48,12 @@
  *       row on a supply that no reading has used, and whole runs before and
  *       after the list from seeds nothing has played
  *
+ *   take --from=<output/lab of another machine>
+ *       join its kept fights and runs to the ones here; the two must agree
+ *       where both have one. `scripts/box-batch.sh fetch` runs it
+ *   pace
+ *       how fast this machine is: every process plays the same twelve runs
+ *
  * `--jobs=N` everywhere; 11 processes by default on the PC.
  */
 
@@ -80,10 +86,12 @@ import { listText, loadList, readList } from './list';
 import { listPage } from './listPage';
 import { levelsText, readLevels, type ActAverage } from './levels';
 import { levelsPage } from './levelsPage';
+import { paceText, readPace } from './pace';
 import { DEFAULT_JOBS, doAll } from './pool';
 import type { Stem } from './forks';
 import { collectStems, payoffsText, readPayoffs } from './payoffs';
 import { chooserOf, playAll, playText, type Chooser } from './play';
+import { take, takenText } from './take';
 import { loadWorths, WORTHS } from './valued';
 import { eventsText, readEvents, runScale } from './ways';
 import { itemsText, readGranted, readItems, readUnits, unitsText, worthsOf } from './worth';
@@ -308,6 +316,12 @@ else if (command === 'worths') {
   const read = await readList(loadList(file), ground, { n, seeds }, { jobs, onProgress });
   console.log(listText(read));
   console.log(listPage(`${basename(file, '.json')}.html`, read, ground, { n, seeds }));
+} else if (command === 'take') {
+  const from = arg('from');
+  if (from === undefined) throw new Error('take takes --from=<folder>');
+  console.log(takenText(take(from)));
+} else if (command === 'pace') {
+  console.log(paceText(await readPace(jobs)));
 } else if (command === 'worth') {
   const { supply: supplied, units, items, payoffs, events } = await readings();
   const worths = loadWorths();
@@ -317,7 +331,7 @@ else if (command === 'worths') {
   );
 } else {
   console.log(
-    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases | readings | moved   (tests/lab/cli.ts's header has the flags)",
+    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases | readings | moved | take | pace   (tests/lab/cli.ts's header has the flags)",
   );
   process.exitCode = 1;
 }

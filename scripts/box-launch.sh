@@ -10,14 +10,15 @@
 # pure function of commit hash.
 #
 # Availability doctrine (shape-locked at §62): LOCATION falls back
-# automatically (fsn1 → nbg1 → hel1 — same hardware, same price, no bearing
-# on the byte-identity contract, which is per (commit, toolchain)), while
+# automatically (hel1 → fsn1 → nbg1, the cheapest first: a cpx42 was $0.1114
+# an hour in hel1 and $0.1314 in the other two on 2027-01-01; no bearing on
+# the byte-identity contract, which is per (commit, toolchain)), while
 # SERVER TYPE fails loud: a type substitution changes core count, batch
 # sizing (--jobs), and price, so it is always a human call — rerun with an
 # explicit --type. Passing --location=<loc> pins that location (no fallback).
 #
 # Usage:
-#   scripts/box-launch.sh create [name] [--type=cx43] [--location=<pin>] [--image=ubuntu-26.04]
+#   scripts/box-launch.sh create [name] [--type=cpx42] [--location=<pin>] [--image=ubuntu-26.04]
 #   scripts/box-launch.sh destroy [name]    # default: the single abox-* server
 #   scripts/box-launch.sh list              # thin `hcloud server list`
 #   scripts/box-launch.sh address <name>    # → "root@<ip>" of a running abox-* server
@@ -39,7 +40,7 @@ DEFAULT_TYPE=cpx42             # 8 shared x86 cores (--jobs=8 sizing). cx43 (the
                                # §71d — cpx42 is the drop-in successor
                                # (user-picked 2026-08-01; BALANCE §71d).
 DEFAULT_IMAGE=ubuntu-26.04     # what 57f2 provisioned on (worklog §57f2)
-FALLBACK_LOCATIONS=(fsn1 nbg1 hel1)
+FALLBACK_LOCATIONS=(hel1 fsn1 nbg1)
 # accept-new (not box-batch's bare BatchMode): a fresh box's host key is by
 # definition unknown, and accepting it here seeds known_hosts so box-batch.sh's
 # stricter ssh calls work unprompted afterwards.
@@ -106,8 +107,14 @@ create() {
   echo "provisioning ($SCRIPT_DIR/box-setup.sh)…"
   ssh "${SSH_OPTS[@]}" "root@$ip" 'bash -s' < "$SCRIPT_DIR/box-setup.sh"
 
+  # Some boxes run at half the others' speed, which nothing inside one shows,
+  # so each is timed on a fixed leg of about a minute before it gets work.
+  # process/measurement.md says what to hold the line against.
+  ssh "${SSH_OPTS[@]}" "root@$ip" 'cd /root/asciibattler && npm run -s lab -- pace --jobs=$(nproc)' ||
+    echo "⚠ the pace leg failed — the box works, its speed is unknown" >&2
+
   echo "box ready: root@$ip"
-  echo "  batches:  scripts/box-batch.sh root@$ip run -- <fuzz args…>"
+  echo "  batches:  scripts/box-batch.sh root@$ip run -- <fuzz args…, or lab …>"
   echo "  ⏱ billing runs until: scripts/box-launch.sh destroy $name"
 }
 

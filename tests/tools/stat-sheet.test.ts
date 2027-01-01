@@ -48,7 +48,6 @@ const ABILITIES = raw('config/abilities.json');
 const STATS = raw('config/stats.json');
 const ENCOUNTERS = raw('config/encounters.json');
 const SECTORS = raw('config/sectors.json');
-const SHEET = raw('tests/fuzz/board/signed-sheet.json');
 const HAND: number = raw('config/deck.json').handSize;
 
 type Stats = Record<string, number>;
@@ -210,10 +209,10 @@ describe('the stat sheet model: a strike', () => {
 
 describe('the stat sheet model: the enemies', () => {
   it("a fight of a kind is its signed turn band's midpoint, rounded", () => {
-    for (const kind of ['normal', 'elite', 'boss'] as const) {
-      const band = SHEET.pacingBands[kind];
-      expect(turnsFor(kind), kind).toBe(Math.round((band.min + band.max) / 2));
-    }
+    // Worked from the signed bands: 2.5 to 3.25, 4 to 5 and 5 to 6.5 turns.
+    expect(turnsFor('normal')).toBe(3);
+    expect(turnsFor('elite')).toBe(5);
+    expect(turnsFor('boss')).toBe(6);
   });
 
   it("the wolfpack's waves: round(factor × hand) bodies, levels summing to round(budget factor × level × hand), at least 1 each", () => {

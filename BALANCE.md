@@ -462,6 +462,10 @@ reads every encounter against them. It replaces 4 · 12 · 20 (2026-11-05)
 and X3's 3 · 6 · 10 at a pool of 20. A boss is judged across its whole
 fight (`stages`). The RUN-shape bands are the signed sheet's.
 
+Turns a won fight takes, on average over its kind in every act: **normal
+2.5 to 3.25 · elite 4 to 5 · boss 5 to 6.5** (signed at §94, kept at
+193c). The lab's page marks an act's average that is surely outside them;
+a single encounter's turns are shown and not marked.
 
 ## The rarity verification protocol (standing since §88c, 2026-08-31)
 

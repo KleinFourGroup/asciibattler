@@ -1,6 +1,8 @@
 /** The page of `npm run lab -- levels`: every encounter against the curve. */
 
+import type { EncounterKind } from '../../src/config/encounters';
 import { BOTS } from './bots';
+import { TURNS } from './curve';
 import { headCommit, type Supply } from './doors';
 import { f1, KINDS, verdictOf, type ActAverage, type Level, type Verdict } from './levels';
 import { bandPlot, esc, writePage } from './page';
@@ -19,6 +21,13 @@ const SIGNS: Record<Verdict, { sign: string; tone: 'over' | 'under' | 'within' }
   'too few to tell': { sign: '', tone: 'within' },
 };
 
+/** A kind's turns a fight, marked when they are surely outside its target. */
+function turnsCell(kind: EncounterKind, turns: Mean): string {
+  const verdict = verdictOf(turns, TURNS[kind]);
+  const sign = verdict === 'too hard' ? '▲ ' : verdict === 'too easy' ? '▼ ' : '';
+  return `<td class="num${sign === '' ? '' : ' verdict'}">${sign}${pm(turns)}</td>`;
+}
+
 function averagesTable(averages: readonly ActAverage[]): string {
   const row = (a: ActAverage): string => {
     const gap = a.asPaid.mean - a.aim;
@@ -27,12 +36,13 @@ function averagesTable(averages: readonly ActAverage[]): string {
       `<tr><td>Act ${a.act}</td><td>${KIND_NAMES[a.kind]}</td><td class="num">${pm(a.asPaid)}</td>` +
       `<td class="num">${f1(a.aim)}</td><td class="${near ? 'quiet' : 'verdict'}">` +
       `${near ? 'at its aim' : `${f1(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'}`}</td>` +
-      `<td class="num">${pm(a.full)}</td><td class="num quiet">${pm(a.plain)}</td></tr>`
+      `<td class="num">${pm(a.full)}</td><td class="num quiet">${pm(a.plain)}</td>` +
+      `${turnsCell(a.kind, a.turns)}<td class="num quiet">${TURNS[a.kind].join(' to ')}</td></tr>`
     );
   };
   return (
     `<div class="card"><table><thead><tr><th>Act</th><th></th><th class="num">Morale a run pays</th><th class="num">Aim</th>` +
-    `<th>Against the aim</th><th class="num">The whole fight</th><th class="num">Whole, plain bot</th></tr></thead><tbody>` +
+    `<th>Against the aim</th><th class="num">The whole fight</th><th class="num">Whole, plain bot</th><th class="num">Turns</th><th class="num">Target</th></tr></thead><tbody>` +
     averages.map(row).join('') +
     `</tbody></table></div>`
   );
@@ -51,18 +61,18 @@ function actTable(levels: readonly Level[]): string {
       `<td>${bandPlot(l.search, l.band, SCALE[l.kind], tone)}</td><td class="num">${pm(l.search)}</td>` +
       `<td class="num quiet">${l.band[0]} to ${l.band[1]}</td>` +
       `<td class="${tone === 'within' ? 'quiet' : 'verdict'}">${sign} ${l.verdict}</td>` +
-      `<td class="num quiet">${pm(l.plain)}</td>` +
+      `<td class="num quiet">${pm(l.plain)}</td><td class="num quiet">${pm(l.turns)}</td>` +
       `<td class="quiet">${fights}</td></tr>`
     );
   };
   return (
     `<div class="card"><table><thead><tr><th>Encounter</th><th>Morale, on its band</th><th class="num">Whole fight</th><th class="num">Band</th>` +
-    `<th>Reads as</th><th class="num">Plain bot</th><th>Fights</th></tr></thead><tbody>` +
+    `<th>Reads as</th><th class="num">Plain bot</th><th class="num">Turns</th><th>Fights</th></tr></thead><tbody>` +
     KINDS.map((kind) => {
       const these = levels
         .filter((l) => l.kind === kind)
         .sort((a, b) => b.search.mean - a.search.mean);
-      return `<tr class="group"><td colspan="7">${KIND_NAMES[kind]} <span class="quiet">(plots run from 0 to ${SCALE[kind]})</span></td></tr>${these.map(row).join('')}`;
+      return `<tr class="group"><td colspan="8">${KIND_NAMES[kind]} <span class="quiet">(plots run from 0 to ${SCALE[kind]}; ${TURNS[kind].join(' to ')} turns)</span></td></tr>${these.map(row).join('')}`;
     }).join('') +
     `</tbody></table></div>`
   );
@@ -80,7 +90,7 @@ export function levelsPage(
   const lead = `<p class="sub">The game as it is at ${headCommit()}, read on ${new Date().toISOString().slice(0, 10)}.</p>`;
   const body =
     `<h2>Each act's average fight</h2>` +
-    `<p>What the searching bot's fights cost in morale, against the curve you signed. <em>A run pays</em> stops counting where the run's morale would have run out, which is how the curve was counted; <em>the whole fight</em> goes on to the end. ± is one standard error.</p>` +
+    `<p>What the searching bot's fights cost in morale, against the curve you signed. <em>A run pays</em> stops counting where the run's morale would have run out, which is how the curve was counted; <em>the whole fight</em> goes on to the end. ± is one standard error. <em>Turns</em> are a won fight's, against the average you signed for its kind, marked ▲ or ▼ when they are surely outside it.</p>` +
     averagesTable(averages) +
     `<h2>Every encounter</h2>` +
     `<p>The dot is the whole fight's average cost, its line two standard errors each way, and the bar behind it the band you signed for that act and kind. A fight is flagged only when the line clears the band; <em>on the line</em> means it can't be told yet. Counting only what a run pays, ${other === 0 ? 'no verdict' : `${other} verdicts`} would change.</p>` +

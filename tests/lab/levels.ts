@@ -39,6 +39,8 @@ export interface Level {
   readonly plain: Mean;
   /** What the searching bot saves over the plain one, fight by fight. */
   readonly saved: Mean;
+  /** Turns a fight takes, of the searching bot's that it won. */
+  readonly turns: Mean;
   readonly band: readonly [number, number];
   readonly verdict: Verdict;
 }
@@ -62,6 +64,7 @@ export interface ActAverage {
   readonly full: Mean;
   readonly asPaid: Mean;
   readonly plain: Mean;
+  readonly turns: Mean;
   readonly aim: number;
 }
 
@@ -196,6 +199,7 @@ export async function readLevels(
       asPaid: meanOf(fights.map((f) => paid(f.search, f.door.pool))),
       plain: meanOf(fights.map((f) => charged(f.plain))),
       saved: meanOf(fights.map((f) => charged(f.plain) - charged(f.search))),
+      turns: meanOf(fights.filter((f) => f.search.won).map((f) => f.search.charges.length)),
       band,
       verdict: verdictOf(search, band),
     };
@@ -209,6 +213,10 @@ export async function readLevels(
         full: mixed(these, (l) => l.search),
         asPaid: mixed(these, (l) => l.asPaid),
         plain: mixed(these, (l) => l.plain),
+        turns: mixed(
+          these.filter((l) => l.turns.n > 0),
+          (l) => l.turns,
+        ),
         aim: aimOf(act, kind),
       };
     }),
@@ -238,16 +246,16 @@ export function levelsText({
 }): string {
   const pm = (m: Mean): string => `${f1(m.mean)} ± ${f1(m.se)}`.padStart(11);
   return [
-    'act kind    whole fight   as paid       aim   plain bot',
+    'act kind    whole fight   as paid       aim   plain bot      turns',
     ...averages.map(
       (a) =>
-        `${a.act}   ${a.kind.padEnd(7)}${pm(a.full)}${pm(a.asPaid)}${f1(a.aim).padStart(8)}${pm(a.plain)}`,
+        `${a.act}   ${a.kind.padEnd(7)}${pm(a.full)}${pm(a.asPaid)}${f1(a.aim).padStart(8)}${pm(a.plain)}${pm(a.turns)}`,
     ),
     '',
-    'act kind   encounter                 whole fight    as paid   plain bot      saved       band  verdict       fights',
+    'act kind   encounter                 whole fight    as paid   plain bot      saved      turns       band  verdict       fights',
     ...levels.map(
       (l) =>
-        `${l.act}   ${l.kind.padEnd(6)} ${(l.encounter + (l.pooled ? '' : ' *')).padEnd(26)}${pm(l.search)}${pm(l.asPaid)}${pm(l.plain)}${pm(l.saved)}` +
+        `${l.act}   ${l.kind.padEnd(6)} ${(l.encounter + (l.pooled ? '' : ' *')).padEnd(26)}${pm(l.search)}${pm(l.asPaid)}${pm(l.plain)}${pm(l.saved)}${pm(l.turns)}` +
         `${`${l.band[0]}-${l.band[1]}`.padStart(11)}  ${l.verdict.padEnd(12)}  ${l.own} own (${l.fromEvents} ev) + ${l.borrowed}, met ${l.met}`,
     ),
   ].join('\n');

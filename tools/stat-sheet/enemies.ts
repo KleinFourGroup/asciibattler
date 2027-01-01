@@ -3,8 +3,8 @@
  * field against a hand at a level, through the game's own wave code, so
  * they cannot drift from the game's.
  *
- * A fight is played as turns of the kind's signed turn target (the signed
- * sheet's `pacingBands`, the band's midpoint rounded), with the enemy pool
+ * A fight is played as turns of the kind's signed turn target (`TURNS`
+ * in tests/lab/curve.ts, the band's midpoint rounded), with the enemy pool
  * falling evenly across them, since a stage advances on the pool. Each
  * turn's wave comes from `waveForTurn` and its units from `resolveWave`,
  * with the sheet's own `RNG` seeds, so it draws on no stream of a run's.
@@ -21,7 +21,7 @@ import { scaledUnit } from '../../src/sim/archetypes';
 import { resolveWave, type WaveContext } from '../../src/run/encounters/wave';
 import { waveForTurn, type WaveCursor } from '../../src/run/encounters/sequencer';
 import type { UnitTemplate } from '../../src/sim/Unit';
-import SIGNED_SHEET from '../../tests/fuzz/board/signed-sheet.json';
+import { TURNS } from '../../tests/lab/curve';
 
 export interface EnemyOptions {
   readonly handSize?: number;
@@ -40,8 +40,8 @@ export interface FieldedEnemy {
 /** Turns a fight of this kind is played as: the signed turn band's
  *  midpoint, rounded. */
 export function turnsFor(kind: EncounterKind): number {
-  const band = SIGNED_SHEET.pacingBands[kind];
-  return Math.round((band.min + band.max) / 2);
+  const [min, max] = TURNS[kind];
+  return Math.round((min + max) / 2);
 }
 
 function contextFor(level: number, opts: EnemyOptions): WaveContext {

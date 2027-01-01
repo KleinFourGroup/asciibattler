@@ -129,3 +129,25 @@ the port's units and rewards stay with the squad, so that a lead isn't diluted
 by every recruit. If the weakest runs then fall too far behind, recruits come at
 the higher of the two. (4) The map shows enemy levels. (5) Box time up to $5
 for the phase.
+
+### Signed, and the price asked about (2027-01-01)
+
+"Signing the steps and choices 1-4 as leaned, Claude! Where's that price
+estimate coming from, though?" So the cut, its reads and calls 1 to 4 are
+signed. Call 5, box time up to $5, waits for the answer, and no box is rented
+before it. The estimate, taken apart:
+
+| | CPU-hours on the PC | from |
+|---|---|---|
+| one full reading's fights: encounters 5.5, units 6.9, items 8.0 | 20 | the kept fights' own clocks |
+| its whole runs, for events and bits | about 40 | the dates of the kept files: 6,000 runs in 55 minutes on 11 processes, and 3,000 in 45 |
+| three settings' encounters (193.5c) | 17 | the clocks, times three |
+| a level's and a unit's worth, whole runs for a rest and an elite, the XP curve's saves and fights (193.5c, d) | about 30 | a guess from the sizes of §191's |
+
+So about 110, where the cut said 100. A `cpx42` has 8 cores, and December's line
+fought in both places took 0.83 to 0.90 of the PC's time on a fast box and 1.74
+on a slow one (BALANCE, "The slowdown on one machine"): 12 to 24 box-hours, and
+at $0.1314 an hour $1.60 to $3.20. The cut had taken a box's core and the PC's
+thread as equal without looking. §180 went past its approved hours because two
+boxes of two came slow, so here $5, about 38 box-hours, is where it stops and
+asks.

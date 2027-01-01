@@ -106,20 +106,38 @@ their level becomes a dial from the squad to the map, the lab reads a few
 settings of it, and the user plays the best before choosing.
 
 After the proof, which rests on `0.7.0` as it plays now; before the final
-runs' player and the first list, which both rest on what is chosen here. Cut
-at its kickoff. **Risk:** medium-high: it moves every fight, and it can make
-a run that is ahead pull further ahead. **Decision points**, the first two
-the user's own questions:
+runs' player and the first list, which both rest on what is chosen here.
+**Risk:** medium-high: it moves every fight, and it can make a run that is
+ahead pull further ahead. **Decision points:**
 
-- How often the map's level rises: per act, per hop, or every few hops.
-- Whether the XP curve changes too, so that levels come evenly spaced.
-- Where the dial is set, and what camps and recruits follow (the squad's
-  level today).
+- ✅ DECIDED 2027-01-01: the map's level rises every hop, and the map shows
+  it beside the squad's own.
+- ✅ DECIDED 2027-01-01: waves, bosses, duellists and camps follow the map;
+  recruits, the port's units and rewards stay with the squad.
+- The setting and the XP curve: on 193.5e's page.
 
 **Not in it:** abilities or choices bought with levels (Round 18's
 channels). **Exit:** a setting the user has played and signed, every reading
 of §190 and §191 taken again under it, and the signed curve still met by an
 average run.
+
+Cut and signed 2027-01-01 (WORKLOG §193.5):
+
+- ☐ **193.5a — the lab on a rented box** (`none`): one reading equal in both
+  places, with a control that fails; each new box timed first.
+- ☐ **193.5b — the dial** (`none`): enemies at the squad's level, the map's or
+  between; off as shipped and byte-identical. RunSnapshot v54 predicted.
+- ☐ **193.5c — the settings read** (`none`): by hop, by act and halfway, on the
+  same fights; what a level, a rest and an elite then buy; the weakest quarter
+  of runs; each unit well over the squad's level.
+- ☐ **193.5d — the XP curve** (`none`): today's and a milder one.
+- ☐ **193.5e — the page** (`stop`): the user picks what to play.
+- ☐ **193.5f — the map says it** (`batch`). Script: does the number match the
+  fight you walk into, and can you still read the map; wrong is either.
+- ☐ **193.5g — the user plays it** (`stop`): on a clean build; keep, change or
+  drop. Runs on a kept setting count towards §194's five.
+- ☐ **193.5h — it becomes the game** (`none`): seeds and the corpus taken
+  again, every reading again, the curve held by an average run.
 
 ## Phase 194 — the player of the final runs
 

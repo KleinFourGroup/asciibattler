@@ -151,3 +151,12 @@ at $0.1314 an hour $1.60 to $3.20. The cut had taken a box's core and the PC's
 thread as equal without looking. §180 went past its approved hours because two
 boxes of two came slow, so here $5, about 38 box-hours, is where it stops and
 asks.
+*Which server* (asked by the user, who remembered them cheaper). They were: the
+first box was a `cx43`, 8 cores at $0.0296 an hour. It is in Hetzner's list
+today at that price and in stock in none of its three places, nor are `cx53` and
+the ARM types. The user picked `cpx42` in its stead at the end of July, and it
+ran the same batches in 5 to 6 minutes against about 18
+(`archive/post-60-worklog.md`, 68d). Of the shared x86 types in stock the three
+sizes from 8 cores up cost about the same a core. `cpx42` is $0.1114 in Helsinki
+against $0.1314 in the two places `box-launch.sh` tries first, so 193.5a asks
+for Helsinki: 12 to 24 box-hours are $1.35 to $2.70.

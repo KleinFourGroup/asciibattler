@@ -12,6 +12,10 @@ quality.
   shape, not a time estimate: per-seed cost depends on the arm, and a
   concurrent pre-commit run steals CPU, so estimates miss for reasons you
   only see mid-flight.
+- The fight lab's readings run on the box too (the user, 2027-01-01: "a bit
+  too intensive to be running on my local PC"). Fights already kept are read
+  back locally in seconds. `scripts/box-batch.sh` runs only `npm run fuzz`
+  so far, so it has to learn `npm run lab` before the lab's next reading.
 - A local batch of any kind (a probe, a seed scan) runs on 12 worker
   processes at most, counted over everything running at once (user-signed),
   since the user works on the same 32-thread machine. One that needs more than that

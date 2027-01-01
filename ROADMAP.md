@@ -68,7 +68,7 @@ curve. No save bump and no new stream predicted.
   numbers, on the same fights.
 - ☑ **192b — the check** (`none`): the best together on fights held back,
   then on whole runs before and after.
-- ◐ **192c — a practice list** (`batch`): Ronin vs Mages, no row of it to
+- ☑ **192c — a practice list** (`batch`): Ronin vs Mages, no row of it to
   sign. Script: does each row say what changes, what that does, what else
   it moves and how sure it is; wrong is a row that can't be signed without
   asking.
@@ -80,7 +80,7 @@ curve. No save bump and no new stream predicted.
 - ☑ **193b — blind changes** (`none`): another session changes numbers in a
   copy of the game and seals what it did; the lab's flags and ways back are
   committed before the seal is opened.
-- ☐ **193c — the verdict** (`stop`): both, beside the user's own calls,
+- ☑ **193c — the verdict** (`stop`): both, beside the user's own calls,
   shown then; whether the lab passes, and which parts of the old system go,
   by name.
 - ☐ **193d — the retirement** (`none`): as signed. If the lab fails, nothing

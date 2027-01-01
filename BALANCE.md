@@ -9261,3 +9261,13 @@ deltas. The pre-X H7c→O log lives at
 
   *Highwaymen, climbed after the opening (`5033ca10`), flagged there and
   today.* now 1.14 ± 0.16 / 0.82 ± 0.10 · the enemy's morale: 29 → 33 1.14 ± 0.16 · 29 → 39 1.50 ± 0.21 · 29 → 46 1.50 ± 0.21 · 29 → 58 1.73 ± 0.24 · bodies in a wave, their levels held: 12 → 13 1.28 ± 0.16 · 12 → 14 1.54 ± 0.18 · 12 → 15 1.12 ± 0.16 · 12 → 16 1.23 ± 0.17 · levels in a wave, against the squad's: 0.75 → 0.86 1.06 ± 0.13 · 0.75 → 1.01 1.43 ± 0.15 · 0.75 → 1.2 2.93 ± 0.25 · 0.75 → 1.5 3.98 ± 0.34 / 3.54 ± 0.33
+- **2027-01-01, the same fights by what the map has (193c).** The searching
+  bot's kept fights on the supplies `now` and `held`, 5,253 that weren't opened
+  by an event, each at the map its save draws (`scratch/193/maps.ts`). Maps with
+  an abyss or deep water (junctionAmbush, spiralFireLife, isthmus, icebergs,
+  fountain, ravine) against the other authored ones, procedural maps left out,
+  an encounter counted with 15 fights on each side. Not paired: the maps differ
+  in more than that. Encounters with a unit that pushes: Artillery act 2 +0.9 ±
+  0.6, act 3 +1.2 ± 0.6; Adventurer with Guards act 2 −0.2 ± 0.4, act 3 −1.3 ±
+  0.5; Bandit King −1.7 ± 1.0; Warband Vanguard −1.4 ± 1.2; Dark Magic Posse
+  −1.4 ± 1.1; together −0.20 ± 0.23. The other 21: −0.43 ± 0.11.

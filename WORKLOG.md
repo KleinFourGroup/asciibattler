@@ -994,3 +994,43 @@ the corpus, and the box scripts.
   are within five points of each other stays signed, and §195's whole runs are
   played as all three.
 - **What a run banks and fires.** Dropped: a watch on the old bots.
+
+**Signed** (2027-01-01): "2-4, signed. 5, absolutely; I love it! 1,
+directionally yes, but since we're going off of my hazy recollections, I don't
+think we can quite be precise enough for 1/3." So the lab passes, Dis Pater
+stands as a miss that doesn't block it, the parts above go, the turn targets
+and the characters' rule stay, and the one-in-three bar is dropped, not met.
+192c's page is signed with it.
+
+*The user's calls*, from memory: the page of them was lost in a crash, and they
+have seen the lab's numbers since, so they are weaker than calls written blind.
+The readings are today's game's, at
+`319d09aa`.
+
+| the call | the lab |
+|---|---|
+| hardest, and the good kind: knockback on a map with an abyss or deep water | **not on average**, below |
+| hard, the bad kind: a swarm of mages, as in Ronin and Mages | agrees: act 2's dearest normal fight, 12.9 ± 0.9 against a band of 2.2 to 6.6 |
+| the same, one phase of the Bandit Queen | can't say: it reads her whole fight, 10.9 ± 0.4, in her band |
+| most elites a bit hard, skipped as not worth it | in part: act 1's cost 10.5 against an aim of 8, act 2's are at theirs, act 3's under it. What they pay for it hasn't been read |
+| easiest: a weak melee swarm, the Plague Victims | agrees: 0.3 ± 0.1, the cheapest fight in the game |
+| always: healers, gunslingers | agrees: 1st and 6th of 23 units |
+| always: stormcallers, shamans; halberdiers mostly | no better than average: 12th, 11th and 15th |
+| never: archers and mercenaries, cut from the deck | agrees: both under the average unit, the mercenary the last of the commons |
+| best: Patch | agrees: 5.8 times its price's worth, the most of any item |
+| Dis Pater, Moneta, the Patrician's Seal | agrees on Dis Pater in act 1 and on the Seal, the best payer after it; Moneta can't be told from the bits she costs |
+| worst: the other packets, forgotten | differs on two: Venom and Leech are the best-priced packets after Patch |
+| never: Portunus, whose legendaries cost too much | fits: a legendary is no better than an average unit here, though he pays his 20 bits back in act 1 |
+
+*Knockback near an abyss.* The fights were split by map for this, the searching
+bot's 5,253 that weren't an event's (`scratch/193/maps.ts`; BALANCE,
+2027-01-01). Six maps have an abyss or deep water. There the five encounters
+with a unit that pushes cost 0.2 ± 0.2 less than on the other maps, and the
+rest 0.4 ± 0.1 less. The Artillery Company, with its grenadiers, is the one
+that leans the user's way: 1.0 ± 0.4 dearer, in acts 2 and 3 alike. It was
+picked out of seven after looking, so it is a lead and no more. The lab counts
+morale, and the call was about fright; the user likes it as it is, so nothing
+follows.
+
+*Left for §195's list:* what an elite pays for what it costs; whether the two
+packets worth most are ones a player forgets to fire; legendaries.

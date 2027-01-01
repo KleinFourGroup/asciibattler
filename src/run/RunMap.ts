@@ -34,6 +34,7 @@ import { getSector, type SectorDef } from '../config/sectors';
 import type { SectorMap } from '../config/sectorMap';
 import { pickStartSector, pickNextSector, isSectorSink, remainingSectorHops } from './sectorWalk';
 import type { Holdings } from './Holdings';
+import { mapLevelsAt, type LevelPair } from '../config/enemyLevels';
 import { TERRAIN } from '../config/terrain';
 import { HEALTH } from '../config/health';
 import { getEncounter } from '../config/encounters';
@@ -241,6 +242,11 @@ export class RunMap {
    */
   get currentHop(): number {
     return this.hopOf(this.currentNodeId);
+  }
+
+  /** The map's level where the run stands (`config/enemyLevels.ts`). */
+  get mapLevels(): LevelPair {
+    return mapLevelsAt(this.sectorIndex, this.currentHop, this.nodeMap.hops.length);
   }
 
   /**

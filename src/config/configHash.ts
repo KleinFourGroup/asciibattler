@@ -26,6 +26,7 @@ import daemons from '../../config/daemons.json';
 import deck from '../../config/deck.json';
 import difficulty from '../../config/difficulty.json';
 import encounters from '../../config/encounters.json';
+import enemyLevels from '../../config/enemy-levels.json';
 import escalation from '../../config/escalation.json';
 import events from '../../config/events.json';
 import fuzzStrategies from '../../config/fuzz-strategies.json';
@@ -59,6 +60,7 @@ export const CONFIG_SOURCES: Readonly<Record<string, unknown>> = {
   'deck.json': deck,
   'difficulty.json': difficulty,
   'encounters.json': encounters,
+  'enemy-levels.json': enemyLevels,
   'escalation.json': escalation,
   'events.json': events,
   'fuzz-strategies.json': fuzzStrategies,

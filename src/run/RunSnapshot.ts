@@ -146,6 +146,10 @@ export interface BattleEncounter {
    *  on the board, which battle setup leaves out (`spawnCamps`). Left out
    *  when there are none. */
   readonly clearedCamps?: readonly number[];
+  /** The level the camps stand on in place of the hand's mean, where enemies
+   *  follow the map (`config/enemyLevels.ts`). Left out where they follow the
+   *  squad alone. */
+  readonly campLevel?: number;
 }
 
 /**
@@ -157,7 +161,7 @@ export interface BattleEncounter {
  * `RunPhase` included, fails `npm test` until this number moves
  * (`tests/save-fingerprint.test.ts`, then `npm run save:fingerprint`).
  */
-export const RUN_SCHEMA_VERSION = 53;
+export const RUN_SCHEMA_VERSION = 54;
 
 /**
  * One row of the fallen ledger: a combatant that fell, where and when.

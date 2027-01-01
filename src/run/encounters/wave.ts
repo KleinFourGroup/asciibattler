@@ -12,7 +12,8 @@
  *    weight by largest remainder, with no draw. Fixed counts past `C` leave
  *    the weighted types none.
  * 2. Level. The total level budget `L` is fixed, or the roster's mean or
- *    median level times the fielded hand times a factor. Fixed-level
+ *    median level times the fielded hand times a factor, the place's level
+ *    standing in for the roster's where the context gives one (`levels`). Fixed-level
  *    instances take their authored level, above the cap if one is set, since
  *    an authored level is meant. The rest of the budget, `L − Σfixed`, is
  *    spread over the weight-level instances in proportion to each one's
@@ -24,6 +25,7 @@
  * context.
  */
 
+import type { LevelPair } from '../../config/enemyLevels';
 import type { RNG } from '../../core/RNG';
 import type { UnitTemplate } from '../../sim/Unit';
 import { scaledUnit, type Archetype } from '../../sim/archetypes';
@@ -113,12 +115,16 @@ export interface WaveSpec {
  * - `waveSizeMultiplier`, `levelBudgetMultiplier` — the run's difficulty
  *   multipliers on `C` and on `L` (`config/difficulty.ts`; Escalation's level
  *   scales them). Absent, 1.
+ * - `levels` — the levels to build on in place of the roster's mean (or
+ *   median) and highest, where enemies follow the map
+ *   (`config/enemyLevels.ts`). Absent, the roster's own.
  */
 export interface WaveContext {
   readonly roster: readonly UnitTemplate[];
   readonly handSize: number;
   readonly waveSizeMultiplier?: number;
   readonly levelBudgetMultiplier?: number;
+  readonly levels?: LevelPair;
 }
 
 /**
@@ -149,7 +155,7 @@ export function resolveWave(spec: WaveSpec, context: WaveContext, rng: RNG): Uni
   });
 
   const totalBudget = resolveLevelBudget(spec.levelBudget, context);
-  const cap = resolveLevelCap(spec.levelCap, context.roster);
+  const cap = resolveLevelCap(spec.levelCap, context);
   const levels = resolveLevels(instances, totalBudget, cap, rng);
 
   return instances.map((inst, i) => {
@@ -164,13 +170,19 @@ export function resolveWave(spec: WaveSpec, context: WaveContext, rng: RNG): Uni
 /**
  * The per-instance ceiling for this wave's weighted spread. Absent,
  * `Infinity`, so the spread spends the full budget unclamped; `roster`, the
- * roster's highest level (1 for an empty roster) plus `delta`; `fixed`, the
- * authored ceiling, at least 1.
+ * roster's highest level (1 for an empty roster), or the place's, plus
+ * `delta`; `fixed`, the authored ceiling, at least 1.
  */
-function resolveLevelCap(spec: LevelCapSpec | undefined, roster: readonly UnitTemplate[]): number {
+function resolveLevelCap(
+  spec: LevelCapSpec | undefined,
+  { roster, levels }: WaveContext,
+): number {
   if (spec === undefined) return Infinity;
   if (spec.kind === 'fixed') return Math.max(1, Math.round(spec.value));
-  const highest = roster.reduce((m, u) => Math.max(m, u.level), 1);
+  const highest =
+    levels === undefined
+      ? roster.reduce((m, u) => Math.max(m, u.level), 1)
+      : Math.max(1, Math.round(levels.highest));
   return highest + Math.round(spec.delta);
 }
 
@@ -212,7 +224,8 @@ function resolveCounts(units: readonly WaveUnitSpec[], totalCount: number): numb
 
 /**
  * The total level budget `L ≥ 0`: `fixed` as authored; `mean` and `median` as
- * `factor × central level × handSize`, an empty roster's central level 1.
+ * `factor × central level × handSize`, an empty roster's central level 1 and
+ * the place's mean standing for either where the context gives one.
  * `levelBudgetMultiplier` (absent, 1) scales either kind before the round. A
  * capped wave's weighted levels sum to at most `n × cap`
  * (`distributeWeightedLevels`), so the multiplier raises them only until they
@@ -221,7 +234,9 @@ function resolveCounts(units: readonly WaveUnitSpec[], totalCount: number): numb
 function resolveLevelBudget(spec: LevelBudgetSpec, ctx: WaveContext): number {
   const mult = ctx.levelBudgetMultiplier ?? 1;
   if (spec.kind === 'fixed') return Math.max(0, Math.round(spec.value * mult));
-  const central = spec.kind === 'mean' ? rosterMeanLevel(ctx.roster) : rosterMedianLevel(ctx.roster);
+  const central =
+    ctx.levels?.mean ??
+    (spec.kind === 'mean' ? rosterMeanLevel(ctx.roster) : rosterMedianLevel(ctx.roster));
   return Math.max(0, Math.round(spec.factor * central * ctx.handSize * mult));
 }
 

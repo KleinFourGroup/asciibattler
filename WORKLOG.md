@@ -186,3 +186,29 @@ beside a fuzz line; a failed lab batch; a join that refuses) pass, and six
 broken copies of the scripts each fail on the check meant for them. Eleven at
 once had failed first, on old scenarios too, from load alone. The real box, and
 one reading fought in both places, come with 193.5b pushed.
+
+### 193.5b, the dial (2027-01-01)
+
+`config/enemy-levels.json`: `followMap`, 0 to 1, is how far enemies follow the
+map, and the map's level is a straight line over each act, one for a squad's
+mean and one for its highest unit. Both are the average squad's (the supply
+`now`, 660 runs of the plain bot): mean 4.7 to 7.7, 8.4 to 10.3 and 10.7 to
+11.9 by act, highest 4.9 to 10.7, 11.6 to 14.8 and 15.6 to 17.5. The mean
+strays from its line by 0.2 of a level at most, the highest by 0.6, so a level
+for every hop would buy nothing over two numbers an act.
+
+At 0 no map level is worked out and nothing is added to the save, so the game
+is the one it was. A wave takes the place's level for its budget and its cap,
+duellists with it; a camp takes it against the hand, which is what it follows
+today. A wave adds up one budget, so a place's level can be a fraction; a camp's
+and a cap's are rounded.
+
+*Proof.* With the save's version put back to 53 for the check, 0 of 35 journals
+differ; with the dial at 1, 35 of 35 do. At 54 all 35 end hashes move, which the
+version alone does, and the corpus's baseline is taken again. Predicted and met:
+RunSnapshot v54, no World bump, no stream.
+
+For 193.5c the lab has `settings` (a list of patches side by side: the fights as
+they came, the whole squad moved some levels, each unit well over the squad,
+whole runs and a rest's XP), `average` (the lines above, from any supply) and a
+`supply` played under a setting. Tried on 40 runs, for faults only.

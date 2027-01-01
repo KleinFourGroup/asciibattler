@@ -153,7 +153,7 @@ export function applyTerrain(
     encounter.worldSeed,
     encounter.kind !== 'boss',
     encounter.clearedCamps,
-    squadLevelOf(encounter.playerTeam),
+    encounter.campLevel ?? squadLevelOf(encounter.playerTeam),
   );
   return terrain.spawnRegions;
 }
@@ -174,10 +174,10 @@ export function applyTerrain(
  * `deriveRng(terrainSeed, 'campSetup', turn)`; build it only if that call is
  * reopened, not as a fix.
  *
- * The members stand at the level of the squad they meet (`squadLevel`, the
- * turn's hand, its mean rounded) plus their own `levelDelta`, as a wave's
- * levels follow the roster's, so a camp is worth the same thought in the
- * last act as in the first. It draws nothing.
+ * The members stand at `squadLevel` plus their own `levelDelta`: the turn's
+ * hand, its mean rounded, or the level the encounter names where enemies
+ * follow the map (`campLevel`). So a camp, like a wave, is worth the same
+ * thought in the last act as in the first. It draws nothing.
  *
  * A camp cleared on an earlier turn (`clearedCamps`, by its number) is left
  * out. Every tile's camp is rolled first, so the ones still standing keep

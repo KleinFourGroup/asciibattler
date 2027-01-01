@@ -17,6 +17,7 @@ import { deriveStats } from '../sim/stats';
 import { xpToNext } from '../sim/xp';
 import { LEVELING } from '../config/leveling';
 import { DIFFICULTY, scaledEnemyPool, type DifficultyMultipliers } from '../config/difficulty';
+import { ENEMY_LEVELS, mapLevelsAt } from '../config/enemyLevels';
 import { ESCALATION_LEVELS, ESCALATION_MAX, leverFactors, withEscalation } from '../config/escalation';
 import { RECRUITMENT } from '../config/recruitment';
 import { HEALTH } from '../config/health';
@@ -3115,7 +3116,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       run.dispatch({ kind: 'usePacket', cacheIndex: 0 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
+      expect(wire.schemaVersion).toBe(54); // the format since a fight names its camps' level
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       // The stores carry provenance ({rule, sourceId}).
       expect(restored.injectedEncounterRules).toEqual([
@@ -3317,7 +3318,7 @@ describe('Run', () => {
       const { run, bus } = freshRunWithBus(1, { daemon: null });
       dockAtPort(run, bus);
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
+      expect(wire.schemaVersion).toBe(54); // the format since a fight names its camps' level
       expect(wire.phase).toBe('port');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.phase).toBe('port');
@@ -3668,7 +3669,7 @@ describe('Run', () => {
       run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
       chipTurn(bus, { player: 0, enemy: 0 }, [], { bits: 9 });
       const wire = JSON.parse(JSON.stringify(run.toJSON()));
-      expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
+      expect(wire.schemaVersion).toBe(54); // the format since a fight names its camps' level
       expect(wire.phase).toBe('reward');
       const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
       expect(restored.pendingRewards).toEqual([
@@ -6055,7 +6056,7 @@ describe('the event phase', () => {
     const run = openEventAtSeedScan({ forcedEventId: 'corrupted-shrine' });
     expect(run.phase).toBe('event');
     const wire = run.toJSON();
-    expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
+    expect(wire.schemaVersion).toBe(54); // the format since a fight names its camps' level
     expect(wire.activeEvent).toEqual({ eventId: 'corrupted-shrine', pageId: 'start' });
     const restored = Run.fromJSON(JSON.parse(JSON.stringify(wire)), new EventBus<GameEvents>());
     expect(restored.phase).toBe('event');
@@ -6676,6 +6677,46 @@ describe('camp-kill loot rides the turn boundary as reward portions', () => {
   });
 });
 
+describe('enemies that follow the map', () => {
+  const dial = ENEMY_LEVELS as { followMap: number };
+  const shipped = dial.followMap;
+  afterEach(() => {
+    dial.followMap = shipped;
+  });
+  /** The first fight of a run whose whole roster stands at `level`. */
+  const firstFight = (followMap: number, level: number): { run: Run; enemies: number; fight: BattleEncounter } => {
+    dial.followMap = followMap;
+    const { run } = freshRunWithBus(1, { daemon: null, forcedEncounterId: 'brigands' });
+    for (const unit of run.team as { level: number }[]) unit.level = level;
+    run.dispatch({ kind: 'enterNode', nodeId: frontierOf(run) });
+    const fight = run.currentEncounter!;
+    return { run, enemies: fight.enemyTeam.reduce((sum, u) => sum + u.level, 0), fight };
+  };
+
+  it("meet every squad alike at 1, each at its own level at 0, and between at a half", () => {
+    const at = (share: number): number[] => [3, 9].map((level) => firstFight(share, level).enemies);
+    const [low, high] = at(0);
+    expect(high!).toBeGreaterThan(low! * 2);
+    const [mapLow, mapHigh] = at(1);
+    expect(mapLow).toBe(mapHigh);
+    const [halfLow, halfHigh] = at(0.5);
+    expect(halfLow!).toBeGreaterThan(low!);
+    expect(halfHigh!).toBeLessThan(high!);
+    expect(halfHigh!).toBeGreaterThan(halfLow!);
+  });
+
+  it("set the camps' level too, which a save keeps and a squad's own level leaves out", () => {
+    expect('campLevel' in firstFight(0, 9).fight).toBe(false);
+    const { run, fight } = firstFight(1, 9);
+    expect(fight.campLevel).toBe(Math.round(mapLevelsAt(0, 0, run.nodeMap.hops.length).mean));
+    expect(firstFight(0.5, 9).fight.campLevel).toBe(
+      Math.round((9 + mapLevelsAt(0, 0, run.nodeMap.hops.length).mean) / 2),
+    );
+    const loaded = Run.fromJSON(JSON.parse(JSON.stringify(run.toJSON())), new EventBus<GameEvents>());
+    expect(loaded.currentEncounter!.campLevel).toBe(fight.campLevel);
+  });
+});
+
 describe('a camp cleared in one turn is gone for the encounter', () => {
   /** Ends the turn in progress as a draw that charges nothing, with `kills`,
    *  and returns the next turn's encounter. */
@@ -6903,7 +6944,7 @@ describe('the fallen ledger (Run-owned, in the snapshot)', () => {
     bus.emit('unit:died', death({ unitId: 1, team: 'player', archetype: 'archer', power: 2 }));
     bus.emit('unit:died', death({ unitId: 2, team: 'enemy', archetype: 'bandit', power: 1 }));
     const wire = JSON.parse(JSON.stringify(run.toJSON()));
-    expect(wire.schemaVersion).toBe(53); // the format since a fight keeps its cleared camps
+    expect(wire.schemaVersion).toBe(54); // the format since a fight names its camps' level
     expect(wire.fallenLedger).toHaveLength(2);
     const restored = Run.fromJSON(wire, new EventBus<GameEvents>());
     expect(restored.fallenLedger).toEqual(run.fallenLedger);

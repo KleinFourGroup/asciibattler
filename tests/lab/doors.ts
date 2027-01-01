@@ -17,6 +17,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { getEncounter, type EncounterKind } from '../../src/config/encounters';
 import { runOne, type Move } from '../fuzz/harness';
 import { botOptions, PLAIN, type BotName } from './bots';
+import type { Patch } from './patch';
 
 /** What led to the fight: a node of its own kind, an event node that rolled
  *  a fight, or an event's option (`event:<id>`). */
@@ -115,6 +116,8 @@ export interface SupplyInfo {
   readonly from: number;
   readonly count: number;
   readonly runs: readonly SupplyRun[];
+  /** What was changed in the game its runs were played on. */
+  readonly patch?: readonly Patch[];
 }
 
 export interface Supply {

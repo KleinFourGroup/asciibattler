@@ -1,9 +1,10 @@
 /**
  * THE FIGHT LAB: `npm run lab -- <command>`.
  *
- *   supply [--name=now] [--from=1] [--count=440]
+ *   supply [--name=now] [--from=1] [--count=440] [--of=<file> --under=<name>]
  *       play whole runs with the plain bot and keep the save that opens each
- *       of their fights, under output/lab/supply/<name>/
+ *       of their fights, under output/lab/supply/<name>/; under a setting of
+ *       a file of them, where one is named
  *   check [--name=now] [--n=60]
  *       what every reading rests on, each with its failing control
  *   levels [--name=now] [--n=125]
@@ -48,6 +49,14 @@
  *       row on a supply that no reading has used, and whole runs before and
  *       after the list from seeds nothing has played
  *
+ *   settings --of=<file> [--part=fights,level,units,runs] [--only=<names>]
+ *            [--name=now] [--n=600]
+ *       a few versions of the game side by side (tests/lab/settings.ts has
+ *       the file's form and the parts); n fights an act, or runs from each
+ *       act's start
+ *   average [--name=now]
+ *       the average squad's level over each act, for config/enemy-levels.json
+ *
  *   take --from=<output/lab of another machine>
  *       join its kept fights and runs to the ones here; the two must agree
  *       where both have one. `scripts/box-batch.sh fetch` runs it
@@ -91,6 +100,19 @@ import { DEFAULT_JOBS, doAll } from './pool';
 import type { Stem } from './forks';
 import { collectStems, payoffsText, readPayoffs } from './payoffs';
 import { chooserOf, playAll, playText, type Chooser } from './play';
+import {
+  averageText,
+  fightsText,
+  levelText,
+  loadSettings,
+  readFights,
+  readLevel,
+  readRuns,
+  readUnitsOver,
+  runsText,
+  settingOf,
+  unitsOverText,
+} from './settings';
 import { take, takenText } from './take';
 import { loadWorths, WORTHS } from './valued';
 import { eventsText, readEvents, runScale } from './ways';
@@ -129,6 +151,8 @@ const onProgress = (done: number, of: number): void => {
 async function supply(): Promise<void> {
   const [from, count, bot] = [number('from', 1), number('count', 440), 'plain' as BotName];
   const dir = join(SUPPLY_ROOT, name);
+  const under = arg('under');
+  const patch = under === undefined ? [] : settingOf(arg('of') ?? '', under).patch;
   // A supply is one batch on one version of the code: never added to.
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -145,7 +169,7 @@ async function supply(): Promise<void> {
   const digests: string[] = [];
   let doors = 0;
   await doAll(
-    tasks.map((seeds) => ({ task: { kind: 'runs', seeds, bot }, patch: [] })),
+    tasks.map((seeds) => ({ task: { kind: 'runs', seeds, bot }, patch })),
     jobs,
     (rows, index) => {
       const done = rows as ReadonlyArray<{ run: SupplyRun; doors: Door[] }>;
@@ -166,6 +190,7 @@ async function supply(): Promise<void> {
     from,
     count,
     runs: runs.sort((a, b) => a.seed - b.seed),
+    ...(patch.length === 0 ? {} : { patch }),
   };
   writeFileSync(join(dir, 'supply.json'), JSON.stringify(info));
   const reached = [1, 2, 3].map((act) => runs.filter((r) => r.acts >= act).length);
@@ -316,6 +341,28 @@ else if (command === 'worths') {
   const read = await readList(loadList(file), ground, { n, seeds }, { jobs, onProgress });
   console.log(listText(read));
   console.log(listPage(`${basename(file, '.json')}.html`, read, ground, { n, seeds }));
+} else if (command === 'average') {
+  console.log(averageText(loadSupply(name).doors));
+} else if (command === 'settings') {
+  const only = arg('only')?.split(',');
+  const settings = loadSettings(arg('of') ?? '').filter((s) => only?.includes(s.name) ?? true);
+  const parts = (arg('part') ?? 'fights,level,units,runs').split(',');
+  const options = { jobs, onProgress };
+  const n = number('n', 600);
+  for (const part of parts) {
+    if (part === 'fights')
+      console.log(fightsText(await readFights(settings, loadSupply(name), n, options)));
+    else if (part === 'level')
+      console.log(levelText(await readLevel(settings, loadSupply(name), n, options)));
+    else if (part === 'units')
+      console.log(unitsOverText(await readUnitsOver(settings, loadSupply(name), n, options)));
+    else if (part === 'runs') {
+      const [from, count] = [number('from', 1), number('count', 660)];
+      const seeds = Array.from({ length: count }, (_, i) => from + i);
+      const chooser = chooserOf(arg('chooser') ?? 'valued');
+      console.log(runsText(await readRuns(settings, seeds, n, chooser, options)));
+    } else throw new Error(`settings has no part '${part}'`);
+  }
 } else if (command === 'take') {
   const from = arg('from');
   if (from === undefined) throw new Error('take takes --from=<folder>');
@@ -331,7 +378,7 @@ else if (command === 'worths') {
   );
 } else {
   console.log(
-    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases | readings | moved | take | pace   (tests/lab/cli.ts's header has the flags)",
+    "npm run lab -- supply | check | levels | units | items | worths | play | payoffs | events | worth | flags | ladders | list | cases | readings | moved | settings | average | take | pace   (tests/lab/cli.ts's header has the flags)",
   );
   process.exitCode = 1;
 }

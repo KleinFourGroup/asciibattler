@@ -177,7 +177,7 @@ describe("a layout's own trees and shrub", () => {
 
 describe('a camp and the squad it meets', () => {
   it("stands at the squad's mean level, rounded, plus each member's own delta", () => {
-    const campsAt = (levels: readonly number[]): number[][] => {
+    const campsAt = (levels: readonly number[], campLevel?: number): number[][] => {
       const e: BattleEncounter = {
         worldSeed: 1,
         terrainSeed: 1,
@@ -187,6 +187,7 @@ describe('a camp and the squad it meets', () => {
         theme: 'barren',
         playerTeam: levels.map((level, i) => rollUnit('mercenary', new RNG(i + 1), level)),
         enemyTeam: [rollUnit('bandit', new RNG(9))],
+        ...(campLevel === undefined ? {} : { campLevel }),
       };
       const world = battleWorld(new EventBus<GameEvents>(), e);
       spawnEncounter(world, e);
@@ -202,6 +203,8 @@ describe('a camp and the squad it meets', () => {
     expect(campsAt([5, 6, 8])).toEqual(four(6));
     expect(campsAt([5, 6, 9])).toEqual(four(7));
     expect(campsAt([1])).toEqual(four(1));
+    // Where enemies follow the map, the encounter names the level.
+    expect(campsAt([5, 6, 9], 4)).toEqual(four(4));
   });
 });
 

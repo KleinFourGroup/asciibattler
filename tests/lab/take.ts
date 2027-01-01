@@ -51,7 +51,9 @@ export function take(from: string, into: string = LAB): Taking {
       supplies.push(name);
       doing.push(() => cpSync(theirs, mine, { recursive: true }));
     } else if (idOf(theirs) !== idOf(mine))
-      throw new Error(`another supply is called '${name}' here: ${idOf(mine)}, not ${idOf(theirs)}`);
+      throw new Error(
+        `another supply is called '${name}' here: ${idOf(mine)}, not ${idOf(theirs)}`,
+      );
   }
 
   for (const kind of ['kept', 'kept-runs']) {

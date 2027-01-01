@@ -125,8 +125,8 @@ Cut and signed 2027-01-01 (WORKLOG §193.5):
 
 - ☐ **193.5a — the lab on a rented box** (`none`): one reading equal in both
   places, with a control that fails; each new box timed first.
-- ☐ **193.5b — the dial** (`none`): enemies at the squad's level, the map's or
-  between; off as shipped and byte-identical. RunSnapshot v54 predicted.
+- ☑ **193.5b — the dial** (`none`): enemies at the squad's level, the map's or
+  between; off as shipped and byte-identical. RunSnapshot v54.
 - ☐ **193.5c — the settings read** (`none`): by hop, by act and halfway, on the
   same fights; what a level, a rest and an elite then buy; the weakest quarter
   of runs; each unit well over the squad's level.

@@ -85,16 +85,18 @@ export async function readUnits(
   n: number,
   bot: BotName,
   options: MeasureOptions,
+  { patch = [], over = RECRUIT_OVER }: { patch?: readonly Patch[]; over?: number } = {},
 ): Promise<UnitWorth[]> {
   const sample = doorsByAct(doors, n);
   const all = ACTS.flatMap((act) => sample[act]);
   const changes: (Change | undefined)[] = [
     undefined,
-    ...DRAFTABLE_ARCHETYPES.map((unit) => ({ unit, over: RECRUIT_OVER })),
+    ...DRAFTABLE_ARCHETYPES.map((unit) => ({ unit, over })),
   ];
   const [base, ...added] = await measureAll(
     changes.map((change) => ({
       supply: info,
+      patch,
       options: { bot, ...(change === undefined ? {} : { change }) },
       doors: all,
     })),

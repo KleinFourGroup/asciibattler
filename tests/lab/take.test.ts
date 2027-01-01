@@ -29,11 +29,13 @@ describe("another machine's kept fights", () => {
     put(there, 'kept-runs', 'c.jsonl', ['runs', ['1:act1', { paid: 3 }]]);
     put(there, 'supply/new', 'supply.json', [{ id: 'x' }]);
     expect(take(there, here)).toEqual({ added: 3, both: 1, supplies: ['new'] });
-    expect(read('kept', 'a.jsonl').trim().split('\n').slice(1).map((l) => JSON.parse(l))).toEqual([
-      fight('1:0', 3, 10),
-      fight('1:1', 4, 10),
-      fight('2:0', 5, 99),
-    ]);
+    expect(
+      read('kept', 'a.jsonl')
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map((l) => JSON.parse(l)),
+    ).toEqual([fight('1:0', 3, 10), fight('1:1', 4, 10), fight('2:0', 5, 99)]);
     expect(take(there, here)).toEqual({ added: 0, both: 4, supplies: [] });
   });
 

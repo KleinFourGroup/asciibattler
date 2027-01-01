@@ -70,11 +70,13 @@ import { AfterFight, copyRefs, type AfterFightHost } from './AfterFight';
 import { Port, type PortHost } from './Port';
 import { PreTurn, cloneInjectedRule, type PreTurnHost } from './PreTurn';
 import { Roster, type RosterHost } from './Roster';
+import { avgTeamLevel } from './Recruitment';
 import { RunMap, type RunMapHost } from './RunMap';
 import { Holdings, savedHoldings, type HoldingsHost } from './Holdings';
 import { RECRUITMENT } from '../config/recruitment';
 import { HEALTH } from '../config/health';
 import { DIFFICULTY, scaledEnemyPool, type DifficultyMultipliers } from '../config/difficulty';
+import { ENEMY_LEVELS, towardMap, type LevelPair } from '../config/enemyLevels';
 import { ESCALATION_MAX, isEscalationLevel, withEscalation } from '../config/escalation';
 import { getEncounter, type Encounter } from '../config/encounters';
 import { resolveWave, type WaveContext } from './encounters/wave';
@@ -744,6 +746,9 @@ export class Run {
       theme,
       kind: encounter.kind,
       ...(this.clearedCamps.length > 0 ? { clearedCamps: this.clearedCamps.slice() } : {}),
+      ...(ENEMY_LEVELS.followMap > 0
+        ? { campLevel: Math.round(this.enemyLevelsFor(stampedPlayerTeam).mean) }
+        : {}),
       playerTeam: stampedPlayerTeam,
       enemyTeam,
       // Compiled each turn, so a daemon taken from a turn's reward fights
@@ -806,9 +811,20 @@ export class Run {
       handSize: Math.min(this.roster.team.length, this.holdings.effectiveDrawAmount),
       waveSizeMultiplier: this.difficultyMultipliers.waveSize,
       levelBudgetMultiplier: this.difficultyMultipliers.levelBudget,
+      ...(ENEMY_LEVELS.followMap > 0 ? { levels: this.enemyLevelsFor(this.roster.team) } : {}),
     };
     const enemyTeam = resolveWave(spec, waveContext, battleRng);
     return { worldSeed, cursor, enemyTeam };
+  }
+
+  /** The levels enemies are built on here against `squad`: a wave's against
+   *  the roster, a camp's against the hand. */
+  private enemyLevelsFor(squad: readonly UnitTemplate[]): LevelPair {
+    const own = {
+      mean: avgTeamLevel(squad),
+      highest: squad.reduce((most, u) => Math.max(most, u.level), 1),
+    };
+    return towardMap(own, this.map.mapLevels, ENEMY_LEVELS.followMap);
   }
 
   /**

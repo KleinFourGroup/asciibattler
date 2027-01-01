@@ -39,6 +39,32 @@ const counts = (team: UnitTemplate[]) => {
   return m;
 };
 
+describe("resolveWave — the place's level in place of the roster's", () => {
+  const spec: WaveSpec = {
+    levelBudget: { kind: 'mean', factor: 1 },
+    count: { kind: 'fixed', value: 3 },
+    units: [{ archetype: 'bandit', count: { kind: 'weight', weight: 1 }, level: { kind: 'weight', weight: 1 } }],
+  };
+  const duel: WaveSpec = { ...spec, count: { kind: 'fixed', value: 1 }, levelCap: { kind: 'roster', delta: 2 } };
+  const total = (team: UnitTemplate[]) => team.reduce((sum, u) => sum + u.level, 0);
+
+  it('sets the budget, whatever the roster, for a mean and a median basis', () => {
+    const levels = { mean: 7.5, highest: 9 };
+    for (const team of [roster([5]), roster([2, 2, 11])]) {
+      expect(total(resolveWave(spec, ctx({ roster: team, levels }), new RNG(1)))).toBe(45);
+      const median: WaveSpec = { ...spec, levelBudget: { kind: 'median', factor: 1 } };
+      expect(total(resolveWave(median, ctx({ roster: team, levels }), new RNG(1)))).toBe(45);
+    }
+    expect(total(resolveWave(spec, ctx({ roster: roster([5]) }), new RNG(1)))).toBe(30);
+  });
+
+  it("sets a duellist's level, whose cap is the highest level and 2 more", () => {
+    const level = (over: Partial<WaveContext>) => resolveWave(duel, ctx(over), new RNG(1))[0]!.level;
+    expect(level({ roster: roster([5, 8]) })).toBe(10);
+    expect(level({ roster: roster([5, 8]), levels: { mean: 7.5, highest: 12.6 } })).toBe(15);
+  });
+});
+
 describe('resolveWave — count distribution', () => {
   it("reproduces the brief's worked example (C=10, 2 catapults fixed → 6 bandits / 2 archers by 3:1)", () => {
     const spec: WaveSpec = {

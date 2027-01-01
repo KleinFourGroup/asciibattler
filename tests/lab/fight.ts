@@ -22,7 +22,9 @@ import { packetById } from '../../src/config/packets';
 import { RNG } from '../../src/core/RNG';
 import { avgTeamLevel } from '../../src/run/Recruitment';
 import type { RunSnapshot } from '../../src/run/Run';
-import { rollUnit, type Archetype } from '../../src/sim/archetypes';
+import { growthRatesForArchetype, rollUnit, type Archetype } from '../../src/sim/archetypes';
+import { simulateLevelUps } from '../../src/sim/leveling';
+import { xpToNext } from '../../src/sim/xp';
 import { selectEmpowerPosition } from '../fuzz/empowerPolicy';
 import type { UnitTemplate } from '../../src/sim/Unit';
 import { runOne } from '../fuzz/harness';
@@ -49,6 +51,10 @@ export type Change =
   | { readonly without: Archetype }
   /** A daemon owned or not, whichever the run had. */
   | { readonly daemon: string; readonly owned: boolean }
+  /** The whole deck so many levels up, or down. */
+  | { readonly levels: number }
+  /** So much more XP banked by every unit, as a rest banks it. */
+  | { readonly xp: number }
   /** A packet more, fired as soon as it can be. */
   | { readonly packet: string };
 
@@ -119,6 +125,23 @@ export function applyChange(snap: RunSnapshot, change: Change): void {
     // what the last one left (`Deck.forget`).
     for (const pile of ['drawPile', 'discardPile', 'hand'] as const)
       snap[pile] = snap[pile].filter((i) => i !== gone).map((i) => (i > gone ? i - 1 : i));
+  } else if ('levels' in change) {
+    snap.team = snap.team.map((unit, slot) => {
+      const level = Math.min(LEVELING.levelCap, Math.max(1, unit.level + change.levels));
+      return { ...rollUnit(unit.archetype, slotDice(snap, slot), level), xp: unit.xp };
+    });
+  } else if ('xp' in change) {
+    snap.team = snap.team.map((unit, slot) => {
+      let { level, stats } = unit;
+      let xp = unit.xp + change.xp;
+      const [growth, dice] = [growthRatesForArchetype(unit.archetype), slotDice(snap, slot)];
+      // `Roster.bankXpAwards`, on the save.
+      for (; level < LEVELING.levelCap && xp >= xpToNext(level); level++) {
+        xp -= xpToNext(level);
+        stats = simulateLevelUps(stats, growth, 1, dice);
+      }
+      return { ...unit, level, stats, xp: level < LEVELING.levelCap ? xp : 0 };
+    });
   } else if ('daemon' in change) {
     const others = snap.daemonIds.filter((id) => id !== change.daemon);
     if (!change.owned) snap.daemonIds = others;

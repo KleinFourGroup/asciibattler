@@ -52,6 +52,8 @@ and the answer can come only in its second turn.
   `initiation: "own_initiative"`, `context: "fresh"`, `use_worktree: false`
   (the work stays on `main` in this checkout) and no `permission_mode`,
   since a session in another mode holds messages for the user's approval.
+  The app refuses a start on a turn that a background notification began
+  (seen 2026-12-31), and then only a card is left, which waits for the user.
   A `fresh` start needs a `background` of at least 80 characters; the card
   runs nothing until the user clicks it, and expires after a week
   (observed 2026-10-15 to 18, `archive/driver-trial/findings.md`).

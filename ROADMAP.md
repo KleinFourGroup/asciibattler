@@ -12,24 +12,25 @@ with its spec, its per-phase worklogs (`archive/worklog-phase-183.md` to
 `-188.md`) and its session reports beside it; before it
 [archive/post-172-roadmap.md](archive/post-172-roadmap.md) (Round 14).
 
-**Status: Round 15.5 cut and signed 2026-12-30, §190 and §191 done.** The
+**Status: Round 15.5 cut and signed 2026-12-30, §189 to §193 done.** The
 spec is [round-15.5-spec.md](round-15.5-spec.md). The charter, the decision
 points and the exit are in META-ROADMAP §"Round 15.5 — The fight lab"; its
 riders are TODO's "Round 15.5".
 
 ## Phase 189 — the kickoff ✅ (closed 2026-12-30)
 
-The spec, the audit and the phases, signed by the user (WORKLOG §189).
+The spec, the audit and the phases, signed by the user
+(`archive/worklog-phase-193.md`, §189).
 
 - ☑ **The spec and the phases** — signed 2026-12-30: act 2 a tenth harder
   than act 1 and act 3 a fifth, the other five calls as leaned, and §190 to
   §195 below with their reads; §193.5 added 2026-12-31.
 
-## Phase 190 — the bench
+## Phase 190 — the bench ✅ (closed 2027-01-01)
 
-One fight from one save, repeated exactly, with any number of the game's
-data changed on one side; then every encounter read against the signed
-curve. No save bump and no new stream predicted.
+One fight from one save, repeated exactly with any of the game's numbers
+changed on one side, and every encounter read against the signed curve
+(`archive/worklog-phase-193.md`).
 
 - ☑ **190a — two scripts** (`none`): the box launcher always uses the
   `asciibattler` context; one command rescans the tests' hand-picked seeds.
@@ -49,7 +50,10 @@ curve. No save bump and no new stream predicted.
   which bot, how many paired and what differed. If act 1 read from saves
   isn't near 3.5, 11.3 and 12.3, the difference goes to the user here.
 
-## Phase 191 — what everything is worth
+## Phase 191 — what everything is worth ✅ (closed 2027-01-01)
+
+Units, items, events and bits in morale, a bot that chooses by them, and
+the bars past which a thing is flagged.
 
 - ☑ **191a — units** (`none`): by act, against the average draftable in the
   same place and against drafting nothing.
@@ -62,7 +66,10 @@ curve. No save bump and no new stream predicted.
 - ☑ **191e — the first full reading** (`stop`): the user sets how far from
   its rarity or its price is too far, and when an event is one-sided.
 
-## Phase 192 — changes
+## Phase 192 — changes ✅ (closed 2027-01-01)
+
+Ladders of doses for what is flagged, read again on fights held back, and
+a practice list.
 
 - ☑ **192a — doses** (`none`): for each flag, a ladder on each of its
   numbers, on the same fights.
@@ -73,7 +80,11 @@ curve. No save bump and no new stream predicted.
   it moves and how sure it is; wrong is a row that can't be signed without
   asking.
 
-## Phase 193 — the proof
+## Phase 193 — the proof ✅ (closed 2027-01-01)
+
+The lab passes, signed: blind changes found 5 of 5, four of the five cases
+from play, Dis Pater a miss that doesn't block it. The balance board, its
+sheet and its two tables are gone.
 
 - ☑ **193a — the cases from play** (`none`): the spec's five, with what
   counts as agreeing committed before any is run.
@@ -83,8 +94,7 @@ curve. No save bump and no new stream predicted.
 - ☑ **193c — the verdict** (`stop`): both, beside the user's own calls,
   shown then; whether the lab passes, and which parts of the old system go,
   by name.
-- ☐ **193d — the retirement** (`none`): as signed. If the lab fails, nothing
-  is retired and the round goes back to what failed.
+- ☑ **193d — the retirement** (`none`): as signed at 193c.
 
 ## Phase 193.5 — what levels are for
 
@@ -123,5 +133,6 @@ box's pace.
 
 A full reading, the list signed row by row, whole runs before and after
 (played as all three characters, since the lab's saves are all the
-Soldier's: signed 2027-01-01), the win-rate bands signed again, an upload, the round's close. Cut at its
-kickoff.
+Soldier's: signed 2027-01-01), the win-rate bands signed again, an upload,
+the round's close. What §193 left for the list is in TODO's Round 15.5. Cut
+at its kickoff.

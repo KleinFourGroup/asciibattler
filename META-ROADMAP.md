@@ -1421,7 +1421,8 @@ before Rounds 16 to 23, which each add content to balance.
 **Risk:** medium: the lab's numbers must agree with whole runs. **Decision
 points:** what each old instrument's retirement rests on, since the sheet,
 its bands and the board's protocols stay signed until the new system
-retires each by name (one stop, after the lab's proof); the research
+retires each by name (one stop, after the lab's proof): ✅ DECIDED 2027-01-01, all of
+them retired (`archive/worklog-phase-193.md`, 193c); the research
 phase's terms; the win-rate bands, signed again once under the new player. **Exit:** changes planted
 by a session that doesn't tell the one running the lab are found, with
 the way back proposed; the cases the user has called from play agree; a

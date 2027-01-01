@@ -88,3 +88,8 @@ Claude Code's own tools.
   kill by PID) before launching a successor. A long batch's timeout and its
   output check are in [measurement.md](measurement.md), "Watching a
   batch".
+- **Exit 127 from a test run that printed only Vitest's banner** was Node
+  dying for want of memory, with no test failed (seen 2026-12-31). Windows'
+  event log names the process that holds it (`Get-WinEvent`, event 2004).
+  `VITEST_MAX_WORKERS=4` before the command runs the same checks on fewer
+  processes.

@@ -120,8 +120,9 @@ decisions (buys · daemon picks · packet fires · redraws · node choices ·
 events) by rolling each candidate out a short horizon and keeping the
 best. The hand-written scoring policies survive INSIDE that as the
 validated cheap tier. Every other arm is a control or a probe, never an
-anchor. The lab's two bots fight one battle each way: the plain one by the
-hand-written orders, the searching one by the tryouts.
+anchor. The lab's two bots differ only inside a fight: the plain one gives
+no orders, and the searching one tries orders in copies of the fight and
+sends the best.
 
 **Two kinds of reads.** Forced **isolation** answers "is this encounter
 well-formed?"; **in-situ** answers "how does it land in a real run?" —

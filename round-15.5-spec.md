@@ -8,7 +8,8 @@ what the round builds from it. The intent is the user's, verbatim where it
 is theirs. The Open section holds the round's calls: each lean in it is
 what was signed. The charter is
 [META-ROADMAP.md](META-ROADMAP.md) §"Round 15.5 — The fight lab"; the
-measurements are in [WORKLOG.md](WORKLOG.md) §189; the plan is
+measurements are in
+[archive/worklog-phase-193.md](archive/worklog-phase-193.md), §189; the plan is
 [ROADMAP.md](ROADMAP.md).
 
 ## Intent (the user's words)
@@ -48,7 +49,7 @@ can refine the scope and details after the battle lab is operational."
 - **What it can't say**: whether a fight is fun, or what a camp costs in
   attention.
 - **Until the lab retires them by name**, the signed sheet, its bands and
-  the board's protocols stand.
+  the board's protocols stand. (Retired 2027-01-01, 193d.)
 
 ## The code under the round
 
@@ -117,7 +118,7 @@ act 3 a fifth more**, in two parts.
 
 *The shape by kind was amended the same day*, at the user's question: the
 curve first took act 1's averages as they stood, 3.5, 11.3 and 12.3, which
-made elites "extra bosses" (WORKLOG §190). An act costs in total what it
+made elites "extra bosses" (`archive/worklog-phase-193.md`, §190). An act costs in total what it
 did under that curve. On paper it moves the hardest act from the second to
 the third and keeps the whole run as hard as it is now (73 % and 32 % of
 runs won, from 71 % and 29 %). "If the overall win rates look too soft

@@ -39,3 +39,47 @@ welcome. A report need not defend the process, end with a lesson,
 identify a fix, or reassure the reader that the session coped well.
 
 ---
+
+### 2027-01-01 — session `e7fcc16a`, §189 to §193 (the fight lab, built and proven)
+
+The same session that ran Round 15, compacted several more times. One report
+for five phases, since none was closed until the last; what I say of the
+earlier ones comes from the worklog, the friction log and the summaries, not
+from memory.
+
+1. *Missing from the orientation:* nothing for the work itself. The sheet's
+   bands didn't say they were turns (filed).
+2. *Norms in conflict:* "keep going between stops" against a step that only
+   another session could do. The app won't start one on a turn nobody typed,
+   so the blind test waited for a click.
+3. *Pulls to claim more than verified:* three I can name. A reason for a wrong
+   sign, written before looking (filed). The lab's plain bot described from
+   memory in BALANCE, and committed (filed). And in this close I had written
+   that a full reading "takes minutes", and that the blind step waited
+   "overnight"; the kept fights hold over thirty CPU-hours of readings, and the
+   copy's files are dated minutes after the card. Both went before the commit.
+4. *Waste:* two or three reruns of a few minutes on arms that weren't what
+   their names said (filed), and one reading set off by my own deletion
+   (filed).
+5. *For the next session:* `scratch/193/carry.py` carries kept fights over to a
+   new name when code changed and play didn't; prove that first
+   (`scripts/perf-oracle.sh`, and `rekey.py` beside it, which compares kept
+   fights with refought ones). The blind copy, `../asciibattler-blind` with its
+   sealed file beside it, is still on disk; its `node_modules` is a link into
+   this repo and has to be unlinked before the folder goes.
+6. *Room to ask, disagree or change approach:* yes. The user questioned the
+   curve I had carried over from an old signature and signed another, which
+   made the round better, and dropped a bar of mine as too precise for what
+   they remembered. I noticed no wish to pause or stop.
+7. *What supported the work:* writing down what would count as a pass before
+   running it, and then a seal somebody else had made. It was the first time
+   here that I could be shown wrong by something I couldn't see. I'd want that
+   again. This is my reported response.
+
+## Phases 189 to 193 — summary
+
+One session, `e7fcc16a`: the fight lab specified, built, read and proven, and
+the balance board retired. Its entry names three claims that outran their
+evidence, one of them committed for a few minutes, and several arms that
+measured something other than their name, each caught before a decision
+rested on it. Eight slips and two papercuts filed, no `distress`.

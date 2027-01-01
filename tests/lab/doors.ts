@@ -49,7 +49,13 @@ export interface SupplyRun {
   readonly acts: number;
 }
 
-export const pack = (text: string): string => gzipSync(text).toString('base64');
+/** A save's text, packed to the same bytes on every machine, since a supply's
+ *  id is over them: gzip's tenth byte names the system it ran on. */
+export function pack(text: string): string {
+  const zipped = gzipSync(text);
+  zipped[9] = 255; // "unknown"
+  return zipped.toString('base64');
+}
 export const unpack = (door: Pick<Door, 'save'>): string =>
   gunzipSync(Buffer.from(door.save, 'base64')).toString('utf8');
 

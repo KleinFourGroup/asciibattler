@@ -121,6 +121,10 @@ describe('the lab', () => {
     ).toThrow('never fired');
   });
 
+  it('a save packs to the same bytes on Windows and on a box', () => {
+    expect(unpack({ save: pack('{}') })).toBe('{}');
+    expect(Buffer.from(pack('{}'), 'base64')[9]).toBe(255);
+  });
   it("a patch changes the entry it names and refuses one that isn't there", () => {
     const json = [
       { id: 'a', pool: 1, units: [{ n: 1 }] },

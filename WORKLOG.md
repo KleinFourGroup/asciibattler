@@ -212,3 +212,15 @@ For 193.5c the lab has `settings` (a list of patches side by side: the fights as
 they came, the whole squad moved some levels, each unit well over the squad,
 whole runs and a rest's XP), `average` (the lines above, from any supply) and a
 `supply` played under a setting. Tried on 40 runs, for faults only.
+
+### 193.5a, on a real box (2027-01-01)
+
+The first `cpx42` in Helsinki was ready in 94 seconds and timed 40.6 s on the
+pace leg, against the PC's 45 s. Its first batch then refused to join the fights
+here: the same 40 runs had made a supply with another id. All 394 saves were the
+same once unpacked, with the same charges, and differed in one byte: gzip's
+header names the system it ran on, and the id is over the packed bytes. `pack`
+now writes that byte as "unknown". The refusal is the check's first failing case
+on real data, and the driver held the box as it should. The box was destroyed
+and the queue starts again at the commit with the fix, so box A's first hour is
+paid twice ($0.11).

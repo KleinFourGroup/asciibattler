@@ -59,8 +59,9 @@ Rounds 6–12 below; older docs that cite "META-ROADMAP §Interstitials" or
    is wasted work. Same shape as #1, applied to the bot.
 
 **Cross-cutting:** every round that touches combat, movement, or the run
-economy **closes with a board re-run** against the signed sheet (BALANCE.md);
-every amendment re-runs the full board; paired same-seed deltas govern.
+economy **closes with a full reading of the fight lab** against the signed curve
+(BALANCE.md, "Balancing with the lab"; until Round 15.5 it was a re-run of
+the balance board); paired same-seed deltas govern.
 
 ## The sequence at a glance
 
@@ -827,10 +828,9 @@ to a shipped event re-draws the rest of every run that visits it (gotcha
 gate. Removing or renaming a shipped id (a daemon, character, packet,
 event, sector, port-stock entry or camp def) makes a saved run unreadable,
 so it takes a Run bump; adding one is free. Every new archetype takes an
-atlas cell, and a draftable one a prior-table row and the rarity protocol,
-since draft pools and ports are run-wide. The board has an Escalation
-axis, and the signed sheet's arbitrated rows reproduce only under the v4
-prior table.)_
+atlas cell, and a draftable one a reading of its worth by the fight lab,
+since draft pools and ports are run-wide. Whole runs have an Escalation
+axis.)_
 
 **How these rounds run** (signed in tranche 1). Each round ends in an
 upload with something a player can meet, skipped only when nothing a
@@ -1725,8 +1725,8 @@ wizard as its boss, and stock that can be held to an act.
   as act 3's boss.
 - **Act-scoped stock** (A16): ports and draft pools draw from the whole
   catalog today, so an "act 3" daemon, packet or draftable would be
-  offered in act 1. Ports and pools by act, each item a prior-table row,
-  then act 3's daemons and packets on it.
+  offered in act 1. Ports and pools by act, each item read by the
+  fight lab, then act 3's daemons and packets on it.
 - **Act 3's bands**, the sheet's terminal pair among them, which was set
   for the two-act walk's deep end (147a).
 

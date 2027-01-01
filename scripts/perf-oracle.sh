@@ -21,7 +21,7 @@
 #     is nondeterministic by design; summary+decisions are the contract);
 #   - shapes (the 85g3 oracle-probe precedent): a scored pure-sim spread
 #     (n=4, hops=4 — includes defeat outcomes) + the full ARM at hops=5
-#     (searcher + arbitration + fold → a non-empty decisions.csv).
+#     (searcher + arbitration → a non-empty decisions.csv).
 set -euo pipefail
 
 BASE_REF="${1:-HEAD}"
@@ -55,7 +55,7 @@ cmd //c mklink //J "$(cygpath -w "$WT/node_modules")" "$(cygpath -w "$ROOT/node_
 
 VECTOR="--strategy=tests/fuzz/fixtures/59-regen-vector.json"
 SHAPE_SCORED="--count=4 --hops=4 --character=soldier $VECTOR"
-SHAPE_ARM="--count=1 --hops=5 --character=soldier $VECTOR --searcher --audition --redraw=level:2 --empower=level:hi --arbitrate --prior-lambda=0.5"
+SHAPE_ARM="--count=1 --hops=5 --character=soldier $VECTOR --searcher --audition --redraw=level:2 --empower=level:hi --arbitrate"
 # 91c — an OPTIONAL third shape from the environment: `ORACLE_EXTRA_SHAPE="<fuzz
 # flags>"` runs it as shape 'extra' on both trees (e.g. the n=20 ARM walk twin
 # `--count=20 --character=soldier $VECTOR <ARM> --per-encounter --emit-results

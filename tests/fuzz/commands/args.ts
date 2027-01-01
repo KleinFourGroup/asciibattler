@@ -27,7 +27,6 @@ import type { RolloutSearchConfig } from '../../../src/bot/RolloutSearchDriver';
 import type { FuzzStrategy } from '../Strategy';
 import type { InnerTier } from '../rollout/walker';
 import { makeArbitratedStrategy, type ArbitratedConfig } from '../rollout/arbitratedStrategy';
-import { loadPriorTable, priorFoldValues, priorFoldValuesBySite } from '../prior/priorTable';
 import { FORCE_PROCEDURAL, parseRunConfig } from '../../../src/run/RunConfig';
 import { entryToString, type ScriptEntry } from '../../../src/run/RunScript';
 import { LAYOUT_IDS } from '../../../src/sim/layouts';
@@ -202,21 +201,6 @@ export interface CliArgs {
   // dial (default traffic); requires --arbitrate.
   arbitrate: boolean;
   arbitrateTier?: string;
-  // 85c — λ_prior (`--prior-lambda=<f>`): the fold's board arm ({0, 0.5,
-  // 1} at the §85 cohort; any finite ≥ 0 accepted — a dial, not a doctrine
-  // constant). 0 = the fold path never engages (byte-identical, the board
-  // control). Requires --arbitrate; the committed prior table loads at
-  // launch when ≠ 0 (missing table = loud throw).
-  priorLambda?: number;
-  // `--prior-table=<path>`: the prior table the fold reads, in place of the
-  // committed one. The committed table is re-derived at each signing from
-  // that board's own shadow leg, so a board's arbitrated rows were measured
-  // under the table before it; this is how a later tree runs them again
-  // under that table (tests/fuzz/fixtures/prior-table-v4.json is the one the
-  // sheet's signing board of 2026-09-08 ran under; BALANCE has the entry).
-  // Requires --arbitrate and a non-zero --prior-lambda; run mode
-  // only, since a search's shards rebuild their flags and would not carry it.
-  priorTable?: string;
   // 85g6a — the campRaid causal-arm dial (`--camp-raid=off|on`, default on):
   // off OMITS the site from the arbitrated strategy (ABSENT = never raid,
   // the pre-85d Strategy.ts contract), so an enabled-vs-disabled pair reads
@@ -445,12 +429,6 @@ export function parseArgs(argv: readonly string[]): CliArgs {
       case '--arbitrate':
         args.arbitrate = true;
         break;
-      case '--prior-lambda':
-        if (v !== undefined) args.priorLambda = Number(v);
-        break;
-      case '--prior-table':
-        if (v !== undefined) args.priorTable = v;
-        break;
       case '--camp-raid':
         if (v !== undefined) args.campRaid = v;
         break;
@@ -553,9 +531,6 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   if (args.search && args.arbNull !== undefined) {
     throw new Error('--arb-null is a run-mode dial (not supported with --search)');
   }
-  if (args.search && args.priorTable !== undefined) {
-    throw new Error('--prior-table is a run-mode dial (not supported with --search)');
-  }
   if (args.arbitrateTier !== undefined) {
     if (!args.arbitrate) {
       throw new Error('--arbitrate-tier requires --arbitrate (it dials the rollout inner tier)');
@@ -564,26 +539,6 @@ export function parseArgs(argv: readonly string[]): CliArgs {
       throw new Error(
         `--arbitrate-tier must be bare|traffic|searcher (got '${args.arbitrateTier}')`,
       );
-    }
-  }
-  // 85c — the fold arm rides the arbitrated arm only; NaN/negative λ would
-  // silently corrupt every score.
-  if (args.priorLambda !== undefined) {
-    if (!args.arbitrate) {
-      throw new Error('--prior-lambda requires --arbitrate (it folds the arbitrated terminal score)');
-    }
-    if (!Number.isFinite(args.priorLambda) || args.priorLambda < 0) {
-      throw new Error(`--prior-lambda must be a finite number ≥ 0 (got '${args.priorLambda}')`);
-    }
-  }
-  // A table named with no fold to read it would label a batch with a table
-  // it never used.
-  if (args.priorTable !== undefined) {
-    if (!args.arbitrate || args.priorLambda === undefined || args.priorLambda === 0) {
-      throw new Error('--prior-table requires --arbitrate and a non-zero --prior-lambda (the fold is what reads the table)');
-    }
-    if (args.priorTable === '') {
-      throw new Error('--prior-table needs a path');
     }
   }
   // 85g6a — the campRaid dial rides the arbitrated arm only (the site
@@ -759,47 +714,6 @@ export function characterFromArgs(args: Pick<CliArgs, 'character'>): CharacterSe
     : DEFAULT_CHARACTER_SELECTION;
 }
 
-/** 87c — the sampled-roster spec: `--roster=sampled:<hop>` (act-1 default,
- *  sector 0) or `sampled:<sector>:<hop>`. Returns `undefined` for a literal
- *  roster (or no flag); **bails loudly on a malformed spec** — never falls
- *  through to `parseRunConfig`'s silent token-drop. Hop numbering resets
- *  per sector (gotcha #120), so the pair is the key, never bare hop. */
-export function sampledRosterFromArgs(
-  args: Pick<CliArgs, 'roster'>,
-): { readonly sector: number; readonly hop: number } | undefined {
-  const raw = args.roster;
-  if (raw === undefined || !raw.startsWith('sampled')) return undefined;
-  const parts = raw.split(':');
-  const nums = parts.slice(1).map(Number);
-  if (
-    parts[0] !== 'sampled' ||
-    nums.length < 1 ||
-    nums.length > 2 ||
-    nums.some((n) => !Number.isInteger(n))
-  ) {
-    bail(`--roster=${raw}: expected sampled:<hop> or sampled:<sector>:<hop>`);
-  }
-  const [sector, hop] = nums.length === 2 ? [nums[0]!, nums[1]!] : [0, nums[0]!];
-  if (sector < 0 || hop < 0) {
-    // hop 0 is legal: act-2 entry battles land there (the sector root is
-    // battled on arrival). Whether the bucket EXISTS is the launch check.
-    bail(`--roster=${raw}: sector and hop must be >= 0`);
-  }
-  return { sector, hop };
-}
-
-/** 87c — the non-run modes resolve ONE roster for all seeds, so the
- *  per-seed sampled mode can't apply there; bail before `parseRunConfig`
- *  silently drops the tokens and sweeps the natural roster. */
-export function bailIfSampledRoster(args: Pick<CliArgs, 'roster'>, mode: string): void {
-  if (args.roster !== undefined && args.roster.startsWith('sampled')) {
-    bail(
-      `--roster=${args.roster}: the sampled mode is run-mode only (a per-seed draw); ` +
-        `${mode} resolves one roster for all seeds — give a literal roster`,
-    );
-  }
-}
-
 /** M6/N2 — resolve + VALIDATE the `--layout` flag into a `forcedLayoutId` (a
  *  known `LAYOUT_IDS` member or the `FORCE_PROCEDURAL` sentinel), or `undefined`
  *  when absent. **Bails loudly on an unknown id** — unlike `parseRunConfig`'s
@@ -925,10 +839,8 @@ export function normalizeArbRolloutSearch(
  * per-seed `wrapStrategy` factory (the 59e `searcherFromArgs` discipline:
  * ONE resolver shared by run mode and the `--eval-shard` children, which
  * receive the FLAGS via the job file and re-resolve here — so a sharded
- * search drives the identical arm byte-for-byte). Core = tier + the fold
- * (λ + both table views, loaded ONCE at resolve time — a missing table
- * throws before any seed runs, the 85c contract) + the searcher config
- * for searcher-tier rollouts. The run-mode INSTRUMENTS (`--shadow-horizon`
+ * search drives the identical arm byte-for-byte). Core = tier + the searcher
+ * config for searcher-tier rollouts. The run-mode INSTRUMENTS (`--shadow-horizon`
  * / `--camp-raid`) are run.ts compositions passed
  * through `extras` and are REFUSED with `--search` (validateArgs above).
  */
@@ -937,8 +849,6 @@ export function arbitratedWrapFromArgs(
     CliArgs,
     | 'arbitrate'
     | 'arbitrateTier'
-    | 'priorLambda'
-    | 'priorTable'
     | 'searcher'
     | 'searcherSpec'
     | 'audition'
@@ -950,24 +860,11 @@ export function arbitratedWrapFromArgs(
   if (!args.arbitrate) return undefined;
   const innerTier = args.arbitrateTier as InnerTier | undefined;
   const arbRolloutSearch = normalizeArbRolloutSearch(searcherFromArgs(args));
-  const priorTable =
-    args.priorLambda !== undefined && args.priorLambda !== 0
-      ? loadPriorTable(args.priorTable)
-      : undefined;
-  const priorFold =
-    priorTable !== undefined
-      ? {
-          priorLambda: args.priorLambda!,
-          priorTable: priorFoldValues(priorTable),
-          priorTableBySite: priorFoldValuesBySite(priorTable),
-        }
-      : {};
   return (seed, base) =>
     makeArbitratedStrategy(seed, {
       base,
       ...(innerTier !== undefined ? { innerTier } : {}),
       ...(arbRolloutSearch !== undefined ? { rolloutSearch: arbRolloutSearch } : {}),
-      ...priorFold,
       ...extras,
     });
 }

@@ -99,9 +99,8 @@ Boxes are created on demand and destroyed after use.
   `git worktree remove`: on Windows git deletes through a junction, into
   the checkout's own `node_modules`.
 - Every batch directory carries a `manifest.json` (HEAD, argv, seed window),
-  and the balance board refuses unmanifested input. The protocol is
-  BALANCE.md "The board integrity protocol"; `--allow-unmanifested` is only
-  for archives older than the manifests.
+  so batches compared with each other can be checked to be of one commit
+  and a clean tree.
 
 ## Watching a batch
 

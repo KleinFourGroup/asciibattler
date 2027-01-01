@@ -927,8 +927,7 @@ newcomer like any other.
 | Every | Its lines in `locales/en/units.json` (`npm run i18n:extract`) | `tests/i18n-en-extract.test.ts` |
 | Every | What it is, in DESIGN's "Battle mechanics" | `tests/docs.test.ts` |
 | Draftable | Its base price in `config/prices.json` | `assertPriceRefs`, at load |
-| Draftable | A row in the prior table, or PENDING | `tests/prior-table-coverage.test.ts` |
-| Draftable | A row in the roster table, or PENDING | `tests/roster-table-coverage.test.ts` |
+| Draftable | Its worth, read by the lab (`npm run lab -- units`, then `worths`) | Nothing: the lab's own bot counts a unit missing from `tests/lab/worths.json` as worth nothing |
 | Not draftable | `EXCLUDED` in `src/run/Recruitment.test.ts` | That test, by its count |
 | With a new ability | The ability's id in `src/sim/abilities/registry.ts` | The coverage check, at load |
 | With a new ability | Its card's line, `description` in `config/abilities.json` | `src/config/abilities.test.ts` |

@@ -40,7 +40,6 @@ import {
   bail,
   characterFromArgs,
   daemonFromArgs,
-  bailIfSampledRoster,
   empowerFromArgs,
   encounterFromArgs,
   layoutFromArgs,
@@ -81,7 +80,6 @@ export type SearchModeArgs = Pick<
   | 'kTelemetry'
   | 'arbitrate'
   | 'arbitrateTier'
-  | 'priorLambda'
 >;
 
 export async function runSearchCli(args: SearchModeArgs): Promise<void> {
@@ -118,7 +116,6 @@ export async function runSearchCli(args: SearchModeArgs): Promise<void> {
   if (sectorHops !== undefined) searchParams.set('sectorHops', String(sectorHops));
   // 87c — the sampled mode is run-mode only (the searched vector is scored
   // over a FIXED roster arm); loud, never a silent token-drop in the shards.
-  bailIfSampledRoster(args, '--search');
   if (args.roster) searchParams.set('roster', args.roster);
   // M6/N2 — force one layout (or `procedural`) across the searched runs, so the
   // overnight verify (stage 5) can hold out on the procedural maps too. Validated
@@ -187,7 +184,7 @@ export async function runSearchCli(args: SearchModeArgs): Promise<void> {
     ? ` searcher=${args.audition ? 'audition' : 'trigger'}${args.searcherSpec ? `:${args.searcherSpec}` : ''}${args.k !== undefined ? ` k=${args.k}` : ''}`
     : '';
   const arbNote = args.arbitrate
-    ? ` arbitrate=ON${args.arbitrateTier !== undefined ? `:${args.arbitrateTier}` : ''}${args.priorLambda !== undefined ? ` prior-lambda=${args.priorLambda}` : ''}`
+    ? ` arbitrate=ON${args.arbitrateTier !== undefined ? `:${args.arbitrateTier}` : ''}`
     : '';
   const seedNote = args.seedOffset ? ` seedOffset=${args.seedOffset}` : '';
   const layoutNote = forcedLayoutId ? ` layout=${forcedLayoutId}` : '';
@@ -229,7 +226,6 @@ export async function runSearchCli(args: SearchModeArgs): Promise<void> {
       k: args.k,
       arbitrate: args.arbitrate,
       arbitrateTier: args.arbitrateTier,
-      priorLambda: args.priorLambda,
       jobs,
       tmpDir: join(args.outDir, 'shard-tmp'),
     });
@@ -297,7 +293,6 @@ export async function runSearchCli(args: SearchModeArgs): Promise<void> {
                 k: args.k,
                 arbitrate: args.arbitrate,
                 arbitrateTier: args.arbitrateTier,
-                priorLambda: args.priorLambda,
                 jobs,
                 tmpDir: join(args.outDir, 'shard-tmp-refine'),
               }),

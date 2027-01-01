@@ -420,7 +420,7 @@ export function itemKeyOf(site: string, label: string): string {
   if (site === 'grant:empower' && label.startsWith('empower hand:')) return 'empower';
   if (site === 'nodeChoice' && (m = /^enterNode:\d+ \((.+)\)$/.exec(label))) return m[1]!;
   // 84c — the shadow-only recruit site keys the ARCHETYPE (level = instance
-  // noise: the prior table and the rarity read are per archetype).
+  // noise: a read is per archetype).
   if (site === 'recruit' && (m = /^recruit (unit:[^:]+):L\d+$/.exec(label))) return m[1]!;
   return label;
 }
@@ -457,7 +457,7 @@ export interface ItemDecisionStats {
    *  over (≤ n; 0 ⇔ meanDeltaPerHop null). Any downstream merge of
    *  per-hop means must weight by THIS, never by n — weighting by n
    *  skews toward buckets with thin hop coverage (WORKLOG §85-pre
-   *  finding 9, the buildPriorTable weight mismatch). */
+   *  finding 9). */
   nPerHop: number;
 }
 
@@ -646,13 +646,13 @@ export function inertClassStats(rows: readonly DecisionRow[]): InertClassRow[] {
     );
 }
 
-/** The rows the board WARNs on: a class every one of whose instances tied
+/** The rows to warn about: a class every one of whose instances tied
  *  its null (n > 0 is implied — empty buckets never materialize). */
 export function inertClasses(rows: readonly DecisionRow[]): InertClassRow[] {
   return inertClassStats(rows).filter((s) => s.live === 0);
 }
 
-/** The stdout / board-report block. WARN-grade in the board's vocabulary:
+/** The stdout block. A warning, not a failure:
  *  an instrument-health tell, not a balance verdict. */
 export function renderInertClassTripwire(rows: readonly DecisionRow[]): string {
   const stats = inertClassStats(rows);

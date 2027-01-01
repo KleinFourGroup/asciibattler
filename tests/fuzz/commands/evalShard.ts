@@ -70,13 +70,11 @@ export function runEvalShardCli(args: EvalShardModeArgs): void {
   if (rolloutSearch !== undefined) harnessOptions = { ...harnessOptions, rolloutSearch };
   // 85g3 — the arbitrated arm, same discipline: flags → the shared
   // resolver (core arm only — the run-mode instruments never ride a
-  // search; args.ts refuses them). λ ≠ 0 loads the committed prior table
-  // here in the child, deterministic across shards.
+  // search; args.ts refuses them).
   const wrapStrategy = arbitratedWrapFromArgs({
     arbitrate: job.arbitrate ?? false,
     ...searcherFlags,
     ...(job.arbitrateTier !== undefined ? { arbitrateTier: job.arbitrateTier } : {}),
-    ...(job.priorLambda !== undefined ? { priorLambda: job.priorLambda } : {}),
   });
   if (wrapStrategy !== undefined) harnessOptions = { ...harnessOptions, wrapStrategy };
 

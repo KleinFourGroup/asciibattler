@@ -60,8 +60,6 @@ import { HEALTH } from '../../src/config/health';
 import { ENCOUNTERS, getEncounter } from '../../src/config/encounters';
 import { getSector } from '../../src/config/sectors';
 import { SECTOR_MAP } from '../../src/config/sectorMap';
-import { sectorPositions } from './roster/rosterTable';
-import { parseSummaryCsv } from './board/board';
 import type { RunDecisionRecord } from './rollout/driver';
 import type { RunScoreBreakdown } from './rollout/evaluator';
 import { defaultWalkStrategy } from './rollout/walker';
@@ -269,11 +267,13 @@ describe('fuzz harness', () => {
     expect(walk.sectorBossHops).toEqual(new Array(walk.sectorsCleared + 1).fill(2));
     const probe = runOne(1, makeStrategy('greedy')!, { runConfig: { hopCount: 5 } });
     expect(probe.sectorBossHops).toEqual([4]);
-    // The summary writes both lists `|`-joined, and the board reads them back.
-    const [row] = parseSummaryCsv(renderSummaryCsv([walk]));
-    expect(row!.sectorBossHops).toEqual(walk.sectorBossHops);
-    expect(row!.poolAtSectorClears).toEqual(walk.poolAtSectorClears);
-    expect(row!.startAct).toBe(1);
+    // The summary writes both lists `|`-joined.
+    const [header, line] = renderSummaryCsv([walk]).trim().split('\n');
+    const cell = (name: string): string => line!.split(',')[header!.split(',').indexOf(name)]!;
+    const listOf = (name: string): number[] => cell(name).split('|').map(Number);
+    expect(listOf('sectorBossHops')).toEqual(walk.sectorBossHops);
+    expect(listOf('poolAtSectorClears')).toEqual(walk.poolAtSectorClears);
+    expect(cell('startAct')).toBe('1');
   });
 
   it("a run started at act 2 labels its battles, chips and recruits with the walk's sector (143a)", () => {
@@ -281,7 +281,10 @@ describe('fuzz harness', () => {
     // battle's encounter must be in the pool of the sector at its label's
     // place in the walk. Counted from the starting act, the label reads 0
     // and names the first sector, whose pool lacks the second's own fights.
-    const walk = sectorPositions(SECTOR_MAP);
+    const walk: string[] = [];
+    for (let id: string | undefined = SECTOR_MAP.sources[0]; id !== undefined; id = SECTOR_MAP.edges.find((e) => e.from === id)?.to) {
+      walk.push(SECTOR_MAP.nodes.find((n) => n.id === id)!.sectors[0]!);
+    }
     const poolOf = (place: number): ReadonlySet<string> => {
       const sector = getSector(walk[place]!)!;
       return new Set(Object.values(sector.encounters).flat().map((e) => e.encounterId));

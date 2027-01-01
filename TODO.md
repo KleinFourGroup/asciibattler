@@ -434,35 +434,31 @@ Placed at 181d ahead of it, since the split's proof stands on them.
 
 META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
 
-- [ ] **The fight lab, in place of the balance audit and its rework**
-  (signed 2026-12-24, §182). The user, 2026-12-04: "Round 15 is just engine
-  work, so it seems like a good place to audit / overhaul the balance
-  structure"; at §182 they asked for it from scratch. The design, its
-  measurements and its open points: `archive/round-15-spec.md`, Open, B, and
-  `archive/worklog-phase-183.md` §182. Its proof on planted changes and on cases the user called
-  from play replaces the audit. What raised the first row still stands
-  against today's bots: they say little of a raid (the ARM took 35 of
-  12,384 at §171's board), press on never, and order nothing at a totem;
-  and the soldier's two act 1 ARM rows replay the ARM walk rows' first act,
-  for 5.9 of the board's 37.8 CPU-hours
-  (`archive/worklog-phase-180.md`, the kickoff).
+- ✅ **The fight lab, in place of the balance audit and its rework** —
+  built at §190 to §192, proven at §193 on five settings the user had called
+  from play and on eight changes made blind, and the balance board retired
+  with its sheet and its two tables at 193d
+  (`archive/worklog-phase-193.md`; BALANCE.md, "Balancing with the lab").
+
+- [ ] **For §195's first list** (193c and 193d, 2027-01-01). What an elite
+  pays for what it costs: the user skips most of them. Venom and the Leech,
+  the best-priced packets after Patch, which the user forgets to fire.
+  Legendaries, which save no more than an average unit. Act 3's elites,
+  which take 3.2 turns against a target of 4 to 5
+  (`archive/worklog-phase-193.md`).
+
+- [ ] **A unit or an item with no reading counts as worth nothing** to the
+  lab's own bot, and no test says so: the gap the prior table's test closed,
+  open again since 193d. A test that each draftable unit, daemon and packet
+  has its number in `tests/lab/worths.json` or a reason would close it; a
+  new guard is the user's call. Due before Round 16's first new unit or item.
 
 - [ ] **`fights.csv` records no fight's outcome.** A row is a turn, with
   that turn's winner; a Rats' Nest fight ends when the enemy's pool is
   gone, so 180h's reader counted fights lost by their last turn that had
   been won (friction log, 180h). A fight's outcome, recorded in the batch,
-  would stop each reader deriving "won" its own way. Dropped if
-  the lab retires the file.
-
-- [ ] **`--report` writes into the board it reads** (signed at §180's
-  close, 2026-12-17). `npm run balance:board -- --report` writes
-  `board-report.txt` into its `--dir`, so a proof run on an old board
-  overwrites that board's first read: 171g met it, 180g overwrote two
-  and restored them, 180i copied both out first
-  (`archive/worklog-phase-180.md`, "The §180 close"). The guard: refuse
-  to overwrite an existing report unless given a file to write. The
-  audit it was due before is gone, so build it only if the board outlives
-  the lab.
+  would stop each reader deriving "won" its own way. The lab
+  kept the file (193d).
 
 - [ ] **A box's pace, revisited once the fight lab works** (signed at
   §180's close, 2026-12-17, as a revisit). Three of the five §180 boxes
@@ -477,23 +473,13 @@ META-ROADMAP §"Round 15.5 — The fight lab"; placed at §182.
   log records, a slow box at about twice a fast one's time. Revisit when
   the lab works, before its first large batch.
 
-- [ ] **The fire channel, a named miss** (the user's call at 180f,
-  2026-12-16). Regen − fire-ablated reads +0.042 at n=120 on §180's
-  closing board (13 : 8 on the seeds, p 0.38) against the signed +0.10
-  (band 0.05 to 0.15), where §171's read +0.142 (18 : 1). The ablated row
-  rose, 63 to 78 of 120 (p 0.032), regen 80 to 83; what lifted the row
-  that cannot fire is not read (camps that pay bits are one candidate).
-  The signed value holds; the balance rework decides whether firing
-  should be worth more or the target less (BALANCE 2026-12-15; the sheet's
-  180g entry).
-
 - [ ] **The telekinetic and the cavalier, kit questions** (watches since
   §171, carried here by the user's call at 180f, 2026-12-16). The rare
   tier's two lowest rows on a third prior table running: on v12, taken
   free, the telekinetic −40.1 ± 22 (n 124) and the cavalier −63.8 ± 19
   (96), over both sites −42.2 ± 16 and −46.5 ± 16 (v11 free −60.7 and
-  −42.3; v10 −32.0 and −40.7). The rarity protocol reads a negative free
-  row as a kit question (BALANCE 2026-12-15, the prior table v12).
+  −42.3; v10 −32.0 and −40.7). A negative row taken free
+  is a kit question, not a price's (BALANCE 2026-12-15, the prior table v12).
   The lab flags both and the catapult, and what a rare's fall costs is a
   large part of it (WORKLOG 192a).
 
@@ -545,25 +531,17 @@ META-ROADMAP §"Round 17 — Deck and daemons" names each row's place.
 - [ ] **WATCH: a unit bought at the port reads below keeping the bits.**
   On the prior table v9, 15 of the 16 units' bought rows sit below the
   null (mean −32.4; v8 13 of 16, −23.0), against 11 of 16 taken free
-  (mean −6.3): a price level, not one unit's. The rarity protocol calls
-  it a price question only with a grant read beside it (step 3), so read
-  the grant first (BALANCE 2026-11-10; signed at 154g, 2026-11-11). On
+  (mean −6.3): a price level, not one unit's. It is a price question only
+  if the unit is worth having free (BALANCE 2026-11-10; signed at 154g,
+  2026-11-11). The lab reads a unit's worth, and none at the port's price. On
   v12 the bought rows rose: 12 of 23 below the null (mean −2.8) against
   v11's 19 of 22 (−26.7), the free rows level (12 of 23, −2.7); kept as
   a watch at 180f (BALANCE 2026-12-15).
 
-- [ ] **The idols' rows swing past their errors between prior tables.**
-  Each item's move in its clustered errors has an rms of 1.45 over the
-  12 idols from v8 to v9 and 1.44 from v7 to v8 (the units' 0.85 and
-  1.20); the economy idols went down at v8 and up at v9. Each bank runs
-  under the previous table, and whether that drives the swing is not
-  read. Until it is, an idol's row from one table is not a disposition
-  (BALANCE 2026-11-10; WORKLOG §154, 154g).
-
 - [ ] **WATCH: Escalation 3 (bits −25%) reads no harder on the board's
   arm** (118e; BALANCE 2026-10-10). Kept by the user as an economy step:
   the arm bought less and lost no depth, and how real players spend is
-  unknown. Read again with level 3's read on this round's board, after the bit
+  unknown. Read again on whole runs at level 3, after the bit
   sinks, with exported journals (purchases a run, by level) if any exist.
 
 ## Round 18 — Events and rewards
@@ -1132,7 +1110,7 @@ META-ROADMAP §"Round 25 — Ship" names each group (the old Round 12).
 Rows with a trigger and no round (§133, tranche 3). Each names what reopens it.
 
 - [ ] **The druid, a named watch** (the user's call at 180f, 2026-12-16).
-  Reopens at the next prior table. Held at uncommon: on v12, taken free,
+  Reopens at §195's full reading. Held at uncommon: on v12, taken free,
   +22.1 ± 13 (n 221), the uncommons' second row inside an error of the
   grenadier (+25.0 ± 15), and over both sites +17.2 ± 11, third of the
   23 units (BALANCE 2026-12-15, the prior table v12).

@@ -30,11 +30,8 @@ Never relaxed. Pin history per round lives in the archived worklogs.
 - `tests/i18n-literal-pin.test.ts` (the literal baseline stays empty)
 - `src/render/statusDisplay.test.ts` (every buff key has a colour)
 - `src/sim/terrainGen.test.ts` (per-theme tiles)
-- `tests/prior-table-coverage.test.ts` (the derived-artifact tripwire)
-- `tests/roster-table-coverage.test.ts` (its twin for the roster table: the catalog, the buckets, the sector ids by position)
 - `tests/strategy-fixtures.test.ts` (every strategy fixture and the shipped default parse as weight vectors, so a new archetype is joined into each; gotcha #124)
 - `src/config/packets.test.ts` (no run-duration packet)
-- `tests/fuzz/roster/rosterTable.test.ts` + `tests/fuzz/commands/sampledRosterArg.test.ts` (the roster table and sampled mode)
 - `tests/docs.test.ts` (the doc caps, the links, the filing text's hash, every combatant named in DESIGN's "Battle mechanics", no home-folder path in a tracked file)
 - `tests/board/cameraFit.test.ts` (the lean pin, permanent once ortho ships)
 - `tests/board/slab.test.ts` (the N×N slab rule, production since 107b)
@@ -394,8 +391,8 @@ pre-commit hook does not run it); "fuzz diff" is
   it, `scored.test.ts` among them). `npm test` does not load this folder,
   so it saw nothing. Three lines in ten are run by no
   proof the coverage tool can read: 16 files hold most of them, chiefly
-  the command-line entries (the search, the sweep, the arena, since
-  deleted, the parallel runner, the board), which run as command lines and under no
+  the command-line entries (the search, the sweep, the parallel runner,
+  and the arena and the board, both since deleted), which run as command lines and under no
   test.
 - **`src/journal`.** The recorder's proof is the suite and the build
   compare: an order recorded one tick late failed 8 test files and moved

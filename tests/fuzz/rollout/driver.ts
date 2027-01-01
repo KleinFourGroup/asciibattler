@@ -148,7 +148,7 @@ export interface RunArbitrationConfig {
   readonly evaluate?: typeof evaluateRunCandidate;
   /** 84a — the long-horizon shadow (see RunShadowHorizonConfig). */
   readonly shadowHorizon?: RunShadowHorizonConfig;
-  /** 85g2 — the SITE-CONDITIONED fold views (`priorFoldValuesBySite`):
+  /** 85g2 — the SITE-CONDITIONED fold views:
    *  decide() swaps the matching view in as the spec's `priorTable` so
    *  an acquisition-site decision prices the value measured AT that
    *  site (shrunk toward the pooled mean); sites absent here fall back
@@ -393,11 +393,10 @@ export class RunArbitrationDriver {
     epsilon: number,
   ): RunDecisionRecord {
     const { horizonBattles } = this.shadowHorizon!;
-    // 85c (12c) — the STRUCTURAL de-fold: a long-horizon record is the
-    // prior table's input, so its scores are always RAW (λ_prior stripped
-    // whatever the live arm runs) — a table rebuild can never eat its own
-    // prior. Residual fold feedback is behavioral only (a λ>0 arm walks
-    // different runs), which the table's provenance head pins.
+    // 85c (12c) — the STRUCTURAL de-fold: a long-horizon record is
+    // what a table of item values is measured from, so its scores are always
+    // RAW (λ_prior stripped whatever the live arm runs) and a table can
+    // never eat its own prior.
     const { priorLambda: _priorLambda, priorTable: _priorTable, ...rawSpec } = spec;
     const longSpec: RunRolloutSpec = {
       ...rawSpec,

@@ -64,7 +64,7 @@ export const PRIOR_BONUS_CAP = 0.5 * RUN_DEATH_PENALTY;
 /** The terminal reads a score is computed from — taken once on the live
  *  run (before) and once per walked clone (after). 85c widens it with
  *  the HOLDINGS read (the fold's input): daemons/packets/units as item
- *  keys matching the prior table's vocabulary. */
+ *  keys. */
 export interface RunMetrics {
   readonly playerHealth: number;
   readonly bits: number;
@@ -94,7 +94,7 @@ export function readRunMetrics(run: Run): RunMetrics {
  * 85c — the FOLD (round-6-spec §"The fold", as re-shaped by the
  * 2026-08-24 shape-lock): `priorBonus = λ_prior × Σ_items
  * table[item] × Δcount(item)` over the holdings delta (terminal clone −
- * live run), where table[item] is the v1 prior table's **meanDelta** —
+ * live run), where table[item] is a measured **meanDelta** —
  * the raw measured long-horizon holding margin, UNSCALED (the spec's
  * linear × hopsRemaining is superseded: hops-linearity NO,
  * twice-measured, and the linear shape breaches the death ordinal).
@@ -258,8 +258,7 @@ export interface RunRolloutSpec {
    *  diff, no breakdown field — byte-identical to pre-fold (the
    *  explicit-empty pattern; the λ=0 board control rides on this). */
   readonly priorLambda?: number;
-  /** 85c — item key → meanDelta (the committed table via
-   *  `priorFoldValues`). Required when priorLambda ≠ 0 (throws loud —
+  /** 85c — item key → meanDelta. Required when priorLambda ≠ 0 (throws loud —
    *  a λ arm with no table is a launch mistake, never a silent 0). */
   readonly priorTable?: Readonly<Record<string, number>>;
   /** 85g1 — the per-decision candidate-delta key set (threaded into

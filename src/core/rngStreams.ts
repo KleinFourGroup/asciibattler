@@ -6,7 +6,7 @@
  * A key string is permanent (gotcha #125). A stream's seed is
  * `hash(root, key, ...ids)`, so renaming a key, or changing the hash in
  * RNG.ts, moves every seed in that stream and re-baselines the fuzz pins
- * and the balance board. Adding a key moves no other stream. Never rename
+ * and the lab's fights. Adding a key moves no other stream. Never rename
  * or reuse one; a retired key stays listed, marked retired, as a retired
  * gotcha does.
  *
@@ -58,7 +58,7 @@ export const RNG_STREAM_KEYS = [
   //     streams, never serialized ---
   'arbDriver', // () — the run-layer arbitration driver's paired stream
   'arbShadowSites', // () — the shadow-only sites' paired stream
-  'rosterSample', // () — the sampled-roster draw: one whole recorded row per run
+  'rosterSample', // () — retired: the sampled-roster draw
   // --- tests ---
   'test', // (any) — test fixtures; no shipped code derives it
 ] as const;

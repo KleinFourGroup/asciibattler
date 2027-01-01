@@ -29,7 +29,6 @@ const OFF = {
 describe('the 85g3 arg matrix (mode-by-mode, the 70a discipline relaxed)', () => {
   it('parseArgs admits --arbitrate with --search; the sweep still bails', () => {
     expect(() => parseArgs(['--search', '--arbitrate'])).not.toThrow();
-    expect(() => parseArgs(['--search', '--arbitrate', '--prior-lambda=0.5'])).not.toThrow();
     expect(() => parseArgs(['--search', '--arbitrate', '--arbitrate-tier=bare'])).not.toThrow();
     expect(() => parseArgs(['--balance-sweep', '--arbitrate'])).toThrow(/run \+ search modes/);
   });
@@ -53,7 +52,7 @@ describe('arbitratedWrapFromArgs (the one shared resolver)', () => {
   });
 
   it('the shard-job flag fields survive JSON and re-resolve to the same wrap shape', () => {
-    const flags = { arbitrate: true, arbitrateTier: 'bare', priorLambda: 0 };
+    const flags = { arbitrate: true, arbitrateTier: 'bare' };
     const direct = arbitratedWrapFromArgs({ ...OFF, ...flags });
     const wire = JSON.parse(JSON.stringify(flags)) as typeof flags;
     const resolved = arbitratedWrapFromArgs({ ...OFF, ...wire });

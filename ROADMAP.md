@@ -121,6 +121,7 @@ box's pace.
 
 ## Phase 195 — the first list
 
-A full reading, the list signed row by row, whole runs before and after,
-the win-rate bands signed again, an upload, the round's close. Cut at its
+A full reading, the list signed row by row, whole runs before and after
+(played as all three characters, since the lab's saves are all the
+Soldier's: signed 2027-01-01), the win-rate bands signed again, an upload, the round's close. Cut at its
 kickoff.

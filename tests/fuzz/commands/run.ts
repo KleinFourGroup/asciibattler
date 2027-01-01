@@ -55,12 +55,10 @@ import {
 } from '../reporters';
 import { daemonLabel } from '../daemonSelection';
 import { characterLabel } from '../characterSelection';
-import { loadRosterTable, makeRosterSampler, rosterKeyOf } from '../roster/rosterTable';
 import { resolveKnob } from '../balanceSweep';
 import {
   bail,
   characterFromArgs,
-  sampledRosterFromArgs,
   coverageFromArgs,
   daemonFromArgs,
   empowerFromArgs,
@@ -116,7 +114,6 @@ export type RunModeArgs = Pick<
   | 'grant'
   | 'arbitrate'
   | 'arbitrateTier'
-  | 'priorLambda'
   | 'campRaid'
   | 'arbNull'
   | 'shadowHorizon'
@@ -178,14 +175,9 @@ export function runRunCli(args: RunModeArgs): void {
   let harnessOptions: HarnessOptions = {};
   const layout = layoutFromArgs(args);
   const encounter = encounterFromArgs(args);
-  // 87c — `--roster=sampled:<hop>` / `sampled:<sector>:<hop>` draws a whole
-  // recorded roster row PER SEED (the sampler below, once the character arm
-  // is resolved); the literal form still resolves once for all seeds.
-  const sampledRoster = sampledRosterFromArgs(args);
-  const roster =
-    sampledRoster === undefined && args.roster
-      ? parseRunConfig(new URLSearchParams({ roster: args.roster })).startingRoster
-      : undefined;
+  const roster = args.roster
+    ? parseRunConfig(new URLSearchParams({ roster: args.roster })).startingRoster
+    : undefined;
   const runConfig: {
     hopCount?: number;
     sectorHops?: number;
@@ -304,20 +296,6 @@ export function runRunCli(args: RunModeArgs): void {
   // 63d — the character arm (ALWAYS set: absent = the explicit Soldier).
   const character = characterFromArgs(args);
   harnessOptions = { ...harnessOptions, character };
-  // 87c — the sampled-roster seam: the committed table is loaded and the
-  // (character, sector, hop) bucket validated AT LAUNCH (loud-throw — a
-  // sampled arm with no table / an empty bucket dies at the flag, never a
-  // silent natural-roster batch), then one whole recorded row is drawn per
-  // seed off the keyed 'rosterSample' harness stream in the loop below — a
-  // pure function of the seed, so --jobs shards reproduce the serial draw.
-  const rosterSampler = sampledRoster
-    ? makeRosterSampler(
-        loadRosterTable(),
-        characterLabel(character),
-        sampledRoster.sector,
-        sampledRoster.hop,
-      )
-    : undefined;
   // X2 — `--per-encounter` needs the opt-in mechanism telemetry on (pool chips)
   // so the per-encounter pool-damage metric is populated. Pure observation —
   // doesn't perturb determinism or the summary.csv / failure-trace output.
@@ -336,11 +314,9 @@ export function runRunCli(args: RunModeArgs): void {
   const layoutNote = args.layout ? ` (layout=${args.layout})` : '';
   const encounterNote = encounter ? ` (encounter=${encounter})` : '';
   const hopsNote = args.hops !== undefined ? ` (hops=${args.hops})` : '';
-  const rosterNote = sampledRoster
-    ? ` (roster=sampled ${rosterKeyOf(characterLabel(character), sampledRoster.sector, sampledRoster.hop)})`
-    : roster
-      ? ` (roster=[${roster.map((e) => (e.level > 1 ? `${e.archetype}:${e.level}` : e.archetype)).join(',')}])`
-      : '';
+  const rosterNote = roster
+    ? ` (roster=[${roster.map((e) => (e.level > 1 ? `${e.archetype}:${e.level}` : e.archetype)).join(',')}])`
+    : '';
   const daemonNote = daemon ? ` daemon=${daemonLabel(daemon)}` : '';
   const characterNote = ` character=${characterLabel(character)}`;
   const scriptsNote = args.scripts ? ' scripts=ON' : '';
@@ -378,7 +354,6 @@ export function runRunCli(args: RunModeArgs): void {
     args.shadowHorizon !== undefined
       ? ` shadow=${args.shadowHorizon}${args.shadowSample !== undefined ? `/1-in-${args.shadowSample}` : ''}`
       : '';
-  const priorNote = args.priorLambda !== undefined ? ` prior-lambda=${args.priorLambda}` : '';
   const campNote = args.campRaid === 'off' ? ' camp-raid=OFF' : '';
   const nullNote = args.arbNull === 'pass' ? ' arb-null=PASS' : '';
   // 85-pre F2, generalized at 85b: the walk-policy overlay composes the
@@ -404,25 +379,14 @@ export function runRunCli(args: RunModeArgs): void {
   const timingRows: string[] = [];
   for (const strategy of strategies) {
     process.stdout.write(
-      `Running ${seeds.length} seeds with strategy '${nameFor(strategy)}'${layoutNote}${encounterNote}${hopsNote}${rosterNote}${daemonNote}${characterNote}${scriptsNote}${shadowNote}${priorNote}${campNote}${nullNote}…\n`,
+      `Running ${seeds.length} seeds with strategy '${nameFor(strategy)}'${layoutNote}${encounterNote}${hopsNote}${rosterNote}${daemonNote}${characterNote}${scriptsNote}${shadowNote}${campNote}${nullNote}…\n`,
     );
     for (const s of seeds) {
       // 85g3 — the per-seed wrap + the 71a decisions harvest both live
       // inside runOne now (the wrapStrategy seam); `--jobs` still inherits
       // decisions via the 68e results.json round-trip with no extra protocol.
       const seedStartedAt = Date.now();
-      // 87c — the per-seed sampled roster rides HarnessOptions.runConfig
-      // (additive over any --hops/--encounter dials already set there).
-      const r = runOne(
-        s,
-        strategy,
-        rosterSampler
-          ? {
-              ...harnessOptions,
-              runConfig: { ...harnessOptions.runConfig, startingRoster: rosterSampler(s) },
-            }
-          : harnessOptions,
-      );
+      const r = runOne(s, strategy, harnessOptions);
       // 86a — per-seed wall clock for the timings sidecar (below). Captured
       // here, around runOne only, so setup/reporting cost stays out of the
       // per-seed read.
@@ -480,8 +444,6 @@ export function runRunCli(args: RunModeArgs): void {
   // ENTERING the hop, pre-damage), pipe-joined lists index-paired. Fully
   // deterministic (unlike timings.csv), so --jobs/--merge-stages reproduce
   // it byte-for-byte via the same regroup — pinned in parallelRun.test.ts.
-  // The §87c roster:table builder sweeps these; riding EVERY batch makes
-  // every future batch capture-usable (the 87 shape-lock).
   writeFileSync(
     join(args.outDir, 'rosters.csv'),
     [
@@ -593,8 +555,8 @@ export function runRunCli(args: RunModeArgs): void {
   // 71b — the per-item decision-grade read, printed whenever the batch carries
   // decision logs (i.e. the arbitrated arm ran). Serial-console-only, like the
   // per-strategy stats table — the file contract is decisions.csv itself, and
-  // a --jobs/box batch re-derives this read from the sidecar (board --report,
-  // or parseDecisionsCsv by hand).
+  // a --jobs/box batch re-derives this read from the sidecar
+  // (parseDecisionsCsv).
   if (allResults.some((r) => r.decisions !== undefined)) {
     const rows = decisionRowsOf(allResults);
     process.stdout.write(renderDecisionAnalysis(rows) + '\n');

@@ -3,7 +3,7 @@
  * mode (the enabled-vs-disabled pair of the §85g6 cohort). The site's
  * behavior is pinned in arbitratedStrategy.test.ts (off = the site OMITTED,
  * the pre-85d ABSENT-never-raids contract) — the new surface here is only
- * the parse + guards, the priorLambdaArg pattern.
+ * the parse + guards.
  */
 
 import { describe, it, expect } from 'vitest';

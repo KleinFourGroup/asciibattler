@@ -108,8 +108,7 @@ export interface BattleResult {
   enemyLevels: number[];
   /** 87a — the composition entering the hop, index-paired with
    *  `playerLevels` (same capture site, same pre-damage snapshot). The
-   *  roster-realism capture: rosters.csv rows + the §87c per-hop table
-   *  are built from this. */
+   *  roster-realism capture: rosters.csv rows are built from this. */
   playerArchetypes: Archetype[];
   /** 72b-pre — the run-wide player pool at battle (wave) START. With the
    *  (sector, hop) key this is the pool-HP trajectory sample: the unified

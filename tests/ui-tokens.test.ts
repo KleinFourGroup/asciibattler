@@ -1,6 +1,6 @@
 /**
- * 96a — THE CSS TOKEN PINS (Round 7 §96, the derived-artifact tripwire shape
- * of prior-table-coverage.test.ts applied to the stylesheet). `ui.css` holds a
+ * 96a — THE CSS TOKEN PINS (Round 7 §96, a derived-artifact tripwire
+ * for the stylesheet). `ui.css` holds a
  * `:root` block of `--color-*` tokens; the palette's names MIRROR `COLORS` in
  * src/render/palette.ts (kebab of the key) at the default palette's hexes, and
  * palette.ts stays the source of truth — so a retune there that forgets the

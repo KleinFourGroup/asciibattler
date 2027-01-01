@@ -20,9 +20,6 @@
  *    ARMED (raid A/A — a raid's outcome variance can exceed the null
  *    walk's, so the mixed-arm floor 2·√((σN²+σR²)/2) is derived rather
  *    than assumed; epsilonAA.ts `arm`).
- *  - Every context reads at λ_prior 0 AND 1 under the SAME pair seeds
- *    (λ only re-scores — trajectories are λ-independent — so the Δσ is
- *    the fold's own noise contribution, read paired).
  *  - The E1 fix: per-class pooling reported both ways — all contexts
  *    vs excluding zero-σ (dominated) contexts.
  *  - The #11 argmax probe: within-context bootstrap of the max-over-C
@@ -41,7 +38,6 @@ import { Run } from '../../../src/run/Run';
 import { getLayout } from '../../../src/config/layouts';
 import { cloneRunForRollout } from '../../../src/bot/runRollout';
 import { campRaidEligible } from '../campRaid';
-import { loadPriorTable, priorFoldValues } from '../prior/priorTable';
 import { walkToHorizon } from './walker';
 import { deriveEpsilonAA, type EpsilonAAResult } from './epsilonAA';
 import type { CandidateApply } from './evaluator';
@@ -49,7 +45,6 @@ import type { CandidateApply } from './evaluator';
 const SEED = 20260730;
 const EVALUATIONS = 40; // 20 margins
 const DEGENERATE_SIGMA = 1e-6; // below this a context is dominated (E1)
-const PRIOR_TABLE = priorFoldValues(loadPriorTable());
 
 type SiteClass = 'map' | 'preTurn' | 'reward' | 'port' | 'event' | 'campRaid';
 
@@ -57,7 +52,7 @@ interface Row {
   readonly cls: SiteClass;
   readonly label: string;
   readonly armed: boolean;
-  readonly byLambda: ReadonlyMap<number, EpsilonAAResult>;
+  readonly result: EpsilonAAResult;
 }
 
 const rows: Row[] = [];
@@ -69,30 +64,21 @@ function read(
   rngSeed: number,
   arm?: CandidateApply,
 ): void {
-  const byLambda = new Map<number, EpsilonAAResult>();
-  for (const lambda of [0, 1]) {
-    const t0 = performance.now();
-    // Same rngSeed per λ → same pair seeds → identical trajectories; the
-    // λ=1 read differs by the fold's re-scoring only (paired Δσ).
-    const r = deriveEpsilonAA(live, new RNG(rngSeed), {
-      evaluations: EVALUATIONS,
-      ...(arm !== undefined ? { arm } : {}),
-      ...(lambda === 0
-        ? {}
-        : { rollout: { horizonBattles: 1, priorLambda: lambda, priorTable: PRIOR_TABLE } }),
-    });
-    byLambda.set(lambda, r);
-    const secs = ((performance.now() - t0) / 1000).toFixed(0);
-    const absMax = Math.max(...r.margins.map(Math.abs));
-    const controlNote = r.controlMaxAbs === 0 ? '0 ✓' : `${r.controlMaxAbs} ⚠ MUST BE 0`;
-    console.log(
-      `${label}${arm ? ' [ARMED: raid]' : ''} @ λ=${lambda}:\n` +
-        `  control |margin| max: ${controlNote}\n` +
-        `  A/A margins (n=${r.margins.length}): σ=${r.sigma.toFixed(3)} · |max|=${absMax.toFixed(2)}\n` +
-        `  ε = 2σ = ${r.epsilon.toFixed(3)}  (score units: pool HP)  [${secs}s]`,
-    );
-  }
-  rows.push({ cls, label, armed: arm !== undefined, byLambda });
+  const t0 = performance.now();
+  const result = deriveEpsilonAA(live, new RNG(rngSeed), {
+    evaluations: EVALUATIONS,
+    ...(arm !== undefined ? { arm } : {}),
+  });
+  const secs = ((performance.now() - t0) / 1000).toFixed(0);
+  const absMax = Math.max(...result.margins.map(Math.abs));
+  const controlNote = result.controlMaxAbs === 0 ? '0 ✓' : `${result.controlMaxAbs} ⚠ MUST BE 0`;
+  console.log(
+    `${label}${arm ? ' [ARMED: raid]' : ''}:\n` +
+      `  control |margin| max: ${controlNote}\n` +
+      `  A/A margins (n=${result.margins.length}): σ=${result.sigma.toFixed(3)} · |max|=${absMax.toFixed(2)}\n` +
+      `  ε = 2σ = ${result.epsilon.toFixed(3)}  (score units: pool HP)  [${secs}s]`,
+  );
+  rows.push({ cls, label, armed: arm !== undefined, result });
 }
 
 // ---------------------------------------------------------------------------
@@ -249,43 +235,42 @@ const rms = (xs: readonly number[]): number =>
 
 console.log('\n════════ per-class pooled floors (70b RMS; ε = 2·σ_pooled) ════════');
 const classes: SiteClass[] = ['map', 'preTurn', 'reward', 'port', 'event', 'campRaid'];
-const e1Floor = new Map<string, number>(); // `${cls}@${λ}` → E1-fixed ε (unarmed pool)
+const e1Floor = new Map<SiteClass, number>(); // class → E1-fixed ε (unarmed pool)
 for (const cls of classes) {
   const unarmed = rows.filter((r) => r.cls === cls && !r.armed);
   if (unarmed.length === 0) continue;
-  for (const lambda of [0, 1]) {
-    const sigmas = unarmed.map((r) => r.byLambda.get(lambda)!.sigma);
-    const live = sigmas.filter((s) => s > DEGENERATE_SIGMA);
-    const pooledAll = rms(sigmas);
-    const pooledE1 = live.length > 0 ? rms(live) : pooledAll;
-    const spread =
-      live.length > 1 ? ` · σ spread ×${(Math.max(...live) / Math.min(...live)).toFixed(2)}` : '';
-    const degenerate = sigmas.length - live.length;
-    e1Floor.set(`${cls}@${lambda}`, 2 * pooledE1);
-    console.log(
-      `${cls} @ λ=${lambda}: ε(all ${sigmas.length} ctx) = ${(2 * pooledAll).toFixed(3)}` +
-        ` · ε(E1: excl ${degenerate} zero-σ) = ${(2 * pooledE1).toFixed(3)}${spread}`,
-    );
-  }
-}
-
-console.log('\n════════ campRaid mixed-arm floor (85e: 2·√((σN²+σR²)/2)) ════════');
-for (const lambda of [0, 1]) {
-  const nulls = rows.filter((r) => r.cls === 'campRaid' && !r.armed).map((r) => r.byLambda.get(lambda)!.sigma);
-  const raids = rows.filter((r) => r.cls === 'campRaid' && r.armed).map((r) => r.byLambda.get(lambda)!.sigma);
-  if (nulls.length === 0 || raids.length === 0) break;
-  const sN = rms(nulls.filter((s) => s > DEGENERATE_SIGMA).length ? nulls.filter((s) => s > DEGENERATE_SIGMA) : nulls);
-  const sR = rms(raids.filter((s) => s > DEGENERATE_SIGMA).length ? raids.filter((s) => s > DEGENERATE_SIGMA) : raids);
+  const sigmas = unarmed.map((r) => r.result.sigma);
+  const live = sigmas.filter((s) => s > DEGENERATE_SIGMA);
+  const pooledAll = rms(sigmas);
+  const pooledE1 = live.length > 0 ? rms(live) : pooledAll;
+  const spread =
+    live.length > 1 ? ` · σ spread ×${(Math.max(...live) / Math.min(...live)).toFixed(2)}` : '';
+  const degenerate = sigmas.length - live.length;
+  e1Floor.set(cls, 2 * pooledE1);
   console.log(
-    `λ=${lambda}: σN(pooled)=${sN.toFixed(3)} · σR(pooled)=${sR.toFixed(3)}` +
-      ` → ε_mixed = ${(2 * Math.sqrt((sN * sN + sR * sR) / 2)).toFixed(3)}` +
-      `  (pure-A/A class ε = ${(2 * sN).toFixed(3)})`,
+    `${cls}: ε(all ${sigmas.length} ctx) = ${(2 * pooledAll).toFixed(3)}` +
+      ` · ε(E1: excl ${degenerate} zero-σ) = ${(2 * pooledE1).toFixed(3)}${spread}`,
   );
 }
 
+console.log('\n════════ campRaid mixed-arm floor (85e: 2·√((σN²+σR²)/2)) ════════');
+const nonZero = (xs: readonly number[]): readonly number[] => {
+  const live = xs.filter((x) => x > DEGENERATE_SIGMA);
+  return live.length > 0 ? live : xs;
+};
+const sigmasOf = (armed: boolean): readonly number[] =>
+  nonZero(rows.filter((r) => r.cls === 'campRaid' && r.armed === armed).map((r) => r.result.sigma));
+const sN = rms(sigmasOf(false));
+const sR = rms(sigmasOf(true));
+console.log(
+  `σN(pooled)=${sN.toFixed(3)} · σR(pooled)=${sR.toFixed(3)}` +
+    ` → ε_mixed = ${(2 * Math.sqrt((sN * sN + sR * sR) / 2)).toFixed(3)}` +
+    `  (pure-A/A class ε = ${(2 * sN).toFixed(3)})`,
+);
+
 console.log('\n════════ #11 argmax false-act bootstrap (intent at C=1 ≈ 2.3%) ════════');
 // Within-context resample: one shared null score + C candidate scores per
-// trial, act iff max margin > the E1-fixed class floor at that λ.
+// trial, act iff max margin > the E1-fixed class floor.
 function falseActRate(scores: readonly number[], epsilon: number, c: number, rng: RNG): number {
   const trials = 20000;
   let acts = 0;
@@ -299,14 +284,10 @@ function falseActRate(scores: readonly number[], epsilon: number, c: number, rng
   }
   return acts / trials;
 }
-for (const row of rows) {
-  if (row.armed) continue;
-  for (const lambda of [0, 1]) {
-    const r = row.byLambda.get(lambda)!;
-    if (r.sigma <= DEGENERATE_SIGMA) continue;
-    const eps = e1Floor.get(`${row.cls}@${lambda}`)!;
-    const rng = new RNG(0x85e0 + lambda);
-    const rates = [1, 4, 13].map((c) => `C=${c}: ${(100 * falseActRate(r.scores, eps, c, rng)).toFixed(1)}%`);
-    console.log(`${row.label} @ λ=${lambda} (ε=${eps.toFixed(3)}): ${rates.join(' · ')}`);
-  }
+for (const { armed, cls, label, result } of rows) {
+  if (armed || result.sigma <= DEGENERATE_SIGMA) continue;
+  const eps = e1Floor.get(cls)!;
+  const rng = new RNG(0x85e0);
+  const rates = [1, 4, 13].map((c) => `C=${c}: ${(100 * falseActRate(result.scores, eps, c, rng)).toFixed(1)}%`);
+  console.log(`${label} (ε=${eps.toFixed(3)}): ${rates.join(' · ')}`);
 }

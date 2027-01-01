@@ -2,8 +2,7 @@
  * §95a — THE SIDECAR PINS for `en` (Round 7 spec §5), riding `npm test` so
  * they fire on the forgetful path: config prose is authored through the
  * editors with no code edit and no thought for the locale layer, so the
- * committed `locales/en/<family>.json` — a DERIVED ARTIFACT of the catalogs
- * (the prior-table tripwire shape, tests/prior-table-coverage.test.ts) —
+ * committed `locales/en/<family>.json` — a DERIVED ARTIFACT of the catalogs —
  * must be proven current here.
  *
  * Per registered family (src/i18n/families.ts), against the LIVE catalog:

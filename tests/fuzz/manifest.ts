@@ -14,11 +14,9 @@
  * oracle and the --jobs/--merge-stages parity pins all compare specific
  * artifact files, never whole dirs.
  *
- * `head` is a MACHINE field (a bare commit sha), never free text — the
- * §85g prior-table lesson: a free-text `head` line misled across two
- * rebuilds. `head: null` means git was unavailable at write time; that is
- * recorded honestly here and judged (as a FAIL) by the verdict board, not
- * papered over at capture time.
+ * `head` is a MACHINE field (a bare commit sha), never free text, which
+ * has misled a reader. `head: null` means git was unavailable at write
+ * time, and is recorded as that.
  */
 
 import { spawnSync } from 'node:child_process';

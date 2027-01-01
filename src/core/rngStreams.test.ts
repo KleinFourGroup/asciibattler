@@ -12,7 +12,7 @@ import { RNG_STREAM_KEYS } from './rngStreams';
 describe('deriveSeed — the frozen hash (pin vectors)', () => {
   // ⚠️ Do NOT update these numbers casually: they pin the derivation hash
   // itself. A legitimate change here is a deliberate global stream break
-  // (worklog + fuzz/board re-baseline in the same change).
+  // (worklog + the fuzz pins' re-baseline in the same change).
   it('matches the pinned vectors', () => {
     expect(deriveSeed(0, 'test')).toBe(264626234);
     expect(deriveSeed(1, 'battle', 0)).toBe(1760759270);
